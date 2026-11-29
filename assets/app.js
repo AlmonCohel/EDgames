@@ -138,6 +138,25 @@ function coverGraphic(game) {
 
 /* ---- Locked games & Account chip ---- */
 
+function nextUrl(view, game) {
+  const q = new URLSearchParams({ view, plan: gameTier(game), next: game.id });
+  EDLang.stamp(q);
+  return `account.html?${q}`;
+}
+
+function openLock(game) {
+  const tier = tierById(gameTier(game));
+  const dialog = document.getElementById('lock-dialog');
+  const signedIn = Boolean(EDAuth.user());
+  document.getElementById('lock-cover').innerHTML = EDCovers.has(game.id) ? EDCovers.art(game.id) : EDScenes.picture(game);
+  document.getElementById('lock-title').textContent = EDLang.t('lock.title').replace('{plan}', EDLang.pick(tier.name));
+  document.getElementById('lock-text').textContent = EDLang.t('lock.text');
+  const go = document.getElementById('lock-go');
+  go.textContent = EDLang.t(signedIn ? 'lock.upgrade' : 'lock.signup');
+  go.href = nextUrl(signedIn ? 'account' : 'signup', game);
+  dialog.showModal();
+}
+
 /* Chatty: English lessons on their own site, with their own look. A paid plan
    goes straight there, signed in; anyone else gets the grown-up message. */
 const CHATTY_MARK = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 4h28a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H17l-8 7v-7H6a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z" fill="#FFC93C"/><text x="20" y="24" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#1E2A4A">Aa</text></svg>';
@@ -199,50 +218,6 @@ function drawAccountChip() {
     const lq = EDLang.stamp(new URLSearchParams({ home: '1' })).toString();
     logoLink.href = `index.html?${lq}`;
   }
-}
-
-function initProfileSwitcher() {
-  const switcher = document.getElementById('profile-switcher');
-  const select = document.getElementById('active-profile');
-  let request = 0;
-
-  function showSelection() {
-    select.value = EDAuth.activeProfile() || '';
-    if (select.selectedIndex < 0) select.value = '';
-  }
-
-  async function loadProfiles() {
-    const latest = ++request;
-    switcher.hidden = true;
-    select.replaceChildren();
-    if (!EDAuth.user() || EDAuth.plan() === 'guest') return;
-    try {
-      const profiles = await EDAuth.profiles();
-      if (latest !== request) return;
-      const active = EDAuth.activeProfile();
-      if (active && !profiles.some(({ id }) => id === active)) EDAuth.selectProfile(null);
-      if (!profiles.length) return;
-      select.add(new Option(EDLang.t('family.noProfile'), ''));
-      profiles.forEach(({ id, avatar, nickname }) => {
-        select.add(new Option(`${EDAuth.profileAvatars[avatar]} ${nickname}`, id));
-      });
-      showSelection();
-      switcher.hidden = false;
-    } catch {
-      if (!EDAuth.user()) {
-        drawAccountChip();
-        render();
-      }
-    }
-  }
-
-  select.addEventListener('change', () => EDAuth.selectProfile(select.value));
-  window.addEventListener('pageshow', (event) => { if (event.persisted) loadProfiles(); });
-  window.addEventListener('storage', (event) => {
-    if (event.key === 'edgames-session' || event.key === null) loadProfiles();
-    if (event.key === 'edgames-active-profile') showSelection();
-  });
-  loadProfiles();
 }
 
 /* ---- Controls: Age Switcher & Subject Channel Dock ---- */
@@ -470,6 +445,7 @@ document.addEventListener('click', (e) => {
     e.preventDefault();
     return openLock(gameById(lockedLink.dataset.locked));
   }
+  if (e.target.closest('#lock-close')) return document.getElementById('lock-dialog').close();
   const chattyKey = e.target.closest('#chatty-key');
   if (chattyKey) return openChatty(chattyKey);
 
@@ -554,7 +530,6 @@ buildControls();
 readUrl();
 initSettings();
 render();
-initProfileSwitcher();
 
 /* The game layer refreshes the spotlight when a game is put away. */
 window.EDApp = {

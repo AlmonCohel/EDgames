@@ -120,20 +120,6 @@ const EDPlayer = window.EDPlayer = (() => {
     else hide();
   }
 
-  function deny(id, child) {
-    const entry = frames.get(id);
-    if (!entry || entry.frame.contentWindow !== child) return false;
-    const wasOpen = current === id;
-    frames.delete(id);
-    entry.frame.remove();
-    if (wasOpen) {
-      hide();
-      close();
-      openLock(gameById(id));
-    }
-    return true;
-  }
-
   window.addEventListener('popstate', (e) => {
     const s = e.state;
     if (s && s.edPlay) show(s.edPlay, s.href);
@@ -166,5 +152,5 @@ const EDPlayer = window.EDPlayer = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resumeFromHash);
   else resumeFromHash();
 
-  return { open, close, deny, get current() { return current; } };
+  return { open, close, get current() { return current; } };
 })();

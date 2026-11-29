@@ -7,9 +7,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,13 +18,7 @@ const PORT = 18791;
 const API = `http://127.0.0.1:${PORT}`;
 const ORIGIN = 'https://almoncohel.github.io';
 const persist = mkdtempSync(join(tmpdir(), 'edgames-d1-'));
-const windows = process.platform === 'win32';
-const npx = windows ? process.execPath : 'npx';
-const npxArgs = windows ? [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js')] : [];
-const wrangler = [...npxArgs, '--yes', 'wrangler@4'];
-const cli = { cwd: workerDir, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } };
-const expiredPlanToken = 'a'.repeat(64);
-const expiredSessionToken = 'b'.repeat(64);
+const devVars = join(workerDir, '.dev.vars');
 let dev, relay;
 const mail = [];
 
@@ -56,27 +49,10 @@ before(async () => {
       res.end('{"ok":true}');
     });
   }).listen(18792);
-  execFileSync(npx, [...wrangler, 'd1', 'migrations', 'apply', 'edgames', '--local', '--persist-to', persist], cli);
-  const hash = (token) => createHash('sha256').update(token).digest('hex');
-  const expiryFixtures = join(persist, 'expiries.sql');
-  writeFileSync(expiryFixtures, `
-    INSERT INTO users (id, email, password_hash, plan, plan_since, plan_expires_at,
-                      terms_version, terms_accepted_at, created_at)
-    VALUES ('expired-plan', 'expired-plan@example.test', 'unused', 'pro',
-            '2000-01-01', '2000-01-02', 'test', '2000-01-01', '2000-01-01'),
-           ('expired-session', 'expired-session@example.test', 'unused', 'pro',
-            '2000-01-01', NULL, 'test', '2000-01-01', '2000-01-01');
-    INSERT INTO sessions (token_hash, user_id, created_at, expires_at)
-    VALUES ('${hash(expiredPlanToken)}', 'expired-plan', '2000-01-01', '9999-01-01'),
-           ('${hash(expiredSessionToken)}', 'expired-session', '2000-01-01', '2000-01-02');
-  `);
-  execFileSync(npx, [...wrangler, 'd1', 'execute', 'edgames', '--local', '--persist-to', persist, '--file', expiryFixtures], cli);
-  dev = spawn(npx, [...wrangler, 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--ip', '127.0.0.1',
-    '--var', 'MAIL_RELAY_URL:http://127.0.0.1:18792/', '--var', 'MAIL_RELAY_SECRET:test',
-    '--var', 'APP_URL:http://x/account.html', '--var', 'PULSE_PROJECT_ID:disabled'],
-    { ...cli, stdio: 'inherit', detached: !windows });
+  writeFileSync(devVars, 'MAIL_RELAY_URL=http://127.0.0.1:18792/\nMAIL_RELAY_SECRET=test\nAPP_URL=http://x/account.html\n');
+  execFileSync('npx', ['--yes', 'wrangler@4', 'd1', 'migrations', 'apply', 'edgames', '--local', '--persist-to', persist], { cwd: workerDir, stdio: 'ignore', env: { ...process.env, CI: '1' } });
+  dev = spawn('npx', ['--yes', 'wrangler@4', 'dev', '--port', String(PORT), '--persist-to', persist, '--ip', '127.0.0.1'], { cwd: workerDir, stdio: 'ignore', detached: true });
   for (let i = 0; i < 120; i += 1) {
-    if (dev.exitCode !== null) throw new Error(`wrangler dev exited with code ${dev.exitCode}`);
     try { if ((await fetch(`${API}/health`)).ok) return; } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -84,74 +60,10 @@ before(async () => {
 });
 
 after(() => {
-  if (dev?.pid) {
-    try {
-      if (windows) execFileSync('taskkill', ['/pid', String(dev.pid), '/t', '/f']);
-      else process.kill(-dev.pid);
-    } catch { /* gone */ }
-  }
+  try { process.kill(-dev.pid); } catch { /* gone */ }
   relay.close();
-  rmSync(persist, { recursive: true, force: true, maxRetries: 5 });
-});
-
-test('paid game delivery follows the catalog, the session and the current plan', async () => {
-  const root = join(workerDir, '..');
-  const catalog = readFileSync(join(root, 'assets', 'catalog.js'), 'utf8');
-  const paid = [...catalog.matchAll(/^    id: '([^']+)',\r?\n    tier: '(basic|pro)',(?:(?!^  \},)[\s\S])*?^    status: 'ready'/gm)];
-  assert.ok(paid.length);
-  assert.deepEqual(readdirSync(join(workerDir, 'paid-games')).sort(), paid.map(([, id]) => `${id}.js`).sort());
-  const sample = '/games/pizza-shop.js';
-  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
-    assert.equal((await call('GET', sample, undefined, token)).status, 401);
-  }
-  const expired = await call('GET', sample, undefined, expiredPlanToken);
-  assert.equal(expired.status, 403);
-  assert.equal(expired.error, 'needs_plan');
-
-  const free = await signup('game-free@example.test', 'free', '10.0.10.1');
-  const basic = await signup('game-basic@example.test', 'basic', '10.0.10.1');
-  const pro = await signup('game-pro@example.test', 'pro', '10.0.10.1');
-  assert.equal((await call('GET', sample, undefined, free.token)).status, 403);
-
-  const preflight = await fetch(API + sample, {
-    method: 'OPTIONS',
-    headers: { Origin: ORIGIN, 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'authorization' },
-  });
-  assert.equal(preflight.status, 204);
-  assert.equal(preflight.headers.get('access-control-allow-origin'), ORIGIN);
-  assert.match(preflight.headers.get('access-control-allow-headers'), /Authorization/);
-
-  for (const [, id, tier] of paid) {
-    const file = `${id}.js`;
-    assert.equal(existsSync(join(root, 'games', file)), false);
-    const source = readFileSync(join(workerDir, 'paid-games', file), 'utf8');
-    for (const [session, plan] of [[basic.token, 'basic'], [pro.token, 'pro']]) {
-      const result = await fetch(`${API}/games/${file}`, { headers: { Authorization: `Bearer ${session}`, Origin: ORIGIN } });
-      if (tier === 'pro' && plan === 'basic') {
-        assert.equal(result.status, 403, id);
-        assert.equal((await result.json()).error, 'needs_plan');
-      } else {
-        assert.equal(result.status, 200, id);
-        assert.match(result.headers.get('content-type'), /^text\/javascript/);
-        assert.equal(result.headers.get('cache-control'), 'private, no-store');
-        assert.equal(result.headers.get('access-control-allow-origin'), ORIGIN);
-        assert.equal(await result.text(), source);
-      }
-    }
-    assert.equal((await call('GET', `/${file}`, undefined, pro.token)).status, 404, id);
-  }
-
-  for (const path of ['/games/color-pop.js', '/games/unknown.js', '/paid-games/pizza-shop.js']) {
-    assert.equal((await call('GET', path, undefined, pro.token)).status, 404);
-  }
-  assert.equal((await fetch(API + '/pizza-shop.js', { method: 'HEAD' })).status, 404);
-  assert.equal((await call('POST', sample, {}, pro.token)).status, 404);
-  assert.equal((await fetch(API + sample, { headers: { Authorization: pro.token } })).status, 401);
-
-  await call('POST', '/me/plan', { plan: 'free' }, basic.token);
-  assert.equal((await call('GET', sample, undefined, basic.token)).status, 403);
-  await call('POST', '/auth/logout', {}, pro.token);
-  assert.equal((await call('GET', sample, undefined, pro.token)).status, 401);
+  rmSync(devVars, { force: true });
+  rmSync(persist, { recursive: true, force: true });
 });
 
 test('sign up on each plan: free is active, paid is early access with nothing charged', async () => {
@@ -198,77 +110,6 @@ test('log in, log out, and a wrong password says nothing about the email', async
 test('/me refuses no token and a made-up token', async () => {
   assert.equal((await call('GET', '/me')).status, 401);
   assert.equal((await call('GET', '/me', undefined, 'f'.repeat(64))).status, 401);
-});
-
-const PROFILES = '/me/profiles';
-const cub = { nickname: 'Moon Cub', avatar: 'bear', ageBand: '6-8' };
-
-test('profile routes require a current account session', async () => {
-  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
-    for (const [method, path, body] of [
-      ['GET', PROFILES, undefined], ['POST', PROFILES, cub],
-      ['POST', `${PROFILES}/rename`, {}], ['DELETE', PROFILES, {}],
-    ]) {
-      assert.equal((await call(method, path, body, token)).status, 401);
-    }
-  }
-});
-
-test('a grown-up can list, add, rename and remove only their own profiles', async () => {
-  const { token } = await signup('family-a@example.test', 'free', '10.0.20.1');
-  const other = await signup('family-b@example.test', 'basic', '10.0.20.2');
-  assert.deepEqual((await call('GET', PROFILES, undefined, expiredPlanToken)).profiles, []);
-  assert.deepEqual((await call('GET', PROFILES, undefined, token)).profiles, []);
-  const add = await call('POST', PROFILES, { ...cub, nickname: '  Moon Cub  ' }, token);
-  assert.equal(add.status, 200);
-  assert.match(add.profile.id, /^[a-f0-9-]{36}$/);
-  const { id } = add.profile;
-  assert.deepEqual(add.profile, { id, ...cub });
-  const list = await call('GET', PROFILES, undefined, token);
-  assert.deepEqual(list.profiles, [add.profile]);
-  assert.equal(list.headers.get('cache-control'), 'no-store');
-  assert.deepEqual((await call('GET', PROFILES, undefined, other.token)).profiles, []);
-  assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: 'Sun Cub' }, other.token)).status, 404);
-  assert.equal((await call('DELETE', PROFILES, { id }, other.token)).status, 404);
-  assert.equal((await call('DELETE', PROFILES, { id: 'invalid' }, token)).status, 404);
-  const renamed = await call('POST', `${PROFILES}/rename`, { id, nickname: 'גור ירח' }, token);
-  assert.deepEqual(renamed.profile, { ...add.profile, nickname: 'גור ירח' });
-  assert.deepEqual((await call('GET', PROFILES, undefined, token)).profiles, [renamed.profile]);
-  assert.equal((await call('DELETE', PROFILES, { id }, token)).status, 200);
-  assert.equal((await call('DELETE', PROFILES, { id }, token)).status, 404);
-  assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: 'Sun Cub' }, token)).status, 404);
-  assert.deepEqual((await call('GET', PROFILES, undefined, token)).profiles, []);
-});
-
-test('profiles validate nicknames, avatars and age bands and enforce a five-profile cap under concurrent adds', async () => {
-  const { token } = await signup('family-limit@example.test', 'free', '10.0.20.3');
-  for (const nickname of [undefined, ' ', 'x'.repeat(25), 'owl@example.test', '2020-01-01', '<b>Owl</b>']) {
-    assert.equal((await call('POST', PROFILES, { ...cub, nickname }, token)).error, 'bad_nickname');
-  }
-  for (const fields of [{ avatar: 'photo' }, { ageBand: '2019' }, { ageBand: 7 }]) {
-    assert.equal((await call('POST', PROFILES, { ...cub, ...fields }, token)).error, 'bad_profile');
-  }
-  const results = await Promise.all(Array.from({ length: 8 }, (_, i) =>
-    call('POST', PROFILES, { ...cub, nickname: `Moon Cub ${i}` }, token)));
-  assert.equal(results.filter(({ status }) => status === 200).length, 5);
-  assert.equal(results.filter(({ status, error }) => status === 409 && error === 'profile_limit').length, 3);
-  const { profiles } = await call('GET', PROFILES, undefined, token);
-  assert.equal(profiles.length, 5);
-  const { id } = profiles[0];
-  assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: '' }, token)).error, 'bad_nickname');
-  assert.equal((await call('DELETE', PROFILES, { id }, token)).status, 200);
-  assert.equal((await call('POST', PROFILES, cub, token)).status, 200);
-});
-
-test('deleting the grown-up account deletes its profile rows', async () => {
-  const { token } = await signup('family-delete@example.test', 'free', '10.0.20.4');
-  const added = await call('POST', PROFILES, cub, token);
-  assert.equal(added.status, 200);
-  assert.match(added.profile.id, /^[a-f0-9-]{36}$/);
-  assert.equal((await call('DELETE', '/me', { password: PW }, token)).status, 200);
-  const raw = execFileSync(npx, [...wrangler, 'd1', 'execute', 'edgames', '--local', '--persist-to', persist,
-    '--json', '--command', `SELECT COUNT(*) AS count FROM child_profiles WHERE id = '${added.profile.id}'`], cli);
-  assert.equal(JSON.parse(raw)[0].results[0].count, 0);
 });
 
 test('changing plan up and down, and an invalid plan', async () => {

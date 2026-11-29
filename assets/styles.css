@@ -1195,27 +1195,6 @@ body[data-kid-theme="spiderman"] .console-screen {
 }
 
 /* 2-Column Deck Layout */
-.profile-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-self: start;
-  gap: 6px 12px;
-  max-width: 100%;
-  font-weight: 700;
-}
-.profile-switcher[hidden] { display: none; }
-.profile-switcher select {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  font: inherit;
-  color: var(--console-card-ink);
-  background: #fff;
-  border: 2px solid currentColor;
-  border-radius: 12px;
-}
-
 .deck-layout {
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);

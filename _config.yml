@@ -1,4 +1,0 @@
-# GitHub Pages publishes from the repo root. Keep the Worker and its game
-# assets out of the generated public site.
-exclude:
-  - worker

@@ -1,16 +1,19 @@
 /* Who is signed in, and what they may open.
 
    The session token and the last answer about the account are kept in
-   localStorage, so a page knows the plan before its first paint. EDAuth.refresh()
-   asks the server and corrects that copy.
+   localStorage, so a page knows the plan before its first paint and a game opens
+   with no signal. EDAuth.refresh() asks the server and corrects that copy; the
+   server is the one that decides what a plan is.
 
-   Guest and free game files are static. The Worker only checks the session
-   before delivering a basic or pro game. */
+   The games never wait for any of this. With the API down or the site opened as
+   a file, a child still plays everything a guest can.
+
+   Note what this does not do: the game files are public, so the lock is a door
+   sign rather than a safe. See docs/ACCOUNTS.md before charging for anything. */
 
 const EDAuth = window.EDAuth = (() => {
   const TOKEN_KEY = 'edgames-session';
   const USER_KEY = 'edgames-user';
-  const PROFILE_KEY = 'edgames-active-profile';
   const ENTERED_KEY = 'edgames-entered';
 
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -31,14 +34,12 @@ const EDAuth = window.EDAuth = (() => {
   }
 
   function save(session, account) {
-    if (session && session !== token()) write(PROFILE_KEY, null);
     if (session) write(TOKEN_KEY, session);
     write(USER_KEY, JSON.stringify(account));
     markEntered();
   }
 
   function forget() {
-    write(PROFILE_KEY, null);
     write(TOKEN_KEY, null);
     write(USER_KEY, null);
   }
@@ -69,28 +70,6 @@ const EDAuth = window.EDAuth = (() => {
     const out = await res.json().catch(() => ({ ok: false, error: 'server' }));
     if (!out.ok) throw Object.assign(new Error(out.error), { code: out.error });
     return out;
-  }
-
-  async function paidGameSource(id) {
-    const session = token();
-    if (!session) return null;
-    const res = await fetch(`${API}/games/${encodeURIComponent(id)}.js`, {
-      headers: { Authorization: `Bearer ${session}` },
-      cache: 'no-store',
-      redirect: 'error',
-    });
-    if (res.status === 401 || res.status === 403) {
-      const out = await res.json().catch(() => null);
-      if (res.status === 401 && out?.error === 'signed_out') {
-        if (token() === session) forget();
-        return null;
-      }
-      if (res.status === 403 && out?.error === 'needs_plan') return null;
-    }
-    if (!res.ok || !res.headers.get('Content-Type')?.startsWith('text/javascript')) {
-      throw new Error('paid game unavailable');
-    }
-    return res.blob();
   }
 
   async function signup(fields) {
@@ -133,50 +112,18 @@ const EDAuth = window.EDAuth = (() => {
     forget();
   }
 
-  async function familyCall(method, path, body) {
-    const session = token();
-    if (!session) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
-    try {
-      const out = await call(method, path, body);
-      if (session !== token()) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
-      return out;
-    } catch (err) {
-      if (err.code === 'signed_out' && session === token()) forget();
-      throw err;
-    }
-  }
-
-  const profiles = async () => (await familyCall('GET', '/me/profiles')).profiles;
-  const addProfile = async (fields) => (await familyCall('POST', '/me/profiles', fields)).profile;
-  const renameProfile = async (id, nickname) => (await familyCall('POST', '/me/profiles/rename', { id, nickname })).profile;
-  async function removeProfile(id) {
-    await familyCall('DELETE', '/me/profiles', { id });
-    if (activeProfile() === id) selectProfile(null);
-  }
-
-  const activeProfile = () => token() ? read(PROFILE_KEY) : null;
-  const selectProfile = (id) => { if (token()) write(PROFILE_KEY, id || null); };
-
   /* Corrects the stored copy. Resolves true when the plan on this device changed.
      Only a clear "this session is over" signs anyone out; no signal never does. */
   async function refresh() {
-    const session = token();
-    if (!session) return false;
+    if (!token()) return false;
     const before = plan();
     try {
-      const out = await call('GET', '/me');
-      if (session === token()) save(null, out.user);
+      save(null, (await call('GET', '/me')).user);
     } catch (err) {
-      if (err.code === 'signed_out' && session === token()) forget();
+      if (err.code === 'signed_out') forget();
     }
     return plan() !== before;
   }
 
-  return {
-    user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset,
-    setPlan, deleteAccount, refresh, hasChatty, chattyLink,
-    profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile,
-    profileAvatars: Object.freeze({ fox: '🦊', owl: '🦉', frog: '🐸', cat: '🐱', bear: '🐻', rabbit: '🐰' }),
-    profileAges: Object.freeze(['3-5', '6-8', '9-11']),
-  };
+  return { user, plan, canPlay, markEntered, hasEntered, signup, login, logout, forgot, reset, setPlan, deleteAccount, refresh, hasChatty, chattyLink };
 })();

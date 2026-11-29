@@ -1,7 +1,7 @@
 /* Signing up, logging in, the forgotten password and the account itself: one page,
    one card, drawn per ?view=.
 
-     ?view=signup|login|forgot|reset|account|family
+     ?view=signup|login|forgot|reset|account
      ?plan=free|basic|pro   the plan to preselect
      ?next=<game id>        the game to open once it can be opened
      ?token=...             with view=reset, from the email */
@@ -132,7 +132,6 @@
         <p class="card-links"><a href="${viewLink('forgot')}">${t('auth.forgot.link')}</a><a href="${viewLink('signup')}">${t('auth.toSignup')}</a><a href="${link('play.html')}">${t('auth.guest')}</a></p>`;
       onSubmit(box.querySelector('form'), async (data) => {
         await EDAuth.login(data.get('email'), data.get('password'));
-        if (params.get('view') === 'family') return draw('family');
         /* Logged in on a plan that does not open the game they came for: the
            account page offers it, rather than the game saying "locked" again. */
         if (nextGame && !EDAuth.canPlay(nextGame)) return draw('account');
@@ -205,7 +204,6 @@
         </div>
         <div class="account-actions">
           <a class="btn btn--big" href="${link('play.html')}" id="to-games">${t('auth.account.play')}</a>
-          <a class="btn btn--big btn--ghost" href="${viewLink('family')}">${t('family.heading')}</a>
           <button type="button" class="btn btn--big btn--ghost" id="logout">${t('auth.account.logout')}</button>
         </div>
         <details class="danger">
@@ -258,153 +256,13 @@
           <p class="card-links"><a href="${link('index.html', { home: '1' })}">${t('brand.name')}</a><a href="${link('play.html')}">${t('auth.guest')}</a></p>`;
       });
     },
-
-    async family() {
-      box.innerHTML = `
-        <h1>${t('family.heading')}</h1>
-        <p class="card-lede">${t('family.lede')}</p>
-        <p class="form-ok family-status" role="status"></p>
-        <p class="form-error" role="alert" tabindex="-1" hidden></p>
-        <div id="family-profiles"></div>
-        <div class="account-actions">
-          <a class="btn btn--ghost" href="${viewLink('account')}">${t('auth.account.heading')}</a>
-          <a class="btn btn--ghost" href="${link('play.html')}">${t('auth.account.play')}</a>
-        </div>`;
-      const panel = box.querySelector('#family-profiles');
-      const status = box.querySelector('[role="status"]');
-      const error = box.querySelector('[role="alert"]');
-      const nicknameField = (hint, value = '') => `
-        <label class="field">
-          <span>${t('family.nickname')}</span>
-          <input type="text" name="nickname" value="${esc(value)}" maxlength="24" autocomplete="off" dir="auto" aria-describedby="${hint}" required>
-        </label>
-        <small id="${hint}">${t('family.nicknameHint')}</small>`;
-      let profiles = [];
-      let pending = false;
-
-      function report(err) {
-        if (!panel.isConnected) return;
-        if (err.code === 'signed_out') return draw('login');
-        error.textContent = errorText(err);
-        error.hidden = false;
-        error.focus();
-      }
-
-      async function change(work) {
-        if (pending) return;
-        pending = true;
-        error.hidden = true;
-        status.textContent = t('auth.busy');
-        const controls = panel.querySelectorAll('input, select, button');
-        controls.forEach((control) => { control.disabled = true; });
-        try {
-          const id = await work();
-          renderProfiles();
-          status.textContent = t('family.saved');
-          const next = id && panel.querySelector(`[data-profile="${id}"] summary`);
-          (next || panel.querySelector('input') || panel.querySelector('summary'))?.focus();
-        } catch (err) {
-          status.textContent = '';
-          report(err);
-        } finally {
-          controls.forEach((control) => { control.disabled = false; });
-          pending = false;
-        }
-      }
-
-      function renderProfiles() {
-        panel.innerHTML = `
-          ${profiles.length ? '' : `<p>${t('family.empty')}</p>`}
-          ${profiles.map((profile, index) => `
-            <details class="family-profile" data-profile="${esc(profile.id)}">
-              <summary>
-                <span aria-hidden="true">${EDAuth.profileAvatars[profile.avatar]}</span>
-                <bdi>${esc(profile.nickname)}</bdi>
-                <span class="family-age">${t(`family.age.${profile.ageBand}`)}</span>
-              </summary>
-              <form>
-                ${nicknameField(`family-nickname-${index}`, profile.nickname)}
-                <div class="family-actions">
-                  <button type="submit" class="btn">${t('family.rename')}</button>
-                  <button type="button" class="btn btn--danger">${t('family.remove')}</button>
-                </div>
-              </form>
-            </details>`).join('')}
-          ${profiles.length >= 5 ? `<p>${t('auth.error.profile_limit')}</p>` : `
-            <form id="family-add">
-              ${nicknameField('family-nickname-new')}
-              <label class="field">
-                <span>${t('family.avatar')}</span>
-                <select name="avatar">${Object.entries(EDAuth.profileAvatars).map(([id, icon]) =>
-                  `<option value="${id}">${icon} ${t(`family.avatar.${id}`)}</option>`).join('')}</select>
-              </label>
-              <label class="field">
-                <span>${t('family.ageBand')}</span>
-                <select name="ageBand">${EDAuth.profileAges.map((age) =>
-                  `<option value="${age}">${t(`family.age.${age}`)}</option>`).join('')}</select>
-              </label>
-              <button type="submit" class="btn">${t('family.add')}</button>
-            </form>`}`;
-
-        const add = panel.querySelector('#family-add');
-        add?.addEventListener('submit', (event) => {
-          event.preventDefault();
-          const fields = Object.fromEntries(new FormData(add));
-          change(async () => {
-            const profile = await EDAuth.addProfile(fields);
-            profiles.push(profile);
-            return profile.id;
-          });
-        });
-        panel.querySelectorAll('.family-profile').forEach((row) => {
-          const id = row.dataset.profile;
-          const form = row.querySelector('form');
-          form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const nickname = new FormData(form).get('nickname');
-            change(async () => {
-              const profile = await EDAuth.renameProfile(id, nickname);
-              profiles = profiles.map((entry) => entry.id === id ? profile : entry);
-              return id;
-            });
-          });
-          form.querySelector('[type="button"]').addEventListener('click', () => {
-            if (!confirm(t('family.removeConfirm'))) return;
-            change(async () => {
-              await EDAuth.removeProfile(id);
-              profiles = profiles.filter((profile) => profile.id !== id);
-            });
-          });
-        });
-      }
-
-      async function load() {
-        error.hidden = true;
-        status.textContent = t('auth.busy');
-        panel.replaceChildren();
-        try {
-          profiles = await EDAuth.profiles();
-          renderProfiles();
-          status.textContent = '';
-        } catch (err) {
-          status.textContent = '';
-          if (err.code !== 'signed_out') {
-            panel.innerHTML = `<button class="btn btn--ghost" type="button">${t('family.retry')}</button>`;
-            panel.querySelector('button').addEventListener('click', load);
-          }
-          report(err);
-        }
-      }
-
-      await load();
-    },
   };
 
   function draw(view) {
     /* Signed in, there is nothing to sign up for; signed out, there is no account to show. */
     let name = VIEWS[view] ? view : (EDAuth.user() ? 'account' : 'signup');
     if (EDAuth.user() && (name === 'signup' || name === 'login')) name = 'account';
-    if (!EDAuth.user() && (name === 'account' || name === 'family')) name = 'login';
+    if (!EDAuth.user() && name === 'account') name = 'login';
     document.title = t(`auth.title.${name}`);
     VIEWS[name]();
     const first = box.querySelector('input:not([type="radio"]):not([type="checkbox"])');
@@ -419,15 +277,8 @@
 
   draw(params.get('view'));
 
-  if (params.get('view') === 'family') {
-    window.addEventListener('storage', ({ key }) => {
-      if (key === 'edgames-session' || key === null) draw('family');
-    });
-    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) draw('family'); });
-  }
-
   /* The account page shows the server's plan, not this device's memory of it. */
-  if (EDAuth.user() && params.get('view') !== 'family') {
+  if (EDAuth.user()) {
     EDAuth.refresh().then((changed) => {
       if (changed || !EDAuth.user()) draw(params.get('view'));
     });
