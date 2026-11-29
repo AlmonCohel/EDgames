@@ -1,2018 +1,1967 @@
-/* מפעל הכוכבים / The Star Factory — tactile 60fps number physics, fusion & laser slicing (ages 4–8).
+/* מפעל הכוכבים / The Star Factory
+   Full-screen 3D sculpted clay-and-brass diorama number-bridge game (ages 4–8).
 
-   In Lumi's cosmic star observatory, a golden Star Orb waits at the launcher to
-   roll across the chasm to Lumi the Star-Bot. Between the cliffs lies a holographic
-   bridge blueprint of length N (or two bridge chasms in Master Inventor).
-
-   On the magnetic workbench below sit glowing, squishy energy blocks of length 1–10:
-   - FUSE (חיבור): Drag one block onto another on the workbench — a magnetic plasma
-     tether arcs between them showing their sum, and releasing fuses them into one
-     larger block! Or drop blocks one after another into the bridge chasm and watch
-     them fuse inside the bridge.
-   - SLICE (חיסור ופירוק): Need a 4 but only have a 7? Tap or swipe across any
-     glowing cyan laser seam between a block's segments to slice it into two pieces
-     (7 -> 4 and 3) with spring recoil physics! Or drop the oversized 7 directly
-     onto the 4-unit bridge gap to see the 3-unit overhang and slice off the extra
-     right on the bridge (7 - 3 = 4).
-   - 60FPS ROLL: The moment the bridge is complete, the launcher gate opens and the
-     Golden Star Orb rolls across each unit of the child's bridge — playing an
-     ascending pentatonic marimba scale and collecting the 3 floating stars — before
-     leaping off the ramp into Lumi's waiting arms!
-
-   Because number units are conserved and fusing/slicing are true mathematical
-   inverses, a child can never get stuck: any slice can be fused back together, and
-   any valid combination of blocks that fills the bridge works.
-
-   Sets: Fuse Blocks (bonds to 6), Bridge to Ten (composing 6–10), Laser Slice
-   (subtraction & decomposition), Master Inventor (double bridges: slice + fuse). */
+   Matches docs/briefs/star-factory.md and docs/GAME-STANDARD.md:
+   - Clean 2560x1440 night star-workshop background (assets/worlds/star-factory/bg.jpg)
+     with two ledges, open starry chasm, and empty walnut workbench — no blocks,
+     star orb, or Lumi painted in
+   - Transparent 2x cut-outs: Lumi the Star-Bot (waiting, pointing, cheering, hmm),
+     Golden Star Orb, glowing brass-and-starlight bridge gap slots, and sculpted
+     clay number blocks 1–10 as one family with countable golden star pips
+   - 4 simple steps x 4 randomized rounds (Join, Make Ten, Split, The Whole Factory),
+     one pure idea per step/round, exact spoken task in plain words every round
+   - Full-screen responsive layout for 360/390/430 upright phones, sideways phones,
+     tablets, laptops, and wide screens with >=64px draggable touch targets
+   - Tactile world reactions: blocks click together and speak their count, golden
+     star orb rolls across the finished bridge into Lumi's cheering arms, and a
+     too-short or too-long bridge makes the star stop gently at the edge and roll
+     back while Lumi tilts her head ("hmm"), with zero buzzers or red errors. */
 
 (function () {
+  const ART = {
+    bg: 'assets/worlds/star-factory/bg.jpg',
+    lumiWaiting: 'assets/worlds/star-factory/lumi-waiting.png',
+    lumiPointing: 'assets/worlds/star-factory/lumi-pointing.png',
+    lumiCheering: 'assets/worlds/star-factory/lumi-cheering.png',
+    lumiHmm: 'assets/worlds/star-factory/lumi-hmm.png',
+    starOrb: 'assets/worlds/star-factory/star-orb.png',
+    gapSlot: 'assets/worlds/star-factory/gap-slot.png',
+    blocks: {
+      1: 'assets/worlds/star-factory/block-1.png',
+      2: 'assets/worlds/star-factory/block-2.png',
+      3: 'assets/worlds/star-factory/block-3.png',
+      4: 'assets/worlds/star-factory/block-4.png',
+      5: 'assets/worlds/star-factory/block-5.png',
+      6: 'assets/worlds/star-factory/block-6.png',
+      7: 'assets/worlds/star-factory/block-7.png',
+      8: 'assets/worlds/star-factory/block-8.png',
+      9: 'assets/worlds/star-factory/block-9.png',
+      10: 'assets/worlds/star-factory/block-10.png',
+    },
+    block(n) { return this.blocks[Math.max(1, Math.min(10, n))]; },
+  };
+
+  const BUILD_VOICES = {
+    3: 'sf-build-3',
+    4: 'sf-build-4',
+    5: 'sf-build-5',
+    6: 'sf-build-6',
+    7: 'sf-build-7',
+    8: 'sf-build-8',
+    9: 'sf-build-9',
+    10: 'sf-build-10',
+  };
+  const SPLIT_VOICES = {
+    3: 'sf-split-3',
+    4: 'sf-split-4',
+    5: 'sf-split-5',
+    6: 'sf-split-6',
+    7: 'sf-split-7',
+  };
+
   const SETS = [
-    { id: 'fuse', emoji: '🌟', label: { he: 'מחברים כוכבים', en: 'Fuse Blocks' }, mode: 'fuse' },
-    { id: 'ten', emoji: '🔟', label: { he: 'גשר העשר', en: 'Bridge to Ten' }, mode: 'ten' },
-    { id: 'slice', emoji: '⚡', label: { he: 'חותכים בלייזר', en: 'Laser Slice' }, mode: 'slice' },
-    { id: 'master', emoji: '⚙️', label: { he: 'מאסטר המפעל', en: 'Master Inventor' }, mode: 'master' },
+    { id: 'join',  emoji: '🧱', label: { he: 'מחברים',    en: 'Join'              }, mode: 'join'  },
+    { id: 'ten',   emoji: '🔟', label: { he: 'עד עשר',    en: 'Make Ten'          }, mode: 'ten'   },
+    { id: 'split', emoji: '✂️', label: { he: 'חוצים',     en: 'Split'             }, mode: 'split' },
+    { id: 'all',   emoji: '🌟', label: { he: 'כל המפעל',  en: 'The Whole Factory' }, mode: 'all'   },
   ];
 
   const TEXT = {
     he: {
-      askFuse: (n) => `בנו גשר כוכבים באורך ${n} ללומי הרובוט`,
-      askSlice: (n) => `הקובייה גדולה מדי! חתכו אותה בלייזר לגשר באורך ${n}`,
-      askMaster: (a, b) => `הנדסו שני גשרים: גשר של ${a} וגשר של ${b}`,
-      hintFuse: 'גוררים קוביות זו לזו כדי לחבר ביניהן, או לוחצים על קובייה כדי לשלוח לגשר',
-      hintSlice: 'לחצו על קו הלייזר ✂️ שעל הקובייה (או החליקו עליו) כדי לחתוך אותה לשתיים',
-      hintOverhang: (total, keep, extra) => `הקובייה של ${total} ארוכה ב-${extra}! לחצו על קו הלייזר ✂️ כדי לחתוך ל-${keep} ו-${extra}`,
-      hintMaster: 'אפשר גם לחתוך קוביות בלייזר ✂️ וגם לחבר קוביות יחד כדי למלא את שני הגשרים',
-      hintRoll: 'הגשר מוכן! כוכב האור מתגלגל ללומי!',
-      laserBtn: '⚡ סכין לייזר',
-      laserOn: '⚡ סכין לייזר: פעיל',
-      sliceOverhangBtn: (keep, extra) => `✂️ חתוך בלייזר (${keep} | ${extra})`,
-      resetBlocks: '↺ איפוס קוביות',
-      bridgeLabel: (idx, need, cur) => (cur > 0 && cur < need ? `גשר ${idx}: ${cur}+?=${need}` : `גשר: ${need}`),
-      blockAria: (v) => `קוביית אנרגיה ${v}`,
-      sliceAria: (v, a, b) => `חיתוך קובייה ${v} ל-${a} ו-${b}`,
-      lumiHi: ['היי! ★', 'איזה כיף! ♥', 'בואו נבנה! ⚡', 'וואו! 🌟'],
+      askBuild: (n) => (n === 10 ? 'השלימו את הגשר עד 10!' : `בנו גשר באורך ${n}!`),
+      askSplit: (n) => `חצו את הקובייה כדי לבנות גשר באורך ${n}!`,
+      tipJoin: 'גררו או לחצו על קוביות כדי למלא את הגשר. אפשר גם לגרור שתי קוביות זו אל זו כדי לחבר אותן.',
+      tipTen: 'בחרו קוביות שמשלימות יחד לגשר באורך 10 בשביל כדור הכוכב של לומי.',
+      tipSplit: 'לחצו על סימן החיתוך ✂️ שבין הכוכבים בקובייה כדי לחצות אותה לשתי קוביות, ואז הניחו את החלק המתאים בגשר.',
+      tipAll: 'בכל סיבוב משימה אחת: מחברים, משלימים ל-10 או חוצים קובייה כדי לעזור ללומי.',
+      infoLabel: 'הוראות להורים',
+      hearAgain: 'לשמוע שוב',
+      resetLabel: 'החזרת קוביות',
+      done: 'כל הכבוד! הכוכבים הגיעו ללומי!',
+      playAgain: 'שוב',
+      blockAria: (n) => `קובייה באורך ${n}`,
+      placedAria: (n) => `החזרת קובייה ${n} לשולחן`,
+      splitAria: (a, b) => `חיתוך ל-${a} ול-${b}`,
+      orbAria: 'בדיקת הגשר עם כדור הכוכב',
+      lumiAria: 'לומי הרובוט',
     },
     en: {
-      askFuse: (n) => `Build a star bridge of length ${n} for Lumi the robot`,
-      askSlice: (n) => `Too big! Slice the block with the laser for a bridge of ${n}`,
-      askMaster: (a, b) => `Engineer two bridges: one of ${a} and one of ${b}`,
-      hintFuse: 'Drag blocks together to fuse them, or tap a block to send it to the bridge',
-      hintSlice: 'Tap a cyan laser seam ✂️ on a block (or swipe across it) to slice it in two',
-      hintOverhang: (total, keep, extra) => `The ${total} block overhangs by ${extra}! Tap the laser line ✂️ to slice into ${keep} and ${extra}`,
-      hintMaster: 'Slice blocks with the laser ✂️ and fuse blocks together to fill both bridges',
-      hintRoll: 'Bridge complete! Here comes the Star Orb to Lumi!',
-      laserBtn: '⚡ Laser Cutter',
-      laserOn: '⚡ Laser Cutter: ON',
-      sliceOverhangBtn: (keep, extra) => `✂️ Laser Slice (${keep} | ${extra})`,
-      resetBlocks: '↺ Reset Blocks',
-      bridgeLabel: (idx, need, cur) => (cur > 0 && cur < need ? `Bridge ${idx}: ${cur}+?=${need}` : `Bridge: ${need}`),
-      blockAria: (v) => `Energy block ${v}`,
-      sliceAria: (v, a, b) => `Slice block ${v} into ${a} and ${b}`,
-      lumiHi: ['Hi there! ★', 'Yay! ♥', "Let's build! ⚡", 'Woohoo! 🌟'],
+      askBuild: (n) => (n === 10 ? 'Make the bridge 10 long!' : `Build a bridge ${n} long!`),
+      askSplit: (n) => `Split the block to build a bridge ${n} long!`,
+      tipJoin: 'Drag or tap blocks to fill the bridge. You can also drag two blocks together on the bench to join them.',
+      tipTen: 'Pick blocks that add up to 10 so Lumi’s star can roll all the way across.',
+      tipSplit: 'Tap a glowing ✂️ seam on the block to split it in two, then place the matching piece on the bridge.',
+      tipAll: 'One idea each round: join blocks, make ten, or split a big block to help Lumi.',
+      infoLabel: 'Parent note',
+      hearAgain: 'Hear again',
+      resetLabel: 'Reset blocks',
+      done: 'Well done! The stars rolled all the way to Lumi!',
+      playAgain: 'Play again',
+      blockAria: (n) => `Block of length ${n}`,
+      placedAria: (n) => `Return block ${n} to workbench`,
+      splitAria: (a, b) => `Split into ${a} and ${b}`,
+      orbAria: 'Test the bridge with the star orb',
+      lumiAria: 'Lumi the robot',
     },
   };
 
-  /* Vibrant, distinct Cuisenaire-inspired palette for block lengths 1..10. */
-  const BLOCK_COLORS = {
-    1: { fill: '#ff5d8f', edge: '#b82556', glow: '#ff9ebb' },
-    2: { fill: '#ff9a1f', edge: '#b86200', glow: '#ffd085' },
-    3: { fill: '#f5b800', edge: '#a67600', glow: '#ffe985' },
-    4: { fill: '#28c76f', edge: '#148244', glow: '#8df0b8' },
-    5: { fill: '#2eb8ff', edge: '#0e74b5', glow: '#9ee0ff' },
-    6: { fill: '#8a5cff', edge: '#5329bf', glow: '#c8b3ff' },
-    7: { fill: '#ff477e', edge: '#ad1846', glow: '#ff99b6' },
-    8: { fill: '#00c9b7', edge: '#007d72', glow: '#84f5eb' },
-    9: { fill: '#ff7033', edge: '#b33906', glow: '#ffb494' },
-    10: { fill: '#eab308', edge: '#9a6e00', glow: '#fef08a' },
-  };
+  const ROUNDS_PER_STEP = 4;
+  const PENTA = [262, 294, 330, 392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
-  /* Handcrafted + varied progressive puzzles per set. */
-  const PUZZLES = {
-    fuse: [
-      { gaps: [3], blocks: [1, 2] },
-      { gaps: [4], blocks: [2, 2, 1] },
-      { gaps: [5], blocks: [2, 3, 1] },
-      { gaps: [6], blocks: [4, 2, 3] },
-      { gaps: [6], blocks: [2, 2, 2, 1] },
-    ],
-    ten: [
-      { gaps: [7], blocks: [4, 3, 2, 5] },
-      { gaps: [8], blocks: [5, 3, 4, 4] },
-      { gaps: [9], blocks: [6, 3, 5, 4] },
-      { gaps: [10], blocks: [5, 5, 6, 4] },
-      { gaps: [10], blocks: [4, 3, 3, 7] },
-    ],
-    slice: [
-      { gaps: [3], blocks: [5] },
-      { gaps: [4], blocks: [7] },
-      { gaps: [5], blocks: [8] },
-      { gaps: [6], blocks: [9] },
-      { gaps: [7], blocks: [10] },
-    ],
-    master: [
-      { gaps: [3, 4], blocks: [7] },
-      { gaps: [4, 4], blocks: [6, 2] },
-      { gaps: [5, 3], blocks: [4, 4] },
-      { gaps: [5, 4], blocks: [7, 2] },
-      { gaps: [6, 4], blocks: [8, 2] },
-    ],
-  };
-
-  const ROUNDS = 5;
-  const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1046];
-
-  const CSS = `
-    .sf { gap: 10px; max-width: 780px; margin: 0 auto; user-select: none; }
-    .sf-top { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
-    .sf-stars-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 13px; border-radius: 999px;
-      background: linear-gradient(135deg, #1d2b53, #2b4480); color: #ffd23f; font: 700 1.05rem/1.2 Fredoka, Heebo, sans-serif;
-      border: 2px solid #4b6cb7; box-shadow: 0 3px 0 #0f172a; }
-    .sf-arena { position: relative; width: 100%; max-width: 740px; border-radius: 26px; overflow: hidden;
-      background: #0d1836; border: 3px solid #3b5998; box-shadow: 0 8px 0 var(--edge), 0 14px 28px rgba(13, 24, 54, .28); direction: ltr; }
-    .sf-canvas { display: block; width: 100%; height: auto; aspect-ratio: 740 / 420; touch-action: none; cursor: grab; }
-    .sf-canvas:active { cursor: grabbing; }
-    .sf-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      width: 100%; max-width: 740px; padding: 8px 12px; border-radius: 20px;
-      background: linear-gradient(180deg, #14224a, #0e1938); border: 2px solid #2e4782; box-shadow: 0 5px 0 #091024; color: #f0f6ff; }
-    .sf-eq { font: 700 1.35rem/1.2 Fredoka, Heebo, sans-serif; color: #ffd23f; min-height: 1.5em; display: flex; align-items: center;
-      gap: 8px; padding: 2px 10px; border-radius: 12px; background: rgba(255, 255, 255, .07); direction: ltr; }
-    .sf-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-inline-start: auto; }
-    .sf-tool-btn { appearance: none; border: 2px solid #4768b5; background: #1d3166; color: #e2eeff;
-      font: 700 .95rem/1.1 Fredoka, Heebo, sans-serif; padding: 9px 14px; min-height: 42px; border-radius: 14px;
-      cursor: pointer; box-shadow: 0 4px 0 #0b132b; transition: transform .08s, background .15s, border-color .15s;
-      display: inline-flex; align-items: center; gap: 6px; }
-    .sf-tool-btn[hidden] { display: none !important; }
-    .sf-tool-btn:hover { background: #263f80; }
-    .sf-tool-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b132b; }
-    .sf-tool-btn.active { background: #00c9b7; color: #052623; border-color: #9efcf2; box-shadow: 0 4px 0 #007368, 0 0 14px rgba(0, 201, 183, .45); }
-    .sf-tool-btn.overhang-cut { background: linear-gradient(135deg, #00e5ff, #00b4d8); color: #041f2e; border-color: #ffffff;
-      box-shadow: 0 4px 0 #006680, 0 0 16px rgba(0, 229, 255, .7); animation: sf-pulse 1s ease-in-out infinite; }
-    @keyframes sf-pulse { 50% { box-shadow: 0 4px 0 #006680, 0 0 26px 4px rgba(0, 229, 255, .95); } }
-    .sf-quick-tray { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: 100%; max-width: 740px; min-height: 54px; }
-    .sf-chip-block { appearance: none; border: 2px solid rgba(255,255,255,.85); border-radius: 16px;
-      padding: 8px 15px; min-height: 48px; min-width: 56px; cursor: pointer; color: #fff;
-      font: 700 1.25rem/1 Fredoka, Heebo, sans-serif; background: var(--b-fill, #2eb8ff);
-      box-shadow: 0 5px 0 var(--b-edge, #0e74b5); display: inline-flex; align-items: center; gap: 8px;
-      transition: transform .1s, box-shadow .1s; }
-    .sf-chip-block:hover { transform: translateY(-2px); }
-    .sf-chip-block:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--b-edge, #0e74b5); }
-    .sf-chip-pips { display: inline-flex; gap: 3px; }
-    .sf-chip-pip { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.9); }
-    .sf-chip-seam { appearance: none; border: 1.5px dashed #7ef9ff; background: rgba(0, 210, 230, .2); color: #053b47;
-      font: 700 .85rem/1 Fredoka, Heebo, sans-serif; padding: 6px 10px; min-height: 36px; border-radius: 11px; cursor: pointer; }
-    .sf-chip-seam:hover { background: rgba(0, 210, 230, .35); }
-    @media (max-width: 560px) {
-      .sf-bar { padding: 7px 10px; gap: 6px; }
-      .sf-eq { font-size: 1.12rem; }
-      .sf-tool-btn { padding: 7px 11px; font-size: .86rem; min-height: 38px; }
-      .sf-chip-block { min-height: 44px; padding: 6px 12px; font-size: 1.1rem; }
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
     }
-  `;
+    return out;
+  }
 
-  const clock = EDKit.timers();
-  let rafId = 0;
-  let activeCleanup = null;
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
 
-  /* ---- Procedural WebAudio Sound Effects ---- */
+  /* ---- Randomized Round Generators (one pure idea per step/round) ---- */
+  function makeJoinRound(target) {
+    const combos = {
+      3: [[1, 2, 2], [1, 1, 1, 2], [2, 1, 3]],
+      4: [[2, 2, 1], [1, 3, 2], [2, 1, 1, 3]],
+      5: [[2, 3, 1], [1, 4, 2], [2, 2, 1, 3]],
+      6: [[4, 2, 3], [3, 3, 2], [5, 1, 2], [2, 2, 2, 3]],
+      7: [[4, 3, 2], [5, 2, 3], [3, 2, 2, 4]],
+      8: [[5, 3, 2], [4, 4, 3], [6, 2, 3]],
+    };
+    /* Never offer a single block equal to target so joining is genuinely practiced. */
+    const raw = pick(combos[target] || [[Math.floor(target / 2), target - Math.floor(target / 2), 1]])
+      .filter((v) => v < target);
+    return {
+      kind: 'join',
+      target,
+      blocks: shuffle(raw),
+      voiceKey: BUILD_VOICES[target] || 'sf-build-5',
+      allowSplit: false,
+    };
+  }
+
+  function makeTenRound(variantIdx) {
+    const pool = [
+      [6, 4, 3],
+      [7, 3, 5],
+      [8, 2, 4],
+      [5, 5, 3],
+      [9, 1, 4],
+      [4, 3, 3, 2],
+      [6, 2, 2, 5],
+    ];
+    const spec = pool[variantIdx % pool.length];
+    return {
+      kind: 'ten',
+      target: 10,
+      blocks: shuffle(spec),
+      voiceKey: BUILD_VOICES[10],
+      allowSplit: false,
+    };
+  }
+
+  function makeSplitRound(target) {
+    const extras = [];
+    for (let e = 2; e <= 4; e += 1) {
+      if (target + e <= 10) extras.push(e);
+    }
+    const big = target + (extras.length ? pick(extras) : 1);
+    return {
+      kind: 'split',
+      target,
+      blocks: [big],
+      voiceKey: SPLIT_VOICES[target] || 'sf-split-4',
+      allowSplit: true,
+    };
+  }
+
+  function buildRounds(mode) {
+    if (mode === 'join') {
+      return shuffle([3, 4, 5, 6]).map(makeJoinRound);
+    }
+    if (mode === 'ten') {
+      const picks = shuffle([0, 1, 2, 3, 4, 5, 6]).slice(0, ROUNDS_PER_STEP);
+      return picks.map(makeTenRound);
+    }
+    if (mode === 'split') {
+      return shuffle([3, 4, 5, 6, 7]).slice(0, ROUNDS_PER_STEP).map(makeSplitRound);
+    }
+    /* Step 4 — The Whole Factory: mix join, make ten, and split (one idea per round) */
+    const joinTargets = shuffle([4, 5, 6, 7, 8]);
+    const splitTargets = shuffle([3, 4, 5, 6]);
+    const tenIdx = Math.floor(Math.random() * 7);
+    const rounds = [
+      makeJoinRound(joinTargets[0]),
+      makeTenRound(tenIdx),
+      makeSplitRound(splitTargets[0]),
+      Math.random() < 0.5 ? makeJoinRound(joinTargets[1]) : makeSplitRound(splitTargets[1]),
+    ];
+    return shuffle(rounds);
+  }
+
+  /* ---- Gentle Tactile WebAudio Feedback (no buzzers, ever!) ---- */
+  function playNote(freq, opts) {
+    if (!window.EDSound || EDSound.quiet()) return;
+    EDSound.wake();
+    EDSound.note(freq, opts);
+  }
   function sfxPickup() {
-    EDSound.note([340, 510], { seconds: 0.09, wave: 'sine', gain: 0.15 });
+    playNote([330, 495], { seconds: 0.08, wave: 'sine', gain: 0.12 });
   }
   function sfxPlace(units) {
-    const f = PENTA[Math.min(units, PENTA.length - 1)];
-    EDSound.note(f, { seconds: 0.2, wave: 'triangle', gain: 0.2 });
+    const f = PENTA[Math.min(Math.max(0, units - 1), PENTA.length - 1)];
+    playNote(f, { seconds: 0.18, wave: 'triangle', gain: 0.17 });
   }
-  function sfxFuse(val) {
-    const base = PENTA[Math.min(val, PENTA.length - 1)];
-    EDSound.note([base * 0.75, base], { seconds: 0.24, wave: 'triangle', gain: 0.2 });
-    EDSound.note(base * 1.25, { seconds: 0.28, wave: 'sine', gain: 0.16, delay: 0.06 });
+  function sfxReturn() {
+    playNote([420, 310], { seconds: 0.11, wave: 'sine', gain: 0.11 });
   }
-  function sfxSlice() {
-    EDSound.note([960, 390, 680], { seconds: 0.17, wave: 'sawtooth', gain: 0.11 });
-    EDSound.note(1240, { seconds: 0.14, wave: 'triangle', gain: 0.13, delay: 0.03 });
+  function sfxFuse(sum) {
+    const f = PENTA[Math.min(Math.max(0, sum - 1), PENTA.length - 1)];
+    playNote([f * 0.75, f], { seconds: 0.22, wave: 'triangle', gain: 0.17 });
+    playNote(f * 1.25, { seconds: 0.24, wave: 'sine', gain: 0.13, delay: 0.06 });
   }
-  function sfxBridgeLock() {
-    EDSound.note(523.25, { seconds: 0.28, wave: 'triangle', gain: 0.19 });
-    EDSound.note(659.25, { seconds: 0.28, wave: 'triangle', gain: 0.18, delay: 0.07 });
-    EDSound.note(783.99, { seconds: 0.36, wave: 'triangle', gain: 0.2, delay: 0.14 });
+  function sfxSplit() {
+    playNote([740, 520], { seconds: 0.12, wave: 'triangle', gain: 0.14 });
+    playNote(880, { seconds: 0.12, wave: 'sine', gain: 0.12, delay: 0.05 });
+  }
+  function sfxGentleOops() {
+    /* Soft curious wooden marimba dip — never a harsh buzzer! */
+    playNote(370, { seconds: 0.15, wave: 'sine', gain: 0.12 });
+    playNote(311, { seconds: 0.20, wave: 'sine', gain: 0.11, delay: 0.12 });
   }
   function sfxRollStep(idx) {
     const f = PENTA[idx % PENTA.length];
-    EDSound.note(f, { seconds: 0.18, wave: 'triangle', gain: 0.18 });
+    playNote(f, { seconds: 0.16, wave: 'triangle', gain: 0.16 });
   }
-  function sfxStar(idx) {
-    const notes = [1046.5, 1318.5, 1568.0];
-    EDSound.note(notes[idx % notes.length], { seconds: 0.24, wave: 'sine', gain: 0.17 });
+  function sfxCelebrate() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playNote(f, { seconds: 0.26, wave: 'sine', gain: 0.15, delay: i * 0.08 });
+    });
   }
   function sfxLumiGiggle() {
-    EDSound.note(EDSound.wobble(700, 150, 3), { seconds: 0.26, wave: 'sine', gain: 0.17 });
+    if (!window.EDSound || EDSound.quiet()) return;
+    EDSound.wake();
+    EDSound.note(EDSound.wobble(680, 140, 3), { seconds: 0.24, wave: 'sine', gain: 0.14 });
   }
 
-  /* ---- Canvas Drawing Helpers ---- */
-  function roundRectPath(ctx, x, y, w, h, r) {
-    const rr = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rr, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rr);
-    ctx.arcTo(x + w, y + h, x, y + h, rr);
-    ctx.arcTo(x, y + h, x, y, rr);
-    ctx.arcTo(x, y, x + w, y, rr);
-    ctx.closePath();
-  }
-
-  function drawStarShape(ctx, cx, cy, r, points = 5, innerRatio = 0.46, rot = -Math.PI / 2) {
-    ctx.beginPath();
-    for (let i = 0; i < points * 2; i += 1) {
-      const a = rot + (i * Math.PI) / points;
-      const rad = i % 2 === 0 ? r : r * innerRatio;
-      const px = cx + Math.cos(a) * rad;
-      const py = cy + Math.sin(a) * rad;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+  const CSS = `
+    .sf-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #071226;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      direction: ltr;
+      font-family: Fredoka, Heebo, system-ui, sans-serif;
     }
-    ctx.closePath();
-  }
 
-  function drawGear(ctx, cx, cy, r, teeth, angle, color) {
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(angle);
-    ctx.fillStyle = color;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = r * 0.22;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let i = 0; i < teeth; i += 1) {
-      const a = (i / teeth) * Math.PI * 2;
-      ctx.save();
-      ctx.rotate(a);
-      ctx.fillRect(-r * 0.12, -r, r * 0.24, r * 0.28);
-      ctx.restore();
+    .sf-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
     }
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+    .sf-stage.is-portrait .sf-bg {
+      object-position: center 42%;
+    }
+
+    /* Subtle ambient starlight glow over the gap & ledges (effect only) */
+    .sf-gap-aura {
+      position: absolute;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at center, rgba(103, 232, 249, 0.22) 0%, rgba(246, 196, 83, 0.10) 52%, transparent 78%);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .sf-stage.is-solved .sf-gap-aura {
+      background: radial-gradient(ellipse at center, rgba(255, 214, 78, 0.48) 0%, rgba(255, 190, 55, 0.20) 55%, transparent 80%);
+      transform: scale(1.06);
+    }
+
+    /* Sculpted stone-and-walnut ledge extensions matching bg.jpg so every gap length connects ledge-to-ledge */
+    .sf-ledge-cap {
+      display: block;
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(180deg, #744827 0%, #4d2d17 30%, #24334d 33%, #172338 100%);
+      border-top: 3px solid #d4a64a;
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.50);
+    }
+    .sf-ledge-cap[hidden] { display: none; }
+    .sf-ledge-cap.is-left { border-radius: 0 10px 10px 0; border-right: 4px solid #c99a3e; }
+    .sf-ledge-cap.is-right { border-radius: 10px 0 0 10px; border-left: 4px solid #c99a3e; }
+
+    /* Glowing bridge target slots (art cut-out gap-slot.png repeated N times) */
+    .sf-gap-wrap {
+      position: absolute;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+    .sf-gap-slot {
+      flex: none;
+      display: block;
+      object-fit: fill;
+      filter: drop-shadow(0 0 7px rgba(103, 232, 249, 0.45));
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .sf-gap-slot.is-preview {
+      filter: drop-shadow(0 0 12px rgba(255, 214, 78, 0.95));
+      transform: scale(1.06);
+    }
+
+    /* Soft floating count badge above the gap (e.g. "5" or "2 + ? = 5") */
+    .sf-gap-badge {
+      position: absolute;
+      z-index: 6;
+      transform: translate(-50%, -100%);
+      padding: 4px 14px;
+      border-radius: 99px;
+      background: rgba(7, 18, 38, 0.80);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(246, 196, 83, 0.55);
+      color: #fde68a;
+      font: 700 1.05rem/1.15 Fredoka, Heebo, sans-serif;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+    .sf-gap-badge.is-done {
+      border-color: #fde047;
+      color: #fffbeb;
+      background: rgba(20, 72, 48, 0.88);
+      transform: translate(-50%, -100%) scale(1.08);
+    }
+
+    /* Placed clay blocks inside the bridge */
+    .sf-placed-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .sf-placed-block {
+      position: absolute;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      display: block;
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+    }
+    .sf-placed-block:hover { transform: translateY(-2px); }
+    .sf-placed-block img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .sf-placed-block.is-overhang {
+      filter: drop-shadow(0 0 12px rgba(255, 214, 78, 0.72)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+    }
+    .sf-placed-block.is-wobble {
+      animation: sf-wobble 0.44s ease;
+    }
+    @keyframes sf-wobble {
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      55% { transform: translateX(6px) rotate(2deg); }
+      80% { transform: translateX(-3px) rotate(-1deg); }
+    }
+
+    /* Big glowing tap-to-split handle on overhang bridge edge (>=64px) */
+    .sf-overhang-cut {
+      position: absolute;
+      z-index: 9;
+      width: 64px;
+      height: 64px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px solid #fffbeb;
+      background: radial-gradient(circle at 35% 30%, #ffe066, #f59e0b);
+      color: #1c1002;
+      font: 700 26px/1 Fredoka, sans-serif;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 5px 0 #9a5b04, 0 0 22px rgba(255, 214, 78, 0.9);
+      animation: sf-cut-pulse 1.05s ease-in-out infinite;
+    }
+    .sf-overhang-cut[hidden] { display: none; }
+    .sf-overhang-cut:active { transform: translate(-50%, -46%) scale(0.95); }
+    @keyframes sf-cut-pulse {
+      0%, 100% { box-shadow: 0 5px 0 #9a5b04, 0 0 16px rgba(255, 214, 78, 0.75); }
+      50% { box-shadow: 0 5px 0 #9a5b04, 0 0 30px 6px rgba(255, 232, 125, 1); }
+    }
+
+    /* Golden Star Orb (art cut-out star-orb.png) */
+    .sf-orb-btn {
+      position: absolute;
+      z-index: 7;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      min-width: 64px;
+      min-height: 64px;
+    }
+    .sf-orb-glow {
+      position: absolute;
+      inset: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 214, 78, 0.55) 0%, rgba(255, 180, 40, 0.16) 55%, transparent 75%);
+      pointer-events: none;
+    }
+    .sf-orb-img {
+      position: relative;
+      display: block;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+      will-change: transform;
+    }
+
+    /* Lumi the Star-Bot (4 preloaded PNG poses, zero-flash swap) */
+    .sf-lumi-btn {
+      position: absolute;
+      z-index: 6;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translate(-50%, -100%);
+      transform-origin: 50% 100%;
+    }
+    .sf-lumi-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 1%;
+      width: 66%;
+      height: 11%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(4, 10, 20, 0.75) 0%, transparent 75%);
+      pointer-events: none;
+    }
+    .sf-lumi-btn img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .sf-lumi-btn[data-pose="waiting"] .pose-waiting,
+    .sf-lumi-btn[data-pose="pointing"] .pose-pointing,
+    .sf-lumi-btn[data-pose="cheering"] .pose-cheering,
+    .sf-lumi-btn[data-pose="hmm"] .pose-hmm {
+      opacity: 1;
+    }
+    .sf-lumi-btn[data-pose="waiting"] .pose-waiting {
+      animation: sf-lumi-breathe 2.6s ease-in-out infinite;
+    }
+    .sf-lumi-btn[data-pose="cheering"] .pose-cheering {
+      animation: sf-lumi-hop 0.62s ease-in-out infinite;
+    }
+    @keyframes sf-lumi-breathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2px) scaleY(1.02); }
+    }
+    @keyframes sf-lumi-hop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.04, 0.97); }
+    }
+
+    /* Workbench draggable sculpted clay blocks (>=64px hit area guaranteed) */
+    .sf-bench-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .sf-block-wrap {
+      position: absolute;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 64px;
+      min-height: 64px;
+      transition: left 0.26s cubic-bezier(0.22, 1, 0.36, 1), top 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s ease;
+    }
+    .sf-block-wrap:active,
+    .sf-block-wrap.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      z-index: 25;
+    }
+    .sf-block-wrap.is-dragging .sf-block-body {
+      transform: scale(1.07);
+      filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 12px rgba(255, 214, 78, 0.55));
+    }
+    .sf-block-wrap.is-fuse-target .sf-block-body {
+      transform: scale(1.06);
+      filter: drop-shadow(0 0 16px rgba(103, 232, 249, 0.95));
+    }
+    .sf-block-shadow {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 4px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(4, 3, 2, 0.65) 0%, transparent 75%);
+      pointer-events: none;
+    }
+    .sf-block-body {
+      position: relative;
+      display: block;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.52));
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .sf-block-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .sf-block-num {
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      min-width: 24px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 99px;
+      background: rgba(12, 22, 42, 0.92);
+      border: 1.5px solid rgba(246, 196, 83, 0.85);
+      color: #fffbeb;
+      font: 700 13px/19px Fredoka, sans-serif;
+      text-align: center;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* Glowing tappable seam markers perched cleanly ABOVE splittable blocks (never colliding with block touch) */
+    .sf-seam-btn {
+      position: absolute;
+      top: -36px;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      z-index: 4;
+    }
+    .sf-seam-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 3px;
+      border-radius: 99px;
+      background: repeating-linear-gradient(to bottom, #fffbeb 0 5px, transparent 5px 9px);
+      box-shadow: 0 0 10px #67e8f9;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .sf-seam-pill {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      border: 1.5px solid #fffbeb;
+      color: #1c1002;
+      font: 700 14px/27px Fredoka, sans-serif;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52), 0 0 12px rgba(253, 224, 71, 0.78);
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+    .sf-seam-btn:hover .sf-seam-pill { transform: scale(1.16); }
+
+    /* Sparkle / celebration particle layer (effects only) */
+    .sf-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      overflow: hidden;
+    }
+    .sf-spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: sf-spark-fly 0.95s ease-out forwards;
+    }
+    @keyframes sf-spark-fly {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.2); opacity: 0; }
+    }
+    .sf-pop-num {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      color: #fde047;
+      font: 700 1.25rem/1 Fredoka, Heebo, sans-serif;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: sf-float-up 1.05s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes sf-float-up {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -150%) scale(1); }
+    }
+
+    /* Minimal floating HUD (speaker, progress dots, undo, parent ? note) */
+    .sf-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 16;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .sf-hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .sf-say-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid #fffbeb;
+      background: linear-gradient(135deg, #f6c453, #d98218);
+      color: #160c02;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #8a4c04, 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+    .sf-say-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a4c04; }
+    .sf-say-btn.nudge { animation: kit-nudge 1s ease infinite; }
+
+    .sf-dots-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 99px;
+      background: rgba(7, 18, 38, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(246, 196, 83, 0.32);
+    }
+    .sf-dots-pill .kit-dots { gap: 7px; }
+    .sf-dots-pill .kit-dot { width: 11px; height: 11px; background: rgba(255, 255, 255, 0.25); }
+    .sf-dots-pill .kit-dot.done { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.75); }
+
+    .sf-hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .sf-hud-right-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sf-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(246, 196, 83, 0.42);
+      background: rgba(7, 18, 38, 0.80);
+      backdrop-filter: blur(6px);
+      color: #fef3c7;
+      font: 700 18px Fredoka, sans-serif;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .sf-icon-btn:active { transform: scale(0.94); }
+
+    .sf-parent-note {
+      max-width: min(320px, 76vw);
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(7, 18, 38, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(246, 196, 83, 0.48);
+      color: #fef9e7;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+      text-align: start;
+    }
+    .sf-parent-note[hidden] { display: none; }
+    .sf-parent-note h2 { margin: 0 0 4px; font-size: 1rem; color: #fde68a; }
+    .sf-parent-note p { margin: 0; font-size: 0.85rem; color: #d6e7f5; line-height: 1.38; }
+
+    /* End-of-Step Overlay */
+    .sf-end-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 13, 28, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      padding: 20px;
+      direction: rtl;
+    }
+    .sf-end-overlay[dir="ltr"] { direction: ltr; }
+    .sf-end-overlay[hidden] { display: none; }
+    .sf-end-overlay .kit-end {
+      background: rgba(11, 24, 48, 0.96);
+      border: 2px solid rgba(246, 196, 83, 0.62);
+      border-radius: 26px;
+      padding: 24px 26px;
+      color: #fef9e7;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      max-width: 400px;
+      width: 100%;
+    }
+    .sf-end-overlay .kit-end p { color: #cfe2f5; }
+    .sf-end-overlay .btn--ghost {
+      color: #fef9e7;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      box-shadow: none;
+    }
+
+    @media (max-height: 430px) {
+      .sf-hud-top { top: 6px; left: 8px; right: 8px; }
+      .sf-say-btn { width: 42px; height: 42px; font-size: 20px; }
+      .sf-icon-btn { width: 38px; height: 38px; font-size: 16px; }
+      .sf-gap-badge { font-size: 0.9rem; padding: 3px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sf-lumi-btn img, .sf-overhang-cut, .sf-spark, .sf-pop-num { animation: none !important; }
+    }
+  `;
+
+  let cleanupFn = null;
 
   function mount(root, ctx) {
-    const lang = TEXT[ctx.lang] ? ctx.lang : 'he';
-    const text = TEXT[lang];
-    const set = ctx.set || SETS[0];
     EDKit.style('sf-style', CSS);
 
-    const W = 740;
-    const H = 420;
-    const TRACK_Y = 172;
-    const BENCH_Y = 262;
-    const BENCH_H = 144;
-    const BLOCK_H = 54;
+    const lang = ctx.lang === 'en' ? 'en' : 'he';
+    const dir = lang === 'he' ? 'rtl' : 'ltr';
+    const t = TEXT[lang] || TEXT.he;
+    const mode = (ctx.set && ctx.set.mode) || 'join';
+    const tm = EDKit.timers();
 
-    let round = 0;
-    let totalStars = 0;
-    let blockSeq = 1;
-
-    const wrap = document.createElement('div');
-    wrap.className = 'kit sf';
-    root.append(wrap);
-
-    /* Starfield & background clockwork gears (persistent across rounds). */
-    const bgStars = Array.from({ length: 42 }, (_, i) => ({
-      x: (i * 173 + 29) % W,
-      y: (i * 97 + 13) % (BENCH_Y - 12),
-      r: 1 + (i % 3) * 0.75,
-      phase: i * 0.9,
-      speed: 1.5 + (i % 4) * 0.6,
-    }));
-    const gears = [
-      { x: 112, y: 76, r: 44, teeth: 10, speed: 0.25, angle: 0, color: 'rgba(255, 210, 63, 0.11)' },
-      { x: 178, y: 112, r: 28, teeth: 8, speed: -0.4, angle: 0.4, color: 'rgba(95, 208, 245, 0.12)' },
-      { x: 618, y: 68, r: 38, teeth: 9, speed: 0.3, angle: 1.1, color: 'rgba(255, 210, 63, 0.10)' },
-    ];
-
-    /* Expressive pointer-tracking state for Lumi the Star-Bot. */
-    const pointer = { x: W * 0.5, y: H * 0.5, active: false };
-    const lumi = {
-      x: W - 66,
-      y: TRACK_Y - 38,
-      scaleX: 1,
-      scaleY: 1,
-      vy: 0,
-      jumpY: 0,
-      blink: 0,
-      happyTimer: 0,
-      speech: '',
-      speechTimer: 0,
-      antennaTilt: 0,
-    };
-
-    let particles = [];
-    let floatTexts = [];
-
-    function spawnParticles(x, y, count, opts = {}) {
-      const {
-        colors = ['#ffd23f', '#5fd0f5', '#ff5d8f', '#28c76f', '#ffffff'],
-        kind = 'spark',
-        speed = 160,
-        gravity = 240,
-      } = opts;
-      for (let i = 0; i < count; i += 1) {
-        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-        const sp = speed * (0.45 + Math.random() * 0.75);
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - (kind === 'heart' ? 70 : 30),
-          r: kind === 'star' ? 6 + Math.random() * 5 : 3 + Math.random() * 3.5,
-          color: colors[i % colors.length],
-          kind,
-          gravity,
-          life: 0,
-          maxLife: 0.55 + Math.random() * 0.45,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 8,
-        });
-      }
+    if (window.EDVoice) {
+      const warmList = ['sf-try-again', 'sf-yay'];
+      for (let n = 3; n <= 10; n += 1) warmList.push(`sf-build-${n}`);
+      for (let n = 3; n <= 7; n += 1) warmList.push(`sf-split-${n}`);
+      EDVoice.warm(warmList, lang);
     }
 
-    function spawnShockwave(x, y, color = '#ffd23f') {
-      particles.push({
-        x, y, vx: 0, vy: 0, r: 8, maxR: 58, color, kind: 'ring', gravity: 0, life: 0, maxLife: 0.42,
-      });
-    }
+    root.innerHTML = `
+      <div class="sf-stage" id="sf-stage">
+        <img class="sf-bg" id="sf-bg" src="${ART.bg}" alt="" draggable="false">
+        <div class="sf-ledge-cap is-left" id="sf-ledge-left" aria-hidden="true"></div>
+        <div class="sf-ledge-cap is-right" id="sf-ledge-right" aria-hidden="true"></div>
+        <div class="sf-gap-aura" id="sf-gap-aura" aria-hidden="true"></div>
+        <div class="sf-gap-wrap" id="sf-gap-wrap" aria-hidden="true"></div>
+        <div class="sf-gap-badge" id="sf-gap-badge" aria-live="polite"></div>
 
-    function spawnFloatText(x, y, str, color = '#ffd23f') {
-      floatTexts.push({ x, y, str, color, life: 0, maxLife: 1.15 });
-    }
+        <div class="sf-placed-layer" id="sf-placed-layer"></div>
+        <button type="button" class="sf-overhang-cut" id="sf-overhang-cut" hidden>✂️</button>
 
-    function giggleLumi(customMsg) {
-      sfxLumiGiggle();
-      lumi.vy = -170;
-      lumi.scaleX = 1.22;
-      lumi.scaleY = 0.82;
-      lumi.happyTimer = 1.4;
-      lumi.speech = customMsg || EDKit.pick(text.lumiHi);
-      lumi.speechTimer = 1.5;
-      spawnParticles(lumi.x, lumi.y - 24, 12, {
-        colors: ['#ff5d8f', '#ffd23f', '#5fd0f5'],
-        kind: 'heart',
-        speed: 110,
-        gravity: 120,
-      });
-    }
+        <button type="button" class="sf-orb-btn" id="sf-orb-btn" aria-label="${t.orbAria}">
+          <span class="sf-orb-glow" aria-hidden="true"></span>
+          <img class="sf-orb-img" id="sf-orb-img" src="${ART.starOrb}" alt="" draggable="false">
+        </button>
 
-    function startRound() {
-      if (activeCleanup) {
-        activeCleanup();
-        activeCleanup = null;
-      }
-      if (round >= ROUNDS) {
-        cancelAnimationFrame(rafId);
-        return EDKit.end(wrap, ctx, lang);
-      }
+        <button type="button" class="sf-lumi-btn" id="sf-lumi-btn" data-pose="waiting" aria-label="${t.lumiAria}">
+          <span class="sf-lumi-shadow" aria-hidden="true"></span>
+          <img class="pose-waiting" src="${ART.lumiWaiting}" alt="" draggable="false">
+          <img class="pose-pointing" src="${ART.lumiPointing}" alt="" draggable="false">
+          <img class="pose-cheering" src="${ART.lumiCheering}" alt="" draggable="false">
+          <img class="pose-hmm" src="${ART.lumiHmm}" alt="" draggable="false">
+        </button>
 
-      const puzzleList = PUZZLES[set.mode] || PUZZLES.fuse;
-      const spec = puzzleList[round % puzzleList.length];
-      const totalBridgeUnits = spec.gaps.reduce((s, n) => s + n, 0);
+        <div class="sf-bench-layer" id="sf-bench-layer"></div>
+        <div class="sf-fx-layer" id="sf-fx-layer" aria-hidden="true"></div>
 
-      /* Size unitW so the bridge(s) + launcher cliff + Lumi cliff fit spaciously. */
-      const UNIT_W = totalBridgeUnits >= 9 ? 40 : 44;
-      const PILLAR_W = spec.gaps.length > 1 ? 34 : 0;
-      const totalChasmW = totalBridgeUnits * UNIT_W + (spec.gaps.length - 1) * PILLAR_W;
-      const chasmStartX = Math.round((W - totalChasmW) / 2) - 6;
-
-      /* Build bridge gap state objects. */
-      let cursorX = chasmStartX;
-      const gaps = spec.gaps.map((target, idx) => {
-        const g = {
-          index: idx,
-          target,
-          x: cursorX,
-          y: TRACK_Y - 6,
-          width: target * UNIT_W,
-          height: BLOCK_H,
-          blocks: [],
-          overhang: null,
-          litUnits: 0,
-        };
-        cursorX += g.width + PILLAR_W;
-        return g;
-      });
-      const chasmEndX = cursorX - PILLAR_W;
-
-      lumi.x = Math.min(W - 46, Math.max(chasmEndX + 108, W - 78));
-      lumi.y = TRACK_Y - 36;
-
-      /* Floating collectible mini-stars along the bridge path. */
-      const collectStars = [0.22, 0.5, 0.78].map((t, idx) => ({
-        index: idx,
-        x: chasmStartX + totalChasmW * t,
-        baseY: TRACK_Y - 38,
-        collected: false,
-        scale: 1,
-      }));
-
-      /* Golden Star Orb sitting on the left launcher platform. */
-      const orb = {
-        x: chasmStartX - 36,
-        y: TRACK_Y - 22,
-        r: 18,
-        rot: 0,
-        rolling: false,
-        done: false,
-        lastUnitSound: -1,
-      };
-
-      let activeGapIdx = 0;
-      let laserMode = set.mode === 'slice';
-      let phase = 'build'; // 'build' | 'rolling' | 'celebrate'
-      let equationStr = spec.gaps.map((n) => `? = ${n}`).join('   |   ');
-      let benchBlocks = [];
-
-      function makeBlock(value, x = W / 2, y = BENCH_Y + 55) {
-        const id = blockSeq;
-        blockSeq += 1;
-        return {
-          id,
-          value,
-          x,
-          y,
-          tx: x,
-          ty: y,
-          w: value * UNIT_W,
-          h: BLOCK_H,
-          scaleX: 1,
-          scaleY: 1,
-          tilt: 0,
-          hoverSeam: 0,
-        };
-      }
-
-      function layoutBench() {
-        const count = benchBlocks.length;
-        if (!count) return;
-        const pad = 18;
-        const totalW = benchBlocks.reduce((s, b) => s + b.value * UNIT_W, 0) + (count - 1) * pad;
-        if (totalW <= W - 60) {
-          let sx = (W - totalW) / 2;
-          benchBlocks.forEach((b) => {
-            b.w = b.value * UNIT_W;
-            b.tx = sx;
-            b.ty = BENCH_Y + (BENCH_H - BLOCK_H) / 2 + 6;
-            sx += b.w + pad;
-          });
-        } else {
-          /* Two neat rows on the workbench when many blocks are present. */
-          const rowWidth = (row) => row.reduce((s, b) => s + b.value * UNIT_W, 0) + (row.length - 1) * 14;
-          let half = Math.ceil(count / 2);
-          const widestRow = (split) => Math.max(rowWidth(benchBlocks.slice(0, split)), rowWidth(benchBlocks.slice(split)));
-          // Equal block counts can still put nearly all the units on one row.
-          if (widestRow(half) > W - 36) {
-            let bestWidth = widestRow(half);
-            for (let split = 1; split < count; split += 1) {
-              const width = widestRow(split);
-              if (width < bestWidth) {
-                half = split;
-                bestWidth = width;
-              }
-            }
-          }
-          const rows = [benchBlocks.slice(0, half), benchBlocks.slice(half)];
-          rows.forEach((row, rIdx) => {
-            const rw = rowWidth(row);
-            let sx = (W - rw) / 2;
-            row.forEach((b) => {
-              b.w = b.value * UNIT_W;
-              b.tx = sx;
-              b.ty = BENCH_Y + 16 + rIdx * (BLOCK_H + 14);
-              sx += b.w + 14;
-            });
-          });
-        }
-      }
-
-      function resetPuzzleBlocks() {
-        if (phase !== 'build') return;
-        cancelGesture();
-        gaps.forEach((g) => {
-          g.blocks = [];
-          g.overhang = null;
-          g.litUnits = 0;
-        });
-        activeGapIdx = 0;
-        benchBlocks = spec.blocks.map((v) => makeBlock(v, W / 2, BENCH_Y + 60));
-        layoutBench();
-        benchBlocks.forEach((b) => {
-          b.x = b.tx;
-          b.y = b.ty - 14;
-          b.scaleX = 0.88;
-          b.scaleY = 1.14;
-        });
-        equationStr = spec.gaps.map((n) => `? = ${n}`).join('   |   ');
-        updateHtmlControls();
-      }
-
-      const titleLine = set.mode === 'slice'
-        ? text.askSlice(spec.gaps[0])
-        : (set.mode === 'master'
-          ? text.askMaster(spec.gaps[0], spec.gaps[1])
-          : text.askFuse(spec.gaps[0]));
-
-      const initialHint = set.mode === 'slice'
-        ? text.hintSlice
-        : (set.mode === 'master' ? text.hintMaster : text.hintFuse);
-
-      wrap.innerHTML = `
-        <div class="sf-top">
-          ${EDKit.dots(ROUNDS, round)}
-          <span class="sf-stars-pill" data-stars-pill>⭐ ${totalStars}</span>
-        </div>
-        ${EDKit.head(titleLine, lang)}
-        <div class="sf-arena">
-          <canvas class="sf-canvas" width="${W}" height="${H}"></canvas>
-        </div>
-        <div class="sf-bar">
-          <div class="sf-eq" data-eq aria-live="polite"></div>
-          <div class="sf-tools">
-            <button type="button" class="sf-tool-btn" data-overhang-cut hidden></button>
-            <button type="button" class="sf-tool-btn" data-laser-toggle></button>
-            <button type="button" class="sf-tool-btn" data-reset-blocks>${text.resetBlocks}</button>
+        <div class="sf-hud-top" dir="${dir}">
+          <div class="sf-hud-left">
+            <button type="button" class="sf-say-btn" id="sf-say" aria-label="${t.hearAgain}">🔊</button>
+            <div class="sf-dots-pill"><div class="kit-dots" id="sf-dots"></div></div>
+          </div>
+          <div class="sf-hud-right">
+            <div class="sf-hud-right-row">
+              <button type="button" class="sf-icon-btn" id="sf-reset-btn" aria-label="${t.resetLabel}" title="${t.resetLabel}">↺</button>
+              <button type="button" class="sf-icon-btn" id="sf-info-btn" aria-expanded="false" aria-label="${t.infoLabel}">?</button>
+            </div>
+            <div class="sf-parent-note" id="sf-parent-note" hidden>
+              <h2 id="sf-ask"></h2>
+              <p id="sf-tip"></p>
+            </div>
           </div>
         </div>
-        <div class="sf-quick-tray" data-quick-tray></div>
-        <p class="kit-hint" data-hint aria-live="polite">${initialHint}</p>`;
 
-      const canvas = wrap.querySelector('.sf-canvas');
-      const eqEl = wrap.querySelector('[data-eq]');
-      const hintEl = wrap.querySelector('[data-hint]');
-      const starsPill = wrap.querySelector('[data-stars-pill]');
-      const laserBtn = wrap.querySelector('[data-laser-toggle]');
-      const overhangCutBtn = wrap.querySelector('[data-overhang-cut]');
-      const resetBlocksBtn = wrap.querySelector('[data-reset-blocks]');
-      const quickTray = wrap.querySelector('[data-quick-tray]');
-
-      /* Speak the round prompt out loud. */
-      const voicePayload = set.mode === 'slice'
-        ? ['sf-slice', EDVoiceLines.num(spec.gaps[0])]
-        : (set.mode === 'master'
-          ? ['sf-master']
-          : ['sf-fuse', EDVoiceLines.num(spec.gaps[0])]);
-      EDKit.voice(wrap, voicePayload, lang);
-
-      function gapFilledUnits(g) {
-        return g.blocks.reduce((s, b) => s + b.value, 0);
-      }
-
-      function currentOverhangGap() {
-        return gaps.find((g) => g.overhang !== null) || null;
-      }
-
-      function updateEquationString() {
-        const parts = gaps.map((g) => {
-          if (g.overhang) {
-            const { block, keep, extra } = g.overhang;
-            return `${block.value} − ${extra} = ${keep}`;
-          }
-          const filled = gapFilledUnits(g);
-          if (filled === 0) return `? = ${g.target}`;
-          const sumExpr = g.blocks.map((b) => b.value).join(' + ');
-          if (filled === g.target) return `${sumExpr} = ${g.target} ✓`;
-          return `${sumExpr} + ? = ${g.target}`;
-        });
-        equationStr = parts.join('   |   ');
-      }
-
-      function updateHtmlControls() {
-        updateEquationString();
-        eqEl.textContent = equationStr;
-        starsPill.textContent = `⭐ ${totalStars}`;
-
-        laserBtn.textContent = laserMode ? text.laserOn : text.laserBtn;
-        laserBtn.classList.toggle('active', laserMode);
-        laserBtn.setAttribute('aria-pressed', String(laserMode));
-
-        const ovGap = currentOverhangGap();
-        if (ovGap && ovGap.overhang) {
-          const { block, keep, extra } = ovGap.overhang;
-          overhangCutBtn.hidden = false;
-          overhangCutBtn.className = 'sf-tool-btn overhang-cut';
-          overhangCutBtn.textContent = text.sliceOverhangBtn(keep, extra);
-          hintEl.textContent = text.hintOverhang(block.value, keep, extra);
-        } else {
-          overhangCutBtn.hidden = true;
-          if (phase === 'build') {
-            hintEl.textContent = laserMode ? text.hintSlice : initialHint;
-          }
-        }
-
-        /* Accessible & touch-friendly quick deck below the canvas. */
-        if (phase !== 'build') {
-          quickTray.innerHTML = '';
-          return;
-        }
-        quickTray.innerHTML = benchBlocks.map((b) => {
-          const col = BLOCK_COLORS[b.value] || BLOCK_COLORS[5];
-          const pips = Array.from({ length: b.value }, () => '<span class="sf-chip-pip"></span>').join('');
-          /* When a block has length >= 2, also offer a quick-slice button right next to it if laserMode is on or block > remaining gap. */
-          const g = gaps[activeGapIdx] || gaps[0];
-          const rem = Math.max(1, g.target - gapFilledUnits(g));
-          const cutAt = b.value > rem ? rem : Math.floor(b.value / 2);
-          const showSeamBtn = b.value >= 2 && (laserMode || b.value > rem || set.mode === 'slice' || set.mode === 'master');
-          const seamHtml = showSeamBtn
-            ? `<button type="button" class="sf-chip-seam" data-slice-id="${b.id}" data-cut="${cutAt}" aria-label="${text.sliceAria(b.value, cutAt, b.value - cutAt)}">✂️ ${cutAt}|${b.value - cutAt}</button>`
-            : '';
-          return `
-            <div style="display:inline-flex;align-items:center;gap:4px">
-              <button type="button" class="sf-chip-block" data-block-id="${b.id}"
-                style="--b-fill:${col.fill};--b-edge:${col.edge}" aria-label="${text.blockAria(b.value)}">
-                <span>${b.value}</span>
-                <span class="sf-chip-pips" aria-hidden="true">${pips}</span>
-              </button>
-              ${seamHtml}
-            </div>`;
-        }).join('');
-
-        quickTray.querySelectorAll('[data-block-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = Number(btn.dataset.blockId);
-            const blk = benchBlocks.find((x) => x.id === id);
-            if (!blk) return;
-            cancelGesture();
-            if (laserMode && blk.value >= 2) {
-              const g = gaps[activeGapIdx] || gaps[0];
-              const rem = Math.max(1, g.target - gapFilledUnits(g));
-              const cut = blk.value > rem ? rem : Math.floor(blk.value / 2);
-              sliceBenchBlock(blk, cut);
-            } else {
-              sendBlockToGap(blk, gaps[activeGapIdx] || gaps[0]);
-            }
-          });
-        });
-
-        quickTray.querySelectorAll('[data-slice-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = Number(btn.dataset.sliceId);
-            const cut = Number(btn.dataset.cut);
-            const blk = benchBlocks.find((x) => x.id === id);
-            if (!blk) return;
-            cancelGesture();
-            sliceBenchBlock(blk, cut);
-          });
-        });
-      }
-
-      /* ---- Core Mathematical Actions: Fuse, Slice, Place in Bridge, Slice Overhang ---- */
-
-      function fuseBenchBlocks(a, b) {
-        if (phase !== 'build') return false;
-        const sum = a.value + b.value;
-        if (sum > 10) return false;
-        const mx = (a.x + a.w / 2 + b.x + b.w / 2) / 2;
-        const my = (a.y + b.y) / 2;
-        benchBlocks = benchBlocks.filter((x) => x.id !== a.id && x.id !== b.id);
-        const merged = makeBlock(sum, mx - (sum * UNIT_W) / 2, my);
-        merged.scaleX = 1.28;
-        merged.scaleY = 0.76;
-        benchBlocks.push(merged);
-        layoutBench();
-
-        sfxFuse(sum);
-        spawnShockwave(mx, my + BLOCK_H / 2, '#ffd23f');
-        spawnParticles(mx, my + BLOCK_H / 2, 22, {
-          colors: [BLOCK_COLORS[sum].fill, '#ffd23f', '#ffffff'],
-          kind: 'star',
-          speed: 170,
-        });
-        spawnFloatText(mx, my - 10, `${a.value} + ${b.value} = ${sum}`, '#ffd23f');
-        EDVoice.say(EDVoiceLines.num(sum), lang);
-
-        lumi.happyTimer = 0.9;
-        updateHtmlControls();
-        return true;
-      }
-
-      function sliceBenchBlock(blk, cutUnits) {
-        if (phase !== 'build' || blk.value < 2) return false;
-        const leftVal = Math.max(1, Math.min(blk.value - 1, cutUnits));
-        const rightVal = blk.value - leftVal;
-        const seamX = blk.x + leftVal * UNIT_W;
-        const seamY = blk.y + BLOCK_H / 2;
-
-        const idx = benchBlocks.findIndex((x) => x.id === blk.id);
-        if (idx === -1) return false;
-
-        const leftBlk = makeBlock(leftVal, blk.x - 14, blk.y);
-        const rightBlk = makeBlock(rightVal, seamX + 14, blk.y);
-        leftBlk.scaleX = 0.84;
-        leftBlk.scaleY = 1.18;
-        rightBlk.scaleX = 0.84;
-        rightBlk.scaleY = 1.18;
-
-        benchBlocks.splice(idx, 1, leftBlk, rightBlk);
-        layoutBench();
-
-        sfxSlice();
-        spawnShockwave(seamX, seamY, '#00e5ff');
-        spawnParticles(seamX, seamY, 20, {
-          colors: ['#00e5ff', '#ffffff', '#ffd23f'],
-          kind: 'laser',
-          speed: 190,
-        });
-        spawnFloatText(seamX, blk.y - 12, `${blk.value} → ${leftVal} + ${rightVal}`, '#7ef9ff');
-        EDVoice.say([EDVoiceLines.num(leftVal), EDVoiceLines.num(rightVal)], lang);
-
-        updateHtmlControls();
-        return true;
-      }
-
-      function sliceOverhangOnGap(gap) {
-        if (!gap || !gap.overhang || phase !== 'build') return;
-        const { block, keep, extra } = gap.overhang;
-        const filled = gapFilledUnits(gap);
-        const seamX = gap.x + (filled + keep) * UNIT_W;
-        const seamY = gap.y + BLOCK_H / 2;
-
-        gap.overhang = null;
-        const fitBlock = makeBlock(keep, gap.x + filled * UNIT_W, gap.y);
-        fitBlock.scaleX = 1.18;
-        fitBlock.scaleY = 0.84;
-        gap.blocks.push(fitBlock);
-
-        const extraBlock = makeBlock(extra, seamX + 10, gap.y + 30);
-        extraBlock.scaleX = 0.85;
-        extraBlock.scaleY = 1.18;
-        benchBlocks.push(extraBlock);
-        layoutBench();
-
-        sfxSlice();
-        spawnShockwave(seamX, seamY, '#00e5ff');
-        spawnParticles(seamX, seamY, 24, {
-          colors: ['#00e5ff', '#ffd23f', '#ffffff'],
-          kind: 'laser',
-          speed: 200,
-        });
-        spawnFloatText(seamX, gap.y - 18, `${block.value} − ${extra} = ${keep}`, '#7ef9ff');
-
-        checkBridgeCompletion(gap, `${block.value} − ${extra} = ${keep}`);
-      }
-
-      function sendBlockToGap(blk, targetGap) {
-        if (phase !== 'build') return;
-        /* Pick the best gap: if targetGap is already full, look for the first unfilled gap. */
-        let gap = targetGap;
-        if (!gap || gapFilledUnits(gap) >= gap.target) {
-          gap = gaps.find((g) => gapFilledUnits(g) < g.target) || gaps[0];
-        }
-        activeGapIdx = gap.index;
-
-        /* If this gap already has an overhang block, return the old overhang block to the bench first. */
-        if (gap.overhang) {
-          benchBlocks.push(gap.overhang.block);
-          gap.overhang = null;
-        }
-
-        const filled = gapFilledUnits(gap);
-        const rem = gap.target - filled;
-        if (rem <= 0) return;
-
-        benchBlocks = benchBlocks.filter((x) => x.id !== blk.id);
-
-        if (blk.value <= rem) {
-          blk.x = gap.x + filled * UNIT_W;
-          blk.y = gap.y;
-          blk.tx = blk.x;
-          blk.ty = blk.y;
-          blk.scaleX = 1.18;
-          blk.scaleY = 0.84;
-          gap.blocks.push(blk);
-
-          const nowFilled = gapFilledUnits(gap);
-          sfxPlace(nowFilled);
-          spawnParticles(blk.x + blk.w / 2, blk.y + BLOCK_H / 2, 12, {
-            colors: [BLOCK_COLORS[blk.value].fill, '#ffd23f'],
-            speed: 120,
-          });
-          EDVoice.say(EDVoiceLines.num(nowFilled), lang);
-          checkBridgeCompletion(gap);
-        } else {
-          /* Block is longer than the remaining gap: perch it in Overhang Slice Preview! */
-          blk.x = gap.x + filled * UNIT_W;
-          blk.y = gap.y - 8;
-          blk.tx = blk.x;
-          blk.ty = blk.y;
-          gap.overhang = {
-            block: blk,
-            keep: rem,
-            extra: blk.value - rem,
-          };
-          sfxPlace(rem);
-          EDVoice.say('sf-overhang', lang);
-          layoutBench();
-          updateHtmlControls();
-        }
-      }
-
-      function returnGapBlockToBench(gap, blk) {
-        if (phase !== 'build') return;
-        gap.blocks = gap.blocks.filter((x) => x.id !== blk.id);
-        /* Re-pack remaining blocks in the gap cleanly from the left. */
-        let gx = gap.x;
-        gap.blocks.forEach((b) => {
-          b.x = gx;
-          b.tx = gx;
-          gx += b.value * UNIT_W;
-        });
-        if (gap.overhang) {
-          const preview = gap.overhang;
-          const keep = gap.target - gapFilledUnits(gap);
-          const extra = preview.block.value - keep;
-          if (extra > 0) {
-            preview.keep = keep;
-            preview.extra = extra;
-            preview.block.x = gx;
-            preview.block.tx = gx;
-          } else {
-            benchBlocks.push(preview.block);
-            gap.overhang = null;
-          }
-        }
-        benchBlocks.push(blk);
-        layoutBench();
-        sfxPickup();
-        updateHtmlControls();
-      }
-
-      function checkBridgeCompletion(justUpdatedGap, customEq) {
-        layoutBench();
-        /* If a gap just reached its exact target and had multiple blocks inside, fuse them visually! */
-        if (justUpdatedGap && gapFilledUnits(justUpdatedGap) === justUpdatedGap.target) {
-          const cx = justUpdatedGap.x + justUpdatedGap.width / 2;
-          const cy = justUpdatedGap.y + BLOCK_H / 2;
-          spawnShockwave(cx, cy, '#28c76f');
-          spawnParticles(cx, cy, 18, {
-            colors: ['#28c76f', '#ffd23f', '#ffffff'],
-            kind: 'star',
-            speed: 150,
-          });
-          if (customEq) {
-            spawnFloatText(cx, justUpdatedGap.y - 16, customEq, '#ffd23f');
-          } else if (justUpdatedGap.blocks.length > 1) {
-            const expr = `${justUpdatedGap.blocks.map((b) => b.value).join(' + ')} = ${justUpdatedGap.target}`;
-            spawnFloatText(cx, justUpdatedGap.y - 16, expr, '#ffd23f');
-          }
-          /* Advance activeGapIdx to the next unfilled gap if there is one. */
-          const nextOpen = gaps.find((g) => gapFilledUnits(g) < g.target);
-          if (nextOpen) activeGapIdx = nextOpen.index;
-        }
-
-        updateHtmlControls();
-
-        /* Are ALL bridge gaps completely filled? */
-        const allReady = gaps.every((g) => gapFilledUnits(g) === g.target && !g.overhang);
-        if (!allReady) return;
-
-        /* Launch the 60fps Star Orb Roll sequence! */
-        phase = 'rolling';
-        orb.rolling = true;
-        orb.lastUnitSound = -1;
-        hintEl.textContent = text.hintRoll;
-        updateHtmlControls();
-
-        sfxBridgeLock();
-        EDVoice.say('sf-ready', lang);
-        lumi.happyTimer = 3.0;
-        lumi.speech = '🌟';
-        lumi.speechTimer = 2.6;
-      }
-
-      /* Wire toolbar buttons. */
-      laserBtn.addEventListener('click', () => {
-        if (phase !== 'build') return;
-        cancelGesture();
-        laserMode = !laserMode;
-        sfxPickup();
-        updateHtmlControls();
-      });
-      overhangCutBtn.addEventListener('click', () => {
-        const ovGap = currentOverhangGap();
-        if (!ovGap) return;
-        cancelGesture();
-        sliceOverhangOnGap(ovGap);
-      });
-      resetBlocksBtn.addEventListener('click', () => {
-        sfxPickup();
-        resetPuzzleBlocks();
-      });
-
-      /* ---- Canvas Pointer (Touch / Mouse / Pen) Direct Manipulation ---- */
-      let dragState = null;
-
-      function startGesture(e, state) {
-        dragState = { ...state, pointerId: e.pointerId };
-        try { canvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
-      }
-
-      function endGesture() {
-        const state = dragState;
-        dragState = null;
-        if (!state) return null;
-        if (canvas.hasPointerCapture(state.pointerId)) canvas.releasePointerCapture(state.pointerId);
-        if (state.kind === 'block') {
-          state.block.tilt = 0;
-          state.block.scaleX = 1;
-          state.block.scaleY = 1;
-        }
-        return state;
-      }
-
-      function cancelGesture() {
-        if (endGesture()?.kind === 'block') layoutBench();
-      }
-
-      function toCanvasCoords(e) {
-        const r = canvas.getBoundingClientRect();
-        return {
-          x: ((e.clientX - r.left) / (r.width || W)) * W,
-          y: ((e.clientY - r.top) / (r.height || H)) * H,
-        };
-      }
-
-      function hitTestSeam(b, px, py) {
-        if (b.value < 2) return 0;
-        if (py < b.y - 18 || py > b.y + BLOCK_H + 18) return 0;
-        const seamRadius = laserMode || set.mode === 'slice' ? 16 : 12;
-        for (let k = 1; k < b.value; k += 1) {
-          const sx = b.x + k * UNIT_W;
-          if (Math.abs(px - sx) <= seamRadius) {
-            /* In non-laser mode, tapping near the top/center scissor badge slices; in laserMode, the entire seam height slices. */
-            if (laserMode || set.mode === 'slice' || py <= b.y + 26) {
-              return k;
-            }
-          }
-        }
-        return 0;
-      }
-
-      function onPointerDown(e) {
-        if (e.button > 0 || dragState) return;
-        const pt = toCanvasCoords(e);
-        pointer.x = pt.x;
-        pointer.y = pt.y;
-        pointer.active = true;
-
-        /* 1. Check if the child tapped Lumi the Star-Bot! */
-        if (Math.hypot(pt.x - lumi.x, pt.y - lumi.y) <= 44) {
-          giggleLumi();
-          return;
-        }
-
-        if (phase !== 'build') return;
-
-        /* 2. Check if an Overhang Slice Preview is active on any bridge gap and its laser cut target was tapped. */
-        for (const g of gaps) {
-          if (g.overhang) {
-            const filled = gapFilledUnits(g);
-            const cutX = g.x + (filled + g.overhang.keep) * UNIT_W;
-            const cutY = g.overhang.block.y + BLOCK_H / 2;
-            if (Math.hypot(pt.x - cutX, pt.y - cutY) <= 34
-                || (pt.x >= g.overhang.block.x && pt.x <= g.overhang.block.x + g.overhang.block.w
-                    && pt.y >= g.overhang.block.y - 22 && pt.y <= g.overhang.block.y + BLOCK_H + 22)) {
-              startGesture(e, { kind: 'tap', start: pt, action: () => sliceOverhangOnGap(g) });
-              return;
-            }
-          }
-        }
-
-        /* 3. Check if a laser seam on a workbench block was tapped directly. */
-        for (let i = benchBlocks.length - 1; i >= 0; i -= 1) {
-          const b = benchBlocks[i];
-          const seamK = hitTestSeam(b, pt.x, pt.y);
-          if (seamK > 0) {
-            startGesture(e, { kind: 'tap', start: pt, action: () => sliceBenchBlock(b, seamK) });
-            return;
-          }
-        }
-
-        /* 4. Check if a workbench block was pressed. */
-        for (let i = benchBlocks.length - 1; i >= 0; i -= 1) {
-          const b = benchBlocks[i];
-          if (pt.x >= b.x - 6 && pt.x <= b.x + b.w + 6 && pt.y >= b.y - 6 && pt.y <= b.y + BLOCK_H + 6) {
-            sfxPickup();
-            startGesture(e, {
-              kind: 'block',
-              block: b,
-              offsetX: pt.x - b.x,
-              offsetY: pt.y - b.y,
-              startX: pt.x,
-              startY: pt.y,
-              moved: false,
-              fuseTarget: null,
-              hoverGap: null,
-            });
-            b.scaleX = 1.08;
-            b.scaleY = 1.08;
-            return;
-          }
-        }
-
-        /* 5. Check if a block inside a bridge gap was tapped (to return it to the workbench or select that gap). */
-        for (const g of gaps) {
-          for (let i = g.blocks.length - 1; i >= 0; i -= 1) {
-            const b = g.blocks[i];
-            if (pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= g.y - 8 && pt.y <= g.y + BLOCK_H + 8) {
-              startGesture(e, { kind: 'tap', start: pt, action: () => returnGapBlockToBench(g, b) });
-              return;
-            }
-          }
-          if (pt.x >= g.x && pt.x <= g.x + g.width && pt.y >= g.y - 24 && pt.y <= g.y + BLOCK_H + 24) {
-            startGesture(e, { kind: 'tap', start: pt, action: () => {
-              activeGapIdx = g.index;
-              updateHtmlControls();
-            } });
-            return;
-          }
-        }
-
-        /* 6. Starting a drag on empty space starts a Laser Swipe gesture! */
-        startGesture(e, {
-          kind: 'laser-swipe',
-          points: [pt],
-          slicedIds: new Set(),
-        });
-      }
-
-      function onPointerMove(e) {
-        if (dragState && e.pointerId !== dragState.pointerId) return;
-        const pt = toCanvasCoords(e);
-        pointer.x = pt.x;
-        pointer.y = pt.y;
-
-        /* Highlight hovered seam on workbench blocks. */
-        benchBlocks.forEach((b) => {
-          b.hoverSeam = (!dragState && phase === 'build') ? hitTestSeam(b, pt.x, pt.y) : 0;
-        });
-
-        if (!dragState) return;
-
-        if (dragState.kind === 'block') {
-          const b = dragState.block;
-          if (!dragState.moved && Math.hypot(pt.x - dragState.startX, pt.y - dragState.startY) > 8) {
-            dragState.moved = true;
-          }
-          if (dragState.moved) {
-            const nx = Math.max(8, Math.min(W - b.w - 8, pt.x - dragState.offsetX));
-            const ny = Math.max(12, Math.min(H - BLOCK_H - 8, pt.y - dragState.offsetY));
-            const vx = nx - b.x;
-            b.x = nx;
-            b.y = ny;
-            b.tx = nx;
-            b.ty = ny;
-            b.tilt = Math.max(-0.18, Math.min(0.18, vx * 0.012));
-
-            /* Check proximity to another workbench block for magnetic fusion! */
-            let bestOther = null;
-            let bestDist = 66;
-            const bCx = b.x + b.w / 2;
-            const bCy = b.y + BLOCK_H / 2;
-            for (const other of benchBlocks) {
-              if (other.id === b.id || b.value + other.value > 10) continue;
-              const oCx = other.x + other.w / 2;
-              const oCy = other.y + BLOCK_H / 2;
-              const d = Math.hypot(bCx - oCx, bCy - oCy);
-              if (d < bestDist) {
-                bestDist = d;
-                bestOther = other;
-              }
-            }
-            dragState.fuseTarget = bestOther;
-
-            /* Check proximity to any bridge gap! */
-            let bestGap = null;
-            let bestGapDistance = Infinity;
-            for (const g of gaps) {
-              if (gapFilledUnits(g) >= g.target || bCy < g.y - 55 || bCy > g.y + BLOCK_H + 55) continue;
-              const distance = Math.max(g.x - bCx, bCx - (g.x + g.width), 0);
-              if (distance <= 36 && distance < bestGapDistance) {
-                bestGap = g;
-                bestGapDistance = distance;
-              }
-            }
-            dragState.hoverGap = bestGap;
-          }
-        } else if (dragState.kind === 'laser-swipe') {
-          dragState.points.push(pt);
-          if (dragState.points.length > 14) dragState.points.shift();
-          const prev = dragState.points[dragState.points.length - 2];
-          if (!prev || pt.x === prev.x || Math.hypot(pt.x - prev.x, pt.y - prev.y) < 6) return;
-
-          /* Did the swipe segment cross a block's vertical seam? */
-          for (const b of [...benchBlocks]) {
-            if (b.value < 2 || dragState.slicedIds.has(b.id)) continue;
-            for (let k = 1; k < b.value; k += 1) {
-              const sx = b.x + k * UNIT_W;
-              const crossing = (sx - prev.x) / (pt.x - prev.x);
-              if (crossing < 0 || crossing > 1) continue;
-              const y = prev.y + (pt.y - prev.y) * crossing;
-              if (y >= b.y - 16 && y <= b.y + BLOCK_H + 16) {
-                dragState.slicedIds.add(b.id);
-                sliceBenchBlock(b, k);
-                break;
-              }
-            }
-          }
-        }
-      }
-
-      function onPointerUp(e) {
-        if (!dragState || e.pointerId !== dragState.pointerId) return;
-        const st = endGesture();
-
-        if (st.kind === 'tap') {
-          const pt = toCanvasCoords(e);
-          if (Math.hypot(pt.x - st.start.x, pt.y - st.start.y) <= 8) st.action();
-          return;
-        }
-
-        if (st.kind === 'block') {
-          const b = st.block;
-          if (!st.moved) {
-            /* It was a tap on the block! */
-            if (laserMode && b.value >= 2) {
-              const g = gaps[activeGapIdx] || gaps[0];
-              const rem = Math.max(1, g.target - gapFilledUnits(g));
-              const cut = b.value > rem ? rem : Math.floor(b.value / 2);
-              sliceBenchBlock(b, cut);
-            } else {
-              sendBlockToGap(b, gaps[activeGapIdx] || gaps[0]);
-            }
-            return;
-          }
-
-          /* Dropped onto a bridge gap? */
-          if (st.hoverGap) {
-            sendBlockToGap(b, st.hoverGap);
-            return;
-          }
-
-          /* Dropped onto another workbench block to fuse? */
-          if (st.fuseTarget) {
-            fuseBenchBlocks(b, st.fuseTarget);
-            return;
-          }
-
-          /* Otherwise settle smoothly back onto the workbench. */
-          layoutBench();
-        }
-      }
-
-      function onPointerCancel(e) {
-        if (dragState?.pointerId === e.pointerId) cancelGesture();
-      }
-
-      canvas.addEventListener('pointerdown', onPointerDown);
-      canvas.addEventListener('pointermove', onPointerMove);
-      canvas.addEventListener('pointerup', onPointerUp);
-      canvas.addEventListener('pointercancel', onPointerCancel);
-      canvas.addEventListener('lostpointercapture', onPointerCancel);
-
-      activeCleanup = () => {
-        canvas.removeEventListener('pointerdown', onPointerDown);
-        canvas.removeEventListener('pointermove', onPointerMove);
-        canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerCancel);
-        canvas.removeEventListener('lostpointercapture', onPointerCancel);
-        cancelGesture();
-      };
-
-      resetPuzzleBlocks();
-
-      /* ---- 60fps Update & Render Loop ---- */
-      let lastTime = performance.now();
-
-      function frame(nowMs) {
-        const dt = Math.min(0.05, (nowMs - lastTime) / 1000);
-        lastTime = nowMs;
-        const t = nowMs / 1000;
-
-        /* Resize high-DPI canvas backing store if needed. */
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const pixelWidth = Math.round(W * dpr);
-        const pixelHeight = Math.round(H * dpr);
-        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-          canvas.width = pixelWidth;
-          canvas.height = pixelHeight;
-        }
-        const gctx = canvas.getContext('2d');
-        gctx.save();
-        gctx.scale(pixelWidth / W, pixelHeight / H);
-
-        /* 1. Update Physics & Animations */
-        const gearMult = phase === 'rolling' ? 3.5 : 1;
-        gears.forEach((gr) => { gr.angle += gr.speed * gearMult * dt; });
-
-        /* Update workbench blocks spring interpolation. */
-        benchBlocks.forEach((b) => {
-          if (!dragState || dragState.block !== b) {
-            b.x += (b.tx - b.x) * Math.min(1, dt * 14);
-            b.y += (b.ty - b.y) * Math.min(1, dt * 14);
-            b.tilt *= 0.85;
-          }
-          b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 15);
-          b.scaleY += (1 - b.scaleY) * Math.min(1, dt * 15);
-        });
-
-        gaps.forEach((g) => {
-          g.blocks.forEach((b) => {
-            b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 15);
-            b.scaleY += (1 - b.scaleY) * Math.min(1, dt * 15);
-          });
-        });
-
-        /* Update Rolling Star Orb during 'rolling' phase. */
-        if (phase === 'rolling' && orb.rolling) {
-          const rollSpeed = 235;
-          orb.x += rollSpeed * dt;
-          orb.rot += 7.5 * dt;
-
-          /* Light up bridge units and play ascending marimba notes! */
-          let globalUnitIdx = 0;
-          gaps.forEach((g) => {
-            for (let u = 0; u < g.target; u += 1) {
-              const ux = g.x + u * UNIT_W + UNIT_W / 2;
-              if (orb.x >= ux - 6) {
-                g.litUnits = Math.max(g.litUnits, u + 1);
-                if (globalUnitIdx > orb.lastUnitSound) {
-                  orb.lastUnitSound = globalUnitIdx;
-                  sfxRollStep(globalUnitIdx);
-                  spawnParticles(ux, g.y + 4, 4, {
-                    colors: ['#ffd23f', '#ffffff'],
-                    speed: 75,
-                    gravity: 160,
-                  });
-                }
-              }
-              globalUnitIdx += 1;
-            }
-          });
-
-          /* Hop in an arc near Lumi at the end of the bridge! */
-          if (orb.x > chasmEndX) {
-            const jumpProg = Math.min(1, (orb.x - chasmEndX) / Math.max(24, lumi.x - chasmEndX));
-            orb.y = (TRACK_Y - 22) - Math.sin(jumpProg * Math.PI) * 38;
-          } else {
-            orb.y = TRACK_Y - 22;
-          }
-
-          /* Collect floating stars along the bridge! */
-          collectStars.forEach((st) => {
-            if (!st.collected && Math.abs(orb.x - st.x) < 24) {
-              st.collected = true;
-              totalStars += 1;
-              starsPill.textContent = `⭐ ${totalStars}`;
-              sfxStar(st.index);
-              spawnParticles(st.x, st.baseY, 16, {
-                colors: ['#ffd23f', '#fff6b0', '#ffffff'],
-                kind: 'star',
-                speed: 150,
-              });
-              spawnFloatText(st.x, st.baseY - 14, '⭐ +1', '#ffd23f');
-            }
-          });
-
-          /* Reached Lumi! */
-          if (orb.x >= lumi.x - 16) {
-            orb.rolling = false;
-            orb.done = true;
-            phase = 'celebrate';
-            lumi.vy = -210;
-            lumi.scaleX = 1.28;
-            lumi.scaleY = 0.76;
-            lumi.happyTimer = 3.0;
-            lumi.speech = '🎉 ★';
-            lumi.speechTimer = 2.4;
-
-            spawnShockwave(lumi.x, lumi.y, '#ffd23f');
-            spawnParticles(lumi.x, lumi.y - 16, 40, {
-              colors: ['#ffd23f', '#ff5d8f', '#28c76f', '#2eb8ff', '#8a5cff'],
-              kind: 'star',
-              speed: 220,
-            });
-            EDKit.confetti(28);
-            EDKit.praise(lang);
-
-            round += 1;
-            clock.later(startRound, 2500);
-          }
-        }
-
-        /* Update Lumi physics & expressions. */
-        lumi.jumpY += lumi.vy * dt;
-        if (lumi.jumpY < 0) {
-          lumi.vy += 560 * dt;
-        } else {
-          if (lumi.jumpY > 0 && lumi.vy > 40) {
-            lumi.scaleX = 1.16;
-            lumi.scaleY = 0.86;
-          }
-          lumi.jumpY = 0;
-          lumi.vy = 0;
-        }
-        lumi.scaleX += (1 - lumi.scaleX) * Math.min(1, dt * 12);
-        lumi.scaleY += (1 - lumi.scaleY) * Math.min(1, dt * 12);
-        if (lumi.happyTimer > 0) lumi.happyTimer = Math.max(0, lumi.happyTimer - dt);
-        if (lumi.speechTimer > 0) lumi.speechTimer = Math.max(0, lumi.speechTimer - dt);
-
-        /* Update particles & floating callouts. */
-        particles.forEach((p) => {
-          p.life += dt;
-          if (p.kind === 'ring') {
-            p.r += (p.maxR - p.r) * dt * 10;
-          } else {
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.vy += p.gravity * dt;
-            p.rot += (p.vrot || 0) * dt;
-          }
-        });
-        particles = particles.filter((p) => p.life < p.maxLife);
-
-        floatTexts.forEach((ft) => {
-          ft.life += dt;
-          ft.y -= 28 * dt;
-        });
-        floatTexts = floatTexts.filter((ft) => ft.life < ft.maxLife);
-
-        /* ---- 2. Render Scene Layers ---- */
-
-        /* Layer A: Cosmic Sky & Aurora */
-        const skyGrad = gctx.createLinearGradient(0, 0, 0, H);
-        skyGrad.addColorStop(0, '#091128');
-        skyGrad.addColorStop(0.55, '#162a5c');
-        skyGrad.addColorStop(1, '#101f44');
-        gctx.fillStyle = skyGrad;
-        gctx.fillRect(0, 0, W, H);
-
-        /* Soft waving aurora ribbon across upper sky */
-        gctx.save();
-        gctx.beginPath();
-        gctx.moveTo(0, 56);
-        for (let x = 0; x <= W; x += 40) {
-          const y = 52 + Math.sin(x * 0.012 + t * 1.1) * 16 + Math.cos(x * 0.02 - t * 0.7) * 8;
-          gctx.lineTo(x, y);
-        }
-        gctx.lineTo(W, 120);
-        gctx.lineTo(0, 120);
-        gctx.closePath();
-        const aurGrad = gctx.createLinearGradient(0, 30, 0, 120);
-        aurGrad.addColorStop(0, 'rgba(46, 184, 255, 0.17)');
-        aurGrad.addColorStop(0.5, 'rgba(40, 199, 111, 0.11)');
-        aurGrad.addColorStop(1, 'rgba(40, 199, 111, 0)');
-        gctx.fillStyle = aurGrad;
-        gctx.fill();
-        gctx.restore();
-
-        /* Twinkling stars */
-        bgStars.forEach((st) => {
-          const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * st.speed + st.phase));
-          gctx.fillStyle = `rgba(255, 250, 220, ${alpha.toFixed(2)})`;
-          gctx.beginPath();
-          gctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          gctx.fill();
-        });
-
-        /* Rotating background factory gears */
-        gears.forEach((gr) => drawGear(gctx, gr.x, gr.y, gr.r, gr.teeth, gr.angle, gr.color));
-
-        /* Layer B: Cliffs, Central Pillar & Launcher Platform */
-        const drawCliff = (x, w) => {
-          roundRectPath(gctx, x, TRACK_Y - 6, w, 92, 12);
-          const cg = gctx.createLinearGradient(0, TRACK_Y - 6, 0, TRACK_Y + 86);
-          cg.addColorStop(0, '#2a437e');
-          cg.addColorStop(1, '#142247');
-          gctx.fillStyle = cg;
-          gctx.fill();
-          gctx.lineWidth = 2.5;
-          gctx.strokeStyle = '#5c82d6';
-          gctx.stroke();
-
-          /* Glowing top rail */
-          roundRectPath(gctx, x + 2, TRACK_Y - 6, w - 4, 10, 5);
-          gctx.fillStyle = '#7ba2ff';
-          gctx.fill();
-        };
-
-        /* Left launcher cliff */
-        drawCliff(-10, chasmStartX + 10);
-        /* Right Lumi cliff */
-        drawCliff(chasmEndX, W - chasmEndX + 10);
-        /* Middle pillar for double-bridge Set 4 */
-        if (gaps.length > 1) {
-          const pX = gaps[0].x + gaps[0].width;
-          drawCliff(pX, PILLAR_W);
-        }
-
-        /* Launcher Dome on Left Cliff */
-        const domeX = Math.max(28, chasmStartX - 66);
-        gctx.save();
-        gctx.fillStyle = '#1e3366';
-        gctx.strokeStyle = '#ffd23f';
-        gctx.lineWidth = 2.5;
-        gctx.beginPath();
-        gctx.arc(domeX, TRACK_Y - 6, 22, Math.PI, 0);
-        gctx.fill();
-        gctx.stroke();
-        gctx.restore();
-
-        /* Layer C: Blueprint Bridge Gaps & Placed Bridge Blocks */
-        gaps.forEach((g) => {
-          const isSelected = g.index === activeGapIdx && phase === 'build';
-          const filled = gapFilledUnits(g);
-          const isComplete = filled === g.target && !g.overhang;
-
-          /* Blueprint Hologram Slot */
-          gctx.save();
-          roundRectPath(gctx, g.x, g.y, g.width, BLOCK_H, 13);
-          gctx.fillStyle = isComplete
-            ? 'rgba(40, 199, 111, 0.18)'
-            : (isSelected ? 'rgba(46, 184, 255, 0.16)' : 'rgba(255, 255, 255, 0.06)');
-          gctx.fill();
-
-          gctx.lineWidth = isSelected ? 3 : 2;
-          gctx.strokeStyle = isComplete ? '#28c76f' : (isSelected ? '#5fd0f5' : 'rgba(140, 180, 255, 0.45)');
-          gctx.setLineDash(isComplete ? [] : [7, 5]);
-          gctx.stroke();
-          gctx.setLineDash([]);
-
-          /* Individual unit grid lines inside the gap */
-          for (let u = 0; u < g.target; u += 1) {
-            const ux = g.x + u * UNIT_W;
-            if (u > 0) {
-              gctx.strokeStyle = 'rgba(140, 180, 255, 0.22)';
-              gctx.lineWidth = 1.5;
-              gctx.beginPath();
-              gctx.moveTo(ux, g.y + 4);
-              gctx.lineTo(ux, g.y + BLOCK_H - 4);
-              gctx.stroke();
-            }
-            /* Subtle unit number watermark in empty slots */
-            if (u >= filled) {
-              gctx.fillStyle = 'rgba(180, 215, 255, 0.45)';
-              gctx.font = '700 14px Fredoka, sans-serif';
-              gctx.textAlign = 'center';
-              gctx.textBaseline = 'middle';
-              gctx.fillText(String(u + 1), ux + UNIT_W / 2, g.y + BLOCK_H / 2);
-            }
-          }
-          gctx.restore();
-
-          /* Render blocks already inside this bridge gap */
-          let bx = g.x;
-          g.blocks.forEach((b) => {
-            b.x = bx;
-            b.y = g.y;
-            drawNumberBlock(gctx, b, {
-              inBridge: true,
-              litUnits: Math.max(0, Math.min(b.value, g.litUnits - Math.round((bx - g.x) / UNIT_W))),
-              t,
-            });
-            bx += b.value * UNIT_W;
-          });
-
-          /* Render Overhang Slice Preview if an oversized block is perched on this gap! */
-          if (g.overhang) {
-            const { block, keep, extra } = g.overhang;
-            drawNumberBlock(gctx, block, {
-              inBridge: false,
-              overhangKeep: keep,
-              t,
-            });
-            /* Glowing cyan Laser Cut Line + Pulsing Scissor Badge at the overhang boundary! */
-            const cutX = block.x + keep * UNIT_W;
-            const pulse = 1 + Math.sin(t * 8) * 0.12;
-            gctx.save();
-            gctx.strokeStyle = '#00e5ff';
-            gctx.lineWidth = 4;
-            gctx.shadowColor = '#00e5ff';
-            gctx.shadowBlur = 12;
-            gctx.setLineDash([6, 4]);
-            gctx.beginPath();
-            gctx.moveTo(cutX, block.y - 16);
-            gctx.lineTo(cutX, block.y + BLOCK_H + 16);
-            gctx.stroke();
-            gctx.setLineDash([]);
-
-            gctx.translate(cutX, block.y - 14);
-            gctx.scale(pulse, pulse);
-            gctx.fillStyle = '#00e5ff';
-            gctx.beginPath();
-            gctx.arc(0, 0, 16, 0, Math.PI * 2);
-            gctx.fill();
-            gctx.lineWidth = 2.5;
-            gctx.strokeStyle = '#ffffff';
-            gctx.stroke();
-            gctx.fillStyle = '#041f2e';
-            gctx.font = '700 15px Fredoka, sans-serif';
-            gctx.textAlign = 'center';
-            gctx.textBaseline = 'middle';
-            gctx.fillText('✂', 0, 1);
-            gctx.restore();
-
-            /* Overhang badges: keep vs extra placed cleanly above the block */
-            gctx.save();
-            gctx.font = '700 14px Fredoka, sans-serif';
-            gctx.textAlign = 'center';
-            gctx.fillStyle = '#8df0b8';
-            gctx.fillText(`✓ ${keep}`, block.x + (keep * UNIT_W) / 2, block.y - 10);
-            gctx.fillStyle = '#ffb494';
-            gctx.fillText(`−${extra}`, cutX + (extra * UNIT_W) / 2, block.y - 10);
-            gctx.restore();
-          }
-
-          /* Target Length Pill under the gap */
-          const pillW = filled > 0 && filled < g.target ? 94 : 68;
-          const pillX = g.x + g.width / 2 - pillW / 2;
-          const pillY = g.y + BLOCK_H + 8;
-          gctx.save();
-          roundRectPath(gctx, pillX, pillY, pillW, 26, 13);
-          gctx.fillStyle = isComplete ? '#28c76f' : (isSelected ? '#2563eb' : '#1e2f5d');
-          gctx.fill();
-          gctx.lineWidth = 2;
-          gctx.strokeStyle = isComplete ? '#8df0b8' : '#7ba2ff';
-          gctx.stroke();
-          gctx.fillStyle = '#ffffff';
-          gctx.font = '700 15px Fredoka, Heebo, sans-serif';
-          gctx.textAlign = 'center';
-          gctx.textBaseline = 'middle';
-          const pillLabel = isComplete
-            ? `${g.target} ✓`
-            : (filled > 0 ? `${filled} + ? = ${g.target}` : `⚡ ${g.target}`);
-          gctx.fillText(pillLabel, g.x + g.width / 2, pillY + 13.5);
-          gctx.restore();
-        });
-
-        /* Collectible Floating Mini-Stars above the bridge */
-        collectStars.forEach((st, i) => {
-          if (st.collected) return;
-          const sy = st.baseY + Math.sin(t * 3.2 + i * 1.4) * 5;
-          gctx.save();
-          gctx.shadowColor = '#ffd23f';
-          gctx.shadowBlur = 10;
-          drawStarShape(gctx, st.x, sy, 12, 5, 0.48, -Math.PI / 2 + Math.sin(t * 2 + i) * 0.15);
-          gctx.fillStyle = '#ffd23f';
-          gctx.fill();
-          gctx.lineWidth = 1.8;
-          gctx.strokeStyle = '#fff9db';
-          gctx.stroke();
-          gctx.restore();
-        });
-
-        /* Layer D: The Golden Star Orb */
-        if (!orb.done) {
-          const oy = orb.y + (orb.rolling ? 0 : Math.sin(t * 4) * 3);
-          gctx.save();
-          gctx.translate(orb.x, oy);
-          gctx.shadowColor = '#ffd23f';
-          gctx.shadowBlur = 16;
-
-          const orbGrad = gctx.createRadialGradient(-5, -6, 2, 0, 0, orb.r);
-          orbGrad.addColorStop(0, '#fffbeb');
-          orbGrad.addColorStop(0.55, '#ffd23f');
-          orbGrad.addColorStop(1, '#e68a00');
-          gctx.fillStyle = orbGrad;
-          gctx.beginPath();
-          gctx.arc(0, 0, orb.r, 0, Math.PI * 2);
-          gctx.fill();
-
-          gctx.rotate(orb.rot);
-          drawStarShape(gctx, 0, 0, orb.r * 0.65, 5, 0.45);
-          gctx.fillStyle = '#ffffff';
-          gctx.fill();
-          gctx.restore();
-        }
-
-        /* Layer E: Lumi the Expressive Star-Bot */
-        drawLumiBot(gctx, t);
-
-        /* Layer F: The Magnetic Workbench */
-        gctx.save();
-        roundRectPath(gctx, 18, BENCH_Y, W - 36, BENCH_H, 22);
-        const benchGrad = gctx.createLinearGradient(0, BENCH_Y, 0, BENCH_Y + BENCH_H);
-        benchGrad.addColorStop(0, 'rgba(23, 40, 84, 0.92)');
-        benchGrad.addColorStop(1, 'rgba(13, 23, 52, 0.96)');
-        gctx.fillStyle = benchGrad;
-        gctx.fill();
-        gctx.lineWidth = 2.5;
-        gctx.strokeStyle = laserMode ? '#00e5ff' : '#3b5998';
-        gctx.stroke();
-
-        /* Subtle workbench grid grooves */
-        gctx.strokeStyle = 'rgba(120, 165, 255, 0.08)';
-        gctx.lineWidth = 1;
-        for (let gx = 48; gx < W - 48; gx += UNIT_W) {
-          gctx.beginPath();
-          gctx.moveTo(gx, BENCH_Y + 10);
-          gctx.lineTo(gx, BENCH_Y + BENCH_H - 10);
-          gctx.stroke();
-        }
-        gctx.restore();
-
-        /* Draw Workbench Blocks (non-dragged first, dragged block on top) */
-        benchBlocks.forEach((b) => {
-          if (dragState && dragState.block === b) return;
-          const isFuseTarget = dragState && dragState.fuseTarget === b;
-          drawNumberBlock(gctx, b, {
-            inBridge: false,
-            isFuseTarget,
-            t,
-          });
-        });
-        if (dragState && dragState.kind === 'block') {
-          drawNumberBlock(gctx, dragState.block, {
-            inBridge: false,
-            isDragging: true,
-            t,
-          });
-        }
-
-        /* Magnetic Fusion Tether & Floating Sum Badge drawn on top of blocks */
-        if (dragState && dragState.kind === 'block' && dragState.fuseTarget) {
-          const a = dragState.block;
-          const b = dragState.fuseTarget;
-          const ax = a.x + a.w / 2;
-          const ay = a.y + BLOCK_H / 2;
-          const bx = b.x + b.w / 2;
-          const by = b.y + BLOCK_H / 2;
-          const mx = (ax + bx) / 2;
-          const my = Math.min(a.y, b.y) - 18;
-
-          gctx.save();
-          gctx.strokeStyle = '#ffd23f';
-          gctx.lineWidth = 5;
-          gctx.shadowColor = '#ffd23f';
-          gctx.shadowBlur = 14;
-          gctx.setLineDash([8, 5]);
-          gctx.beginPath();
-          gctx.moveTo(ax, ay);
-          gctx.lineTo(bx, by);
-          gctx.stroke();
-          gctx.setLineDash([]);
-
-          /* Fusion sum preview badge */
-          const sum = a.value + b.value;
-          roundRectPath(gctx, mx - 50, my - 16, 100, 32, 16);
-          gctx.fillStyle = '#ffd23f';
-          gctx.fill();
-          gctx.lineWidth = 2.5;
-          gctx.strokeStyle = '#ffffff';
-          gctx.stroke();
-          gctx.shadowBlur = 0;
-          gctx.fillStyle = '#0f172a';
-          gctx.font = '700 17px Fredoka, sans-serif';
-          gctx.textAlign = 'center';
-          gctx.textBaseline = 'middle';
-          gctx.fillText(`${a.value} + ${b.value} = ${sum}`, mx, my);
-          gctx.restore();
-        }
-
-        /* Draw Laser Swipe Blade Trail */
-        if (dragState && dragState.kind === 'laser-swipe' && dragState.points.length > 1) {
-          gctx.save();
-          gctx.strokeStyle = '#00e5ff';
-          gctx.lineWidth = 5;
-          gctx.lineCap = 'round';
-          gctx.lineJoin = 'round';
-          gctx.shadowColor = '#00e5ff';
-          gctx.shadowBlur = 14;
-          gctx.beginPath();
-          dragState.points.forEach((p, idx) => {
-            if (idx === 0) gctx.moveTo(p.x, p.y);
-            else gctx.lineTo(p.x, p.y);
-          });
-          gctx.stroke();
-          gctx.restore();
-        }
-
-        /* Layer G: Particles & Floating Math Callouts */
-        particles.forEach((p) => {
-          const alpha = Math.max(0, 1 - p.life / p.maxLife);
-          gctx.save();
-          gctx.globalAlpha = alpha;
-          if (p.kind === 'ring') {
-            gctx.strokeStyle = p.color;
-            gctx.lineWidth = 3.5;
-            gctx.beginPath();
-            gctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            gctx.stroke();
-          } else if (p.kind === 'star') {
-            gctx.translate(p.x, p.y);
-            gctx.rotate(p.rot);
-            drawStarShape(gctx, 0, 0, p.r, 5, 0.45);
-            gctx.fillStyle = p.color;
-            gctx.fill();
-          } else if (p.kind === 'heart') {
-            gctx.fillStyle = p.color;
-            gctx.font = '700 18px Fredoka, sans-serif';
-            gctx.fillText('♥', p.x, p.y);
-          } else {
-            gctx.fillStyle = p.color;
-            gctx.beginPath();
-            gctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            gctx.fill();
-          }
-          gctx.restore();
-        });
-
-        floatTexts.forEach((ft) => {
-          const alpha = Math.max(0, 1 - ft.life / ft.maxLife);
-          gctx.save();
-          gctx.globalAlpha = alpha;
-          gctx.font = '700 22px Fredoka, Heebo, sans-serif';
-          gctx.textAlign = 'center';
-          gctx.textBaseline = 'middle';
-          gctx.lineWidth = 4;
-          gctx.strokeStyle = '#091128';
-          gctx.strokeText(ft.str, ft.x, ft.y);
-          gctx.fillStyle = ft.color;
-          gctx.fillText(ft.str, ft.x, ft.y);
-          gctx.restore();
-        });
-
-        gctx.restore();
-        rafId = requestAnimationFrame(frame);
-      }
-
-      /* Draws a tactile segmented number block with star-pips, numeral badge, and laser seams. */
-      function drawNumberBlock(gctx, b, opts = {}) {
-        const {
-          inBridge = false,
-          isDragging = false,
-          isFuseTarget = false,
-          litUnits = 0,
-          overhangKeep = 0,
-          t = 0,
-        } = opts;
-        const col = BLOCK_COLORS[b.value] || BLOCK_COLORS[5];
-        const w = b.value * UNIT_W;
-        const h = BLOCK_H;
-
-        gctx.save();
-        gctx.translate(b.x + w / 2, b.y + h / 2);
-        if (b.tilt) gctx.rotate(b.tilt);
-        const pulse = isFuseTarget ? 1.07 + Math.sin(t * 10) * 0.03 : 1;
-        gctx.scale(b.scaleX * pulse, b.scaleY * pulse);
-        gctx.translate(-w / 2, -h / 2);
-
-        /* Drop shadow */
-        roundRectPath(gctx, 0, isDragging ? 11 : 5, w, h, 13);
-        gctx.fillStyle = isDragging ? 'rgba(0, 0, 0, 0.42)' : col.edge;
-        gctx.fill();
-
-        /* Main block body */
-        roundRectPath(gctx, 0, 0, w, h, 13);
-        gctx.fillStyle = col.fill;
-        gctx.fill();
-
-        /* If in overhang preview, shade the extra overhanging units in warm orange! */
-        if (overhangKeep > 0 && overhangKeep < b.value) {
-          const cutPx = overhangKeep * UNIT_W;
-          gctx.save();
-          roundRectPath(gctx, 0, 0, w, h, 13);
-          gctx.clip();
-          gctx.fillStyle = 'rgba(232, 98, 28, 0.85)';
-          gctx.fillRect(cutPx, 0, w - cutPx, h);
-          gctx.restore();
-        }
-
-        /* Golden illumination as the Star Orb rolls over each unit! */
-        if (litUnits > 0) {
-          gctx.save();
-          roundRectPath(gctx, 0, 0, w, h, 13);
-          gctx.clip();
-          gctx.fillStyle = 'rgba(255, 230, 100, 0.45)';
-          gctx.fillRect(0, 0, Math.min(w, litUnits * UNIT_W), h);
-          gctx.restore();
-        }
-
-        /* Top glossy highlight */
-        roundRectPath(gctx, 4, 3, w - 8, h * 0.36, 9);
-        gctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-        gctx.fill();
-
-        /* Outer crisp border */
-        roundRectPath(gctx, 0, 0, w, h, 13);
-        gctx.lineWidth = isFuseTarget ? 3.5 : 2.5;
-        gctx.strokeStyle = isFuseTarget ? '#ffd23f' : 'rgba(255, 255, 255, 0.88)';
-        gctx.stroke();
-
-        /* Unit segments, star-pips & internal laser cut seams */
-        for (let u = 0; u < b.value; u += 1) {
-          const ux = u * UNIT_W;
-          /* Star pip in upper corner of each unit segment */
-          gctx.fillStyle = u < litUnits ? '#ffffff' : 'rgba(255, 255, 255, 0.85)';
-          gctx.beginPath();
-          gctx.arc(ux + UNIT_W / 2, 13, 3.6, 0, Math.PI * 2);
-          gctx.fill();
-
-          if (u > 0) {
-            const isHoveredSeam = b.hoverSeam === u;
-            const showLaserSeam = !inBridge && (laserMode || set.mode === 'slice' || set.mode === 'master' || isHoveredSeam);
-            gctx.strokeStyle = showLaserSeam ? '#7ef9ff' : 'rgba(0, 0, 0, 0.22)';
-            gctx.lineWidth = showLaserSeam ? 2.4 : 1.5;
-            if (showLaserSeam) gctx.setLineDash([4, 3]);
-            gctx.beginPath();
-            gctx.moveTo(ux, 3);
-            gctx.lineTo(ux, h - 3);
-            gctx.stroke();
-            gctx.setLineDash([]);
-
-            /* Interactive Laser Scissor Node on the seam */
-            if (!inBridge) {
-              const nodeR = isHoveredSeam ? 9.5 : (showLaserSeam ? 7.5 : 5);
-              gctx.fillStyle = showLaserSeam ? '#00e5ff' : 'rgba(255, 255, 255, 0.65)';
-              gctx.beginPath();
-              gctx.arc(ux, 4, nodeR, 0, Math.PI * 2);
-              gctx.fill();
-              if (isHoveredSeam) {
-                /* Live split tooltip above the hovered seam */
-                roundRectPath(gctx, ux - 28, -28, 56, 22, 8);
-                gctx.fillStyle = '#00e5ff';
-                gctx.fill();
-                gctx.fillStyle = '#041f2e';
-                gctx.font = '700 13px Fredoka, sans-serif';
-                gctx.textAlign = 'center';
-                gctx.textBaseline = 'middle';
-                gctx.fillText(`${u} | ${b.value - u}`, ux, -17);
-              }
-            }
-          }
-        }
-
-        /* Bold centered Numeral Badge */
-        const badgeW = b.value >= 10 ? 38 : 30;
-        roundRectPath(gctx, w / 2 - badgeW / 2, h / 2 - 11, badgeW, 26, 9);
-        gctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-        gctx.fill();
-
-        gctx.fillStyle = '#ffffff';
-        gctx.font = '700 22px Fredoka, Heebo, sans-serif';
-        gctx.textAlign = 'center';
-        gctx.textBaseline = 'middle';
-        gctx.fillText(String(b.value), w / 2, h / 2 + 3);
-
-        gctx.restore();
-      }
-
-      /* Draws Lumi the Star-Bot with real-time pointer/orb eye tracking. */
-      function drawLumiBot(gctx, t) {
-        const bob = Math.sin(t * 3.4) * 3.5;
-        const lx = lumi.x;
-        const ly = lumi.y + bob + lumi.jumpY;
-
-        /* Hover shadow on the right cliff */
-        gctx.save();
-        gctx.fillStyle = 'rgba(9, 17, 40, 0.45)';
-        gctx.beginPath();
-        gctx.ellipse(lx, TRACK_Y - 4, Math.max(10, 22 - Math.abs(lumi.jumpY) * 0.15), 5, 0, 0, Math.PI * 2);
-        gctx.fill();
-        gctx.restore();
-
-        gctx.save();
-        gctx.translate(lx, ly);
-        gctx.scale(lumi.scaleX, lumi.scaleY);
-
-        /* Antenna with glowing star tip */
-        const antSway = Math.sin(t * 4.5) * 3;
-        gctx.strokeStyle = '#5fd0f5';
-        gctx.lineWidth = 3;
-        gctx.lineCap = 'round';
-        gctx.beginPath();
-        gctx.moveTo(0, -24);
-        gctx.quadraticCurveTo(antSway, -32, antSway * 1.4, -38);
-        gctx.stroke();
-
-        gctx.fillStyle = '#ffd23f';
-        gctx.shadowColor = '#ffd23f';
-        gctx.shadowBlur = 10;
-        gctx.beginPath();
-        gctx.arc(antSway * 1.4, -40, 5, 0, Math.PI * 2);
-        gctx.fill();
-        gctx.shadowBlur = 0;
-
-        /* Rounded Pearlescent Body */
-        roundRectPath(gctx, -22, -24, 44, 50, 18);
-        const bodyGrad = gctx.createLinearGradient(-22, -24, 22, 26);
-        bodyGrad.addColorStop(0, '#ffffff');
-        bodyGrad.addColorStop(0.65, '#d8e8ff');
-        bodyGrad.addColorStop(1, '#9abcf5');
-        gctx.fillStyle = bodyGrad;
-        gctx.fill();
-        gctx.lineWidth = 2.5;
-        gctx.strokeStyle = '#5fd0f5';
-        gctx.stroke();
-
-        /* Glowing Star Core on Chest */
-        drawStarShape(gctx, 0, 12, 7.5 + Math.sin(t * 5) * 0.8, 5, 0.48);
-        gctx.fillStyle = '#ffd23f';
-        gctx.fill();
-
-        /* Face Visor */
-        roundRectPath(gctx, -16, -16, 32, 17, 7);
-        gctx.fillStyle = '#101d42';
-        gctx.fill();
-
-        /* Expressive Eyes (track pointer or rolling Star Orb!) */
-        const lookTarget = (phase === 'rolling' || phase === 'celebrate')
-          ? { x: orb.x, y: orb.y }
-          : (dragState && dragState.kind === 'block'
-            ? { x: dragState.block.x + dragState.block.w / 2, y: dragState.block.y }
-            : pointer);
-        const ang = Math.atan2(lookTarget.y - ly, lookTarget.x - lx);
-        const px = Math.cos(ang) * 2.4;
-        const py = Math.sin(ang) * 1.8;
-        const isBlinking = (t % 3.8) > 3.66;
-
-        if (lumi.happyTimer > 0) {
-          /* Happy ^ ^ smiling eyes */
-          gctx.strokeStyle = '#5fd0f5';
-          gctx.lineWidth = 2.6;
-          gctx.lineCap = 'round';
-          [-7, 7].forEach((ex) => {
-            gctx.beginPath();
-            gctx.arc(ex, -6, 4.2, Math.PI * 1.15, Math.PI * 1.85);
-            gctx.stroke();
-          });
-        } else if (isBlinking) {
-          gctx.strokeStyle = '#5fd0f5';
-          gctx.lineWidth = 2.2;
-          [-7, 7].forEach((ex) => {
-            gctx.beginPath();
-            gctx.moveTo(ex - 4, -7.5);
-            gctx.lineTo(ex + 4, -7.5);
-            gctx.stroke();
-          });
-        } else {
-          [-7, 7].forEach((ex) => {
-            gctx.fillStyle = '#5fd0f5';
-            gctx.beginPath();
-            gctx.arc(ex + px, -7.5 + py, 3.8, 0, Math.PI * 2);
-            gctx.fill();
-            gctx.fillStyle = '#ffffff';
-            gctx.beginPath();
-            gctx.arc(ex + px - 1.1, -8.8 + py, 1.3, 0, Math.PI * 2);
-            gctx.fill();
-          });
-        }
-
-        /* Floating Robot Hands */
-        const handWave = lumi.happyTimer > 0 ? -14 - Math.abs(Math.sin(t * 12)) * 8 : Math.sin(t * 3.4) * 3;
-        gctx.fillStyle = '#e5f0ff';
-        gctx.strokeStyle = '#5fd0f5';
-        gctx.lineWidth = 2;
-        [-28, 28].forEach((hx) => {
-          gctx.beginPath();
-          gctx.arc(hx, 2 + handWave, 5.5, 0, Math.PI * 2);
-          gctx.fill();
-          gctx.stroke();
-        });
-
-        /* Speech / Emotion Bubble */
-        if (lumi.speechTimer > 0 && lumi.speech) {
-          gctx.font = '700 13px Fredoka, Heebo, sans-serif';
-          const tw = Math.max(44, gctx.measureText(lumi.speech).width + 18);
-          roundRectPath(gctx, -tw / 2, -68, tw, 24, 12);
-          gctx.fillStyle = '#ffffff';
-          gctx.fill();
-          gctx.lineWidth = 2;
-          gctx.strokeStyle = '#5fd0f5';
-          gctx.stroke();
-          gctx.fillStyle = '#0f172a';
-          gctx.textAlign = 'center';
-          gctx.textBaseline = 'middle';
-          gctx.fillText(lumi.speech, 0, -56);
-        }
-
-        gctx.restore();
-      }
-
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(frame);
-      return undefined;
+        <div class="sf-end-overlay" id="sf-end" dir="${dir}" hidden></div>
+      </div>
+    `;
+
+    const stageEl = root.querySelector('#sf-stage');
+    const ledgeLeftEl = root.querySelector('#sf-ledge-left');
+    const ledgeRightEl = root.querySelector('#sf-ledge-right');
+    const gapAuraEl = root.querySelector('#sf-gap-aura');
+    const gapWrapEl = root.querySelector('#sf-gap-wrap');
+    const gapBadgeEl = root.querySelector('#sf-gap-badge');
+    const placedLayerEl = root.querySelector('#sf-placed-layer');
+    const overhangCutBtn = root.querySelector('#sf-overhang-cut');
+    const orbBtn = root.querySelector('#sf-orb-btn');
+    const orbImg = root.querySelector('#sf-orb-img');
+    const lumiBtn = root.querySelector('#sf-lumi-btn');
+    const benchLayerEl = root.querySelector('#sf-bench-layer');
+    const fxLayerEl = root.querySelector('#sf-fx-layer');
+    const sayBtn = root.querySelector('#sf-say');
+    const dotsEl = root.querySelector('#sf-dots');
+    const resetBtn = root.querySelector('#sf-reset-btn');
+    const infoBtn = root.querySelector('#sf-info-btn');
+    const parentNoteEl = root.querySelector('#sf-parent-note');
+    const askEl = root.querySelector('#sf-ask');
+    const tipEl = root.querySelector('#sf-tip');
+    const endOverlay = root.querySelector('#sf-end');
+
+    const rounds = buildRounds(mode);
+    let roundIdx = 0;
+    let round = rounds[0];
+    let blockSeq = 1;
+
+    /* Round state */
+    let phase = 'build'; // 'build' | 'testing' | 'rolling' | 'celebrate' | 'end'
+    let benchBlocks = []; // { id, value, el, x, y, w, h }
+    let placedBlocks = []; // { id, value }
+    let overhang = null; // { id, value, keep, extra } | null
+    let dragState = null; // { pointerId, block, el, startX, startY, offsetX, offsetY, moved, fuseTarget }
+
+    /* Computed responsive layout metrics */
+    let geom = {
+      vw: 1280,
+      vh: 720,
+      isPortrait: false,
+      isShort: false,
+      trackY: 360,
+      gapX: 280,
+      gapW: 640,
+      gapUnit: 64,
+      orbHomeX: 160,
+      orbSize: 64,
+      lumiX: 1120,
+      lumiW: 160,
+      lumiH: 175,
+      benchTop: 500,
+      benchBottom: 700,
+    };
+
+    /* Orb animation state */
+    let orbAnim = {
+      x: 160,
+      y: 320,
+      rot: 0,
+      mode: 'idle', // 'idle' | 'win' | 'bounce'
+      t: 0,
+      startX: 160,
+      stopX: 400,
+      endX: 1100,
+      lastStep: -1,
+      hopPhase: 0,
+    };
+    let rafId = 0;
+    let lastFrameAt = 0;
+
+    function filledUnits() {
+      return placedBlocks.reduce((s, b) => s + b.value, 0);
     }
 
-    startRound();
+    function setLumiPose(pose) {
+      lumiBtn.setAttribute('data-pose', pose);
+    }
+
+    function spawnSparks(x, y, count = 12, colors = ['#fde047', '#67e8f9', '#fb7185', '#ffffff']) {
+      for (let i = 0; i < count; i += 1) {
+        const sp = document.createElement('span');
+        sp.className = 'sf-spark';
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 24 + Math.random() * 52;
+        sp.style.left = `${x.toFixed(1)}px`;
+        sp.style.top = `${y.toFixed(1)}px`;
+        sp.style.background = colors[i % colors.length];
+        sp.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        sp.style.setProperty('--sx', `${(Math.cos(a) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--sy', `${(Math.sin(a) * dist - 18).toFixed(1)}px`);
+        fxLayerEl.appendChild(sp);
+        tm.later(() => sp.remove(), 1000);
+      }
+    }
+
+    function spawnFloatNum(x, y, str) {
+      const el = document.createElement('span');
+      el.className = 'sf-pop-num';
+      el.textContent = str;
+      el.style.left = `${x.toFixed(1)}px`;
+      el.style.top = `${y.toFixed(1)}px`;
+      fxLayerEl.appendChild(el);
+      tm.later(() => el.remove(), 1100);
+    }
+
+    /* ---- Responsive Diorama Geometry Calculator ---- */
+    function computeGeom() {
+      const r = stageEl.getBoundingClientRect();
+      const vw = Math.max(300, r.width);
+      const vh = Math.max(220, r.height);
+      const isPortrait = vw / vh < 0.96;
+      const isShort = vh <= 430;
+      stageEl.classList.toggle('is-portrait', isPortrait);
+
+      const target = round ? round.target : 5;
+      let trackY, gapX, gapW, gapUnit, orbHomeX, orbSize, lumiX, lumiW, lumiH, benchTop, benchBottom;
+
+      const bgAspect = 2560 / 1440;
+      const stageAspect = vw / vh;
+      let bgDrawW, bgDrawH, bgOffX, bgOffY;
+      const objPosY = isPortrait ? 0.42 : 0.48;
+      if (stageAspect >= bgAspect) {
+        bgDrawW = vw;
+        bgDrawH = vw / bgAspect;
+        bgOffX = 0;
+        bgOffY = (vh - bgDrawH) * objPosY;
+      } else {
+        bgDrawH = vh;
+        bgDrawW = vh * bgAspect;
+        bgOffX = (vw - bgDrawW) * 0.5;
+        bgOffY = 0;
+      }
+      const paintedBenchRailY = bgOffY + bgDrawH * 0.695;
+
+      if (isPortrait) {
+        /* Upright phone (360x780, 390x844, 430x932):
+           Keep left Star Orb, full glowing gap, Lumi on right ledge, AND spacious
+           >=64px draggable workbench blocks resting cleanly ON the walnut tabletop! */
+        trackY = Math.round(vh * 0.43);
+        lumiW = Math.round(Math.min(106, Math.max(76, vw * 0.23)));
+        lumiH = Math.round(lumiW * (480 / 440));
+        lumiX = Math.round(vw - lumiW * 0.54);
+
+        const leftPad = Math.round(Math.max(46, vw * 0.135));
+        const rightPad = Math.round(Math.max(58, lumiW * 0.76));
+        const maxGapW = Math.max(180, vw - leftPad - rightPad);
+        const maxUnit = Math.min(52, Math.floor(maxGapW / target));
+        gapUnit = Math.max(22, maxUnit);
+        gapW = gapUnit * target;
+        gapX = Math.round(leftPad + (maxGapW - gapW) * 0.5);
+
+        orbSize = Math.round(Math.max(44, Math.min(56, gapUnit * 1.15)));
+        orbHomeX = Math.max(Math.round(orbSize * 0.54), Math.round(gapX * 0.5));
+
+        benchTop = Math.round(Math.max(trackY + gapUnit + 32, paintedBenchRailY + 14));
+        benchBottom = Math.round(vh - 14);
+
+        ledgeLeftEl.hidden = false;
+        ledgeLeftEl.style.left = '0px';
+        ledgeLeftEl.style.width = `${Math.max(36, gapX + 2)}px`;
+        ledgeLeftEl.style.top = `${trackY}px`;
+        ledgeLeftEl.style.height = `${Math.max(44, gapUnit + 10)}px`;
+
+        ledgeRightEl.hidden = false;
+        ledgeRightEl.style.left = `${Math.min(vw - 36, gapX + gapW - 2)}px`;
+        ledgeRightEl.style.width = `${Math.max(36, vw - (gapX + gapW - 2))}px`;
+        ledgeRightEl.style.top = `${trackY}px`;
+        ledgeRightEl.style.height = `${Math.max(44, gapUnit + 10)}px`;
+      } else {
+        /* Landscape: tablet (1024x768), laptop (1280x800), wide (1460x640), sideways phone (844x390, 800x310).
+           Align trackY pixel-for-pixel with bg.jpg's painted walnut ledges (v = 0.510),
+           and extend carved ledges cleanly out to meet any gap length so Lumi & the Star Orb
+           are ALWAYS solidly grounded on wood-and-stone ledges! */
+        const paintedTrackY = bgOffY + bgDrawH * 0.510;
+        const paintedLeftEnd = bgOffX + bgDrawW * 0.210;
+        const paintedRightStart = bgOffX + bgDrawW * 0.790;
+
+        trackY = Math.round(Math.max(isShort ? vh * 0.42 : vh * 0.45, Math.min(vh * 0.54, paintedTrackY)));
+
+        const sideReserve = Math.round(Math.max(isShort ? 92 : 140, vw * 0.17));
+        const maxGapW = vw - sideReserve * 2;
+        const idealUnit = isShort ? Math.min(46, Math.floor(vh * 0.145)) : Math.min(72, Math.floor(vh * 0.105));
+        gapUnit = Math.max(28, Math.min(idealUnit, Math.floor(maxGapW / target)));
+        gapW = gapUnit * target;
+        gapX = Math.round((vw - gapW) / 2);
+
+        orbSize = Math.round(Math.max(44, Math.min(72, gapUnit * 1.12)));
+        orbHomeX = Math.max(orbSize * 0.62, Math.round(gapX - orbSize * 0.66));
+
+        lumiH = Math.round(Math.max(isShort ? 88 : 124, Math.min(196, vh * 0.29)));
+        lumiW = Math.round(lumiH * (440 / 480));
+        lumiX = Math.min(vw - Math.round(lumiW * 0.54), Math.round(gapX + gapW + Math.max(lumiW * 0.46, 52)));
+
+        benchTop = Math.round(Math.max(trackY + gapUnit + (isShort ? 10 : 18), paintedBenchRailY + (isShort ? 6 : 12)));
+        benchBottom = Math.round(vh - (isShort ? 8 : 14));
+
+        /* Extend sculpted ledges seamlessly from painted cliff ends to exact gap edges */
+        const ledgeH = Math.round(Math.max(gapUnit + 6, bgDrawH * 0.145));
+        const leftStart = Math.max(0, Math.floor(paintedLeftEnd - 18));
+        const leftW = Math.round(gapX + 2 - leftStart);
+        if (leftW > 8) {
+          ledgeLeftEl.hidden = false;
+          ledgeLeftEl.style.left = `${leftStart}px`;
+          ledgeLeftEl.style.width = `${leftW}px`;
+          ledgeLeftEl.style.top = `${trackY}px`;
+          ledgeLeftEl.style.height = `${ledgeH}px`;
+        } else {
+          ledgeLeftEl.hidden = true;
+        }
+
+        const rightStart = Math.round(gapX + gapW - 2);
+        const rightEnd = Math.min(vw, Math.ceil(paintedRightStart + 18));
+        const rightW = rightEnd - rightStart;
+        if (rightW > 8) {
+          ledgeRightEl.hidden = false;
+          ledgeRightEl.style.left = `${rightStart}px`;
+          ledgeRightEl.style.width = `${rightW}px`;
+          ledgeRightEl.style.top = `${trackY}px`;
+          ledgeRightEl.style.height = `${ledgeH}px`;
+        } else {
+          ledgeRightEl.hidden = true;
+        }
+      }
+
+      geom = {
+        vw, vh, isPortrait, isShort,
+        trackY, gapX, gapW, gapUnit,
+        orbHomeX, orbSize, lumiX, lumiW, lumiH,
+        benchTop, benchBottom,
+      };
+    }
+
+    function applyStaticLayout() {
+      computeGeom();
+
+      /* Gap slots & aura */
+      gapWrapEl.style.left = `${geom.gapX}px`;
+      gapWrapEl.style.top = `${geom.trackY}px`;
+      gapWrapEl.style.width = `${geom.gapW}px`;
+      gapWrapEl.style.height = `${geom.gapUnit}px`;
+      gapWrapEl.querySelectorAll('.sf-gap-slot').forEach((img) => {
+        img.style.width = `${geom.gapUnit}px`;
+        img.style.height = `${geom.gapUnit}px`;
+      });
+
+      gapAuraEl.style.left = `${geom.gapX - 18}px`;
+      gapAuraEl.style.top = `${geom.trackY - 14}px`;
+      gapAuraEl.style.width = `${geom.gapW + 36}px`;
+      gapAuraEl.style.height = `${geom.gapUnit + 28}px`;
+
+      gapBadgeEl.style.left = `${geom.gapX + geom.gapW / 2}px`;
+      gapBadgeEl.style.top = `${geom.trackY - 10}px`;
+
+      /* Lumi resting firmly on the right ledge */
+      lumiBtn.style.left = `${geom.lumiX}px`;
+      lumiBtn.style.top = `${geom.trackY + Math.round(geom.lumiH * 0.08)}px`;
+      lumiBtn.style.width = `${geom.lumiW}px`;
+      lumiBtn.style.height = `${geom.lumiH}px`;
+
+      /* Star Orb sizing & home position when idle */
+      orbImg.style.width = `${geom.orbSize}px`;
+      orbImg.style.height = `${geom.orbSize}px`;
+      if (orbAnim.mode === 'idle') {
+        orbAnim.x = geom.orbHomeX;
+        orbAnim.y = geom.trackY - geom.orbSize * 0.44;
+        orbBtn.style.left = `${orbAnim.x}px`;
+        orbBtn.style.top = `${orbAnim.y}px`;
+        orbImg.style.transform = `rotate(${orbAnim.rot.toFixed(1)}deg)`;
+      }
+
+      layoutPlacedBlocks();
+      layoutBenchBlocks();
+    }
+
+    /* ---- Gap Badge Text ---- */
+    function updateGapBadge() {
+      const filled = filledUnits();
+      if (overhang) {
+        gapBadgeEl.textContent = `${overhang.value} → ${overhang.keep} + ${overhang.extra}`;
+        gapBadgeEl.classList.remove('is-done');
+        return;
+      }
+      if (filled === 0) {
+        gapBadgeEl.textContent = `${round.target}`;
+        gapBadgeEl.classList.remove('is-done');
+      } else if (filled === round.target) {
+        const expr = placedBlocks.length > 1
+          ? `${placedBlocks.map((b) => b.value).join(' + ')} = ${round.target} ★`
+          : `${round.target} ★`;
+        gapBadgeEl.textContent = expr;
+        gapBadgeEl.classList.add('is-done');
+      } else {
+        const expr = placedBlocks.map((b) => b.value).join(' + ');
+        gapBadgeEl.textContent = `${expr} + ? = ${round.target}`;
+        gapBadgeEl.classList.remove('is-done');
+      }
+    }
+
+    /* ---- Render Placed Blocks in Bridge ---- */
+    function layoutPlacedBlocks() {
+      placedLayerEl.innerHTML = '';
+      let cursor = 0;
+
+      placedBlocks.forEach((blk) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sf-placed-block';
+        btn.dataset.placedId = String(blk.id);
+        btn.dataset.value = String(blk.value);
+        btn.setAttribute('aria-label', t.placedAria(blk.value));
+        btn.style.left = `${geom.gapX + cursor * geom.gapUnit}px`;
+        btn.style.top = `${geom.trackY}px`;
+        btn.style.width = `${blk.value * geom.gapUnit}px`;
+        btn.style.height = `${geom.gapUnit}px`;
+
+        const img = document.createElement('img');
+        img.src = ART.block(blk.value);
+        img.alt = '';
+        img.draggable = false;
+        btn.appendChild(img);
+
+        btn.addEventListener('click', () => {
+          if (phase !== 'build') return;
+          returnPlacedBlock(blk.id);
+        });
+        placedLayerEl.appendChild(btn);
+        cursor += blk.value;
+      });
+
+      if (overhang) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sf-placed-block is-overhang';
+        btn.dataset.overhangId = String(overhang.id);
+        btn.setAttribute('aria-label', t.placedAria(overhang.value));
+        const x = geom.gapX + cursor * geom.gapUnit;
+        btn.style.left = `${x}px`;
+        btn.style.top = `${geom.trackY}px`;
+        btn.style.width = `${overhang.value * geom.gapUnit}px`;
+        btn.style.height = `${geom.gapUnit}px`;
+
+        const img = document.createElement('img');
+        img.src = ART.block(overhang.value);
+        img.alt = '';
+        img.draggable = false;
+        btn.appendChild(img);
+
+        btn.addEventListener('click', () => {
+          if (phase !== 'build') return;
+          returnOverhangToBench();
+        });
+        placedLayerEl.appendChild(btn);
+
+        /* Position big >=64px glowing split handle right at the exact gap edge */
+        const cutX = Math.min(geom.vw - 38, geom.gapX + round.target * geom.gapUnit);
+        const cutY = geom.trackY + geom.gapUnit * 0.5;
+        overhangCutBtn.hidden = false;
+        overhangCutBtn.style.left = `${cutX}px`;
+        overhangCutBtn.style.top = `${cutY}px`;
+        overhangCutBtn.setAttribute('aria-label', t.splitAria(overhang.keep, overhang.extra));
+      } else {
+        overhangCutBtn.hidden = true;
+      }
+
+      updateGapBadge();
+    }
+
+    /* ---- Workbench Block Layout (spacious, >=64px touch targets, fits 360px..1460px) ---- */
+    function computeBenchUnit() {
+      const maxBlockVal = benchBlocks.reduce((m, b) => Math.max(m, b.value), 4);
+      const availW = geom.vw - (geom.isPortrait ? 24 : 56);
+      const availH = Math.max(76, geom.benchBottom - geom.benchTop);
+      const maxByWidth = Math.floor((availW - 12) / Math.max(1, maxBlockVal));
+      const baseMax = geom.isShort ? 48 : (geom.isPortrait ? 52 : 66);
+      const maxByHeight = Math.floor(availH * (benchBlocks.length > 3 && geom.isPortrait ? 0.38 : 0.62));
+      return Math.max(30, Math.min(baseMax, maxByWidth, maxByHeight));
+    }
+
+    function layoutBenchBlocks() {
+      const count = benchBlocks.length;
+      if (!count) return;
+
+      const unit = computeBenchUnit();
+      const padX = geom.isPortrait ? 14 : 22;
+      const availW = geom.vw - (geom.isPortrait ? 20 : 48);
+      const availH = Math.max(72, geom.benchBottom - geom.benchTop);
+
+      const blockVisualW = (b) => b.value * unit;
+      const blockHitW = (b) => Math.max(64, blockVisualW(b) + 8);
+      const blockHitH = Math.max(64, unit + 16);
+
+      /* Partition into 1 row if comfortable, otherwise 2 balanced rows */
+      const rowW = (row) => row.reduce((s, b) => s + blockHitW(b), 0) + Math.max(0, row.length - 1) * padX;
+      let rows = [benchBlocks];
+      if (rowW(benchBlocks) > availW && count > 1) {
+        let bestSplit = Math.ceil(count / 2);
+        let bestMax = Infinity;
+        for (let s = 1; s < count; s += 1) {
+          const w = Math.max(rowW(benchBlocks.slice(0, s)), rowW(benchBlocks.slice(s)));
+          if (w < bestMax) { bestMax = w; bestSplit = s; }
+        }
+        rows = [benchBlocks.slice(0, bestSplit), benchBlocks.slice(bestSplit)];
+      }
+
+      const rowGapY = geom.isShort ? 6 : 12;
+
+      /* Compute ONE uniform unit scale across ALL rows so a 6-block is always genuinely
+         wider than a 5-block (consistent proportions, Section 8 #5) */
+      let uniformScale = 1;
+      rows.forEach((row) => {
+        const rw = rowW(row);
+        if (rw > availW) uniformScale = Math.min(uniformScale, availW / rw);
+      });
+      const scaledUnit = Math.max(26, Math.floor(unit * uniformScale));
+      const effPad = Math.max(8, Math.floor(padX * uniformScale));
+      const hitH = Math.max(64, scaledUnit + 16);
+      const totalH = rows.length * hitH + (rows.length - 1) * rowGapY;
+      let curY = geom.benchTop + Math.max(4, Math.round((availH - totalH) / 2));
+
+      rows.forEach((row) => {
+        const effW = row.reduce((s, b) => s + Math.max(64, b.value * scaledUnit + 8), 0) + Math.max(0, row.length - 1) * effPad;
+        let curX = Math.round((geom.vw - effW) / 2);
+
+        row.forEach((b) => {
+          const visW = b.value * scaledUnit;
+          const visH = scaledUnit;
+          const hitW = Math.max(64, visW + 8);
+          b.x = curX;
+          b.y = curY;
+          b.w = hitW;
+          b.h = hitH;
+          b.visW = visW;
+          b.visH = visH;
+          b.unitPx = scaledUnit;
+
+          if (b.el && (!dragState || dragState.block.id !== b.id)) {
+            b.el.style.left = `${b.x}px`;
+            b.el.style.top = `${b.y}px`;
+            b.el.style.width = `${hitW}px`;
+            b.el.style.height = `${hitH}px`;
+            const body = b.el.querySelector('.sf-block-body');
+            if (body) {
+              body.style.width = `${visW}px`;
+              body.style.height = `${visH}px`;
+            }
+          }
+          curX += hitW + effPad;
+        });
+        curY += hitH + rowGapY;
+      });
+    }
+
+    function showSeamsForBlock(blk) {
+      if (phase !== 'build' || blk.value < 2) return false;
+      const rem = round.target - filledUnits();
+      return Boolean(round.allowSplit || blk.value > rem);
+    }
+
+    function renderBenchDom() {
+      benchLayerEl.innerHTML = '';
+      benchBlocks.forEach((blk) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sf-block-wrap';
+        wrap.dataset.blockId = String(blk.id);
+        wrap.dataset.value = String(blk.value);
+        wrap.setAttribute('role', 'button');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-label', t.blockAria(blk.value));
+
+        const shadow = document.createElement('span');
+        shadow.className = 'sf-block-shadow';
+        wrap.appendChild(shadow);
+
+        const body = document.createElement('div');
+        body.className = 'sf-block-body';
+
+        const img = document.createElement('img');
+        img.className = 'sf-block-img';
+        img.src = ART.block(blk.value);
+        img.alt = '';
+        img.draggable = false;
+        body.appendChild(img);
+
+        const numTag = document.createElement('span');
+        numTag.className = 'sf-block-num';
+        numTag.textContent = String(blk.value);
+        body.appendChild(numTag);
+
+        /* Tappable golden split seams perched above oversized blocks or Split rounds */
+        if (showSeamsForBlock(blk)) {
+          for (let cut = 1; cut < blk.value; cut += 1) {
+            const pct = `${(cut / blk.value) * 100}%`;
+            const line = document.createElement('span');
+            line.className = 'sf-seam-line';
+            line.style.left = pct;
+            body.appendChild(line);
+
+            const seam = document.createElement('button');
+            seam.type = 'button';
+            seam.className = 'sf-seam-btn';
+            seam.dataset.seamCut = String(cut);
+            seam.style.left = pct;
+            seam.setAttribute('aria-label', t.splitAria(cut, blk.value - cut));
+            seam.innerHTML = '<span class="sf-seam-pill">✂️</span>';
+            seam.addEventListener('pointerdown', (e) => e.stopPropagation());
+            seam.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (phase !== 'build') return;
+              splitBenchBlock(blk, cut);
+            });
+            body.appendChild(seam);
+          }
+        }
+
+        wrap.appendChild(body);
+        blk.el = wrap;
+        wireBenchBlockEvents(blk);
+        benchLayerEl.appendChild(wrap);
+      });
+
+      layoutBenchBlocks();
+    }
+
+    /* ---- Core Mathematical Actions ---- */
+    function makeBenchBlock(value) {
+      const id = blockSeq;
+      blockSeq += 1;
+      return { id, value, el: null, x: 0, y: 0, w: 64, h: 64, visW: 48, visH: 48, unitPx: 48 };
+    }
+
+    function returnPlacedBlock(id) {
+      const idx = placedBlocks.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+      const [removed] = placedBlocks.splice(idx, 1);
+      benchBlocks.push(makeBenchBlock(removed.value));
+
+      /* Re-evaluate overhang if one was perched */
+      if (overhang) {
+        const rem = round.target - filledUnits();
+        if (overhang.value <= rem) {
+          const ovVal = overhang.value;
+          overhang = null;
+          benchBlocks.push(makeBenchBlock(ovVal));
+        } else {
+          overhang.keep = rem;
+          overhang.extra = overhang.value - rem;
+        }
+      }
+
+      sfxReturn();
+      setLumiPose('waiting');
+      layoutPlacedBlocks();
+      renderBenchDom();
+    }
+
+    function returnOverhangToBench() {
+      if (!overhang) return;
+      const val = overhang.value;
+      overhang = null;
+      benchBlocks.push(makeBenchBlock(val));
+      sfxReturn();
+      setLumiPose('waiting');
+      layoutPlacedBlocks();
+      renderBenchDom();
+    }
+
+    function splitBenchBlock(blk, cutUnits) {
+      if (phase !== 'build' || blk.value < 2) return false;
+      const leftVal = Math.max(1, Math.min(blk.value - 1, cutUnits));
+      const rightVal = blk.value - leftVal;
+      const idx = benchBlocks.findIndex((b) => b.id === blk.id);
+      if (idx === -1) return false;
+
+      const cx = blk.x + (leftVal / blk.value) * blk.w;
+      const cy = blk.y + blk.h * 0.5;
+
+      benchBlocks.splice(idx, 1, makeBenchBlock(leftVal), makeBenchBlock(rightVal));
+      sfxSplit();
+      spawnSparks(cx, cy, 16, ['#fde047', '#67e8f9', '#ffffff']);
+      spawnFloatNum(cx, cy - 26, `${leftVal} + ${rightVal}`);
+      setLumiPose('pointing');
+      if (window.EDVoice) {
+        EDVoice.say([EDVoiceLines.num(leftVal), EDVoiceLines.num(rightVal)], lang);
+      }
+      renderBenchDom();
+      return true;
+    }
+
+    function sliceOverhang() {
+      if (phase !== 'build' || !overhang) return false;
+      const { keep, extra, value } = overhang;
+      const cutX = geom.gapX + (filledUnits() + keep) * geom.gapUnit;
+      const cutY = geom.trackY + geom.gapUnit * 0.5;
+
+      overhang = null;
+      placedBlocks.push({ id: blockSeq++, value: keep });
+      benchBlocks.push(makeBenchBlock(extra));
+
+      sfxSplit();
+      spawnSparks(cutX, cutY, 20, ['#fde047', '#67e8f9', '#ffffff']);
+      spawnFloatNum(cutX, cutY - 28, `${value} → ${keep} + ${extra}`);
+
+      layoutPlacedBlocks();
+      renderBenchDom();
+      checkBridgeAfterPlace(keep);
+      return true;
+    }
+
+    function fuseBenchBlocks(a, b) {
+      if (phase !== 'build') return false;
+      const sum = a.value + b.value;
+      if (sum > 10) return false;
+
+      const cx = (a.x + a.w * 0.5 + b.x + b.w * 0.5) * 0.5;
+      const cy = (a.y + a.h * 0.5 + b.y + b.h * 0.5) * 0.5;
+      benchBlocks = benchBlocks.filter((x) => x.id !== a.id && x.id !== b.id);
+      benchBlocks.push(makeBenchBlock(sum));
+
+      sfxFuse(sum);
+      spawnSparks(cx, cy, 18, ['#fde047', '#67e8f9', '#ffffff']);
+      spawnFloatNum(cx, cy - 24, `${a.value} + ${b.value} = ${sum}`);
+      setLumiPose('pointing');
+      if (window.EDVoice) EDVoice.say(EDVoiceLines.num(sum), lang);
+
+      renderBenchDom();
+      return true;
+    }
+
+    function placeBlockInGap(blk) {
+      if (phase !== 'build') return false;
+      const idx = benchBlocks.findIndex((b) => b.id === blk.id);
+      if (idx === -1) return false;
+
+      /* If an old overhang sits on the gap, return it cleanly first */
+      if (overhang) {
+        benchBlocks.push(makeBenchBlock(overhang.value));
+        overhang = null;
+      }
+
+      const filled = filledUnits();
+      const rem = round.target - filled;
+      if (rem <= 0) return false;
+
+      if (blk.value <= rem) {
+        benchBlocks.splice(idx, 1);
+        placedBlocks.push({ id: blk.id, value: blk.value });
+        const nowFilled = filledUnits();
+
+        const cx = geom.gapX + (filled + blk.value * 0.5) * geom.gapUnit;
+        const cy = geom.trackY + geom.gapUnit * 0.5;
+        sfxPlace(nowFilled);
+        spawnSparks(cx, cy, 12, ['#fde047', '#ffffff']);
+        spawnFloatNum(cx, geom.trackY - 22, `${nowFilled}`);
+
+        layoutPlacedBlocks();
+        renderBenchDom();
+        checkBridgeAfterPlace(nowFilled);
+        return true;
+      }
+
+      /* Block is TOO LONG for the remaining gap! */
+      if (round.allowSplit) {
+        /* Split round: perch the oversized block cleanly on the gap and pulse the big ✂️ handle! */
+        benchBlocks.splice(idx, 1);
+        overhang = { id: blk.id, value: blk.value, keep: rem, extra: blk.value - rem };
+        sfxGentleOops();
+        setLumiPose('hmm');
+        layoutPlacedBlocks();
+        renderBenchDom();
+        return true;
+      }
+
+      /* Join / Make Ten round: gentle too-long reaction — star rolls out, stops gently & rolls back,
+         Lumi shows "hmm", and the oversized block bounces softly back to the workbench (no buzzer!) */
+      setLumiPose('hmm');
+      sfxGentleOops();
+      if (blk.el) {
+        blk.el.classList.remove('is-wobble');
+        void blk.el.offsetWidth;
+        blk.el.classList.add('is-wobble');
+      }
+      startBounceTest(filled > 0 ? filled : 0.4, true);
+      layoutBenchBlocks();
+      return false;
+    }
+
+    function checkBridgeAfterPlace(nowFilled) {
+      if (nowFilled === round.target) {
+        startWinRoll();
+      } else {
+        setLumiPose('pointing');
+        if (window.EDVoice) EDVoice.say(EDVoiceLines.num(nowFilled), lang);
+      }
+    }
+
+    /* ---- Star Orb Rolling Animations (Victory Roll + Gentle Too-Short/Too-Long Rollback) ---- */
+    function startBounceTest(filledCount, speakOops = false) {
+      if (phase !== 'build') return;
+      phase = 'testing';
+      setLumiPose('hmm');
+      sfxGentleOops();
+      if (speakOops && window.EDVoice) EDVoice.say('sf-try-again', lang);
+
+      const edgeX = geom.gapX + Math.max(0.25, filledCount) * geom.gapUnit - geom.orbSize * 0.15;
+      orbAnim.mode = 'bounce';
+      orbAnim.t = 0;
+      orbAnim.startX = geom.orbHomeX;
+      orbAnim.stopX = Math.max(geom.orbHomeX + 36, Math.min(geom.gapX + geom.gapW - 10, edgeX));
+      orbAnim.lastStep = -1;
+    }
+
+    function startWinRoll() {
+      phase = 'rolling';
+      stageEl.classList.add('is-solved');
+      setLumiPose('pointing');
+      overhangCutBtn.hidden = true;
+      /* Disable seam buttons while rolling */
+      benchLayerEl.querySelectorAll('.sf-seam-btn').forEach((s) => { s.hidden = true; });
+
+      orbAnim.mode = 'win';
+      orbAnim.t = 0;
+      orbAnim.startX = geom.orbHomeX;
+      orbAnim.endX = geom.lumiX - geom.lumiW * 0.34;
+      orbAnim.lastStep = -1;
+      spawnSparks(geom.gapX + geom.gapW * 0.5, geom.trackY + geom.gapUnit * 0.5, 18, ['#fde047', '#ffffff', '#67e8f9']);
+    }
+
+    function finishRoundCelebration() {
+      phase = 'celebrate';
+      setLumiPose('cheering');
+      sfxCelebrate();
+      spawnSparks(geom.lumiX, geom.trackY - geom.lumiH * 0.55, 24, ['#fde047', '#fb7185', '#67e8f9', '#ffffff']);
+      updateHud(roundIdx + 1);
+
+      tm.later(() => {
+        if (window.EDKit) EDKit.praise(lang);
+      }, 220);
+
+      tm.later(() => {
+        if (roundIdx + 1 < rounds.length) {
+          startRound(roundIdx + 1);
+        } else {
+          phase = 'end';
+          endOverlay.hidden = false;
+          EDKit.end(endOverlay, ctx, lang, t.done);
+          if (SETS[SETS.length - 1].mode === mode) {
+            const againBtn = endOverlay.querySelector('[data-again]');
+            if (againBtn) againBtn.textContent = t.playAgain;
+          }
+        }
+      }, 1750);
+    }
+
+    /* ---- Pointer Drag + Tap + Vertical Split-Swipe on Workbench Blocks ---- */
+    function findFuseCandidate(dragBlk, cx, cy) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const other of benchBlocks) {
+        if (other.id === dragBlk.id) continue;
+        if (other.value + dragBlk.value > 10) continue;
+        const ox = other.x + other.w * 0.5;
+        const oy = other.y + other.h * 0.5;
+        const dx = Math.abs(cx - ox);
+        const dy = Math.abs(cy - oy);
+        if (dx < (other.w + dragBlk.w) * 0.44 && dy < (other.h + dragBlk.h) * 0.58) {
+          const d = Math.hypot(cx - ox, cy - oy);
+          if (d < bestDist) { bestDist = d; best = other; }
+        }
+      }
+      return best;
+    }
+
+    function clearDragVisuals() {
+      benchBlocks.forEach((b) => b.el && b.el.classList.remove('is-fuse-target'));
+      gapWrapEl.querySelectorAll('.sf-gap-slot').forEach((s) => s.classList.remove('is-preview'));
+    }
+
+    function wireBenchBlockEvents(blk) {
+      const el = blk.el;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (phase !== 'build' || e.button > 0 || dragState) return;
+        if (e.target.closest('.sf-seam-btn')) return;
+        if (window.EDSound) EDSound.wake();
+
+        const sRect = stageEl.getBoundingClientRect();
+        const px = e.clientX - sRect.left;
+        const py = e.clientY - sRect.top;
+
+        dragState = {
+          pointerId: e.pointerId,
+          block: blk,
+          el,
+          startX: px,
+          startY: py,
+          offsetX: px - blk.x,
+          offsetY: py - blk.y,
+          moved: false,
+          fuseTarget: null,
+        };
+        try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId || dragState.block.id !== blk.id) return;
+        const sRect = stageEl.getBoundingClientRect();
+        const px = e.clientX - sRect.left;
+        const py = e.clientY - sRect.top;
+
+        if (!dragState.moved) {
+          if (Math.hypot(px - dragState.startX, py - dragState.startY) < 9) return;
+          dragState.moved = true;
+          el.classList.add('is-dragging');
+          sfxPickup();
+          setLumiPose('pointing');
+        }
+
+        const nx = px - dragState.offsetX;
+        const ny = py - dragState.offsetY;
+        el.style.left = `${nx}px`;
+        el.style.top = `${ny}px`;
+
+        const cx = nx + blk.w * 0.5;
+        const cy = ny + blk.h * 0.5;
+
+        clearDragVisuals();
+        const overGap = cy < geom.trackY + geom.gapUnit + 64 && cy > geom.trackY - 72
+          && cx > geom.gapX - 48 && cx < geom.gapX + geom.gapW + 48;
+
+        if (overGap) {
+          dragState.fuseTarget = null;
+          const filled = filledUnits();
+          const slots = gapWrapEl.querySelectorAll('.sf-gap-slot');
+          for (let i = filled; i < Math.min(round.target, filled + blk.value); i += 1) {
+            if (slots[i]) slots[i].classList.add('is-preview');
+          }
+        } else {
+          const cand = findFuseCandidate(blk, cx, cy);
+          dragState.fuseTarget = cand;
+          if (cand && cand.el) cand.el.classList.add('is-fuse-target');
+        }
+      });
+
+      const finishPointer = (e, cancelled) => {
+        if (!dragState || e.pointerId !== dragState.pointerId || dragState.block.id !== blk.id) return;
+        const st = dragState;
+        dragState = null;
+        el.classList.remove('is-dragging');
+        clearDragVisuals();
+
+        if (cancelled || phase !== 'build') {
+          layoutBenchBlocks();
+          return;
+        }
+
+        if (!st.moved) {
+          /* Simple tap on a block: send straight to the bridge! */
+          placeBlockInGap(blk);
+          return;
+        }
+
+        const sRect = stageEl.getBoundingClientRect();
+        const cx = (e.clientX - sRect.left) - st.offsetX + blk.w * 0.5;
+        const cy = (e.clientY - sRect.top) - st.offsetY + blk.h * 0.5;
+        const overGap = cy < geom.trackY + geom.gapUnit + 64 && cy > geom.trackY - 72
+          && cx > geom.gapX - 48 && cx < geom.gapX + geom.gapW + 48;
+
+        if (overGap) {
+          placeBlockInGap(blk);
+        } else if (st.fuseTarget) {
+          fuseBenchBlocks(blk, st.fuseTarget);
+        } else {
+          layoutBenchBlocks();
+        }
+      };
+
+      el.addEventListener('pointerup', (e) => finishPointer(e, false));
+      el.addEventListener('pointercancel', (e) => finishPointer(e, true));
+      el.addEventListener('keydown', (e) => {
+        if (phase !== 'build') return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          placeBlockInGap(blk);
+        }
+      });
+    }
+
+    /* ---- HUD & Round Management ---- */
+    function updateHud(doneCount) {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < rounds.length; i += 1) {
+        const d = document.createElement('span');
+        d.className = 'kit-dot' + (i < doneCount ? ' done' : '');
+        dotsEl.appendChild(d);
+      }
+      askEl.textContent = round.kind === 'split'
+        ? t.askSplit(round.target)
+        : t.askBuild(round.target);
+      tipEl.textContent = mode === 'ten'
+        ? t.tipTen
+        : (mode === 'split' ? t.tipSplit : (mode === 'all' ? t.tipAll : t.tipJoin));
+    }
+
+    function speakTask() {
+      sayBtn.classList.remove('nudge');
+      if (!window.EDVoice || !round) return;
+      EDVoice.say(round.voiceKey, lang).then((heard) => {
+        if (!heard) sayBtn.classList.add('nudge');
+      });
+    }
+
+    function resetCurrentRoundBlocks() {
+      if (phase !== 'build') return;
+      dragState = null;
+      placedBlocks = [];
+      overhang = null;
+      benchBlocks = round.blocks.map(makeBenchBlock);
+      setLumiPose('waiting');
+      layoutPlacedBlocks();
+      renderBenchDom();
+    }
+
+    function startRound(idx) {
+      tm.clear();
+      roundIdx = idx;
+      round = rounds[idx];
+      phase = 'build';
+      dragState = null;
+      placedBlocks = [];
+      overhang = null;
+      orbAnim.mode = 'idle';
+      orbAnim.rot = 0;
+
+      stageEl.classList.remove('is-solved');
+      overhangCutBtn.hidden = true;
+      setLumiPose('waiting');
+
+      /* Build glowing bridge target slots for this round's target length */
+      gapWrapEl.innerHTML = '';
+      for (let i = 0; i < round.target; i += 1) {
+        const slot = document.createElement('img');
+        slot.className = 'sf-gap-slot';
+        slot.src = ART.gapSlot;
+        slot.alt = '';
+        slot.draggable = false;
+        gapWrapEl.appendChild(slot);
+      }
+
+      benchBlocks = round.blocks.map(makeBenchBlock);
+      updateHud(roundIdx);
+      applyStaticLayout();
+      renderBenchDom();
+      speakTask();
+    }
+
+    /* ---- Interactive Controls ---- */
+    overhangCutBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sliceOverhang();
+    });
+
+    orbBtn.addEventListener('click', () => {
+      if (phase !== 'build') return;
+      startBounceTest(filledUnits(), true);
+    });
+
+    lumiBtn.addEventListener('click', () => {
+      if (phase === 'end') return;
+      sfxLumiGiggle();
+      const prev = lumiBtn.getAttribute('data-pose') || 'waiting';
+      setLumiPose('cheering');
+      spawnSparks(geom.lumiX, geom.trackY - geom.lumiH * 0.6, 12, ['#fb7185', '#fde047', '#67e8f9']);
+      if (phase === 'build') {
+        tm.later(() => {
+          if (phase === 'build') setLumiPose(prev);
+        }, 900);
+      }
+    });
+
+    sayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakTask();
+    });
+
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetCurrentRoundBlocks();
+      sfxReturn();
+    });
+
+    infoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = parentNoteEl.hidden;
+      parentNoteEl.hidden = !open;
+      infoBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    /* ---- 60fps Animation Loop (Orb Roll & Gentle Bounce) ---- */
+    function tick(now) {
+      if (!lastFrameAt) lastFrameAt = now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
+      lastFrameAt = now;
+
+      if (orbAnim.mode === 'win') {
+        const dur = 1.25;
+        orbAnim.t += dt;
+        const p = Math.min(1, orbAnim.t / dur);
+        /* Smooth ease-in-out roll across the bridge with a joyful tiny hop onto Lumi's ledge */
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        const prevX = orbAnim.x;
+        orbAnim.x = orbAnim.startX + (orbAnim.endX - orbAnim.startX) * ease;
+        const dx = orbAnim.x - prevX;
+        orbAnim.rot += (dx / Math.max(12, geom.orbSize * 0.5)) * (180 / Math.PI);
+
+        const hopArc = p > 0.82 ? Math.sin(((p - 0.82) / 0.18) * Math.PI) * 26 : 0;
+        orbAnim.y = geom.trackY - geom.orbSize * 0.44 - hopArc;
+
+        /* Play ascending marimba chime & sparkle as orb crosses each bridge unit! */
+        const unitIdx = Math.floor((orbAnim.x - geom.gapX) / Math.max(1, geom.gapUnit));
+        if (unitIdx >= 0 && unitIdx < round.target && unitIdx > orbAnim.lastStep) {
+          orbAnim.lastStep = unitIdx;
+          sfxRollStep(unitIdx);
+          spawnSparks(orbAnim.x, geom.trackY + 4, 6, ['#fde047', '#ffffff']);
+        }
+
+        orbBtn.style.left = `${orbAnim.x.toFixed(1)}px`;
+        orbBtn.style.top = `${orbAnim.y.toFixed(1)}px`;
+        orbImg.style.transform = `rotate(${orbAnim.rot.toFixed(1)}deg)`;
+
+        if (p >= 1) {
+          orbAnim.mode = 'idle';
+          finishRoundCelebration();
+        }
+      } else if (orbAnim.mode === 'bounce') {
+        /* Gentle roll out -> stop & curious wobble at gap edge -> roll smoothly back home */
+        orbAnim.t += dt;
+        const outDur = 0.42;
+        const pauseDur = 0.32;
+        const backDur = 0.46;
+        const prevX = orbAnim.x;
+
+        if (orbAnim.t < outDur) {
+          const p = orbAnim.t / outDur;
+          const ease = 1 - Math.pow(1 - p, 2);
+          orbAnim.x = orbAnim.startX + (orbAnim.stopX - orbAnim.startX) * ease;
+          orbAnim.y = geom.trackY - geom.orbSize * 0.44;
+        } else if (orbAnim.t < outDur + pauseDur) {
+          const wp = (orbAnim.t - outDur) / pauseDur;
+          orbAnim.x = orbAnim.stopX + Math.sin(wp * Math.PI * 3) * 4;
+          orbAnim.y = geom.trackY - geom.orbSize * 0.44 - Math.abs(Math.sin(wp * Math.PI * 2)) * 5;
+        } else if (orbAnim.t < outDur + pauseDur + backDur) {
+          const p = (orbAnim.t - outDur - pauseDur) / backDur;
+          const ease = p * p * (3 - 2 * p);
+          orbAnim.x = orbAnim.stopX + (orbAnim.startX - orbAnim.stopX) * ease;
+          orbAnim.y = geom.trackY - geom.orbSize * 0.44;
+        } else {
+          orbAnim.mode = 'idle';
+          orbAnim.x = geom.orbHomeX;
+          orbAnim.y = geom.trackY - geom.orbSize * 0.44;
+          orbAnim.rot = 0;
+          phase = 'build';
+          tm.later(() => {
+            if (phase === 'build' && !overhang) setLumiPose('waiting');
+          }, 550);
+        }
+
+        const dx = orbAnim.x - prevX;
+        orbAnim.rot += (dx / Math.max(12, geom.orbSize * 0.5)) * (180 / Math.PI);
+        orbBtn.style.left = `${orbAnim.x.toFixed(1)}px`;
+        orbBtn.style.top = `${orbAnim.y.toFixed(1)}px`;
+        orbImg.style.transform = `rotate(${orbAnim.rot.toFixed(1)}deg)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    const onResize = () => applyStaticLayout();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (ro) ro.observe(stageEl);
+    window.addEventListener('resize', onResize);
+
+    startRound(0);
+    rafId = requestAnimationFrame(tick);
+
+    /* Read-only debug hook for automated verification */
+    stageEl._sfDebug = {
+      getState: () => ({
+        mode,
+        roundIdx,
+        totalRounds: rounds.length,
+        phase,
+        target: round.target,
+        kind: round.kind,
+        allowSplit: round.allowSplit,
+        filled: filledUnits(),
+        overhang: overhang ? { ...overhang } : null,
+        placed: placedBlocks.map((b) => ({ id: b.id, value: b.value })),
+        bench: benchBlocks.map((b) => ({ id: b.id, value: b.value, x: b.x, y: b.y, w: b.w, h: b.h })),
+        geom: { ...geom },
+      }),
+    };
+
+    cleanupFn = () => {
+      cancelAnimationFrame(rafId);
+      tm.clear();
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', onResize);
+      if (window.EDVoice) EDVoice.stop();
+      if (window.EDSound) EDSound.hush();
+    };
   }
 
   function unmount() {
-    cancelAnimationFrame(rafId);
-    if (activeCleanup) {
-      activeCleanup();
-      activeCleanup = null;
+    if (cleanupFn) {
+      cleanupFn();
+      cleanupFn = null;
     }
-    clock.clear();
-    EDVoice.stop();
-    EDSound.hush();
   }
 
   EDGames.register('star-factory', { sets: SETS, mount, unmount });

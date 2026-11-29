@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפעל הכוכבים — אמנות ומסכי הדגמה | Star Factory Art &amp; Step Mock-ups</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #081224;
+    --panel: #10203a;
+    --border: rgba(246, 196, 83, 0.28);
+    --gold: #f6c453;
+    --cyan: #67e8f9;
+    --text: #f6f8fc;
+    --muted: #a9bfd8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 18px;
+    background: rgba(8, 18, 36, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 2.2vw, 1.28rem)/1.2 'Fredoka', 'Heebo', sans-serif; }
+  .pill {
+    background: linear-gradient(135deg, #f6c453, #d98218);
+    color: #160c02; font: 700 12px 'Fredoka', sans-serif;
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .lang-btn {
+    background: rgba(246, 196, 83, 0.14);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font: 700 13px 'Fredoka', 'Heebo', sans-serif;
+    padding: 5px 14px; border-radius: 99px; cursor: pointer;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 16px 56px; display: flex; flex-direction: column; gap: 24px; }
+  .card {
+    background: var(--panel); border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font: 700 clamp(1.1rem, 2vw, 1.38rem)/1.2 'Fredoka', 'Heebo', sans-serif; color: #fff; }
+  .switch {
+    display: inline-flex; background: rgba(4, 10, 22, 0.72);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 99px; padding: 3px; gap: 4px;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 12.5px 'Fredoka', 'Heebo', sans-serif;
+    padding: 5px 13px; border-radius: 99px; cursor: pointer;
+  }
+  .switch button.active { background: var(--gold); color: #160c02; }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .asset-item {
+    background: rgba(6, 14, 28, 0.75); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .asset-item.light { background: #d9d0be; color: #1a202c; }
+  .asset-item img { max-width: 100%; max-height: 112px; object-fit: contain; display: block; }
+  .asset-item span { font-size: 12px; font-weight: 600; opacity: 0.9; text-align: center; }
+
+  .cover-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .cover-card { width: 220px; height: 220px; border-radius: 22px; overflow: hidden; border: 2px solid var(--gold); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+  .cover-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Mockup screens (laptop + upright phone side-by-side) */
+  .screens { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .device-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .device-wrap.laptop { flex: 1 1 640px; min-width: 300px; }
+  .device-wrap.phone { flex: 0 0 260px; }
+  .device-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .stage-mock {
+    position: relative; overflow: hidden; border-radius: 18px;
+    border: 2px solid rgba(246, 196, 83, 0.35); background: #071226;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.5); direction: ltr;
+  }
+  .laptop .stage-mock { aspect-ratio: 16 / 9; }
+  .phone .stage-mock { aspect-ratio: 390 / 720; }
+
+  .mock-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 48%; display: block;
+  }
+  .phone .mock-bg { object-position: center 42%; }
+
+  .mock-lumi {
+    position: absolute; right: 2%; top: 25%; height: 31%;
+    filter: drop-shadow(0 8px 10px rgba(0,0,0,0.65));
+  }
+  .phone .mock-lumi { right: 1%; top: 32%; height: 21%; }
+
+  .mock-orb {
+    position: absolute; height: 10%;
+    filter: drop-shadow(0 0 14px rgba(255, 200, 70, 0.8));
+  }
+  .phone .mock-orb { height: 7.5%; }
+
+  .mock-gap {
+    position: absolute; left: 19%; width: 62%; top: 51%;
+    display: flex; justify-content: center; align-items: center; gap: 0;
+  }
+  .phone .mock-gap { left: 6%; width: 88%; top: 50%; }
+  .mock-slot { height: 48px; width: 48px; opacity: 0.92; filter: drop-shadow(0 0 8px rgba(103, 232, 249, 0.55)); }
+  .phone .mock-slot { height: 34px; width: 34px; }
+
+  .mock-bridge {
+    position: absolute; left: 19%; width: 62%; top: 51%;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .phone .mock-bridge { left: 6%; width: 88%; top: 50%; }
+  .mock-block-placed { height: 48px; width: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.55)); }
+  .phone .mock-block-placed { height: 34px; }
+
+  .mock-bench {
+    position: absolute; left: 6%; right: 6%; bottom: 6%;
+    display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .mock-bench img { height: 50px; width: auto; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.68)); }
+  .phone .mock-bench { bottom: 8%; gap: 10px; }
+  .phone .mock-bench img { height: 40px; }
+
+  .mock-hud {
+    position: absolute; top: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+  }
+  .mock-say {
+    width: 36px; height: 36px; border-radius: 50%; background: #f6c453; color: #160c02;
+    display: grid; place-items: center; font-size: 18px; box-shadow: 0 3px 0 #a3680c;
+  }
+  .mock-dots {
+    display: flex; gap: 6px; padding: 6px 10px; border-radius: 99px;
+    background: rgba(8, 18, 36, 0.78); border: 1px solid rgba(246, 196, 83, 0.35);
+  }
+  .mock-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,0.28); display: block; }
+  .mock-dots i.on { background: #f6c453; }
+
+  .voice-line {
+    background: rgba(6, 14, 28, 0.72); border: 1px solid rgba(103, 232, 249, 0.3);
+    border-radius: 12px; padding: 10px 14px; color: #e6f4ff; font-size: 0.95rem;
+  }
+  .voice-line strong { color: var(--gold); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="pill">STAR FACTORY · ART &amp; MOCKUP</span>
+    <h1 id="page-title">מפעל הכוכבים — אמנות ו-4 שלבים</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2 data-he="עטיפת המשחק והרקע הנקי" data-en="Game Cover &amp; Clean Diorama Background">עטיפת המשחק והרקע הנקי</h2>
+    </div>
+    <div class="cover-row">
+      <div>
+        <div class="cover-card"><img src="../../assets/worlds/star-factory/cover.jpg" alt="cover"></div>
+        <p class="device-label" data-he="cover.jpg (800×800)" data-en="cover.jpg (800×800)">cover.jpg (800×800)</p>
+      </div>
+      <div style="flex:1;min-width:260px">
+        <img src="../../assets/worlds/star-factory/bg.jpg" alt="bg" style="width:100%;max-width:620px;border-radius:16px;border:1.5px solid var(--border);display:block">
+        <p class="device-label" data-he="bg.jpg (2560×1440) — סדנת לילה נקייה, ללא קוביות, ללא כוכב וללא לומי" data-en="bg.jpg (2560×1440) — clean night workshop, no blocks, no orb, no Lumi painted in">bg.jpg (2560×1440) — סדנת לילה נקייה, ללא קוביות, ללא כוכב וללא לומי</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-he="חלקי האמנות השקופים (לומי, כדור הכוכב, מסגרת הגשר וקוביות 1–10)" data-en="Transparent Cut-Out Art (Lumi, Star Orb, Gap Slot &amp; Blocks 1–10)">חלקי האמנות השקופים (לומי, כדור הכוכב, מסגרת הגשר וקוביות 1–10)</h2>
+    </div>
+    <div class="asset-grid" id="asset-grid"></div>
+  </section>
+
+  <div id="steps-root" style="display:flex;flex-direction:column;gap:24px"></div>
+</main>
+
+<script>
+let lang = 'he';
+
+const ASSETS = [
+  ['lumi-waiting.png', 'Lumi · waiting'],
+  ['lumi-pointing.png', 'Lumi · pointing'],
+  ['lumi-cheering.png', 'Lumi · cheering'],
+  ['lumi-hmm.png', 'Lumi · hmm'],
+  ['star-orb.png', 'star-orb.png'],
+  ['gap-slot.png', 'gap-slot.png'],
+  ...Array.from({ length: 10 }, (_, i) => [`block-${i + 1}.png`, `block-${i + 1}.png`]),
+];
+
+const STEPS = [
+  {
+    id: 1,
+    title: { he: 'שלב 1 — מחברים (גשרים עד 6)', en: 'Step 1 — Join (bridges up to 6)' },
+    voice: { he: 'בְּנוּ גֶּשֶׁר בְּאֹרֶךְ חָמֵשׁ!', en: 'Build a bridge 5 long!' },
+    gap: 5,
+    startBench: [2, 3, 1],
+    solvedBlocks: [2, 3],
+    solvedBench: [1],
+  },
+  {
+    id: 2,
+    title: { he: 'שלב 2 — עד עשר (משלימים ל-10)', en: 'Step 2 — Make Ten (complete to 10)' },
+    voice: { he: 'הַשְׁלִימוּ אֶת הַגֶּשֶׁר עַד עֶשֶׂר!', en: 'Make the bridge 10 long!' },
+    gap: 10,
+    startBench: [6, 4, 3],
+    solvedBlocks: [6, 4],
+    solvedBench: [3],
+  },
+  {
+    id: 3,
+    title: { he: 'שלב 3 — חוצים (מפרידים קובייה גדולה)', en: 'Step 3 — Split (break a big block cleanly)' },
+    voice: { he: 'חֲצוּ אֶת הַקֻּבִּיָּה כְּדֵי לִבְנוֹת גֶּשֶׁר בְּאֹרֶךְ אַרְבַּע!', en: 'Split the block to build a bridge 4 long!' },
+    gap: 4,
+    startBench: [7],
+    solvedBlocks: [4],
+    solvedBench: [3],
+  },
+  {
+    id: 4,
+    title: { he: 'שלב 4 — כל המפעל (רעיון אחד בכל סיבוב)', en: 'Step 4 — The Whole Factory (one idea per round)' },
+    voice: { he: 'בְּנוּ גֶּשֶׁר בְּאֹרֶךְ שֶׁבַע!', en: 'Build a bridge 7 long!' },
+    gap: 7,
+    startBench: [4, 3, 5],
+    solvedBlocks: [4, 3],
+    solvedBench: [5],
+  },
+];
+
+const state = { 1: 'start', 2: 'start', 3: 'start', 4: 'start' };
+
+function renderAssets() {
+  const grid = document.getElementById('asset-grid');
+  grid.innerHTML = ASSETS.map(([file, label], idx) => `
+    <div class="asset-item ${idx % 2 ? 'light' : ''}">
+      <img src="../../assets/worlds/star-factory/${file}" alt="${label}">
+      <span>${label}</span>
+    </div>`).join('');
+}
+
+function mockSceneHtml(step, moment, kind) {
+  const isSolved = moment === 'solved';
+  const lumiFile = isSolved ? 'lumi-cheering.png' : 'lumi-pointing.png';
+  const orbStyle = isSolved
+    ? (kind === 'phone' ? 'left:62%; top:43.5%;' : 'left:63%; top:42%;')
+    : (kind === 'phone' ? 'left:4%; top:43.5%;' : 'left:7%; top:42%;');
+
+  const slotsHtml = Array.from({ length: step.gap }, () =>
+    `<img class="mock-slot" src="../../assets/worlds/star-factory/gap-slot.png" alt="">`
+  ).join('');
+
+  const bridgeHtml = isSolved
+    ? step.solvedBlocks.map((n) => `<img class="mock-block-placed" src="../../assets/worlds/star-factory/block-${n}.png" alt="">`).join('')
+    : '';
+
+  const benchList = isSolved ? step.solvedBench : step.startBench;
+  const benchHtml = benchList.map((n) => `<img src="../../assets/worlds/star-factory/block-${n}.png" alt="">`).join('');
+
+  return `
+    <div class="stage-mock">
+      <img class="mock-bg" src="../../assets/worlds/star-factory/bg.jpg" alt="">
+      <div class="mock-gap">${slotsHtml}</div>
+      ${isSolved ? `<div class="mock-bridge">${bridgeHtml}</div>` : ''}
+      <img class="mock-orb" style="${orbStyle}" src="../../assets/worlds/star-factory/star-orb.png" alt="">
+      <img class="mock-lumi" src="../../assets/worlds/star-factory/${lumiFile}" alt="">
+      <div class="mock-bench">${benchHtml}</div>
+      <div class="mock-hud">
+        <div class="mock-say">🔊</div>
+        <div class="mock-dots"><i class="${isSolved ? 'on' : ''}"></i><i></i><i></i><i></i></div>
+      </div>
+    </div>`;
+}
+
+function renderSteps() {
+  const root = document.getElementById('steps-root');
+  root.innerHTML = STEPS.map((step) => {
+    const m = state[step.id];
+    const startLbl = lang === 'he' ? 'תחילת סיבוב' : 'Start of round';
+    const solvedLbl = lang === 'he' ? 'תשובה נכונה' : 'Right answer';
+    const heardLbl = lang === 'he' ? 'מה הילד שומע:' : 'What the child hears:';
+    return `
+      <section class="card">
+        <div class="card-head">
+          <h2>${step.title[lang]}</h2>
+          <div class="switch">
+            <button type="button" class="${m === 'start' ? 'active' : ''}" data-step="${step.id}" data-m="start">${startLbl}</button>
+            <button type="button" class="${m === 'solved' ? 'active' : ''}" data-step="${step.id}" data-m="solved">${solvedLbl}</button>
+          </div>
+        </div>
+        <div class="screens">
+          <div class="device-wrap laptop">
+            <span class="device-label">${lang === 'he' ? 'מסך מחשב (1280×800)' : 'Laptop (1280×800)'}</span>
+            ${mockSceneHtml(step, m, 'laptop')}
+          </div>
+          <div class="device-wrap phone">
+            <span class="device-label">${lang === 'he' ? 'טלפון עומד (390×844)' : 'Upright phone (390×844)'}</span>
+            ${mockSceneHtml(step, m, 'phone')}
+          </div>
+        </div>
+        <div class="voice-line"><strong>${heardLbl}</strong> "${step.voice[lang]}"</div>
+      </section>`;
+  }).join('');
+
+  root.querySelectorAll('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state[Number(btn.dataset.step)] = btn.dataset.m;
+      renderSteps();
+    });
+  });
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('page-title').textContent = lang === 'he'
+    ? 'מפעל הכוכבים — אמנות ו-4 שלבים'
+    : 'Star Factory — Art & 4 Step Mock-ups';
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    el.textContent = el.dataset[lang];
+  });
+  renderSteps();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+});
+
+renderAssets();
+applyLang();
+</script>
+</body>
+</html>

@@ -118,10 +118,11 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מחברים וחותכים קוביות אנרגיה זוהרות כדי לבנות גשר כוכבים ללומי הרובוט — ורואים את כדור הכוכב מתגלגל!',
-      en: 'Fuse and slice glowing energy blocks to build a star bridge for Lumi the robot — then watch the star orb roll across!',
+      he: 'מחברים וחוצים קוביות מספרים כדי לבנות גשר באורך הנכון — ורואים את כדור הכוכב מתגלגל אל לומי הרובוט!',
+      en: 'Join and split number blocks to build a bridge of the right length — then watch the star roll across to Lumi the robot!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
