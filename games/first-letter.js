@@ -143,6 +143,9 @@
     const letters = [...new Set(WORDS[lang].map((w) => w[0]))];
 
     let round = 0;
+    let missed = false;
+    const wordsMet = [];
+    const wordsMastered = [];
     const wrap = document.createElement('div');
     wrap.className = 'fl';
     root.append(wrap);
@@ -155,6 +158,7 @@
 
     function next() {
       if (round >= ROUNDS) return finish();
+      missed = false;
       const [target, word, pic] = deck[round];
       wrap.innerHTML = `
         <div class="fl-progress" role="img" aria-label="${text.step(round + 1, ROUNDS)}">
@@ -182,12 +186,15 @@
       if (!ok) {
         b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope');
         hint.textContent = text.wrong;
+        missed = true;
         return;
       }
       wrap.dataset.lock = '1';
       b.classList.add('yes');
       wrap.querySelector('.fl-word').classList.add('on');
       hint.textContent = text.right(word, target);
+      wordsMet.push(word);
+      if (!missed) wordsMastered.push(word);
       later(() => { delete wrap.dataset.lock; round += 1; next(); }, 1400);
     }
 
@@ -204,6 +211,11 @@
         </div>`;
       wrap.querySelector('[data-again]').addEventListener('click', ctx.again);
       wrap.querySelector('[data-exit]').addEventListener('click', ctx.exit);
+      ctx.reportProgress({
+        stars: 3,
+        score: ROUNDS,
+        ...(lang === 'en' ? { wordsMet, wordsMastered } : {}),
+      });
     }
 
     next();

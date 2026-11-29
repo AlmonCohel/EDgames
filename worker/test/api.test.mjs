@@ -284,6 +284,77 @@ test('profile nicknames accept a curly apostrophe, Hebrew geresh and maqaf', asy
   }
 });
 
+const PROGRESS = '/me/progress';
+
+test('progress routes require a current account session', async () => {
+  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
+    assert.equal((await call('GET', `${PROGRESS}?profileId=${'a'.repeat(36)}`, undefined, token)).status, 401);
+    assert.equal((await call('POST', PROGRESS, { entries: [] }, token)).status, 401);
+  }
+});
+
+test('a batch lands per profile and game: level/stars/score are the latest report, minutes and words accumulate', async () => {
+  const { token } = await signup('progress-a@example.test', 'free', '10.0.30.1');
+  const { profile } = await call('POST', PROFILES, cub, token);
+
+  const first = await call('POST', PROGRESS, {
+    entries: [
+      { profileId: profile.id, gameId: 'first-letter', level: 'three', stars: 3, score: 5, minutesPlayed: 2, wordsMet: ['Cat', 'Dog'], wordsMastered: ['Cat'] },
+      { profileId: profile.id, gameId: 'plus-minus', level: 'easy', stars: 2, score: 4, minutesPlayed: 1.5 },
+    ],
+  }, token);
+  assert.equal(first.status, 200);
+
+  let got = await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token);
+  assert.equal(got.status, 200);
+  const byGame = Object.fromEntries(got.progress.map((p) => [p.gameId, p]));
+  assert.deepEqual(byGame['first-letter'].wordsMet.sort(), ['Cat', 'Dog']);
+  assert.deepEqual(byGame['first-letter'].wordsMastered, ['Cat']);
+  assert.equal(byGame['first-letter'].minutesPlayed, 2);
+  assert.equal(byGame['plus-minus'].score, 4);
+
+  /* A second, later report for the same game: minutes add up, word lists
+     merge, and the level/stars/score shown are the newest, not the biggest. */
+  const second = await call('POST', PROGRESS, {
+    entries: [
+      { profileId: profile.id, gameId: 'first-letter', level: 'four', stars: 2, score: 3, minutesPlayed: 1, wordsMet: ['cat', 'Ball'], wordsMastered: ['Ball'] },
+    ],
+  }, token);
+  assert.equal(second.status, 200);
+  got = await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token);
+  const fl = got.progress.find((p) => p.gameId === 'first-letter');
+  assert.equal(fl.level, 'four');
+  assert.equal(fl.stars, 2);
+  assert.equal(fl.score, 3);
+  assert.equal(fl.minutesPlayed, 3);
+  assert.deepEqual(fl.wordsMet.sort(), ['Ball', 'Cat', 'Dog', 'cat']);
+  assert.deepEqual(fl.wordsMastered.sort(), ['Ball', 'Cat']);
+});
+
+test('progress refuses a profile from another account rather than filing it, and never serves one it does not own', async () => {
+  const { token } = await signup('progress-b@example.test', 'free', '10.0.30.2');
+  const other = await signup('progress-c@example.test', 'free', '10.0.30.3');
+  const { profile } = await call('POST', PROFILES, cub, other.token);
+
+  const res = await call('POST', PROGRESS, {
+    entries: [{ profileId: profile.id, gameId: 'first-letter', stars: 3, score: 5 }],
+  }, token);
+  assert.equal(res.status, 200);
+  assert.deepEqual((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, other.token)).progress, []);
+  assert.equal((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)).status, 404);
+  assert.equal((await call('GET', `${PROGRESS}?profileId=invalid`, undefined, token)).status, 404);
+});
+
+test('progress batches refuse an empty list and a bad game id', async () => {
+  const { token } = await signup('progress-d@example.test', 'free', '10.0.30.4');
+  const { profile } = await call('POST', PROFILES, cub, token);
+  assert.equal((await call('POST', PROGRESS, { entries: [] }, token)).error, 'bad_progress');
+  assert.equal((await call('POST', PROGRESS, {}, token)).error, 'bad_progress');
+  assert.equal((await call('POST', PROGRESS, {
+    entries: [{ profileId: profile.id, gameId: 'Not Valid!' }],
+  }, token)).error, 'bad_progress');
+});
+
 test('deleting the grown-up account deletes its profile rows', async () => {
   const { token } = await signup('family-delete@example.test', 'free', '10.0.20.4');
   const added = await call('POST', PROFILES, cub, token);

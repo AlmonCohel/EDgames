@@ -239,6 +239,9 @@
     let round = 0;
     let at = 0;
     let locked = false;
+    let missed = false;
+    const wordsMet = [];
+    const wordsMastered = [];
 
     const wrap = document.createElement('div');
     wrap.className = 'bw';
@@ -259,6 +262,7 @@
 
       locked = false;
       at = 0;
+      missed = false;
       const { emoji, word } = words[round];
       const letters = [...word];
 
@@ -285,12 +289,12 @@
         b.className = 'bw-letter';
         b.textContent = l;
         b.setAttribute('aria-label', text.letter(l));
-        b.addEventListener('click', () => place(b, l, letters));
+        b.addEventListener('click', () => place(b, l, letters, word));
         row.append(b);
       });
     }
 
-    function place(button, letter, letters) {
+    function place(button, letter, letters, word) {
       if (locked || button.disabled) return;
 
       if (letter !== letters[at]) {
@@ -300,6 +304,7 @@
         void button.offsetWidth;
         button.classList.add('nope');
         hint(text.notNext);
+        missed = true;
         return;
       }
 
@@ -321,6 +326,8 @@
 
       locked = true;
       round += 1;
+      wordsMet.push(word);
+      if (!missed) wordsMastered.push(word);
       later(nextRound, 720);
     }
 
@@ -337,6 +344,11 @@
         </div>`;
       wrap.querySelector('[data-again]').addEventListener('click', ctx.again);
       wrap.querySelector('[data-exit]').addEventListener('click', ctx.exit);
+      ctx.reportProgress({
+        stars: 3,
+        score: words.length,
+        ...(lang === 'en' ? { wordsMet, wordsMastered } : {}),
+      });
     }
 
     nextRound();

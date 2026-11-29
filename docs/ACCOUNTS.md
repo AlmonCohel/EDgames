@@ -37,6 +37,25 @@ Prices and plan names were decided by Almon on 2026-11-08 (Option 2: ניצני�
 | Database | D1 `edgames`, schema in `worker/migrations/` |
 | Tests | `cd worker && node --test test/api.test.mjs` (a local Worker and D1, and a fake mail relay). From the project root, `node scripts/check-family-profiles.mjs` checks the family screens with synthetic profiles. |
 
+## Progress (2026-11-29, paid prep)
+
+One row per profile and game in D1 (`progress`, migration `0004_progress.sql`):
+the last level reached, stars or score, total minutes played, when it was
+last played, and for English games the words met and mastered. `GET
+/me/progress?profileId=<id>` and `POST /me/progress` (a batch of entries) in
+`worker/src/index.js`, both behind the account session and checking the
+profile belongs to the signed-in grown-up. Level/stars/score are the newest
+report, not the best one; minutes add up and word lists merge across batches.
+
+The client never depends on this: `assets/progress.js` (`EDProgress`) queues
+in localStorage and only sends when `EDAuth.activeProfile()` is set (a guest,
+or a signed-in device with no profile chosen, keeps nothing). `game-host.js`
+calls it twice — on every leave, with however many minutes were just played,
+whether or not the game said anything; and through `ctx.reportProgress(...)`,
+a tiny hook a game's own finish screen can call with its level/stars/score
+and, in English, the words it met and mastered. First-letter, build-a-word,
+count-the-ducks, memory-pairs and plus-minus call it; the rest don't yet.
+
 ## Chatty (2026-11-11)
 
 Chatty (English lessons, `english-kids` repo, https://chatty-b6b.pages.dev) comes with **Explorers and Champions only**. The dock on `play.html` has a Chatty channel (`#chatty-key`, `openChatty` in `assets/app.js`): a paid plan gets a one-time link from `POST /chatty/handoff` and goes there signed in; anyone else sees the lock dialog with both plans. Chatty's server trades the code at `POST /chatty/redeem` (one use, two minutes, table `handoffs`, migration 0002) for its own session and checks `/me` (`user.chatty`) before serving lesson videos and sheets. Chatty keeps its own look; the switch of design is on purpose. `CHATTY_PLANS` in `worker/src/index.js` decides which plans include it.

@@ -259,6 +259,7 @@
         </div>`;
       wrap.querySelector('[data-again]').addEventListener('click', ctx.again);
       wrap.querySelector('[data-exit]').addEventListener('click', ctx.exit);
+      ctx.reportProgress({ stars: 3, score: ROUNDS });
     }
 
     nextRound();

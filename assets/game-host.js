@@ -47,6 +47,25 @@ document.addEventListener('keydown', (e) => {
    and keeps this page alive underneath, so the game is still where the child
    left it when they come back to it. */
 const embedded = Boolean(window.EDPause && EDPause.embedded);
+
+/* Minutes played, queued for this profile's progress whether or not the game
+   itself ever reports a score. Paused while the layer hides this frame
+   (edpause/edresume dispatched by EDPause in game.html) and flushed whenever
+   the game is really left, so a child who quits mid-round still counts. */
+let playStartedAt = 0;
+let trackedGameId = null;
+function trackStart(id) {
+  if (id) trackedGameId = id;
+  if (!playStartedAt) playStartedAt = Date.now();
+}
+function trackStop() {
+  if (!playStartedAt) return;
+  const minutesPlayed = (Date.now() - playStartedAt) / 60000;
+  playStartedAt = 0;
+  if (trackedGameId && minutesPlayed > 0) EDProgress.record(trackedGameId, { minutesPlayed });
+}
+window.addEventListener('edpause', trackStop);
+window.addEventListener('edresume', () => trackStart());
 /* Full screen (Almon, 27 Nov 2026: on a phone held sideways the browser bars
    left too little of the game). The button only shows where the browser can
    do it; iPhone Safari cannot for a page, so there it stays hidden. */
@@ -78,6 +97,7 @@ if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
 }
 
 function leave() {
+  trackStop();
   exitFullscreen();
   if (embedded) { try { window.parent.EDPlayer.close(); return; } catch { /* fall through */ } }
   location.href = gridHref;
@@ -302,7 +322,15 @@ async function start() {
          purpose. */
       again: () => { if (sets) index = (index + 1) % sets.length; play(); },
       exit: leave,
+      /* A tiny hook a game calls from its own finish screen with whatever it
+         has — level, stars, score, and for English games the words it met and
+         mastered this run. Minutes played are tracked here regardless. */
+      reportProgress: (details = {}) => EDProgress.record(game.id, {
+        level: sets ? sets[index].id : null,
+        ...details,
+      }),
     });
+    trackStart(game.id);
     /* Sized before the first frame on a phone held sideways, so nothing moves
        under a finger that is already on it. */
     fitStage();
@@ -322,6 +350,7 @@ async function start() {
   play();
 
   window.addEventListener('pagehide', () => {
+    trackStop();
     if (typeof module.unmount === 'function') module.unmount();
   });
 }

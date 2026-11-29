@@ -15,6 +15,8 @@ import { withPulse } from './pulse.js';
      POST   /me/profiles   { nickname, avatar, ageBand }
      POST   /me/profiles/rename { id, nickname }
      DELETE /me/profiles   { id }
+     GET    /me/progress?profileId=<id>
+     POST   /me/progress   { entries: [{ profileId, gameId, level, stars, score, minutesPlayed, wordsMet, wordsMastered }] }
      GET    /health
      GET    /games/<id>.js             -> JavaScript for an eligible session
      POST   /chatty/handoff            -> { url }   a one-time link into Chatty (paid plans)
@@ -439,6 +441,122 @@ async function removeProfile(env, request, body) {
   return {};
 }
 
+/* ---- Progress ----
+
+   One row per profile and game: the last level reached, stars or score, total
+   minutes played and (for English games) the words met and mastered. A batch
+   lands here from the offline queue in assets/progress.js, which can carry
+   several games and, after time away, several sessions of the same game — so
+   minutes accumulate and word lists merge rather than overwrite. Level, stars
+   and score are the most recent report, not the best one. A profile the
+   signed-in account does not own is skipped rather than failing the batch, so
+   one stale entry from a removed profile does not lose the rest. */
+
+const PROGRESS_BATCH_LIMIT = 20;
+const PROGRESS_WORDS_LIMIT = 300;
+const PROGRESS_MINUTES_LIMIT = 180;
+
+function progressGameId(value) {
+  if (typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value)) throw new Refused('bad_progress');
+  return value;
+}
+
+function progressLevel(value) {
+  if (typeof value !== 'string') return null;
+  return value.slice(0, 40) || null;
+}
+
+function progressCount(value, max) {
+  const n = Math.trunc(Number(value));
+  return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
+}
+
+function progressMinutes(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.min(n, PROGRESS_MINUTES_LIMIT) : 0;
+}
+
+function progressWords(value) {
+  if (!Array.isArray(value)) return [];
+  const words = value
+    .filter((w) => typeof w === 'string' && w.trim())
+    .map((w) => w.trim().normalize('NFC').slice(0, 40));
+  return [...new Set(words)].slice(0, PROGRESS_WORDS_LIMIT);
+}
+
+function mergeWords(storedJson, fresh) {
+  if (!fresh.length) return storedJson || null;
+  let stored = [];
+  try { stored = storedJson ? JSON.parse(storedJson) : []; } catch { stored = []; }
+  const merged = [...new Set([...stored, ...fresh])].slice(0, PROGRESS_WORDS_LIMIT);
+  return JSON.stringify(merged);
+}
+
+async function saveProgress(env, request, body) {
+  const user = await currentUser(env, request);
+  const entries = Array.isArray(body.entries) ? body.entries.slice(0, PROGRESS_BATCH_LIMIT) : [];
+  if (!entries.length) throw new Refused('bad_progress');
+
+  const ids = [...new Set(entries.map((e) => profileId(e.profileId)))];
+  const { results: owned } = await env.DB.prepare(
+    `SELECT id FROM child_profiles WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`,
+  ).bind(user.id, ...ids).all();
+  const ownedIds = new Set(owned.map((r) => r.id));
+
+  for (const raw of entries) {
+    const pid = profileId(raw.profileId);
+    if (!ownedIds.has(pid)) continue;
+    const gameId = progressGameId(raw.gameId);
+    const level = progressLevel(raw.level);
+    const stars = progressCount(raw.stars, 3);
+    const score = progressCount(raw.score, 1000000);
+    const minutes = progressMinutes(raw.minutesPlayed);
+    const wordsMet = progressWords(raw.wordsMet);
+    const wordsMastered = progressWords(raw.wordsMastered);
+
+    const existing = await env.DB.prepare(
+      'SELECT minutes_played, words_met, words_mastered FROM progress WHERE profile_id = ? AND game_id = ?',
+    ).bind(pid, gameId).first();
+    const minutesPlayed = (existing?.minutes_played || 0) + minutes;
+    const met = mergeWords(existing?.words_met, wordsMet);
+    const mastered = mergeWords(existing?.words_mastered, wordsMastered);
+    const at = now();
+
+    await env.DB.prepare(`
+      INSERT INTO progress (profile_id, game_id, level, stars, score, minutes_played, words_met, words_mastered, last_played_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (profile_id, game_id) DO UPDATE SET
+        level = COALESCE(excluded.level, progress.level),
+        stars = COALESCE(excluded.stars, progress.stars),
+        score = COALESCE(excluded.score, progress.score),
+        minutes_played = excluded.minutes_played,
+        words_met = excluded.words_met,
+        words_mastered = excluded.words_mastered,
+        last_played_at = excluded.last_played_at,
+        updated_at = excluded.updated_at`)
+      .bind(pid, gameId, level, stars, score, minutesPlayed, met, mastered, at, at).run();
+  }
+  return {};
+}
+
+async function getProgress(env, request) {
+  const user = await currentUser(env, request);
+  const pid = profileId(new URL(request.url).searchParams.get('profileId'));
+  const owns = await env.DB.prepare('SELECT 1 FROM child_profiles WHERE id = ? AND user_id = ?').bind(pid, user.id).first();
+  if (!owns) throw new Refused('profile_missing', 404);
+  const { results } = await env.DB.prepare(`
+    SELECT game_id AS gameId, level, stars, score, minutes_played AS minutesPlayed,
+           words_met AS wordsMet, words_mastered AS wordsMastered, last_played_at AS lastPlayedAt
+    FROM progress WHERE profile_id = ? ORDER BY updated_at DESC`).bind(pid).all();
+  return {
+    progress: results.map((r) => ({
+      ...r,
+      wordsMet: r.wordsMet ? JSON.parse(r.wordsMet) : [],
+      wordsMastered: r.wordsMastered ? JSON.parse(r.wordsMastered) : [],
+    })),
+  };
+}
+
 /* ---- Chatty ----
 
    Chatty lives on its own site, so its localStorage cannot see this site's
@@ -483,6 +601,8 @@ const ROUTES = {
   'POST /me/profiles': addProfile,
   'POST /me/profiles/rename': renameProfile,
   'DELETE /me/profiles': removeProfile,
+  'GET /me/progress': getProgress,
+  'POST /me/progress': saveProgress,
   'GET /health': async () => ({}),
   'POST /chatty/handoff': chattyHandoff,
   'POST /chatty/redeem': chattyRedeem,
