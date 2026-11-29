@@ -104,10 +104,11 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מוזגים שיקויים זוהרים לקדרה המבעבעת, חותכים פירות קסומים, ומשקים את מוקו המפלצת כדי לראות למה הוא הופך!',
-      en: 'Pour glowing potions into the bubbling cauldron, slice magical fruits, and feed Moko the monster to see how he transforms!',
+      he: 'מוזגים שיקויים לקדרה עד הקו, חותכים פירות לחתיכות ונותנים למוקו לשתות כדי לראות למה הוא הופך!',
+      en: 'Pour potions into the cauldron up to the line, cut fruit into pieces, and give Moko a drink to see what he turns into!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
