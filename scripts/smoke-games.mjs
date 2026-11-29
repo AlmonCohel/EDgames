@@ -10,6 +10,7 @@ import { checkStarFactory } from './check-star-factory.mjs';
 import { checkSunMirrorValley } from './check-sun-mirror-valley.mjs';
 import { checkStreamCrossing, checkWhisperingWoods } from './check-woodland-games.mjs';
 import { checkSentenceTrain } from './check-word-games.mjs';
+import { mockPaidGame, previewSession } from './paid-game-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checks = {
@@ -19,6 +20,7 @@ const checks = {
   'sun-mirror-valley': checkSunMirrorValley,
 };
 const gameCheck = Object.keys(checks).find((id) => process.argv.includes(`--${id}`));
+const paidLockOnly = process.argv.includes('--paid-lock');
 // 844x390 = a phone held sideways (added 27 Nov 2026): the game is shrunk to
 // fit there, so the game checks also prove taps and drags still land.
 const sizes = [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 844, height: 390 }];
@@ -50,7 +52,8 @@ const server = createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     const file = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
     const relative = path.relative(root, file);
-    if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || !types[path.extname(file)]) {
+    if (relative.startsWith(`..${path.sep}`) || relative.startsWith(`worker${path.sep}`) ||
+        path.isAbsolute(relative) || !types[path.extname(file)]) {
       res.writeHead(404).end();
       return;
     }
@@ -61,11 +64,13 @@ const server = createServer(async (req, res) => {
   }
 });
 
-async function open(context, origin, route, screen, afterLoad) {
+async function open(context, origin, route, screen, afterLoad, { paidStatus = 200, mockAccount = false } = {}) {
   const page = await context.newPage();
   const errors = new Set();
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.add(`Console: ${message.text()}`);
+    if (message.type() === 'error' && !(paidStatus !== 200 && message.text().includes(`status of ${paidStatus}`))) {
+      errors.add(`Console: ${message.text()}`);
+    }
   });
   page.on('pageerror', (error) => errors.add(`Page error: ${error.message}`));
   // Every start and finish moves `last`, so even a request too quick to be seen
@@ -75,14 +80,17 @@ async function open(context, origin, route, screen, afterLoad) {
   page.on('requestfinished', (request) => { net.inflight.delete(request); net.last = Date.now(); });
   page.on('requestfailed', (request) => { net.inflight.delete(request); net.last = Date.now(); });
   page.on('response', (response) => {
-    if (response.status() >= 400) errors.add(`HTTP ${response.status()}: ${response.url()}`);
+    if (response.status() >= 400 &&
+        !(response.status() === paidStatus && response.url() === 'http://127.0.0.1:18791/games/pizza-shop.js')) {
+      errors.add(`HTTP ${response.status()}: ${response.url()}`);
+    }
   });
   page.on('requestfailed', (request) => {
     errors.add(`Request failed: ${request.url()} (${request.failure()?.errorText})`);
   });
   try {
     // Stand in for the two optional remote assets and fail on any other off-origin request.
-    await page.route('**/*', (route) => {
+    await page.route('**/*', async (route) => {
       const url = new URL(route.request().url());
       if (url.origin === origin) return route.continue();
       if (url.origin === 'https://fonts.googleapis.com' && url.pathname === '/css2') {
@@ -91,6 +99,10 @@ async function open(context, origin, route, screen, afterLoad) {
       if (url.protocol === 'https:' && url.pathname === '/pulse.js' && route.request().resourceType() === 'script') {
         return route.fulfill({ contentType: 'text/javascript', body: '' });
       }
+      if (mockAccount && url.href === 'http://127.0.0.1:18791/me') {
+        return route.fulfill({ json: { ok: true, user: { plan: 'pro' } } });
+      }
+      if (paidStatus && await mockPaidGame(route, origin, paidStatus)) return;
       return route.abort('blockedbyclient');
     });
     await page.goto(origin + route, { timeout });
@@ -142,8 +154,8 @@ try {
     const options = { viewport, hasTouch: viewport.width === 390, serviceWorkers: 'block' };
     if (gameCheck === 'potion-lab' || gameCheck === 'star-factory') options.deviceScaleFactor = 1.333;
     const guest = await browser.newContext(options);
-    const record = async (context, name, route, screen, afterLoad) => {
-      const { errors, result } = await open(context, origin, route, screen, afterLoad);
+    const record = async (context, name, route, screen, afterLoad, network) => {
+      const { errors, result } = await open(context, origin, route, screen, afterLoad, network);
       if (!results.has(name)) results.set(name, new Map());
       results.get(name).set(viewport.width, errors.size ? 'FAIL' : 'PASS');
       if (errors.size) failures.push(`${name} (${viewport.width}px)\n  ${[...errors].join('\n  ')}`);
@@ -151,25 +163,48 @@ try {
       return result;
     };
 
-    if (!gameCheck) await record(guest, 'Home', '/', 'main h1');
-    const ids = gameCheck ? [gameCheck] : await record(guest, 'Play', '/play.html', cartridges, async (page) => {
+    if (!gameCheck && !paidLockOnly) await record(guest, 'Home', '/', 'main h1');
+    const ids = paidLockOnly ? [] : gameCheck ? [gameCheck] : await record(guest, 'Play', '/play.html', cartridges, async (page) => {
       // Read the rendered catalog so new ready games (including missing modules) get tested.
       const cards = await page.locator(cartridges).all();
       return Promise.all(cards.map((card) => card.getAttribute('data-id')));
     });
+    if (!gameCheck) {
+      await record(guest, 'Guest game with Worker blocked', '/game.html?id=color-pop', firstScreen, undefined, { paidStatus: 0 });
+      await record(guest, 'Paid game without session', '/game.html?id=pizza-shop&lang=en',
+        '#lock-dialog[open] #lock-go[href*="view=signup"]', undefined, { paidStatus: 0 });
+    }
     await guest.close();
-    if (!ids?.length) continue;
 
     const pro = await browser.newContext({
       ...options,
       storageState: { cookies: [], origins: [{ origin, localStorage: [
-        { name: 'edgames-session', value: 'smoke-test' },
+        { name: 'edgames-session', value: previewSession },
         { name: 'edgames-user', value: JSON.stringify({ plan: 'pro' }) },
       ] }] },
     });
-    for (const id of ids) {
+    for (const id of ids || []) {
       await record(pro, id, `/game.html?id=${encodeURIComponent(id)}`, firstScreen,
         checks[gameCheck]);
+    }
+    if (!gameCheck) {
+      const gameUrl = '/game.html?id=pizza-shop&lang=en';
+      await record(pro, 'Paid game eligible session', gameUrl, firstScreen);
+      await record(pro, 'Paid game lacks plan', gameUrl, '#lock-dialog[open] #lock-go[href*="view=account"]',
+        async (page) => {
+          await page.getByRole('button', { name: 'Not now' }).click();
+          await page.locator('#stage .stage-note a[href*="plan=basic"][href*="next=pizza-shop"]').waitFor({ state: 'visible' });
+        }, { paidStatus: 403 });
+      await record(pro, 'Paid game declined in grid', '/play.html?lang=en#play=pizza-shop',
+        '#lock-dialog[open] #lock-go[href*="view=account"]', async (page) => {
+          if (await page.locator('.player iframe').count()) throw new Error('Denied frame was kept in the player');
+        }, { paidStatus: 403, mockAccount: true });
+      await record(pro, 'Paid game Worker unavailable', gameUrl, '#stage h2:text-is("The game did not load")',
+        undefined, { paidStatus: 503 });
+      await record(pro, 'Free game with Worker blocked', '/game.html?id=sort-baskets', firstScreen,
+        undefined, { paidStatus: 0 });
+      await record(pro, 'Paid game session ended', gameUrl, '#lock-dialog[open] #lock-go[href*="view=signup"]',
+        undefined, { paidStatus: 401 });
     }
     await pro.close();
   }

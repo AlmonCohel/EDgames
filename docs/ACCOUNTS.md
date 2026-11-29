@@ -4,7 +4,7 @@ The ground work for selling EDgames. Built 2026-10-30. **No payment provider is 
 
 ## The plans
 
-Each plan includes everything below it. A game's plan is the `tier` word on its entry in `assets/catalog.js`; moving a game between plans is that one word. Names and taglines are in `assets/tiers.js`.
+Each plan includes everything below it. The grid reads each game's `tier` from `assets/catalog.js`. When adding or moving a paid game, also update the Worker and module location as described below. Names and taglines are in `assets/tiers.js`.
 
 | Plan | Id | Needs | Price | Holds |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Prices and plan names were decided by Almon on 2026-11-08 (Option 2: ניצני�
 | The games' home screen | `play.html` (this was `index.html` until 2026-10-30) |
 | Sign up, log in, forgot, reset, my account | `account.html`, `assets/account.js`, drawn per `?view=`. `?plan=` preselects, `?next=<game id>` opens that game afterwards |
 | Legal | `privacy.html`, `terms.html`: both languages in one file |
-| Auth client | `assets/auth.js` (`EDAuth`). `canPlay(game)` is the only lock check; `app.js` (the tile), `game-host.js` (a direct link) and `recent.js` (the carry-on card) all call it |
+| Auth client | `assets/auth.js` (`EDAuth`). The grid and carry-on card use the cached plan for their display. Paid game delivery always checks the plan on the Worker |
 | API | `worker/src/index.js`, Cloudflare Worker `edgames-api`: https://edgames-api.almon-cohel.workers.dev |
 | Database | D1 `edgames`, schema in `worker/migrations/` |
 | Tests | `cd worker && node --test test/api.test.mjs` (a local Worker and D1, and a fake mail relay) |
@@ -40,6 +40,16 @@ Prices and plan names were decided by Almon on 2026-11-08 (Option 2: ניצני�
 ## Chatty (2026-11-11)
 
 Chatty (English lessons, `english-kids` repo, https://chatty-b6b.pages.dev) comes with **Explorers and Champions only**. The dock on `play.html` has a Chatty channel (`#chatty-key`, `openChatty` in `assets/app.js`): a paid plan gets a one-time link from `POST /chatty/handoff` and goes there signed in; anyone else sees the lock dialog with both plans. Chatty's server trades the code at `POST /chatty/redeem` (one use, two minutes, table `handoffs`, migration 0002) for its own session and checks `/me` (`user.chatty`) before serving lesson videos and sheets. Chatty keeps its own look; the switch of design is on purpose. `CHATTY_PLANS` in `worker/src/index.js` decides which plans include it.
+
+## Paid game delivery
+
+The basic and pro modules live in `worker/paid-games/`. Cloudflare Workers Static Assets packages them with the existing Worker at no additional storage cost. The requests that check sessions count toward the Worker's request limits. The `PAID_GAMES` binding serves those files after authorization, and `run_worker_first = true` sends every request through the Worker. This uses the existing D1 session and plan lookup. [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/binding/) · [Billing and limits](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)
+
+`GET /games/<id>.js` needs the bearer session and checks its current plan, including the plan's expiry date. Basic opens basic games. Pro opens both tiers. An absent or ended session receives 401. A session whose plan falls short receives 403. Both bring up the existing plan dialog. A successful download uses `Cache-Control: private, no-store`. A loaded game can keep running if the connection drops. A fresh paid game launch needs the Worker.
+
+When adding or moving a ready basic or pro game, keep its tier in `assets/catalog.js` and in `PAID_GAME_TIERS` in `worker/src/index.js` in sync. Put its module in `worker/paid-games/<id>.js`. Guest and free modules belong in `games/<id>.js`. The local API tests check that every paid entry has a matching module and that each tier gets the right response.
+
+GitHub Pages builds the public site with Jekyll and excludes `worker/` in `_config.yml`. The existing Netlify configuration also rejects `/worker/*` requests. Keep the Worker tree outside any public site's output and use a private source repository for paid modules before charging. Previous public copies and copies made by eligible players may still exist.
 
 ## Deploying
 
@@ -54,11 +64,11 @@ Worker secrets: `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET`. These point at Tally's ma
 - **Sessions:** a random token in localStorage, sent as `Authorization: Bearer`, SHA-256 in D1, 90 days. A bearer token because the site and the API are on different domains and browsers block third-party cookies. CORS allows only `ALLOWED_ORIGINS`.
 - **Limits:** 8 wrong passwords per email per 15 minutes, 40 per address; 10 sign-ups per address per hour; 3 reset mails per email per hour. Stored hashed, cleared after a day.
 - **The audit log** is the `events` table: signup, login, login_failed, plan_change, reset_requested, password_reset, account_deleted. No email in it, and `user_id` is cleared when an account is deleted.
-- **The games never depend on the API.** It down, or the site opened as a file, a guest plays as before and a signed-in device keeps the plan it last knew. Only a clear "session ended" answer signs anyone out.
+- **Guest and free games load without the API.** Guests can play from a file. A signed-in device can open free games using its last known plan when the Worker is unavailable. Only a clear "session ended" answer signs anyone out.
 
 ## Before charging real money
 
-1. **Make the lock real.** The lock is on the page, not on the files: `games/*.js` are public on GitHub Pages and the repo is public, so someone technical can open a paid game. Fine while everything is free. To enforce it: make the repo private, move hosting (Cloudflare Pages), and have the Worker serve paid game files after checking the plan. `loadModule` in `assets/game-host.js` is the one place that loads a game.
+1. **Publish the paid lock from private source.** Prepare private hosting for the Worker source and a filtered public site as described above. Verify that the former public module URLs and the Worker source paths return 404 on the published site.
 2. **Connect a provider.** `requestPlan` in `worker/src/index.js` is the seam: for a paid plan, return the provider's checkout URL instead of granting it, and let a new webhook route call `applyPlan(..., 'active', ...)`. `users` already has `billing_provider`, `billing_ref` and `plan_expires_at`, and a plan past its date counts as free. Stripe does not onboard Israeli sellers (see `english-kids/README.md` for the candidates: Grow, Cardcom, PayPlus, Lemon Squeezy, Paddle).
 3. **Move the early-access users.** Everyone on a paid plan now has `plan_status = 'early_access'`. `terms.html` promises notice, no charge without their confirmation, and a move to Free if they do not confirm. That needs a way to email them (only reset mail exists now).
 4. **Add a parent gate.** A locked tile only says "call a grown-up". Add a check a small child cannot pass before any payment screen.

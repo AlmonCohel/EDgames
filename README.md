@@ -36,8 +36,8 @@ assets/sounds/        the animal recordings (Wikimedia Commons, see CREDITS.md)
 assets/voice/         the spoken lines as mp3, made by scripts/make-voice.mjs
 assets/game-host.js   loads and mounts a game module by id, picks its set, the reset button
 scripts/make-voice.mjs records assets/voice-lines.js into assets/voice (Mac: say + ffmpeg)
-games/<id>.js         one file per game
-worker/               the accounts API (Cloudflare Worker + D1), with its tests
+games/<id>.js         guest and free game modules
+worker/               the accounts API (Cloudflare Worker + D1), paid modules and tests
 docs/ACCOUNTS.md      plans, accounts, and what must happen before charging money
 mockups/              design directions: v4/ = five structural directions (Direction 1 Console Deck
                       was picked and is live), kid-themes/ = initial theme mockups, v3/ = earlier
@@ -411,7 +411,9 @@ repeated there; add a new word in both places, then `node scripts/make-voice.mjs
    `title` and `blurb` in both languages. It appears on the home screen right
    away, in the *בקרוב* / *Coming soon* list, and its page explains that it is
    still being built.
-2. Write `games/<id>.js`. The id in the catalog and the filename must match.
+2. Write `games/<id>.js` for a guest or free game. For a paid game, follow the
+   module and tier registration instructions in [Accounts and plans](docs/ACCOUNTS.md#paid-game-delivery).
+   The id in the catalog and the filename must match.
 3. Draw it a cover in `assets/covers.js` (the tile picture) and a line scene in
    `assets/scenes.js` (the fallback), both under the same id — a few strokes
    saying what happens in the game. Until there is one it borrows its subject's

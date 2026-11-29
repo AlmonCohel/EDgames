@@ -1,15 +1,11 @@
 /* Who is signed in, and what they may open.
 
    The session token and the last answer about the account are kept in
-   localStorage, so a page knows the plan before its first paint and a game opens
-   with no signal. EDAuth.refresh() asks the server and corrects that copy; the
-   server is the one that decides what a plan is.
+   localStorage, so a page knows the plan before its first paint. EDAuth.refresh()
+   asks the server and corrects that copy.
 
-   The games never wait for any of this. With the API down or the site opened as
-   a file, a child still plays everything a guest can.
-
-   Note what this does not do: the game files are public, so the lock is a door
-   sign rather than a safe. See docs/ACCOUNTS.md before charging for anything. */
+   Guest and free game files are static. The Worker only checks the session
+   before delivering a basic or pro game. */
 
 const EDAuth = window.EDAuth = (() => {
   const TOKEN_KEY = 'edgames-session';
@@ -72,6 +68,28 @@ const EDAuth = window.EDAuth = (() => {
     return out;
   }
 
+  async function paidGameSource(id) {
+    const session = token();
+    if (!session) return null;
+    const res = await fetch(`${API}/games/${encodeURIComponent(id)}.js`, {
+      headers: { Authorization: `Bearer ${session}` },
+      cache: 'no-store',
+      redirect: 'error',
+    });
+    if (res.status === 401 || res.status === 403) {
+      const out = await res.json().catch(() => null);
+      if (res.status === 401 && out?.error === 'signed_out') {
+        if (token() === session) forget();
+        return null;
+      }
+      if (res.status === 403 && out?.error === 'needs_plan') return null;
+    }
+    if (!res.ok || !res.headers.get('Content-Type')?.startsWith('text/javascript')) {
+      throw new Error('paid game unavailable');
+    }
+    return res.blob();
+  }
+
   async function signup(fields) {
     const out = await call('POST', '/auth/signup', { ...fields, lang: EDLang.current });
     save(out.token, out.user);
@@ -125,5 +143,5 @@ const EDAuth = window.EDAuth = (() => {
     return plan() !== before;
   }
 
-  return { user, plan, canPlay, markEntered, hasEntered, signup, login, logout, forgot, reset, setPlan, deleteAccount, refresh, hasChatty, chattyLink };
+  return { user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset, setPlan, deleteAccount, refresh, hasChatty, chattyLink };
 })();

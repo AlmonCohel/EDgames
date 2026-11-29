@@ -1,8 +1,7 @@
 import { withPulse } from './pulse.js';
 
-/* EDgames accounts API. The games themselves are static files on GitHub Pages
-   and play with this Worker switched off; it only answers who is signed in and
-   which plan they are on.
+/* EDgames accounts API and paid game delivery. Guest and free games are
+   public static files and can play with this Worker switched off.
 
      POST   /auth/signup   { email, password, plan, accept, lang }
      POST   /auth/login    { email, password }
@@ -13,6 +12,7 @@ import { withPulse } from './pulse.js';
      POST   /me/plan       { plan }
      DELETE /me            { password }
      GET    /health
+     GET    /games/<id>.js             -> JavaScript for an eligible session
      POST   /chatty/handoff            -> { url }   a one-time link into Chatty (paid plans)
      POST   /chatty/redeem  { code }   -> { token, user }   called by Chatty's server
 
@@ -21,6 +21,23 @@ import { withPulse } from './pulse.js';
 
 /* Must match the ids in assets/tiers.js. 'guest' is not a plan: it is having no account. */
 const PLANS = ['free', 'basic', 'pro'];
+/* Keep in sync with the ready basic/pro entries in assets/catalog.js. */
+const PAID_GAME_TIERS = new Map([
+  ['pizza-shop', 'basic'],
+  ['robot-code', 'basic'],
+  ['color-lab', 'basic'],
+  ['english-words', 'pro'],
+  ['make-ten', 'pro'],
+  ['what-next', 'pro'],
+  ['spell-it', 'pro'],
+  ['sentence-train', 'pro'],
+  ['number-line', 'pro'],
+  ['balance-scale', 'pro'],
+  ['mini-sudoku', 'pro'],
+  ['cookie-share', 'pro'],
+  ['number-rods', 'pro'],
+  ['ladybug-spots', 'pro'],
+]);
 /* Chatty (English lessons, its own site) comes with the paid plans only. */
 const CHATTY_PLANS = ['basic', 'pro'];
 const HANDOFF_SECONDS = 120;
@@ -176,6 +193,29 @@ async function currentUser(env, request) {
     .bind(await sha256(token), now()).first();
   if (!user) throw new Refused('signed_out', 401);
   return user;
+}
+
+async function paidGame(env, request, id) {
+  const tier = PAID_GAME_TIERS.get(id);
+  if (!tier) throw new Refused('not_found', 404);
+  if (!/^Bearer [0-9a-f]{64}$/i.test(request.headers.get('Authorization') || '')) {
+    throw new Refused('signed_out', 401);
+  }
+  const user = await currentUser(env, request);
+  if (PLANS.indexOf(effectivePlan(user)) < PLANS.indexOf(tier)) {
+    throw new Refused('needs_plan', 403);
+  }
+
+  const asset = await env.PAID_GAMES.fetch(new Request(new URL(`/${id}.js`, request.url)));
+  if (!asset.ok) throw new Error(`Missing paid game asset: ${id}`);
+  return new Response(asset.body, {
+    headers: {
+      'Content-Type': 'text/javascript; charset=utf-8',
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...corsHeaders(env, request),
+    },
+  });
 }
 
 /* ---- Reset mail ----
@@ -419,9 +459,12 @@ async function readBody(request) {
 
 async function handleFetch(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env, request) });
-  const route = ROUTES[`${request.method} ${new URL(request.url).pathname}`];
-  if (!route) return json(env, request, 404, { ok: false, error: 'not_found' });
+  const pathname = new URL(request.url).pathname;
   try {
+    const game = request.method === 'GET' && /^\/games\/([a-z0-9-]+)\.js$/.exec(pathname);
+    if (game) return await paidGame(env, request, game[1]);
+    const route = ROUTES[`${request.method} ${pathname}`];
+    if (!route) return json(env, request, 404, { ok: false, error: 'not_found' });
     const out = await route(env, request, await readBody(request));
     return json(env, request, 200, { ok: true, ...out });
   } catch (err) {
