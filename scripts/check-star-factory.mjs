@@ -1,192 +1,147 @@
 import assert from 'node:assert/strict';
 
+/* Subset-sum helper so tests solve randomized join / make-ten rounds cleanly */
+function findSubset(blocks, target) {
+  function dfs(idx, rem, chosen) {
+    if (rem === 0) return chosen;
+    if (rem < 0 || idx >= blocks.length) return null;
+    const take = dfs(idx + 1, rem - blocks[idx].value, [...chosen, blocks[idx]]);
+    if (take) return take;
+    return dfs(idx + 1, rem, chosen);
+  }
+  return dfs(0, target, []);
+}
+
 export async function checkStarFactory(page) {
-  const url = new URL(page.url());
   const viewport = page.viewportSize();
-  const canvas = page.locator('.sf-canvas');
-  const equation = page.locator('[data-eq]');
-  const stars = page.locator('[data-stars-pill]');
-  const reset = page.locator('[data-reset-blocks]');
-  const cut = page.locator('[data-overhang-cut]');
-  const dots = page.locator('.kit-dot.done');
-  const block = (value) => page.locator('.sf-chip-block').filter({ hasText: new RegExp(`^\\s*${value}\\s*$`) }).first();
-  const cdp = viewport.width === 390 ? await page.context().newCDPSession(page) : null;
-  const touch = (type, points = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-  const failures = [];
-  let visit = 0;
-  page.setDefaultTimeout(8000);
+  const stage = page.locator('#sf-stage');
+  const dots = stage.locator('.kit-dot');
+  const done = stage.locator('.kit-dot.done');
+  const replay = stage.locator('#sf-end [data-again]');
+  const tapEl = async (loc) => {
+    await loc.waitFor({ state: 'visible', timeout: 6000 });
+    const box = await loc.boundingBox();
+    assert.ok(box && box.width > 0 && box.height > 0, 'Element has zero box');
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    if (viewport.width === 390) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  };
 
-  async function expectText(locator, pattern) {
-    await locator.filter({ hasText: pattern }).waitFor({ timeout: 6500 });
+  const url = new URL(page.url());
+  url.searchParams.set('lang', 'en');
+
+  async function readState() {
+    return page.evaluate(() => document.querySelector('#sf-stage')?._sfDebug?.getState());
   }
 
-  async function check(name, run, set = 'fuse') {
-    try {
-      await page.setViewportSize(viewport);
-      url.searchParams.set('set', set);
-      url.searchParams.set('test', String(++visit));
-      await page.goto(url.href, { waitUntil: 'domcontentloaded' });
-      await canvas.waitFor();
-      // Let blocks finish settling into their known coordinates.
-      await page.waitForTimeout(400);
-      await run();
-      console.log(`PASS ${viewport.width}px ${name}`);
-    } catch (error) {
-      const message = `${name}: ${error.message.split('\n\n').slice(0, 2).join(' ')}`;
-      failures.push(message);
-      console.error(`FAIL ${viewport.width}px ${message}`);
-      await page.mouse.up();
-      if (cdp) await touch('touchCancel').catch(() => {});
-    }
-  }
+  /* 1. Play through all 4 steps (join, ten, split, all) to the end screen */
+  for (const [index, set] of ['join', 'ten', 'split', 'all'].entries()) {
+    url.searchParams.set('set', set);
+    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    await stage.waitFor({ timeout: 8000 });
+    assert.equal(await page.locator('#set-chips .chip').nth(index).getAttribute('aria-pressed'), 'true');
+    assert.equal(await dots.count(), 4);
 
-  async function point(x, y, id = 0) {
-    await canvas.scrollIntoViewIfNeeded();
-    const bounds = await canvas.boundingBox();
-    return { x: bounds.x + bounds.width * x / 740, y: bounds.y + bounds.height * y / 420, id };
-  }
-
-  async function tap(x, y) {
-    const pt = await point(x, y);
-    if (cdp) await page.touchscreen.tap(pt.x, pt.y);
-    else await page.mouse.click(pt.x, pt.y);
-  }
-
-  async function drag(x1, y1, x2, y2) {
-    const [from, to] = [await point(x1, y1), await point(x2, y2)];
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    await page.mouse.move(to.x, to.y);
-    await page.mouse.up();
-  }
-
-  await check('releasing a drag after Reset Blocks does not place an old block', async () => {
-    const pt = await point(317, 345);
-    await page.mouse.move(pt.x, pt.y);
-    await page.mouse.down();
-    await reset.press('Enter');
-    await page.mouse.up();
-    assert.equal(await equation.textContent(), '? = 3');
-    assert.equal(await block(1).count(), 1);
-  });
-
-  await check('quick-tray input during a drag cannot place the same block twice', async () => {
-    const pt = await point(317, 345);
-    await page.mouse.move(pt.x, pt.y);
-    await page.mouse.down();
-    await block(1).press('Enter');
-    await page.mouse.up();
-    assert.equal(await equation.textContent(), '1 + ? = 3');
-    await block(2).press('Enter');
-    assert.equal(await equation.textContent(), '1 + 2 = 3 ✓');
-  });
-
-  await check('returning a placed block updates the overhang cut', async () => {
-    await block(2).press('Enter');
-    await block(3).press('Enter');
-    await block(5).press('Enter');
-    assert.equal(await equation.textContent(), '5 − 3 = 2');
-    await tap(254, 192);
-    assert.equal(await equation.textContent(), '5 − 1 = 4');
-    await cut.press('Enter');
-    assert.equal(await equation.textContent(), '3 + 4 = 7 ✓');
-  }, 'ten');
-
-  await check('returning a placed block clears an overhang that now fits', async () => {
-    await block(4).press('Enter');
-    await block(5).press('Enter');
-    assert.equal(await equation.textContent(), '5 − 2 = 3');
-    await tap(254, 192);
-    assert.equal(await equation.textContent(), '? = 7');
-    assert.ok(await cut.isHidden());
-    assert.equal(await block(5).count(), 1);
-  }, 'ten');
-
-  await check('a drop inside the second bridge goes to that bridge', async () => {
-    await page.locator('[data-slice-id]').first().press('Enter');
-    await page.waitForTimeout(400);
-    await drag(289, 346, 360, 193);
-    assert.equal(await equation.textContent(), '? = 3   |   3 + ? = 4');
-  }, 'master');
-
-  await check('a diagonal swipe outside the seam height leaves the block whole', async () => {
-    await drag(250, 265, 420, 418);
-    assert.equal(await block(2).count(), 1);
-  });
-
-  await check('a diagonal swipe crossing the seam near its endpoint cuts it', async () => {
-    await drag(260, 417, 414, 368);
-    assert.equal(await block(2).count(), 0);
-    assert.equal(await page.locator('.sf-chip-block').count(), 3);
-  });
-
-  await check('fractional pixel density keeps the canvas sized and resize keeps taps aligned', async () => {
-    const width = cdp ? 768 : 390;
-    await page.setViewportSize({ width, height: viewport.height });
-    assert.equal(Number(await canvas.getAttribute('width')), 986);
-    assert.equal(Number(await canvas.getAttribute('height')), 560);
-    await tap(317, 345);
-    assert.equal(await equation.textContent(), '1 + ? = 3');
-  });
-
-  await check('a crowded workbench keeps all blocks within its two rows', async () => {
-    for (const [round, values] of [[4, 3], [5, 3], [6, 3]].entries()) {
-      for (const value of values) await block(value).press('Enter');
-      await dots.nth(round).waitFor();
-    }
-    await page.waitForTimeout(400);
-    await drag(260, 313, 480, 313);
-    await page.waitForTimeout(400);
-    await drag(275, 313, 490, 313);
-    await expectText(block(10), /10/);
-    assert.equal(await page.locator('.sf-chip-block').count(), 2);
-    await page.waitForTimeout(400);
-    await tap(530, 371);
-    await expectText(block(9), /9/);
-    await page.waitForTimeout(400);
-    await tap(536, 316);
-    assert.equal(await equation.textContent(), '10 = 10 ✓');
-  }, 'ten');
-
-  if (cdp) {
-    await check('canceling a touch does not place a block', async () => {
-      await touch('touchStart', [await point(317, 345)]);
-      await touch('touchCancel');
-      assert.equal(await equation.textContent(), '? = 3');
-      await tap(317, 345);
-      assert.equal(await equation.textContent(), '1 + ? = 3');
+    /* Verify touch target sizes >= 64px on upright phone & no horizontal overflow */
+    const layoutCheck = await page.evaluate(() => {
+      const stageEl = document.querySelector('#sf-stage');
+      const sr = stageEl.getBoundingClientRect();
+      const blocks = [...document.querySelectorAll('.sf-block-wrap')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), left: r.left, right: r.right, bottom: r.bottom };
+      });
+      const lumi = document.querySelector('#sf-lumi-btn').getBoundingClientRect();
+      return {
+        stageW: sr.width,
+        stageH: sr.height,
+        pageScrolls: document.documentElement.scrollWidth > window.innerWidth + 1,
+        lumiInFrame: lumi.right <= sr.right + 4 && lumi.left >= sr.left - 4,
+        blocks,
+      };
     });
+    assert.equal(layoutCheck.pageScrolls, false, `${set}: horizontal scroll at ${viewport.width}px`);
+    assert.equal(layoutCheck.lumiInFrame, true, `${set}: Lumi clipped at ${viewport.width}px`);
+    for (const b of layoutCheck.blocks) {
+      assert.ok(b.w >= 64 && b.h >= 64, `${set}: block hit area ${b.w}x${b.h} < 64px at ${viewport.width}px`);
+      assert.ok(b.left >= -2 && b.right <= layoutCheck.stageW + 2, `${set}: block overflows horizontally`);
+    }
 
-    await check('canceling a touch on a seam does not cut the block', async () => {
-      await touch('touchStart', [await point(401, 322)]);
-      await touch('touchCancel');
-      assert.equal(await block(2).count(), 1);
-      await tap(401, 322);
-      assert.equal(await page.locator('.sf-chip-block').count(), 3);
-    });
+    /* On first round of 'join', also verify too-short orb test rolls back cleanly and reset restores blocks */
+    if (set === 'join') {
+      const st0 = await readState();
+      const firstId = st0.bench[0].id;
+      await tapEl(stage.locator(`.sf-block-wrap[data-block-id="${firstId}"]`));
+      const stPlaced = await readState();
+      assert.equal(stPlaced.placed.length, 1, 'Expected 1 placed block');
+      /* Tap star orb on incomplete bridge -> gentle bounce rollback */
+      await tapEl(stage.locator('#sf-orb-btn'));
+      await page.waitForFunction(() => document.querySelector('#sf-stage')._sfDebug.getState().phase === 'build', null, { timeout: 5000 });
+      /* Tap placed block -> returns to bench */
+      await tapEl(stage.locator(`.sf-placed-block[data-placed-id="${firstId}"]`));
+      const stReturned = await readState();
+      assert.equal(stReturned.placed.length, 0, 'Expected placed block to return to bench');
+    }
 
-    await check('a second finger cannot replace the first finger’s block', async () => {
-      const first = await point(317, 345, 1);
-      const second = await point(401, 350, 2);
-      await touch('touchStart', [first]);
-      await touch('touchStart', [first, second]);
-      await touch('touchEnd');
-      assert.equal(await equation.textContent(), '1 + ? = 3');
-    });
+    for (let r = 0; r < 4; r += 1) {
+      await page.waitForFunction(
+        (want) => {
+          const s = document.querySelector('#sf-stage')?._sfDebug?.getState();
+          return s && s.roundIdx === want && s.phase === 'build';
+        },
+        r,
+        { timeout: 8000 },
+      );
+
+      const st = await readState();
+      if (st.kind === 'split') {
+        /* Test both split paths: direct seam tap on even rounds, overhang bridge cut on odd rounds */
+        const big = st.bench[0];
+        if (r % 2 === 0) {
+          await tapEl(stage.locator(`.sf-block-wrap[data-block-id="${big.id}"] .sf-seam-btn[data-seam-cut="${st.target}"]`));
+          const afterSplit = await readState();
+          const fit = afterSplit.bench.find((b) => b.value === st.target);
+          assert.ok(fit, `Split did not produce block of length ${st.target}`);
+          await tapEl(stage.locator(`.sf-block-wrap[data-block-id="${fit.id}"]`));
+        } else {
+          await tapEl(stage.locator(`.sf-block-wrap[data-block-id="${big.id}"]`));
+          await tapEl(stage.locator('#sf-overhang-cut'));
+        }
+      } else {
+        const solution = findSubset(st.bench, st.target);
+        assert.ok(solution && solution.length > 0, `No subset sum found for target ${st.target}`);
+        /* Test real drag-and-drop on round 0 of step 1, taps on other rounds */
+        for (let i = 0; i < solution.length; i += 1) {
+          const blkLoc = stage.locator(`.sf-block-wrap[data-block-id="${solution[i].id}"]`);
+          if (set === 'join' && r === 0 && i === 0 && viewport.width !== 390) {
+            const from = await blkLoc.boundingBox();
+            const gapBox = await stage.locator('#sf-gap-wrap').boundingBox();
+            await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(gapBox.x + gapBox.width / 2, gapBox.y + gapBox.height / 2, { steps: 6 });
+            await page.mouse.up();
+          } else {
+            await tapEl(blkLoc);
+          }
+        }
+      }
+
+      /* Wait for star orb victory roll + celebration dot */
+      await page.waitForFunction(
+        (wantDone) => document.querySelectorAll('#sf-stage .kit-dot.done').length >= wantDone,
+        r + 1,
+        { timeout: 8000 },
+      );
+    }
+
+    await replay.waitFor({ state: 'visible', timeout: 8000 });
   }
 
-  await check('five rounds award fifteen stars and Again starts the next set at zero', async () => {
-    const moves = [[1, 2], [2, 2], [2, 3], [4, 2], [2, 2, 2]];
-    for (const [round, values] of moves.entries()) {
-      for (const value of values) await block(value).press('Enter');
-      await expectText(stars, new RegExp(` ${(round + 1) * 3}$`));
-      if (round < moves.length - 1) await dots.nth(round).waitFor({ timeout: 6500 });
-    }
-    await page.locator('[data-again]').click();
-    assert.equal(await equation.textContent(), '? = 7');
-    assert.equal(await stars.textContent(), '⭐ 0');
-    assert.equal(await dots.count(), 0);
-  });
-
-  if (failures.length) throw new Error(failures.join(' | '));
+  /* Verify Play Again resets to Step 1 cleanly */
+  assert.equal((await replay.innerText()).trim(), 'Play again');
+  await replay.click();
+  await replay.waitFor({ state: 'hidden', timeout: 5000 });
+  assert.equal(await dots.count(), 4);
+  assert.equal(await done.count(), 0);
+  assert.equal(await page.locator('#set-chips .chip').first().getAttribute('aria-pressed'), 'true');
 }
