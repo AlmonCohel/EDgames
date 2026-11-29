@@ -231,6 +231,7 @@ function initProfileSwitcher() {
     } catch {
       if (!EDAuth.user()) {
         drawAccountChip();
+        buildControls();
         render();
       }
     }
@@ -238,8 +239,17 @@ function initProfileSwitcher() {
 
   select.addEventListener('change', () => EDAuth.selectProfile(select.value));
   window.addEventListener('pageshow', (event) => { if (event.persisted) loadProfiles(); });
+  /* A sign-out or plan change in another tab writes both edgames-user and
+     edgames-session (in that order — see EDAuth.save); either one landing
+     here means this tab's idea of the account is stale. */
   window.addEventListener('storage', (event) => {
-    if (event.key === 'edgames-session' || event.key === null) loadProfiles();
+    if (event.key === 'edgames-session' || event.key === 'edgames-user' || event.key === null) {
+      if (window.EDPlayer) EDPlayer.clearLocked();
+      drawAccountChip();
+      buildControls();
+      render();
+      loadProfiles();
+    }
     if (event.key === 'edgames-active-profile') showSelection();
   });
   loadProfiles();
@@ -561,6 +571,14 @@ window.EDApp = {
   refreshContinue() {
     const last = EDRecent.game();
     if (last) state.selectedId = last.id;
+    render();
+  },
+  /* A game denied mid-play (a plan that changed on another device) means this
+     tab's idea of the account is stale too — repaint it the same way a
+     storage event from another tab does. */
+  refreshAuth() {
+    drawAccountChip();
+    buildControls();
     render();
   },
 };

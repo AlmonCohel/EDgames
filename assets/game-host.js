@@ -267,6 +267,7 @@ async function start() {
       return;
     }
   } catch {
+    if (embedded) window.parent.EDPlayer?.discard?.(game.id, window);
     note('😕', EDLang.t('game.failed.heading'), EDLang.t('game.failed.text'), EDLang.t('game.allGames'));
     return;
   }

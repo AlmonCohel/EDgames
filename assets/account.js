@@ -421,7 +421,7 @@
 
   if (params.get('view') === 'family') {
     window.addEventListener('storage', ({ key }) => {
-      if (key === 'edgames-session' || key === null) draw('family');
+      if (key === 'edgames-session' || key === 'edgames-user' || key === null) draw('family');
     });
     window.addEventListener('pageshow', ({ persisted }) => { if (persisted) draw('family'); });
   }

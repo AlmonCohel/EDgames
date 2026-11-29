@@ -32,8 +32,8 @@ const EDAuth = window.EDAuth = (() => {
 
   function save(session, account) {
     if (session && session !== token()) write(PROFILE_KEY, null);
-    if (session) write(TOKEN_KEY, session);
     write(USER_KEY, JSON.stringify(account));
+    if (session) write(TOKEN_KEY, session);
     markEntered();
   }
 
@@ -85,7 +85,7 @@ const EDAuth = window.EDAuth = (() => {
         if (token() === session) forget();
         return null;
       }
-      if (res.status === 403 && out?.error === 'needs_plan') return null;
+      if (res.status === 403 && out?.error === 'needs_plan') { await refresh(); return null; }
     }
     if (!res.ok || !res.headers.get('Content-Type')?.startsWith('text/javascript')) {
       throw new Error('paid game unavailable');

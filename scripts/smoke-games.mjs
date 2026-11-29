@@ -197,7 +197,7 @@ try {
         async (page) => {
           await page.getByRole('button', { name: 'Not now' }).click();
           await page.locator('#stage .stage-note a[href*="plan=basic"][href*="next=pizza-shop"]').waitFor({ state: 'visible' });
-        }, { paidStatus: 403 });
+        }, { paidStatus: 403, mockAccount: true });
       await record(pro, 'Paid game declined in grid', '/play.html?lang=en#play=pizza-shop',
         '#lock-dialog[open] #lock-go[href*="view=account"]', async (page) => {
           if (await page.locator('.player iframe').count()) throw new Error('Denied frame was kept in the player');

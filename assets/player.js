@@ -51,7 +51,23 @@ const EDPlayer = window.EDPlayer = (() => {
     }
   }
 
+  /* A game paused in the layer stays a live iframe even after its tab's sign-in
+     or plan changes elsewhere (another tab, logging out, a downgrade). Drop
+     any cached frame the current session can no longer play, and close the
+     layer if the open game was one of them. */
+  function clearLocked() {
+    frames.forEach((entry, id) => {
+      if (EDAuth.canPlay(gameById(id))) return;
+      const wasOpen = current === id;
+      entry.frame.remove();
+      frames.delete(id);
+      if (wasOpen) { hide(); close(); }
+    });
+  }
+
   function show(id, href) {
+    const game = gameById(id);
+    if (!EDAuth.canPlay(game)) { openLock(game); return false; }
     ensureLayer();
     let entry = frames.get(id);
     if (!entry) {
@@ -85,7 +101,6 @@ const EDPlayer = window.EDPlayer = (() => {
     if (c) c.resume();
     /* Keys (the arrow and keyboard games) go to the game, not the page under it. */
     try { entry.frame.contentWindow.focus(); } catch { /* fine */ }
-    const game = gameById(id);
     if (window.EDMusic) EDMusic.want(!(game && game.sound));
   }
 
@@ -107,6 +122,7 @@ const EDPlayer = window.EDPlayer = (() => {
     const id = idOf(href);
     const game = id && gameById(id);
     if (!game) return false;
+    if (!EDAuth.canPlay(game)) { openLock(game); return false; }
     if (push) {
       try { history.pushState({ edPlay: id, href }, '', `${base()}#play=${encodeURIComponent(id)}`); }
       catch { /* file:// — the layer still works, the browser's back just leaves */ }
@@ -126,11 +142,24 @@ const EDPlayer = window.EDPlayer = (() => {
     const wasOpen = current === id;
     frames.delete(id);
     entry.frame.remove();
+    if (window.EDApp && EDApp.refreshAuth) EDApp.refreshAuth();
+    clearLocked();
     if (wasOpen) {
       hide();
       close();
       openLock(gameById(id));
     }
+    return true;
+  }
+
+  /* A game that failed to load (the Worker was briefly down, offline) is not
+     worth keeping: its frame shows "the game did not load" forever otherwise.
+     Dropping it means opening the game again reloads game.html and retries. */
+  function discard(id, child) {
+    const entry = frames.get(id);
+    if (!entry || entry.frame.contentWindow !== child) return false;
+    frames.delete(id);
+    entry.frame.remove();
     return true;
   }
 
@@ -166,5 +195,5 @@ const EDPlayer = window.EDPlayer = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resumeFromHash);
   else resumeFromHash();
 
-  return { open, close, deny, get current() { return current; } };
+  return { open, close, deny, discard, clearLocked, get current() { return current; } };
 })();

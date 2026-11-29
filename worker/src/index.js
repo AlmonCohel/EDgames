@@ -390,7 +390,7 @@ const PROFILE_FIELDS = 'id, nickname, avatar, age_band AS ageBand';
 
 function profileNickname(value) {
   const nickname = typeof value === 'string' ? value.trim().normalize('NFC') : '';
-  if (!/^\p{L}[\p{L}\p{M}\p{Nd} '-]{0,23}$/u.test(nickname)) throw new Refused('bad_nickname');
+  if (!/^\p{L}[\p{L}\p{M}\p{Nd} '’׳־-]{0,23}$/u.test(nickname)) throw new Refused('bad_nickname');
   return nickname;
 }
 

@@ -14,8 +14,22 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/* Probes an OS-assigned free port rather than a fixed number, so the suite
+   does not fail with "address already in use" next to another local run. */
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.on('error', reject);
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
 const workerDir = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 18791;
+const PORT = await freePort();
+const RELAY_PORT = await freePort();
 const API = `http://127.0.0.1:${PORT}`;
 const ORIGIN = 'https://almoncohel.github.io';
 const persist = mkdtempSync(join(tmpdir(), 'edgames-d1-'));
@@ -55,7 +69,7 @@ before(async () => {
       res.setHeader('Content-Type', 'application/json');
       res.end('{"ok":true}');
     });
-  }).listen(18792);
+  }).listen(RELAY_PORT);
   execFileSync(npx, [...wrangler, 'd1', 'migrations', 'apply', 'edgames', '--local', '--persist-to', persist], cli);
   const hash = (token) => createHash('sha256').update(token).digest('hex');
   const expiryFixtures = join(persist, 'expiries.sql');
@@ -72,7 +86,7 @@ before(async () => {
   `);
   execFileSync(npx, [...wrangler, 'd1', 'execute', 'edgames', '--local', '--persist-to', persist, '--file', expiryFixtures], cli);
   dev = spawn(npx, [...wrangler, 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--ip', '127.0.0.1',
-    '--var', 'MAIL_RELAY_URL:http://127.0.0.1:18792/', '--var', 'MAIL_RELAY_SECRET:test',
+    '--var', `MAIL_RELAY_URL:http://127.0.0.1:${RELAY_PORT}/`, '--var', 'MAIL_RELAY_SECRET:test',
     '--var', 'APP_URL:http://x/account.html', '--var', 'PULSE_PROJECT_ID:disabled'],
     { ...cli, stdio: 'inherit', detached: !windows });
   for (let i = 0; i < 120; i += 1) {
@@ -258,6 +272,16 @@ test('profiles validate nicknames, avatars and age bands and enforce a five-prof
   assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: '' }, token)).error, 'bad_nickname');
   assert.equal((await call('DELETE', PROFILES, { id }, token)).status, 200);
   assert.equal((await call('POST', PROFILES, cub, token)).status, 200);
+});
+
+test('profile nicknames accept a curly apostrophe, Hebrew geresh and maqaf', async () => {
+  const { token } = await signup('family-geresh@example.test', 'free', '10.0.20.9');
+  for (const nickname of ['O’Connor', 'ג׳וני', 'בר-מצוה־י']) {
+    const added = await call('POST', PROFILES, { ...cub, nickname }, token);
+    assert.equal(added.status, 200);
+    assert.equal(added.profile.nickname, nickname);
+    assert.equal((await call('DELETE', PROFILES, { id: added.profile.id }, token)).status, 200);
+  }
 });
 
 test('deleting the grown-up account deletes its profile rows', async () => {
