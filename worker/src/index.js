@@ -11,6 +11,10 @@ import { withPulse } from './pulse.js';
      GET    /me
      POST   /me/plan       { plan }
      DELETE /me            { password }
+     GET    /me/profiles
+     POST   /me/profiles   { nickname, avatar, ageBand }
+     POST   /me/profiles/rename { id, nickname }
+     DELETE /me/profiles   { id }
      GET    /health
      GET    /games/<id>.js             -> JavaScript for an eligible session
      POST   /chatty/handoff            -> { url }   a one-time link into Chatty (paid plans)
@@ -377,6 +381,64 @@ async function deleteAccount(env, request, body) {
   return {};
 }
 
+/* ---- Child profiles ---- */
+
+const PROFILE_LIMIT = 5;
+const PROFILE_AVATARS = ['fox', 'owl', 'frog', 'cat', 'bear', 'rabbit'];
+const PROFILE_AGES = ['3-5', '6-8', '9-11'];
+const PROFILE_FIELDS = 'id, nickname, avatar, age_band AS ageBand';
+
+function profileNickname(value) {
+  const nickname = typeof value === 'string' ? value.trim().normalize('NFC') : '';
+  if (!/^\p{L}[\p{L}\p{M}\p{Nd} '-]{0,23}$/u.test(nickname)) throw new Refused('bad_nickname');
+  return nickname;
+}
+
+function profileId(value) {
+  if (typeof value !== 'string' || !/^[0-9a-f-]{36}$/.test(value)) throw new Refused('profile_missing', 404);
+  return value;
+}
+
+async function listProfiles(env, request) {
+  const user = await currentUser(env, request);
+  const { results } = await env.DB.prepare(`
+    SELECT ${PROFILE_FIELDS} FROM child_profiles WHERE user_id = ? ORDER BY rowid`).bind(user.id).all();
+  return { profiles: results };
+}
+
+async function addProfile(env, request, body) {
+  const user = await currentUser(env, request);
+  const nickname = profileNickname(body.nickname);
+  if (!PROFILE_AVATARS.includes(body.avatar) || !PROFILE_AGES.includes(body.ageBand)) {
+    throw new Refused('bad_profile');
+  }
+  /* Count and insert in one write so simultaneous requests share the same cap. */
+  const profile = await env.DB.prepare(`
+    INSERT INTO child_profiles (id, user_id, nickname, avatar, age_band)
+    SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM child_profiles WHERE user_id = ?) < ?
+    RETURNING ${PROFILE_FIELDS}`)
+    .bind(crypto.randomUUID(), user.id, nickname, body.avatar, body.ageBand, user.id, PROFILE_LIMIT).first();
+  if (!profile) throw new Refused('profile_limit', 409);
+  return { profile };
+}
+
+async function renameProfile(env, request, body) {
+  const user = await currentUser(env, request);
+  const profile = await env.DB.prepare(`
+    UPDATE child_profiles SET nickname = ? WHERE id = ? AND user_id = ? RETURNING ${PROFILE_FIELDS}`)
+    .bind(profileNickname(body.nickname), profileId(body.id), user.id).first();
+  if (!profile) throw new Refused('profile_missing', 404);
+  return { profile };
+}
+
+async function removeProfile(env, request, body) {
+  const user = await currentUser(env, request);
+  const { meta } = await env.DB.prepare('DELETE FROM child_profiles WHERE id = ? AND user_id = ?')
+    .bind(profileId(body.id), user.id).run();
+  if (!meta.changes) throw new Refused('profile_missing', 404);
+  return {};
+}
+
 /* ---- Chatty ----
 
    Chatty lives on its own site, so its localStorage cannot see this site's
@@ -417,6 +479,10 @@ const ROUTES = {
   'GET /me': me,
   'POST /me/plan': changePlan,
   'DELETE /me': deleteAccount,
+  'GET /me/profiles': listProfiles,
+  'POST /me/profiles': addProfile,
+  'POST /me/profiles/rename': renameProfile,
+  'DELETE /me/profiles': removeProfile,
   'GET /health': async () => ({}),
   'POST /chatty/handoff': chattyHandoff,
   'POST /chatty/redeem': chattyRedeem,

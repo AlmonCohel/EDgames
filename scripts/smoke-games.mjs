@@ -102,6 +102,9 @@ async function open(context, origin, route, screen, afterLoad, { paidStatus = 20
       if (mockAccount && url.href === 'http://127.0.0.1:18791/me') {
         return route.fulfill({ json: { ok: true, user: { plan: 'pro' } } });
       }
+      if (mockAccount && url.href === 'http://127.0.0.1:18791/me/profiles') {
+        return route.fulfill({ json: { ok: true, profiles: [] } });
+      }
       if (paidStatus && await mockPaidGame(route, origin, paidStatus)) return;
       return route.abort('blockedbyclient');
     });

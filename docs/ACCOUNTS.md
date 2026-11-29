@@ -35,7 +35,7 @@ Prices and plan names were decided by Almon on 2026-11-08 (Option 2: ניצני�
 | Auth client | `assets/auth.js` (`EDAuth`). The grid and carry-on card use the cached plan for their display. Paid game delivery always checks the plan on the Worker |
 | API | `worker/src/index.js`, Cloudflare Worker `edgames-api`: https://edgames-api.almon-cohel.workers.dev |
 | Database | D1 `edgames`, schema in `worker/migrations/` |
-| Tests | `cd worker && node --test test/api.test.mjs` (a local Worker and D1, and a fake mail relay) |
+| Tests | `cd worker && node --test test/api.test.mjs` (a local Worker and D1, and a fake mail relay). From the project root, `node scripts/check-family-profiles.mjs` checks the family screens with synthetic profiles. |
 
 ## Chatty (2026-11-11)
 
@@ -59,7 +59,7 @@ Worker secrets: `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET`. These point at Tally's ma
 
 ## How it works
 
-- **Accounts belong to the grown-up.** Email and password only. Nothing about a child is stored, and `privacy.html` promises that: keep it true.
+- **Accounts belong to the grown-up.** Email and password only for sign-in. The paid-prep family view (`account.html?view=family`) lets a grown-up add up to five profiles with a nickname, fixed avatar and age band. The choice on the play page stores only the selected profile ID in that browser for the current session. The privacy wording for this feature is marked as a draft for review in `privacy.html`.
 - **Passwords:** PBKDF2-SHA256, 100,000 rounds (the most Workers allows), the count stored with each hash. 30 logins in 3 bursts of 10 on the live Worker: none failed, about 0.8s each, mostly network and D1.
 - **Sessions:** a random token in localStorage, sent as `Authorization: Bearer`, SHA-256 in D1, 90 days. A bearer token because the site and the API are on different domains and browsers block third-party cookies. CORS allows only `ALLOWED_ORIGINS`.
 - **Limits:** 8 wrong passwords per email per 15 minutes, 40 per address; 10 sign-ups per address per hour; 3 reset mails per email per hour. Stored hashed, cleared after a day.

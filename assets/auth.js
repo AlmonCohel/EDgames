@@ -10,6 +10,7 @@
 const EDAuth = window.EDAuth = (() => {
   const TOKEN_KEY = 'edgames-session';
   const USER_KEY = 'edgames-user';
+  const PROFILE_KEY = 'edgames-active-profile';
   const ENTERED_KEY = 'edgames-entered';
 
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -30,12 +31,14 @@ const EDAuth = window.EDAuth = (() => {
   }
 
   function save(session, account) {
+    if (session && session !== token()) write(PROFILE_KEY, null);
     if (session) write(TOKEN_KEY, session);
     write(USER_KEY, JSON.stringify(account));
     markEntered();
   }
 
   function forget() {
+    write(PROFILE_KEY, null);
     write(TOKEN_KEY, null);
     write(USER_KEY, null);
   }
@@ -130,18 +133,50 @@ const EDAuth = window.EDAuth = (() => {
     forget();
   }
 
+  async function familyCall(method, path, body) {
+    const session = token();
+    if (!session) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
+    try {
+      const out = await call(method, path, body);
+      if (session !== token()) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
+      return out;
+    } catch (err) {
+      if (err.code === 'signed_out' && session === token()) forget();
+      throw err;
+    }
+  }
+
+  const profiles = async () => (await familyCall('GET', '/me/profiles')).profiles;
+  const addProfile = async (fields) => (await familyCall('POST', '/me/profiles', fields)).profile;
+  const renameProfile = async (id, nickname) => (await familyCall('POST', '/me/profiles/rename', { id, nickname })).profile;
+  async function removeProfile(id) {
+    await familyCall('DELETE', '/me/profiles', { id });
+    if (activeProfile() === id) selectProfile(null);
+  }
+
+  const activeProfile = () => token() ? read(PROFILE_KEY) : null;
+  const selectProfile = (id) => { if (token()) write(PROFILE_KEY, id || null); };
+
   /* Corrects the stored copy. Resolves true when the plan on this device changed.
      Only a clear "this session is over" signs anyone out; no signal never does. */
   async function refresh() {
-    if (!token()) return false;
+    const session = token();
+    if (!session) return false;
     const before = plan();
     try {
-      save(null, (await call('GET', '/me')).user);
+      const out = await call('GET', '/me');
+      if (session === token()) save(null, out.user);
     } catch (err) {
-      if (err.code === 'signed_out') forget();
+      if (err.code === 'signed_out' && session === token()) forget();
     }
     return plan() !== before;
   }
 
-  return { user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset, setPlan, deleteAccount, refresh, hasChatty, chattyLink };
+  return {
+    user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset,
+    setPlan, deleteAccount, refresh, hasChatty, chattyLink,
+    profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile,
+    profileAvatars: Object.freeze({ fox: '🦊', owl: '🦉', frog: '🐸', cat: '🐱', bear: '🐻', rabbit: '🐰' }),
+    profileAges: Object.freeze(['3-5', '6-8', '9-11']),
+  };
 })();

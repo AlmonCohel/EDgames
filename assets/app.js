@@ -201,6 +201,50 @@ function drawAccountChip() {
   }
 }
 
+function initProfileSwitcher() {
+  const switcher = document.getElementById('profile-switcher');
+  const select = document.getElementById('active-profile');
+  let request = 0;
+
+  function showSelection() {
+    select.value = EDAuth.activeProfile() || '';
+    if (select.selectedIndex < 0) select.value = '';
+  }
+
+  async function loadProfiles() {
+    const latest = ++request;
+    switcher.hidden = true;
+    select.replaceChildren();
+    if (!EDAuth.user() || EDAuth.plan() === 'guest') return;
+    try {
+      const profiles = await EDAuth.profiles();
+      if (latest !== request) return;
+      const active = EDAuth.activeProfile();
+      if (active && !profiles.some(({ id }) => id === active)) EDAuth.selectProfile(null);
+      if (!profiles.length) return;
+      select.add(new Option(EDLang.t('family.noProfile'), ''));
+      profiles.forEach(({ id, avatar, nickname }) => {
+        select.add(new Option(`${EDAuth.profileAvatars[avatar]} ${nickname}`, id));
+      });
+      showSelection();
+      switcher.hidden = false;
+    } catch {
+      if (!EDAuth.user()) {
+        drawAccountChip();
+        render();
+      }
+    }
+  }
+
+  select.addEventListener('change', () => EDAuth.selectProfile(select.value));
+  window.addEventListener('pageshow', (event) => { if (event.persisted) loadProfiles(); });
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'edgames-session' || event.key === null) loadProfiles();
+    if (event.key === 'edgames-active-profile') showSelection();
+  });
+  loadProfiles();
+}
+
 /* ---- Controls: Age Switcher & Subject Channel Dock ---- */
 
 function buildControls() {
@@ -510,6 +554,7 @@ buildControls();
 readUrl();
 initSettings();
 render();
+initProfileSwitcher();
 
 /* The game layer refreshes the spotlight when a game is put away. */
 window.EDApp = {
