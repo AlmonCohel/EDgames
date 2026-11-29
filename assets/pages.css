@@ -114,7 +114,7 @@ body.page { display: flex; flex-direction: column; min-height: 100vh; }
 .account-card form { display: grid; gap: 14px; margin-top: 14px; }
 
 .field { display: grid; gap: 5px; font-weight: 600; font-size: .95rem; }
-.field input {
+.field input, .field select {
   width: 100%;
   font: inherit;
   font-size: 1.02rem;
@@ -127,7 +127,7 @@ body.page { display: flex; flex-direction: column; min-height: 100vh; }
   min-height: 48px;
 }
 [dir="rtl"] .field input { text-align: right; }
-.field input:focus { outline: none; border-color: var(--accent); }
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
 
 .plan-choices { border: 0; margin: 0; padding: 0; display: grid; gap: 9px; }
 .plan-choices legend { padding: 0; margin-bottom: 5px; font-weight: 600; font-size: .95rem; }
@@ -173,6 +173,14 @@ small.plan-choice-meta { color: var(--accent-ink); font-weight: 500; }
 
 .account-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .account-actions .btn { flex: 1 1 180px; }
+
+.family-profile { margin-top: 10px; border: 2px solid var(--border); border-radius: 14px; padding: 0 12px; }
+.family-profile summary { align-content: center; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; }
+.family-profile form { padding-bottom: 14px; }
+.family-age { margin-inline-start: 5px; color: var(--text-soft); font-size: .9rem; }
+.family-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#family-profiles .btn { min-height: 44px; }
+.family-status:empty { padding: 0; }
 
 .danger { margin-top: 24px; border-top: 2px solid var(--border); padding-top: 12px; font-size: .95rem; }
 .danger summary { cursor: pointer; color: var(--text-soft); }

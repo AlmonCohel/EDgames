@@ -328,7 +328,7 @@ function dynamicPrompts(game, keys, langs = languages) {
 
 const ready = new Set([...read('assets/catalog.js').matchAll(/^    id: '([^']+)',(?:(?!^  \},)[\s\S])*?^    status: 'ready'/gm)].map(([, id]) => id));
 if (!ready.size) throw new Error('No ready games found in the catalog');
-for (const file of filesIn('games').filter((file) => file.endsWith('.js'))) {
+for (const file of [...filesIn('games'), ...filesIn('worker/paid-games')].filter((file) => file.endsWith('.js'))) {
   const id = path.posix.basename(file, '.js');
   games.set(id, { id, entries: new Set(), missing: new Set(), collisions: new Set() });
   const game = games.get(id);
@@ -346,7 +346,7 @@ for (const id of ready) {
   if (!games.has(id)) {
     const game = { id, entries: new Set(), missing: new Set(), collisions: new Set() };
     games.set(id, game);
-    issue(game, 'Missing module', `games/${id}.js`);
+    issue(game, 'Missing module', `${id}.js`);
   }
 }
 

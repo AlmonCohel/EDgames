@@ -1,5 +1,6 @@
 /* The game catalog — the single source of truth for the grid and the game page.
-   Adding a game means adding an entry here and a module in games/<id>.js.
+   Adding a game means adding an entry here and a module, as described in
+   docs/ACCOUNTS.md for basic and pro games.
    Set status to 'ready' once that module exists; until then it shows as 'soon'.
 
    Every piece of text a child or a parent reads is written in both languages,

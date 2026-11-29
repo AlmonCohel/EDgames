@@ -20,12 +20,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { mockPaidGame, paidGameDirectory, previewSession } from './paid-game-fixture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ids = process.argv.slice(2);
 if (!ids.length) { console.error('usage: node scripts/shoot-game.mjs <game-id> [more-ids…]'); process.exit(1); }
 for (const id of ids) {
-  if (!fs.existsSync(path.join(ROOT, 'games', `${id}.js`))) { console.error(`no such game: games/${id}.js`); process.exit(1); }
+  if (!/^[a-z0-9-]+$/.test(id) ||
+      !['games', paidGameDirectory].some((dir) => fs.existsSync(path.join(ROOT, dir, `${id}.js`)))) {
+    console.error(`no such game: ${id}`);
+    process.exit(1);
+  }
 }
 
 /* ---- playwright-core + Chrome ---- */
@@ -63,7 +68,11 @@ function serve() {
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     const file = path.join(ROOT, rel === '/' ? 'index.html' : rel);
-    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+    const relative = path.relative(ROOT, file);
+    if (relative.startsWith(`..${path.sep}`) || relative.startsWith(`worker${path.sep}`) ||
+        path.isAbsolute(relative) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      return res.writeHead(404).end();
+    }
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
@@ -95,13 +104,24 @@ for (const id of ids) {
   for (const lang of ['he', 'en']) {
     for (const size of SIZES) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 2, hasTouch: size.touch, isMobile: size.tag.startsWith('phone') });
-      await ctx.route(/workers\.dev|edgames-api/, (r) => r.abort());
-      await ctx.addInitScript(() => {
-        try {
-          localStorage.setItem('edgames-session', 'review');
-          localStorage.setItem('edgames-user', JSON.stringify({ plan: 'pro', email: 'review@example.com' }));
-        } catch { /* ignore */ }
+      await ctx.route('**/*', async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin === base) return route.continue();
+        if (await mockPaidGame(route, base)) return;
+        if (url.origin === 'https://fonts.googleapis.com' && url.pathname === '/css2') {
+          return route.fulfill({ contentType: 'text/css', body: '' });
+        }
+        if (url.protocol === 'https:' && url.pathname === '/pulse.js') {
+          return route.fulfill({ contentType: 'text/javascript', body: '' });
+        }
+        return route.abort('blockedbyclient');
       });
+      await ctx.addInitScript((session) => {
+        try {
+          localStorage.setItem('edgames-session', session);
+          localStorage.setItem('edgames-user', JSON.stringify({ plan: 'pro' }));
+        } catch { /* ignore */ }
+      }, previewSession);
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
