@@ -52,6 +52,18 @@ npm install --no-save --package-lock=false playwright@1.64.1
 npx playwright install chromium
 ```
 
+Run `node scripts/check-shell-a11y.mjs` after touching the shared shell
+(`index.html`, `play.html`, `account.html`, the settings dialog, or the parts
+of `assets/styles.css` behind them). It serves the site locally with every
+off-origin request blocked and reports, per screen and per width, how long it
+took, how much it weighed, and the accessibility faults: a control with no
+name, a tap area under 44 px (pressed for real with a hit test, so a
+transparent overlay counts), text under WCAG AA contrast, a picture with no
+reserved size, a modal that leaks the keyboard or ignores Escape. Both kid
+themes are measured too, because the accent colour changes with them. A short
+list inside the file holds the faults deliberately left alone, with the reason;
+anything else exits 1.
+
 Run `node scripts/smoke-games.mjs` before each push. It starts a local static
 server and opens the landing page, the play page, and every ready game in the
 catalog at 390 px and 1280 px. Paid games use a throwaway Pro session, and all

@@ -1715,8 +1715,13 @@ body[data-kid-theme="spiderman"] .cartridge[aria-selected="true"] {
   background: rgba(0, 0, 0, 0.08);
   color: #141619;
 }
+/* --console-launch, not --console-accent: this is 11 px white text on a fill,
+   and the accent orange only reaches 3.2:1 behind white (WCAG AA wants 4.5:1).
+   --console-launch is the theme's darker companion already used behind the
+   white launch button, and it is the accent itself in the two kid themes,
+   which pass as they are. */
 .theme-option[aria-checked="true"] .theme-badge {
-  background: var(--console-accent, #2563eb);
+  background: var(--console-launch, #2563eb);
   color: #ffffff;
 }
 
@@ -1749,6 +1754,46 @@ body[data-kid-theme="spiderman"] .cartridge[aria-selected="true"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Child-sized tap areas, grown-up-sized look.
+   The hardware buttons, the age chips, the channel keys and the dialog's own
+   buttons are drawn between 30 and 40 px tall, under the 44 px a small finger
+   needs (measured by scripts/check-shell-a11y.mjs). A transparent box centred
+   on each one stretches what a tap counts as, without moving or resizing
+   anything that is drawn - the overlay is a child of the control, so a press
+   anywhere on it is a press on the control. It never grows past 44 px, so two
+   neighbours in a row 8 px apart cannot cover each other.
+   Scoped to the console pages on purpose: game.html's fullscreen deck bar sits
+   tight against the stage, where an overlay could swallow a tap meant for the
+   game. */
+body.app .console-top .hw-btn,
+body.app .console-logo,
+body.app .age-btn,
+body.app .channel-key,
+body.app .settings-close,
+body.app .settings-link-btn {
+  position: relative;
+}
+body.app .console-top .hw-btn::after,
+body.app .console-logo::after,
+body.app .age-btn::after,
+body.app .channel-key::after,
+body.app .settings-close::after,
+body.app .settings-link-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+/* The age chips are the one row with no gap between them - they share the
+   edges of one segmented control - so theirs grows downward only. Widening it
+   would take the 1 px edge off the chip next door. */
+body.app .age-btn::after {
+  width: 100%;
 }
 
 @media (max-width: 920px) {
