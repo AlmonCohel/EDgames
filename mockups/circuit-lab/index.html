@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעבדת החשמל והמכונות — אמנות ומסכי הדגמה | Circuit Lab Art &amp; Step Mock-ups</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #160e08;
+    --panel: #25170d;
+    --border: rgba(246, 196, 83, 0.30);
+    --gold: #f6c453;
+    --cyan: #67e8f9;
+    --text: #fef7ea;
+    --muted: #d6c1a5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 18px;
+    background: rgba(22, 14, 8, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 2.2vw, 1.28rem)/1.2 'Fredoka', 'Heebo', sans-serif; }
+  .pill {
+    background: linear-gradient(135deg, #f6c453, #d98218);
+    color: #160c02; font: 700 12px 'Fredoka', sans-serif;
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .lang-btn {
+    background: rgba(246, 196, 83, 0.14);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font: 700 13px 'Fredoka', 'Heebo', sans-serif;
+    padding: 5px 14px; border-radius: 99px; cursor: pointer;
+  }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 16px 56px; display: flex; flex-direction: column; gap: 24px; }
+  .card {
+    background: var(--panel); border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font: 700 clamp(1.1rem, 2vw, 1.38rem)/1.2 'Fredoka', 'Heebo', sans-serif; color: #fff; }
+  .switch {
+    display: inline-flex; background: rgba(12, 7, 3, 0.72);
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 99px; padding: 3px; gap: 4px;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 12.5px 'Fredoka', 'Heebo', sans-serif;
+    padding: 5px 13px; border-radius: 99px; cursor: pointer;
+  }
+  .switch button.active { background: var(--gold); color: #160c02; }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; }
+  .asset-item {
+    background: rgba(10, 18, 30, 0.85); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .asset-item.light { background: #e8dfd0; color: #1a202c; }
+  .asset-item img { max-width: 100%; max-height: 112px; object-fit: contain; display: block; }
+  .asset-item span { font-size: 12px; font-weight: 600; opacity: 0.9; text-align: center; }
+
+  .cover-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .cover-card { width: 220px; height: 220px; border-radius: 22px; overflow: hidden; border: 2px solid var(--gold); box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+  .cover-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bg-preview { max-width: 520px; width: 100%; border-radius: 16px; border: 1.5px solid var(--border); display: block; }
+
+  .screens { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .device-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .device-wrap.laptop { flex: 1 1 640px; min-width: 300px; }
+  .device-wrap.phone { flex: 0 0 250px; }
+  .device-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .stage-mock {
+    position: relative; overflow: hidden; border-radius: 18px;
+    border: 2px solid rgba(246, 196, 83, 0.35); background: #26160b;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.5); direction: ltr;
+  }
+  .laptop .stage-mock { aspect-ratio: 16 / 9; }
+  .phone .stage-mock { aspect-ratio: 390 / 700; }
+
+  .mock-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: center 48%; display: block;
+  }
+  .mock-wires {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+  }
+  .mock-prop {
+    position: absolute; object-fit: contain; pointer-events: none; z-index: 4;
+    filter: drop-shadow(0 10px 10px rgba(18, 8, 2, 0.62));
+    transform: translate(-50%, -100%);
+  }
+  .mock-glow {
+    position: absolute; pointer-events: none; z-index: 3; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 232, 128, 0.80) 0%, rgba(255, 186, 56, 0.25) 55%, transparent 78%);
+    display: none;
+  }
+  .is-win .mock-glow { display: block; }
+  .mock-room-warm {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(circle at 74% 58%, rgba(255, 214, 96, 0.30) 0%, transparent 65%);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .is-win .mock-room-warm { opacity: 1; }
+
+  .mock-hud {
+    position: absolute; top: 8px; left: 10px; right: 10px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .mock-say {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, #f6c453, #d98218); border: 2px solid #fffbeb;
+    display: grid; place-items: center; font-size: 16px;
+  }
+  .mock-dots {
+    display: flex; gap: 5px; padding: 6px 10px; border-radius: 99px;
+    background: rgba(20, 11, 5, 0.78); border: 1px solid rgba(246, 196, 83, 0.35);
+  }
+  .mock-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.28); display: block; }
+  .mock-dots i.on { background: #fbbf24; }
+
+  .spoken {
+    margin: 0; padding: 10px 14px; border-radius: 12px;
+    background: rgba(246, 196, 83, 0.12); border: 1px solid rgba(246, 196, 83, 0.32);
+    font-size: 0.96rem; color: #fef3c7;
+  }
+  .spoken strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="pill">EDgames · Hand-over 1</span>
+    <h1 data-he="מעבדת החשמל והמכונות — אמנות ומסכי הדגמה" data-en="Circuit Lab — Art &amp; Step Mock-ups">מעבדת החשמל והמכונות — אמנות ומסכי הדגמה</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2 data-he="רקע הסדנה ועטיפת המשחק" data-en="Workshop Background &amp; Cover Card">רקע הסדנה ועטיפת המשחק</h2>
+    </div>
+    <div class="cover-row">
+      <div class="cover-card"><img src="../../assets/worlds/circuit-lab/cover.jpg" alt="Circuit Lab cover"></div>
+      <img class="bg-preview" src="../../assets/worlds/circuit-lab/bg.jpg" alt="Clean bare wooden workbench background">
+      <p style="margin:0;color:var(--muted);max-width:420px"
+         data-he="רקע סדנה בעבודת חימר ועץ (2560×1429) עם שולחן עבודה ריק לגמרי — ללא סוללה, חוטים, נורה, מאוורר, סירה או מנוף מצוירים עליו. העטיפה (800×800) מורכבת ישירות מקבצי האמנות האמיתיים, ללא טקסט וללא מונחים טכניים."
+         data-en="Sculpted clay-and-wood workshop background (2560×1429) with a completely bare walnut workbench — no painted battery, wires, bulb, fan, boat, or crane. Cover (800×800) is composed directly from the real art cut-outs, with no text and no technical jargon.">
+        רקע סדנה בעבודת חימר ועץ (2560×1429) עם שולחן עבודה ריק לגמרי — ללא סוללה, חוטים, נורה, מאוורר, סירה או מנוף מצוירים עליו. העטיפה (800×800) מורכבת ישירות מקבצי האמנות האמיתיים, ללא טקסט וללא מונחים טכניים.
+      </p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 data-he="כל חלקי האמנות הגזורים (רקע כהה ובהיר לבדיקת שוליים)" data-en="All Cut-out Art Pieces (Dark &amp; Light Backing for Edge Check)">כל חלקי האמנות הגזורים (רקע כהה ובהיר לבדיקת שוליים)</h2>
+    </div>
+    <div class="asset-grid" id="asset-grid"></div>
+  </section>
+
+  <div id="steps-container" style="display:flex;flex-direction:column;gap:24px"></div>
+</main>
+
+<script>
+const ART = '../../assets/worlds/circuit-lab/';
+const ASSETS = [
+  ['inventor-waiting.png', 'הממציאה — מחכה', 'Inventor — waiting'],
+  ['inventor-pointing.png', 'הממציאה — מצביעה', 'Inventor — pointing'],
+  ['inventor-cheering.png', 'הממציאה — חוגגת', 'Inventor — cheering'],
+  ['inventor-hmm.png', 'הממציאה — הממ', 'Inventor — hmm'],
+  ['battery-1.png', 'סוללה 1', '1 Battery'],
+  ['battery-2.png', '2 סוללות', '2 Batteries'],
+  ['battery-3.png', '3 סוללות', '3 Batteries'],
+  ['switch-open.png', 'מפסק פתוח', 'Switch open'],
+  ['switch-closed.png', 'מפסק סגור', 'Switch closed'],
+  ['bulb-off.png', 'נורה כבויה', 'Bulb off'],
+  ['bulb-on.png', 'נורה דולקת', 'Bulb on'],
+  ['fan-still.png', 'מאוורר כבוי', 'Fan still'],
+  ['fan-spin.png', 'מאוורר מסתובב', 'Fan spinning'],
+  ['water-tray.png', 'מגש מים ריק', 'Empty water tray'],
+  ['boat.png', 'סירת מפרש', 'Little sailboat'],
+  ['crane-off.png', 'מנוף מגנט כבוי', 'Magnet crane off'],
+  ['crane-hold.png', 'מנוף מרים קופסה', 'Magnet crane holding box'],
+  ['box.png', 'קופסת עץ', 'Wooden cargo box'],
+];
+
+const STEPS = [
+  {
+    id: 'light',
+    titleHe: 'שלב 1 — נורה',
+    titleEn: 'Step 1 — Light',
+    sayHe: '״הדליקו את הנורה! חברו את החוט וסגרו את המפסק.״',
+    sayEn: '"Make the bulb light up! Join the wire and close the switch."',
+    render(win, phone) {
+      const bat = { x: phone ? 28 : 22, y: phone ? 90 : 88, h: phone ? 16 : 24 };
+      const sw  = { x: phone ? 72 : 52, y: phone ? 92 : 91, h: phone ? 19 : 27 };
+      const blb = { x: phone ? 66 : 78, y: phone ? 62 : 76, h: phone ? 25 : 39 };
+      const inv = { x: phone ? 22 : 16, y: phone ? 56 : 58, h: phone ? 24 : 37 };
+      const wires = win
+        ? `<path d="M${bat.x+8},${bat.y-8} Q${(bat.x+sw.x)/2},${bat.y+3} ${sw.x-7},${sw.y-6}" stroke="#d93829" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+           <path d="M${sw.x+7},${sw.y-7} Q${blb.x+4},${sw.y-8} ${blb.x},${blb.y-8}" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+           <path d="M${blb.x-7},${blb.y-9} Q${(bat.x+blb.x)/2},${blb.y-12} ${bat.x-8},${bat.y-8}" stroke="#2563eb" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+        : `<path d="M${bat.x+8},${bat.y-8} L${(bat.x+sw.x)/2 - 6},${bat.y-3}" stroke="#d93829" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+           <circle cx="${(bat.x+sw.x)/2 - 6}" cy="${bat.y-3}" r="2.6" fill="#fde047" stroke="#fff" stroke-width="0.9"/>
+           <circle cx="${sw.x-7}" cy="${sw.y-6}" r="2.6" fill="#fde047" stroke="#fff" stroke-width="0.9"/>
+           <path d="M${sw.x+7},${sw.y-7} Q${blb.x+4},${sw.y-8} ${blb.x},${blb.y-8}" stroke="#f59e0b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+           <path d="M${blb.x-7},${blb.y-9} Q${(bat.x+blb.x)/2},${blb.y-12} ${bat.x-8},${bat.y-8}" stroke="#2563eb" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+      return `
+        <svg class="mock-wires" viewBox="0 0 100 100" preserveAspectRatio="none">${wires}</svg>
+        <div class="mock-glow" style="left:${blb.x}%;top:${blb.y - blb.h*0.58}%;width:${phone?48:32}%;height:${phone?28:52}%"></div>
+        <img class="mock-prop" src="${ART}${win?'inventor-cheering.png':'inventor-waiting.png'}" style="left:${inv.x}%;top:${inv.y}%;height:${inv.h}%">
+        <img class="mock-prop" src="${ART}${win?'bulb-on.png':'bulb-off.png'}" style="left:${blb.x}%;top:${blb.y}%;height:${blb.h}%">
+        <img class="mock-prop" src="${ART}battery-1.png" style="left:${bat.x}%;top:${bat.y}%;height:${bat.h}%">
+        <img class="mock-prop" src="${ART}${win?'switch-closed.png':'switch-open.png'}" style="left:${sw.x}%;top:${sw.y}%;height:${sw.h}%">`;
+    }
+  },
+  {
+    id: 'fan',
+    titleHe: 'שלב 2 — מאוורר וסירה',
+    titleEn: 'Step 2 — Fan & Boat',
+    sayHe: '״הפעילו את המאוורר כדי שהסירה תשוט!״',
+    sayEn: '"Turn on the fan to blow the boat across!"',
+    render(win, phone) {
+      const bat = { x: phone ? 25 : 18, y: phone ? 91 : 88, h: phone ? 15 : 22 };
+      const sw  = { x: phone ? 74 : 42, y: phone ? 92 : 90, h: phone ? 18 : 25 };
+      const fan = { x: phone ? 27 : 60, y: phone ? 64 : 74, h: phone ? 23 : 35 };
+      const tray = { x: phone ? 69 : 84, y: phone ? 66 : 78, h: phone ? 16 : 24 };
+      const boatX = win ? tray.x + (phone ? 8 : 5) : tray.x - (phone ? 10 : 6);
+      return `
+        <svg class="mock-wires" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M${bat.x+7},${bat.y-7} Q${(bat.x+sw.x)/2},${bat.y+2} ${sw.x-7},${sw.y-5}" stroke="#d93829" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M${sw.x+7},${sw.y-6} Q${fan.x},${sw.y-6} ${fan.x},${fan.y-5}" stroke="#f59e0b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M${fan.x-4},${fan.y-5} Q${bat.x},${fan.y-6} ${bat.x-7},${bat.y-7}" stroke="#2563eb" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <img class="mock-prop" src="${ART}${win?'inventor-cheering.png':'inventor-pointing.png'}" style="left:${phone?22:16}%;top:${phone?42:55}%;height:${phone?20:34}%">
+        <img class="mock-prop" src="${ART}water-tray.png" style="left:${tray.x}%;top:${tray.y}%;height:${tray.h}%">
+        <img class="mock-prop" src="${ART}boat.png" style="left:${boatX}%;top:${tray.y - tray.h*0.32}%;height:${phone?12:18}%">
+        <img class="mock-prop" src="${ART}${win?'fan-spin.png':'fan-still.png'}" style="left:${fan.x}%;top:${fan.y}%;height:${fan.h}%">
+        <img class="mock-prop" src="${ART}battery-2.png" style="left:${bat.x}%;top:${bat.y}%;height:${bat.h}%">
+        <img class="mock-prop" src="${ART}${win?'switch-closed.png':'switch-open.png'}" style="left:${sw.x}%;top:${sw.y}%;height:${sw.h}%">`;
+    }
+  },
+  {
+    id: 'switches',
+    titleHe: 'שלב 3 — מפסקים',
+    titleEn: 'Step 3 — Switches',
+    sayHe: '״הפעילו רק את המנוף עם המגנט!״',
+    sayEn: '"Turn on only the magnet crane!"',
+    render(win, phone) {
+      return `
+        <img class="mock-prop" src="${ART}${win?'inventor-cheering.png':'inventor-waiting.png'}" style="left:${phone?18:13}%;top:${phone?44:56}%;height:${phone?20:33}%">
+        <img class="mock-prop" src="${ART}battery-2.png" style="left:${phone?50:20}%;top:${phone?94:88}%;height:${phone?14:21}%">
+        <img class="mock-prop" src="${ART}bulb-off.png" style="left:${phone?32:49}%;top:${phone?56:64}%;height:${phone?19:29}%">
+        <img class="mock-prop" src="${ART}${win?'crane-hold.png':'crane-off.png'}" style="left:${phone?74:80}%;top:${phone?58:66}%;height:${phone?22:34}%">
+        ${win ? '' : `<img class="mock-prop" src="${ART}box.png" style="left:${phone?77:82}%;top:${phone?57:64}%;height:${phone?8:12}%">`}
+        <img class="mock-prop" src="${ART}switch-open.png" style="left:${phone?32:49}%;top:${phone?77:90}%;height:${phone?15:22}%">
+        <img class="mock-prop" src="${ART}${win?'switch-closed.png':'switch-open.png'}" style="left:${phone?74:80}%;top:${phone?77:90}%;height:${phone?15:22}%">`;
+    }
+  },
+  {
+    id: 'workshop',
+    titleHe: 'שלב 4 — כל הסדנה (1, 2 או 3 סוללות)',
+    titleEn: 'Step 4 — Whole Workshop (1, 2 or 3 Batteries)',
+    sayHe: '״הקופסה כבדה! שימו שלוש סוללות כדי להרים אותה!״',
+    sayEn: '"The box is heavy! Put in three batteries to lift it!"',
+    render(win, phone) {
+      return `
+        <img class="mock-prop" src="${ART}${win?'inventor-cheering.png':'inventor-pointing.png'}" style="left:${phone?22:16}%;top:${phone?48:58}%;height:${phone?22:35}%">
+        <img class="mock-prop" src="${ART}${win?'battery-3.png':'battery-1.png'}" style="left:${phone?30:27}%;top:${phone?90:88}%;height:${phone?16:24}%">
+        <img class="mock-prop" src="${ART}switch-closed.png" style="left:${phone?72:54}%;top:${phone?90:89}%;height:${phone?17:24}%">
+        <img class="mock-prop" src="${ART}${win?'crane-hold.png':'crane-off.png'}" style="left:${phone?68:79}%;top:${phone?62:78}%;height:${phone?26:41}%">
+        ${win ? '' : `<img class="mock-prop" src="${ART}box.png" style="left:${phone?71:81}%;top:${phone?60:76}%;height:${phone?9:14}%">`}
+      `;
+    }
+  }
+];
+
+let lang = 'he';
+const stateByStep = Object.fromEntries(STEPS.map((s) => [s.id, 'start']));
+
+function renderAssets() {
+  const grid = document.getElementById('asset-grid');
+  grid.innerHTML = ASSETS.map(([file, he, en], i) => `
+    <div class="asset-item ${i % 2 ? 'light' : ''}">
+      <img src="${ART}${file}" alt="${lang === 'he' ? he : en}">
+      <span>${lang === 'he' ? he : en}</span>
+    </div>`).join('');
+}
+
+function renderSteps() {
+  const box = document.getElementById('steps-container');
+  box.innerHTML = STEPS.map((st) => {
+    const win = stateByStep[st.id] === 'win';
+    const dots = `<div class="mock-dots"><i class="${win ? 'on' : ''}"></i><i></i><i></i><i></i></div>`;
+    return `
+      <section class="card">
+        <div class="card-head">
+          <h2>${lang === 'he' ? st.titleHe : st.titleEn}</h2>
+          <div class="switch">
+            <button type="button" class="${!win ? 'active' : ''}" data-step="${st.id}" data-mode="start">${lang === 'he' ? 'תחילת סיבוב' : 'Round start'}</button>
+            <button type="button" class="${win ? 'active' : ''}" data-step="${st.id}" data-mode="win">${lang === 'he' ? 'תשובה נכונה' : 'Right answer'}</button>
+          </div>
+        </div>
+        <div class="screens">
+          <div class="device-wrap laptop">
+            <span class="device-label">${lang === 'he' ? 'מחשב נייד (1280×800)' : 'Laptop (1280×800)'}</span>
+            <div class="stage-mock ${win ? 'is-win' : ''}">
+              <img class="mock-bg" src="${ART}bg.jpg" alt="">
+              <div class="mock-room-warm"></div>
+              <div class="mock-hud"><span class="mock-say">🔊</span>${dots}</div>
+              ${st.render(win, false)}
+            </div>
+          </div>
+          <div class="device-wrap phone">
+            <span class="device-label">${lang === 'he' ? 'טלפון עומד (390×844)' : 'Upright phone (390×844)'}</span>
+            <div class="stage-mock ${win ? 'is-win' : ''}">
+              <img class="mock-bg" src="${ART}bg.jpg" alt="">
+              <div class="mock-room-warm"></div>
+              <div class="mock-hud"><span class="mock-say">🔊</span>${dots}</div>
+              ${st.render(win, true)}
+            </div>
+          </div>
+        </div>
+        <p class="spoken"><strong>${lang === 'he' ? 'הילד שומע:' : 'Child hears:'}</strong> ${lang === 'he' ? st.sayHe : st.sayEn}</p>
+      </section>`;
+  }).join('');
+
+  box.querySelectorAll('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stateByStep[btn.dataset.step] = btn.dataset.mode;
+      renderSteps();
+    });
+  });
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    el.textContent = el.dataset[lang];
+  });
+  renderAssets();
+  renderSteps();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+});
+applyLang();
+</script>
+</body>
+</html>

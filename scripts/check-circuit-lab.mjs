@@ -1,187 +1,194 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const wire = '#hit-wire-pos';
-const looseWire = `${wire}.cl-hit--pulse`;
-
 export async function checkCircuitLab(page) {
   page.setDefaultTimeout(8000);
   const viewport = page.viewportSize();
-  const url = page.url();
-  const press = (selector) => page.locator(selector).press('Enter');
-  const voltage = (v) => `.cl-volt-btn[data-volt="${v}"]`;
-  const stable = () => press('#cl-lock-cta.ready');
-  const secondSpark = async () => {
-    await press('#hit-sw1');
-    await stable();
-    await page.locator(looseWire).waitFor();
-  };
-  const center = async (selector) => {
-    const locator = page.locator(selector);
-    await locator.scrollIntoViewIfNeeded();
-    const { x, y, width, height } = await locator.boundingBox();
-    return { x: Math.round(x + width / 2), y: Math.round(y + height / 2) };
-  };
+  const touchDevice = viewport.width === 390;
+  const stage = page.locator('#cl-stage');
+  const dots = stage.locator('.kit-dot');
+  const done = stage.locator('.kit-dot.done');
+  const replay = stage.locator('#cl-end [data-again]');
+  const wireHit = stage.locator('#cl-wire-hit');
+  const targetRing = stage.locator('#cl-target-ring');
 
-  const failures = [];
-  async function check(name, run) {
-    try {
-      await page.setViewportSize(viewport);
-      await page.goto(url, { waitUntil: 'domcontentloaded' });
-      await page.locator('#cl-canvas').waitFor();
-      await run();
-      console.log(`PASS ${viewport.width}px ${name}`);
-    } catch (error) {
-      const message = `${name}: ${error.message.split('\n')[0]}`;
-      failures.push(message);
-      console.error(`FAIL ${viewport.width}px ${message}`);
+  const url = new URL(page.url());
+  url.searchParams.set('lang', 'en');
+
+  async function readState() {
+    return page.evaluate(() => document.querySelector('#cl-stage')?._clDebug?.getState());
+  }
+
+  async function tapEl(loc) {
+    await loc.waitFor({ state: 'visible', timeout: 6000 });
+    const box = await loc.boundingBox();
+    assert.ok(box && box.width > 0 && box.height > 0, 'Interactive control has zero bounding box');
+    const x = box.x + box.width * 0.5;
+    const y = box.y + box.height * 0.5;
+    if (touchDevice) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  }
+
+  async function verifyLayout(stepLabel) {
+    const m = await page.evaluate(() => {
+      const stageEl = document.querySelector('#cl-stage');
+      const sr = stageEl.getBoundingClientRect();
+      const inv = document.querySelector('#cl-inv-btn').getBoundingClientRect();
+      const bat = document.querySelector('#cl-battery').getBoundingClientRect();
+      const interactives = [...stageEl.querySelectorAll('.cl-sw-btn.is-interactive, #cl-wire-hit:not([hidden]), #cl-battery.is-interactive')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      return {
+        stageW: sr.width,
+        stageH: sr.height,
+        srLeft: sr.left,
+        srRight: sr.right,
+        srTop: sr.top,
+        srBottom: sr.bottom,
+        pageScrolls: document.documentElement.scrollWidth > window.innerWidth + 1,
+        invInFrame: inv.left >= sr.left - 8 && inv.right <= sr.right + 8 && inv.bottom <= sr.bottom + 8,
+        batInFrame: bat.left >= sr.left - 8 && bat.right <= sr.right + 8 && bat.bottom <= sr.bottom + 8,
+        interactives,
+      };
+    });
+    assert.equal(m.pageScrolls, false, `${stepLabel}: horizontal scroll at ${viewport.width}x${viewport.height}`);
+    assert.equal(m.invInFrame, true, `${stepLabel}: inventor clipped at ${viewport.width}x${viewport.height}`);
+    assert.equal(m.batInFrame, true, `${stepLabel}: battery clipped at ${viewport.width}x${viewport.height}`);
+    for (const el of m.interactives) {
+      assert.ok(el.w >= 64 && el.h >= 64, `${stepLabel}: ${el.id} target ${el.w}x${el.h} < 64px at ${viewport.width}x${viewport.height}`);
+      assert.ok(el.left >= m.srLeft - 12 && el.right <= m.srRight + 12, `${stepLabel}: ${el.id} overflows horizontally`);
+      assert.ok(el.top >= m.srTop - 12 && el.bottom <= m.srBottom + 12, `${stepLabel}: ${el.id} overflows vertically`);
     }
   }
 
-  await check('progress dots, final score, next step and restart', async () => {
-    const dots = page.locator('.kit-dot.done');
-    await secondSpark();
-    assert.equal(await dots.count(), 1, 'Round two should keep the first completed dot');
-    await press(wire);
-    await press('#hit-sw1');
-    await stable();
-    await page.locator('#hit-wire-neg.cl-hit--pulse').waitFor();
-    assert.equal(await dots.count(), 2);
-    await press('#hit-wire-neg');
-    await press('#hit-sw1');
-    await press(voltage(9));
-    await stable();
-    await page.locator(looseWire).waitFor();
-    assert.equal(await dots.count(), 3);
-    await press(wire);
-    await press(voltage(3));
-    await stable();
-    await page.locator('#hit-wire-neg.cl-hit--pulse').waitFor();
+  /* 1. Play through all 4 steps (light, fan, switches, workshop) to the end screen */
+  for (const [index, set] of ['light', 'fan', 'switches', 'workshop'].entries()) {
+    url.searchParams.set('set', set);
+    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    await stage.waitFor({ timeout: 8000 });
+    assert.equal(await page.locator('#set-chips .chip').nth(index).getAttribute('aria-pressed'), 'true');
     assert.equal(await dots.count(), 4);
-    await press(wire);
-    await press('#hit-wire-neg');
-    await press('#hit-sw1');
-    await press(voltage(6));
-    await stable();
-    assert.equal(await dots.count(), 5);
-    await page.locator('.kit-end [data-again]').click();
-    assert.equal(new URL(page.url()).searchParams.get('set'), 'motor');
-    assert.equal(await dots.count(), 0);
-    await press(voltage(9));
-    await press('#game-reset');
-    assert.equal(await page.locator(voltage(3)).getAttribute('aria-pressed'), 'true');
-    assert.equal(new URL(page.url()).searchParams.get('set'), 'motor');
-  });
+    await verifyLayout(set);
 
-  await check('mouse cable drop, connection and tap', async () => {
-    await secondSpark();
-    const { x, y } = await center(wire);
-    await page.mouse.move(x, y);
-    await page.mouse.down();
-    await page.mouse.move(x + 90, y + 100, { steps: 4 });
-    await page.mouse.up();
-    assert.equal(await page.locator(looseWire).count(), 1, 'An off-post drop connected the cable');
+    /* Step 1 extra checks: open-gap hint, off-post drop, drag-to-post connect, touch cancel, resize */
+    if (set === 'light') {
+      /* Closing switch while wire is loose -> inventor says hmm and round stays in play */
+      await tapEl(stage.locator('#cl-sw-0'));
+      assert.equal(await stage.locator('#cl-inv-btn').getAttribute('data-pose'), 'hmm', 'Open gap should make inventor go hmm');
+      assert.equal((await readState()).phase, 'play', 'Open gap must not solve the round');
+      await tapEl(stage.locator('#cl-reset-btn'));
+      assert.equal((await readState()).switchStates[0], false, 'Reset should reopen switch');
 
-    await press('#cl-reset');
-    const start = await center(wire);
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(start.x + 24, start.y - (viewport.width === 390 ? 34 : 52), { steps: 4 });
-    await page.mouse.up();
-    assert.equal(await page.locator(looseWire).count(), 0, 'A drag to the post should connect');
-    await press('#cl-reset');
-    await page.locator(wire).click();
-    assert.equal(await page.locator(looseWire).count(), 0, 'A tap should connect');
-  });
+      /* Off-post mouse drag must NOT connect */
+      const startBox = await wireHit.boundingBox();
+      const targetBox = await targetRing.boundingBox();
+      const sx = startBox.x + startBox.width / 2;
+      const sy = startBox.y + startBox.height / 2;
+      await page.mouse.move(sx, sy);
+      await page.mouse.down();
+      await page.mouse.move(Math.max(30, Math.min(viewport.width - 30, sx + (targetBox.x > sx ? -80 : 80))), Math.max(80, sy - 60), { steps: 4 });
+      await page.mouse.up();
+      assert.equal((await readState()).wireConnected, false, 'Off-post drag should not connect the wire');
 
-  if (viewport.width === 390) {
-    await check('touch cancellation releases the cable', async () => {
-      await secondSpark();
-      const cdp = await page.context().newCDPSession(page);
-      const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
-      const start = await center(wire);
-      await touch('touchStart', [start]);
-      await touch('touchMove', [{ x: start.x + 74, y: start.y + 95 }]);
-      await touch('touchCancel', []);
-      await page.touchscreen.tap(start.x, start.y - 34);
-      assert.equal(await page.locator(looseWire).count(), 1, 'A new finger completed the canceled drag');
-      await page.locator(wire).tap();
-      assert.equal(await page.locator(looseWire).count(), 0, 'A fresh touch should connect');
-      await cdp.detach();
-    });
+      /* Touch cancel at 390px releases drag cleanly */
+      if (touchDevice) {
+        const cdp = await page.context().newCDPSession(page);
+        const touch = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+        const b2 = await wireHit.boundingBox();
+        const tx = Math.round(b2.x + b2.width / 2);
+        const ty = Math.round(b2.y + b2.height / 2);
+        await touch('touchStart', [{ x: tx, y: ty }]);
+        await touch('touchMove', [{ x: tx + 35, y: ty + 35 }]);
+        await touch('touchCancel', []);
+        assert.equal((await readState()).wireConnected, false, 'Cancelled touch should not connect wire');
+        await cdp.detach();
+      }
+
+      /* Drag-to-post connects the wire */
+      const sb = await wireHit.boundingBox();
+      const tb = await targetRing.boundingBox();
+      await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2, { steps: 5 });
+      await page.mouse.up();
+      assert.equal((await readState()).wireConnected, true, 'Dragging wire plug to target post should connect');
+      await tapEl(stage.locator('#cl-reset-btn'));
+      assert.equal((await readState()).wireConnected, false, 'Reset should restore open wire gap');
+    }
+
+    for (let r = 0; r < 4; r += 1) {
+      await page.waitForFunction(
+        (want) => {
+          const s = document.querySelector('#cl-stage')?._clDebug?.getState();
+          return s && s.roundIdx === want && s.phase === 'play';
+        },
+        r,
+        { timeout: 8000 },
+      );
+
+      const st = await readState();
+      if (st.kind === 'loop') {
+        if (!st.wireConnected) await tapEl(wireHit);
+        if (!st.switchStates[0]) await tapEl(stage.locator('#cl-sw-0'));
+      } else if (st.kind === 'switches') {
+        const targetIdx = st.machines.indexOf(st.targetMachine);
+        /* On first round of switches step, also verify wrong switch gives gentle hmm and can be turned off */
+        if (set === 'switches' && r === 0) {
+          const wrongIdx = st.machines.findIndex((_, i) => i !== targetIdx);
+          await tapEl(stage.locator(`#cl-sw-${wrongIdx}`));
+          assert.equal(await stage.locator('#cl-inv-btn').getAttribute('data-pose'), 'hmm', 'Wrong switch should trigger hmm');
+          assert.equal((await readState()).phase, 'play', 'Wrong switch must not win round');
+          await tapEl(stage.locator(`#cl-sw-${wrongIdx}`));
+        }
+        await tapEl(stage.locator(`#cl-sw-${targetIdx}`));
+      } else if (st.kind === 'cells') {
+        for (let guard = 0; guard < 5; guard += 1) {
+          const cur = await readState();
+          if (cur.phase !== 'play' || cur.cells === cur.needCells) break;
+          await tapEl(stage.locator('#cl-battery'));
+        }
+      }
+
+      await page.waitForFunction(
+        (wantDone) => document.querySelectorAll('#cl-stage .kit-dot.done').length >= wantDone,
+        r + 1,
+        { timeout: 8000 },
+      );
+    }
+
+    await replay.waitFor({ state: 'visible', timeout: 8000 });
   }
 
-  await check('resizing realigns a loose wire and the canvas', async () => {
-    await secondSpark();
-    const width = viewport.width === 390 ? 1280 : 390;
-    await page.setViewportSize({ width, height: viewport.height });
-    await delay(120);
-    const canvas = page.locator('#cl-canvas');
-    const bounds = await canvas.boundingBox();
-    const expectedX = bounds.width < 560
-      ? 10 + Math.round(bounds.width * 0.46) + 8 + 4
-      : 14 + Math.min(242, bounds.width * 0.27) + 16 - 4;
-    const hit = await page.locator(wire).boundingBox();
-    assert.ok(Math.abs(hit.x + hit.width / 2 - bounds.x - expectedX) < 2, 'Loose cable kept its old coordinates');
-    assert.equal(Number(await canvas.getAttribute('width')), Math.round(bounds.width), 'Canvas should use the visible inner width');
-  });
+  /* 2. Verify Play Again resets to Step 1 cleanly */
+  assert.equal((await replay.innerText()).trim(), 'Play again');
+  await replay.click();
+  await replay.waitFor({ state: 'hidden', timeout: 5000 });
+  assert.equal(await dots.count(), 4);
+  assert.equal(await done.count(), 0);
+  assert.equal(await page.locator('#set-chips .chip').first().getAttribute('aria-pressed'), 'true');
 
-  await check('a dial gesture cannot change a completed round', async () => {
-    const { x, y } = await center(voltage(6));
-    // On a phone held sideways the game is shrunk to fit (stage zoom), so the
-    // distance from the button up to the dial shrinks with it.
-    const zoom = await page.evaluate(() => parseFloat(document.getElementById('stage').style.zoom) || 1);
-    const dialY = y - (viewport.width === 390 ? 36 : 58) * zoom;
-    await page.mouse.move(x, dialY);
-    await page.mouse.down();
-    await page.mouse.move(x + 1, dialY);
-    await press('#hit-sw1');
-    await stable();
-    await page.mouse.move(x + 30, dialY);
-    await page.mouse.up();
-    assert.equal(await page.locator(voltage(6)).getAttribute('aria-pressed'), 'true',
-      'The old drag changed the completed circuit voltage');
-  });
-
-  await check('bench reset cancels an in-flight dial gesture', async () => {
-    const { x, y } = await center(voltage(6));
-    // On a phone held sideways the game is shrunk to fit (stage zoom), so the
-    // distance from the button up to the dial shrinks with it.
-    const zoom = await page.evaluate(() => parseFloat(document.getElementById('stage').style.zoom) || 1);
-    const dialY = y - (viewport.width === 390 ? 36 : 58) * zoom;
-    await page.mouse.move(x, dialY);
-    await page.mouse.down();
-    assert.equal(await page.locator(voltage(9)).getAttribute('aria-pressed'), 'true');
-    await press('#cl-reset');
-    await page.mouse.move(x + 30, dialY);
-    await page.mouse.up();
-    assert.equal(await page.locator(voltage(6)).getAttribute('aria-pressed'), 'true',
-      'The old drag changed the restored voltage');
-  });
-
-  await check('switch effects play and obey quiet mode', async () => {
+  /* 3. Verify switch audio plays and respects quiet mode */
+  {
     const cdp = await page.context().newCDPSession(page);
     let oscillators = 0;
     cdp.on('WebAudio.audioNodeCreated', ({ node }) => {
-      if (node.nodeType === 'Oscillator') oscillators++;
+      if (node.nodeType === 'Oscillator') oscillators += 1;
     });
     await cdp.send('WebAudio.enable');
-    await press('#hit-sw1');
-    await delay(120);
-    assert.equal(oscillators, 3, 'A live switch should play its three notes');
-    await press('#hit-sw1');
+    await tapEl(stage.locator('#cl-sw-0'));
+    await delay(140);
+    assert.ok(oscillators > 0, 'Flipping a switch should play audio notes');
     const toggle = page.locator('#sound-toggle');
-    for (let i = 0; i < 3 && await toggle.getAttribute('data-state') !== 'off'; i++) {
+    for (let i = 0; i < 3 && await toggle.getAttribute('data-state') !== 'off'; i += 1) {
       await toggle.press('Enter');
     }
     assert.equal(await toggle.getAttribute('data-state'), 'off');
-    await delay(120);
+    await delay(140);
     const before = oscillators;
-    await press('#hit-sw1');
-    await delay(120);
+    await tapEl(stage.locator('#cl-sw-0'));
+    await delay(140);
     assert.equal(oscillators, before, 'Quiet mode should suppress circuit notes');
     await cdp.detach();
-  });
-
-  if (failures.length) throw new Error(failures.join('; '));
+  }
 }

@@ -1,2172 +1,1981 @@
-/* מעבדת החשמל והמכונות / The Inventor's Circuit Lab — 60fps realistic physical
-   circuit, thermal filament, aerodynamic water-trough sailboat, and electromagnet
-   cargo crane workbench (ages 4–8).
+/* מעבדת החשמל והמכונות / Circuit Lab
+   Full-screen 3D sculpted polymer-clay & honey-walnut workbench game (ages 4–8).
 
-   Designed around a 4-layer continuous Play Loop (Toy-First Agency -> Live 60fps
-   Nodal & Mechanical Simulation -> Self-Evident Physical Goal -> Chain-Reaction
-   Payoff) with museum-grade realistic materials (walnut wood planks, brushed brass,
-   glazed porcelain knife switches, 14-node Verlet cloth-braided cables, curved
-   glass analog voltmeter, blackbody tungsten Edison bulb, and shallow-water wave
-   tank). */
+   Matches docs/briefs/circuit-lab.md and docs/GAME-STANDARD.md:
+   - Clean 2560x1429 cozy workshop background (assets/worlds/circuit-lab/bg.jpg)
+     with a completely bare wooden workbench — no battery, wires, switches,
+     machines, or character painted in
+   - Transparent 2x cut-outs in one sculpted clay-diorama style:
+     Little Inventor (waiting, pointing, cheering, hmm), countable 1/2/3-cell
+     battery trays, big friendly lever switches (open/closed), light bulb
+     (off/on), wind fan (still/spinning), water tray & sailboat, magnet crane
+     (off/holding box) & wooden cargo box
+   - Zero volts, zero meters, zero switch codes, zero adult jargon
+   - 4 simple steps x 4 randomized rounds (Light, Fan, Switches, Whole Workshop),
+     one pure idea per round, exact spoken task in plain Hebrew & English
+   - Full-screen responsive layout for 360/390/430 upright phones, sideways
+     phones (844x390, 800x310), tablets, laptops, and wide screens with >=64px
+     touch & mouse targets (drag OR tap wires, flip switches, count batteries) */
 
 (function () {
+  const ART = {
+    bg: 'assets/worlds/circuit-lab/bg.jpg',
+    invWaiting: 'assets/worlds/circuit-lab/inventor-waiting.png',
+    invPointing: 'assets/worlds/circuit-lab/inventor-pointing.png',
+    invCheering: 'assets/worlds/circuit-lab/inventor-cheering.png',
+    invHmm: 'assets/worlds/circuit-lab/inventor-hmm.png',
+    bat1: 'assets/worlds/circuit-lab/battery-1.png',
+    bat2: 'assets/worlds/circuit-lab/battery-2.png',
+    bat3: 'assets/worlds/circuit-lab/battery-3.png',
+    swOpen: 'assets/worlds/circuit-lab/switch-open.png',
+    swClosed: 'assets/worlds/circuit-lab/switch-closed.png',
+    bulbOff: 'assets/worlds/circuit-lab/bulb-off.png',
+    bulbOn: 'assets/worlds/circuit-lab/bulb-on.png',
+    fanStill: 'assets/worlds/circuit-lab/fan-still.png',
+    fanSpin: 'assets/worlds/circuit-lab/fan-spin.png',
+    waterTray: 'assets/worlds/circuit-lab/water-tray.png',
+    boat: 'assets/worlds/circuit-lab/boat.png',
+    craneOff: 'assets/worlds/circuit-lab/crane-off.png',
+    craneHold: 'assets/worlds/circuit-lab/crane-hold.png',
+    box: 'assets/worlds/circuit-lab/box.png',
+    bat(n) {
+      if (n <= 1) return this.bat1;
+      if (n === 2) return this.bat2;
+      return this.bat3;
+    },
+  };
+
   const SETS = [
-    { id: 'spark', emoji: '💡', label: { he: 'הניצוץ הראשון', en: 'First Spark' }, mode: 'spark' },
-    { id: 'motor', emoji: '⛵', label: { he: 'מנוע ורוח', en: 'Motors & Wind' }, mode: 'motor' },
-    { id: 'switches', emoji: '🔌', label: { he: 'מפסקים חכמים', en: 'Smart Switches' }, mode: 'switches' },
-    { id: 'machine', emoji: '⚙️', label: { he: 'המכונה הגדולה', en: 'Grand Contraption' }, mode: 'machine' },
+    { id: 'light',    emoji: '💡', label: { he: 'נורה',      en: 'Light'          }, mode: 'light'    },
+    { id: 'fan',      emoji: '⛵', label: { he: 'מאוורר',    en: 'Fan'            }, mode: 'fan'      },
+    { id: 'switches', emoji: '🔀', label: { he: 'מפסקים',    en: 'Switches'       }, mode: 'switches' },
+    { id: 'workshop', emoji: '⚡', label: { he: 'כל הסדנה',  en: 'Whole Workshop' }, mode: 'workshop' },
   ];
 
   const TEXT = {
     he: {
-      askSpark: (v, name) => `חברו את המעגל, סגרו את המפסק וכוונו מתח ${v}V כדי להדליק את נורת האדיסון (${name})`,
-      askMotor: (v, dirName, buoyName) => `הפעילו את מנוע הרוח בכיוון ${dirName} ובעוצמה ${v}V כדי להשיט את הסירה אל ${buoyName}`,
-      askSwitches: (logicName, v, targetName) => `${logicName}: הזרימו ${v}V אל ${targetName}`,
-      askMachine: (v, dirName) => `המכונה הגדולה: חברו את כל המעגל וכוונו ${v}V (${dirName}) להפעלת המעבדה כולה!`,
-      hintWire: 'לחצו או גררו את כבל הבד הרופף אל עמוד ההברגה מנחושת כדי לסגור את המעגל',
-      hintSwitch: 'לחצו על מפסקי הנחושת כדי לסגור את גשר החשמל ולהזרים מתח',
-      hintDiverter: 'לחצו על בורר המסילה (A / B) כדי לנתב את הזרם אל המכונה הנכונה',
-      hintPolarity: 'הפכו את מתג הכיוון (+ / −) כדי להפוך את כיוון הרוח והמנוע',
-      hintVolt: (v) => `סובבו או לחצו על ווסת העוצמה השחור כדי לכוון בדיוק ל-${v}V`,
-      hintReady: 'המעגל יציב והמכונה פועלת בעוצמה המדויקת!',
-      powerUnit: 'ספק כוח מעבדתי · DC',
-      voltmeter: 'מד מתח (VOLTS)',
-      rheostat: 'ווסת עוצמה',
-      polarityLabel: 'כיוון זרם',
-      polEast: '+ מזרח →',
-      polWest: '← מערב −',
-      wirePosAria: 'כבל חשמל אדום חיובי — לחצו או גררו לחיבור',
-      wireNegAria: 'כבל הארקה שחור שלילי — לחצו או גררו לחיבור',
-      sw1Aria: 'מפסק נחושת ראשי 1',
-      sw2Aria: 'מפסק נחושת 2',
-      diverterAria: 'בורר מסילה A או B',
-      polarityAria: 'מתג היפוך כיוון פלוס מינוס',
-      voltAria: (v) => `ווסת מתח ${v} וולט`,
-      lockLabel: '⚡ מעגל יציב — הפעל!',
-      resetBtn: '↺ איפוס שולחן',
-      lampTitle: 'נורת להט אדיסון ומד אור',
-      boatTitle: 'מנוע רוח ותעלת מים',
-      craneTitle: 'מנוף אלקטרומגנט נחושת',
-      lightNames: { 3: 'אור עדין (3V)', 6: 'אור קריאה (6V)', 9: 'מגדלור מלא (9V)' },
-      buoyNames: {
-        '3': 'מזח קרוב מזרח (+3V)',
-        '6': 'מצוף אמצעי מזרח (+6V)',
-        '9': 'פעמון הנמל המזרחי (+9V)',
-        '-3': 'מזח קרוב מערב (−3V)',
-        '-6': 'מצוף אמצעי מערב (−6V)',
-        '-9': 'פעמון הנמל המערבי (−9V)',
+      tasks: {
+        'cl-light-bulb': 'הדליקו את הנורה! חברו את החוט וסגרו את המפסק.',
+        'cl-blow-boat': 'הפעילו את המאוורר כדי שהסירה תשוט!',
+        'cl-lift-box': 'הפעילו את המגנט כדי להרים את הקופסה!',
+        'cl-only-bulb': 'הדליקו רק את הנורה!',
+        'cl-only-fan': 'הפעילו רק את המאוורר והסירה!',
+        'cl-only-crane': 'הפעילו רק את המנוף עם המגנט!',
+        'cl-cells-2-bulb': 'שימו שתי סוללות כדי להדליק את הנורה חזק!',
+        'cl-cells-3-bulb': 'שימו שלוש סוללות כדי שהנורה תאיר באור גדול!',
+        'cl-cells-2-fan': 'שימו שתי סוללות כדי שהמאוורר ישיט את הסירה!',
+        'cl-cells-3-crane': 'הקופסה כבדה! שימו שלוש סוללות כדי להרים אותה!',
       },
-      cargoNames: { 3: 'ארגז כלים קל (3V)', 6: 'תיבת גלגלי שיניים (6V)', 9: 'עוגן פלדה כבד (9V)' },
-      logicSeries: 'חיבור טורי (שני המפסקים יחד)',
-      logicParallel: 'חיבור מקבילי (מסלול עוקף)',
-      logicDiverter: 'ניתוב מסילה (בורר A/B)',
-      clampHint: 'חבר כבל',
-      closedTag: 'סגור ✓',
-      openTag: 'פתוח ○',
-      targetTag: 'יעד',
+      tips: {
+        light: 'גררו או לחצו על קצה החוט כדי לחבר אותו, ולחצו על המפסק האדום כדי לסגור את המעגל ולהדליק את הנורה.',
+        fan: 'חברו את החוט וסגרו את המפסק כדי שהמאוורר יסתובב וישיט את הסירה אל הדגל.',
+        switches: 'סגרו רק את המפסק שמחובר למכונה שביקשנו. אם מכונה אחרת נדלקה, לחצו שוב כדי לכבות אותה.',
+        workshop: 'בכל סיבוב משימה אחת בסדנה: לחבר חוט, לבחור מפסק, או לשים 2 או 3 סוללות בסלסילה.',
+      },
+      infoLabel: 'הוראות להורים',
+      hearAgain: 'לשמוע שוב',
+      resetLabel: 'החזרה להתחלה',
+      done: 'כל הכבוד! כל המכונות בסדנה עובדות!',
+      playAgain: 'שוב',
+      switchOpenAria: 'סגירת המפסק',
+      switchClosedAria: 'פתיחת המפסק',
+      wireAria: 'חיבור החוט',
+      batteryAria: (n) => `סוללות במתקן: ${n}. לחצו כדי להוסיף סוללה`,
+      inventorAria: 'הממציאה של הסדנה',
+      machineAria: { bulb: 'נורה', fan: 'מאוורר וסירה', crane: 'מנוף עם מגנט' },
     },
     en: {
-      askSpark: (v, name) => `Clamp the cables, close the switch, and dial ${v}V to heat the Edison bulb (${name})`,
-      askMotor: (v, dirName, buoyName) => `Run the wind motor ${dirName} at ${v}V to sail the wooden boat to the ${buoyName}`,
-      askSwitches: (logicName, v, targetName) => `${logicName}: deliver ${v}V to the ${targetName}`,
-      askMachine: (v, dirName) => `Grand Contraption: wire the full circuit and dial ${v}V (${dirName}) to power the entire workbench!`,
-      hintWire: 'Tap or drag the loose braided cloth cable onto its brass binding post to close the loop',
-      hintSwitch: 'Tap the porcelain & brass knife switches to close the bridge and let current flow',
-      hintDiverter: 'Tap the brass Track Diverter (A / B) to route electricity to the right apparatus',
-      hintPolarity: 'Flip the Polarity Reverser (+ / −) to reverse the motor fan and wind direction',
-      hintVolt: (v) => `Turn or tap the bakelite voltage dial to set exactly ${v}V`,
-      hintReady: 'Circuit locked and stable — the contraption is running at target power!',
-      powerUnit: 'LAB DC POWER SUPPLY',
-      voltmeter: 'VOLTMETER (DC)',
-      rheostat: 'VOLTAGE DIAL',
-      polarityLabel: 'POLARITY',
-      polEast: '+ EAST →',
-      polWest: '← WEST −',
-      wirePosAria: 'Positive red braided cable — tap or drag to clamp',
-      wireNegAria: 'Negative black braided cable — tap or drag to clamp',
-      sw1Aria: 'Brass knife switch 1',
-      sw2Aria: 'Brass knife switch 2',
-      diverterAria: 'Track diverter switch A or B',
-      polarityAria: 'Polarity reverser switch plus or minus',
-      voltAria: (v) => `Set voltage dial to ${v} volts`,
-      lockLabel: '⚡ Circuit Stable — Engage!',
-      resetBtn: '↺ Reset Bench',
-      lampTitle: 'Edison Filament & Photometer',
-      boatTitle: 'Brass Wind Motor & Water Tank',
-      craneTitle: 'Copper Electromagnet Hoist',
-      lightNames: { 3: 'Gentle Glow (3V)', 6: 'Reading Light (6V)', 9: 'Full Lighthouse (9V)' },
-      buoyNames: {
-        '3': 'East Near Pier (+3V)',
-        '6': 'East Mid Buoy (+6V)',
-        '9': 'East Harbor Bell (+9V)',
-        '-3': 'West Near Pier (−3V)',
-        '-6': 'West Mid Buoy (−6V)',
-        '-9': 'West Harbor Bell (−9V)',
+      tasks: {
+        'cl-light-bulb': 'Make the bulb light up! Join the wire and close the switch.',
+        'cl-blow-boat': 'Turn on the fan to blow the boat across!',
+        'cl-lift-box': 'Turn on the magnet to lift the box!',
+        'cl-only-bulb': 'Turn on only the bulb!',
+        'cl-only-fan': 'Turn on only the fan and boat!',
+        'cl-only-crane': 'Turn on only the magnet crane!',
+        'cl-cells-2-bulb': 'Put in two batteries to make the bulb glow bright!',
+        'cl-cells-3-bulb': 'Put in three batteries to make the bulb shine super bright!',
+        'cl-cells-2-fan': 'Put in two batteries so the fan blows the boat across!',
+        'cl-cells-3-crane': 'The box is heavy! Put in three batteries to lift it!',
       },
-      cargoNames: { 3: 'Light Steel Toolbox (3V)', 6: 'Brass Gear Crate (6V)', 9: 'Heavy Ship Anchor (9V)' },
-      logicSeries: 'Series Logic (Close BOTH switches)',
-      logicParallel: 'Parallel Logic (Bypass branch)',
-      logicDiverter: 'Track Diverter (Route A/B)',
-      clampHint: 'Clamp',
-      closedTag: 'CLOSED ✓',
-      openTag: 'OPEN ○',
-      targetTag: 'TARGET',
+      tips: {
+        light: 'Drag or tap the loose wire end to connect it, then press the red switch to light up the bulb.',
+        fan: 'Join the wire and close the switch so the fan spins and blows the sailboat to the flag.',
+        switches: 'Close only the switch connected to the machine asked for. Tap any switch again to open it.',
+        workshop: 'One workshop puzzle each round: join a wire, pick the right switch, or put in 2 or 3 batteries.',
+      },
+      infoLabel: 'Parent note',
+      hearAgain: 'Hear again',
+      resetLabel: 'Reset bench',
+      done: 'Well done! The whole workshop is humming!',
+      playAgain: 'Play again',
+      switchOpenAria: 'Close switch',
+      switchClosedAria: 'Open switch',
+      wireAria: 'Connect wire',
+      batteryAria: (n) => `Batteries in tray: ${n}. Tap to add a battery`,
+      inventorAria: 'The workshop inventor',
+      machineAria: { bulb: 'Light bulb', fan: 'Wind fan and boat', crane: 'Magnet crane' },
     },
   };
 
-  /* 4 Progressive Engineering Steps x 5 Contraptions = 20 Handcrafted Rounds. */
-  const ROUNDS = {
-    spark: [
-      {
-        topology: 'single', machines: ['lamp'],
-        startWires: [true, true], startSwitches: [false, true],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 6,
-      },
-      {
-        topology: 'single', machines: ['lamp'],
-        startWires: [false, true], startSwitches: [false, true],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 6,
-      },
-      {
-        topology: 'single', machines: ['lamp'],
-        startWires: [true, false], startSwitches: [false, true],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 9,
-      },
-      {
-        topology: 'single', machines: ['lamp'],
-        startWires: [false, true], startSwitches: [true, true],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 9, targetVolt: 3,
-      },
-      {
-        topology: 'single', machines: ['lamp'],
-        startWires: [false, false], startSwitches: [false, true],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 6,
-      },
-    ],
-    motor: [
-      {
-        topology: 'single', machines: ['boat'],
-        startWires: [true, true], startSwitches: [false, true],
-        hasPolarity: true, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 6,
-      },
-      {
-        topology: 'single', machines: ['boat'],
-        startWires: [false, true], startSwitches: [false, true],
-        hasPolarity: true, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 9,
-      },
-      {
-        topology: 'single', machines: ['boat'],
-        startWires: [true, true], startSwitches: [false, true],
-        hasPolarity: true, startPolarity: 1, targetPolarity: -1,
-        startVolt: 6, targetVolt: 6,
-      },
-      {
-        topology: 'single', machines: ['boat'],
-        startWires: [true, false], startSwitches: [true, true],
-        hasPolarity: true, startPolarity: -1, targetPolarity: 1,
-        startVolt: 9, targetVolt: 3,
-      },
-      {
-        topology: 'single', machines: ['boat'],
-        startWires: [false, false], startSwitches: [false, true],
-        hasPolarity: true, startPolarity: 1, targetPolarity: -1,
-        startVolt: 3, targetVolt: 9,
-      },
-    ],
-    switches: [
-      {
-        topology: 'series', machines: ['lamp'],
-        startWires: [true, true], startSwitches: [true, false],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 6,
-      },
-      {
-        topology: 'series', machines: ['crane'],
-        startWires: [false, true], startSwitches: [false, false],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 9,
-      },
-      {
-        topology: 'parallel', machines: ['crane'],
-        startWires: [true, true], startSwitches: [true, false],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 6,
-      },
-      {
-        topology: 'diverter', machines: ['lamp', 'crane'],
-        startWires: [true, true], startSwitches: [false, true],
-        startDiverter: 'A', targetDiverter: 'B',
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 3,
-      },
-      {
-        topology: 'series', machines: ['crane'],
-        startWires: [false, false], startSwitches: [false, false],
-        hasPolarity: false, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 9,
-      },
-    ],
-    machine: [
-      {
-        topology: 'series', machines: ['lamp', 'boat'],
-        startWires: [true, true], startSwitches: [true, false],
-        hasPolarity: true, startPolarity: 1, targetPolarity: 1,
-        startVolt: 3, targetVolt: 6,
-      },
-      {
-        topology: 'single', machines: ['crane', 'boat'],
-        startWires: [false, true], startSwitches: [false, true],
-        hasPolarity: true, startPolarity: -1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 9,
-      },
-      {
-        topology: 'series', machines: ['crane', 'boat'],
-        startWires: [true, false], startSwitches: [false, false],
-        hasPolarity: true, startPolarity: 1, targetPolarity: -1,
-        startVolt: 3, targetVolt: 6,
-      },
-      {
-        topology: 'diverter', machines: ['lamp', 'boat'],
-        startWires: [true, true], startSwitches: [false, true],
-        startDiverter: 'A', targetDiverter: 'AB',
-        hasPolarity: true, startPolarity: -1, targetPolarity: 1,
-        startVolt: 6, targetVolt: 3,
-      },
-      {
-        topology: 'series', machines: ['crane', 'boat'],
-        startWires: [false, false], startSwitches: [false, false],
-        hasPolarity: true, startPolarity: 1, targetPolarity: -1,
-        startVolt: 3, targetVolt: 9,
-      },
-    ],
-  };
+  const ROUNDS_PER_STEP = 4;
+  const BRANCH_COLORS = [
+    { stroke: '#d93829', hi: '#ff9688' }, // warm clay red
+    { stroke: '#2563eb', hi: '#7dd3fc' }, // bright sky blue
+    { stroke: '#d97706', hi: '#fde047' }, // golden amber
+  ];
 
-  const CSS = `
-    .cl-wrap { width: 100%; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .cl-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
-    .cl-top .kit-head { flex: 1; min-width: 220px; }
-    .cl-top .kit-head h2 { font-size: clamp(1.02rem, 2.1vw, 1.28rem); line-height: 1.3; }
-    .cl-stage-box {
-      position: relative; width: 100%; height: clamp(430px, 65vh, 560px);
-      border-radius: 24px; overflow: hidden;
-      background: #1f130c;
-      border: 3px solid #6b4c2b;
-      box-shadow: 0 14px 34px rgba(15, 9, 4, .42), inset 0 2px 10px rgba(255, 215, 145, .14);
-      user-select: none; -webkit-user-select: none; touch-action: none;
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
     }
-    .cl-canvas { width: 100%; height: 100%; display: block; }
-    .cl-ui { position: absolute; inset: 0; pointer-events: none; }
-
-    /* Interactive HTML hardware targets synced to canvas coordinates */
-    .cl-hit {
-      position: absolute; pointer-events: auto;
-      background: transparent; border: 2px solid transparent; border-radius: 14px;
-      cursor: pointer; padding: 0; margin: 0; color: transparent; font-size: 0;
-      transition: transform .1s ease, box-shadow .15s ease;
-      transform: translate(-50%, -50%);
-    }
-    .cl-hit:focus-visible {
-      outline: 3px solid #ffd23f; outline-offset: 2px;
-      background: rgba(255, 210, 63, .12);
-    }
-    .cl-hit--pulse {
-      animation: cl-ring-pulse 1.5s ease-in-out infinite;
-    }
-    @keyframes cl-ring-pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 63, 0); }
-      50% { box-shadow: 0 0 0 7px rgba(255, 210, 63, .32); }
-    }
-
-    /* Voltage step buttons around the rotary dial */
-    .cl-volt-btn {
-      position: absolute; pointer-events: auto;
-      transform: translate(-50%, -50%);
-      min-width: 42px; min-height: 30px; padding: 2px 8px;
-      border-radius: 10px; border: 2px solid #a87e3b;
-      background: linear-gradient(180deg, #3c2f24, #1e1712);
-      color: #f6e3ba; font-family: Fredoka, Heebo, sans-serif;
-      font-weight: 700; font-size: 13px; cursor: pointer;
-      box-shadow: 0 3px 0 #120d09, 0 4px 10px rgba(0,0,0,.45);
-      transition: transform .08s, background .15s, border-color .15s;
-    }
-    .cl-volt-btn:hover { border-color: #ffd23f; color: #fff; }
-    .cl-volt-btn:active { transform: translate(-50%, calc(-50% + 2px)); }
-    .cl-volt-btn[aria-pressed="true"] {
-      background: linear-gradient(180deg, #d99b26, #9c6712);
-      border-color: #ffe89e; color: #1b1105;
-      box-shadow: 0 3px 0 #5a3807, 0 0 14px rgba(255, 200, 70, .55);
-    }
-
-    .cl-reset-btn {
-      background: var(--surface); border: 1.5px solid var(--border);
-      color: var(--text-soft); border-radius: 99px;
-      padding: 5px 12px; font: inherit; font-weight: 700; font-size: 12.5px;
-      cursor: pointer; transition: transform .1s, border-color .15s;
-    }
-    .cl-reset-btn:hover { border-color: var(--text); color: var(--text); }
-    .cl-reset-btn:active { transform: scale(.95); }
-
-    .cl-lock-cta {
-      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%) scale(.9);
-      pointer-events: none; opacity: 0;
-      background: linear-gradient(180deg, #22c55e, #15803d);
-      color: #fff; border: 2.5px solid #bbf7d0; border-radius: 99px;
-      padding: 7px 20px; font-family: Fredoka, Heebo, sans-serif;
-      font-weight: 700; font-size: clamp(.92rem, 2vw, 1.1rem);
-      box-shadow: 0 5px 0 #14532d, 0 10px 24px rgba(22, 163, 74, .55);
-      cursor: pointer; transition: opacity .18s, transform .2s cubic-bezier(.34,1.56,.64,1);
-      z-index: 8; white-space: nowrap;
-    }
-    .cl-lock-cta.ready {
-      pointer-events: auto; opacity: 1; transform: translateX(-50%) scale(1);
-    }
-
-    @media (max-width: 600px) {
-      .cl-stage-box { height: clamp(460px, 70vh, 540px); border-radius: 18px; }
-      .cl-volt-btn { min-width: 34px; min-height: 25px; font-size: 11px; padding: 1px 5px; border-radius: 8px; }
-    }
-  `;
-
-  /* ---- Procedural Realistic WebAudio Synthesizer ---- */
-  function sfxClamp(tm) {
-    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
-    EDSound.note([240, 180], { seconds: 0.045, wave: 'triangle', gain: 0.16 });
-    tm.later(() => EDSound.note([1120, 1480], { seconds: 0.04, wave: 'sine', gain: 0.14 }), 28);
+    return out;
   }
 
-  function sfxKnifeSwitch(closed, live, tm) {
-    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
-    EDSound.note(closed ? [320, 190] : [260, 140], { seconds: 0.055, wave: 'triangle', gain: 0.18 });
-    if (closed) {
-      tm.later(() => EDSound.note([880, 620], { seconds: 0.035, wave: 'square', gain: 0.08 }), 20);
-    }
-    if (closed && live) {
-      tm.later(() => EDSound.note([2400, 1200], { seconds: 0.06, wave: 'sawtooth', gain: 0.07 }), 32);
-    }
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  function sfxDetent(v) {
-    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
-    const pitch = v === 3 ? 420 : v === 6 ? 560 : 720;
-    EDSound.note([pitch, pitch * 1.18], { seconds: 0.04, wave: 'triangle', gain: 0.15 });
-  }
-
-  function sfxBell(tm) {
-    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
-    [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
-      tm.later(() => EDSound.note([f, f * 1.01], { seconds: 0.32, wave: 'sine', gain: 0.14 - i * 0.02 }), i * 55);
-    });
-  }
-
-  /* ---- 14-Node Verlet Rope Cable Generator ---- */
-  function createVerletCable(id, color, rimColor) {
-    const N = 14;
-    const pts = [];
-    for (let i = 0; i < N; i++) {
-      pts.push({ x: 0, y: 0, ox: 0, oy: 0 });
-    }
+  /* ---- Round Generators (one pure idea per round, randomized every round) ---- */
+  function makeLoopRound(machine, gapSlot, startClosed = false) {
+    const voiceByMachine = {
+      bulb: 'cl-light-bulb',
+      fan: 'cl-blow-boat',
+      crane: 'cl-lift-box',
+    };
     return {
-      id,
-      color,
-      rimColor,
-      pts,
-      connected: true,
-      dragging: false,
-      plugX: 0,
-      plugY: 0,
-      anchorX: 0,
-      anchorY: 0,
-      postX: 0,
-      postY: 0,
-      restX: 0,
-      restY: 0,
-      nutAngle: 0,
+      kind: 'loop',
+      machine,
+      machines: [machine],
+      targetMachine: machine,
+      gapSlot, // 0 = battery->switch, 1 = switch->machine, 2 = machine->battery
+      startClosed,
+      startCells: machine === 'bulb' ? 1 : 2,
+      needCells: machine === 'bulb' ? 1 : 2,
+      voiceKey: voiceByMachine[machine],
     };
   }
 
-  function initCablePoints(w) {
-    const endX = w.connected ? w.postX : w.restX;
-    const endY = w.connected ? w.postY : w.restY;
-    w.plugX = endX;
-    w.plugY = endY;
-    const N = w.pts.length;
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1);
-      const x = w.anchorX + (endX - w.anchorX) * t;
-      const y = w.anchorY + (endY - w.anchorY) * t + Math.sin(t * Math.PI) * 20;
-      w.pts[i].x = w.pts[i].ox = x;
-      w.pts[i].y = w.pts[i].oy = y;
+  function makeSwitchRound(count, forceTarget) {
+    const all = shuffle(['bulb', 'fan', 'crane']);
+    let machines = all.slice(0, count);
+    if (forceTarget && !machines.includes(forceTarget)) {
+      machines[0] = forceTarget;
+      machines = shuffle(machines);
     }
+    const targetMachine = forceTarget || pick(machines);
+    const voiceByTarget = {
+      bulb: 'cl-only-bulb',
+      fan: 'cl-only-fan',
+      crane: 'cl-only-crane',
+    };
+    return {
+      kind: 'switches',
+      machine: targetMachine,
+      machines,
+      targetMachine,
+      gapSlot: -1, // wires already complete; pure switch choice
+      startClosed: false,
+      startCells: 2,
+      needCells: 2,
+      voiceKey: voiceByTarget[targetMachine],
+    };
   }
 
-  function stepVerletCable(w, sagLen) {
-    const N = w.pts.length;
-    if (!w.dragging && !w.connected) {
-      w.plugX += (w.restX - w.plugX) * 0.18;
-      w.plugY += (w.restY - w.plugY) * 0.18;
-    } else if (w.connected) {
-      w.plugX += (w.postX - w.plugX) * 0.35;
-      w.plugY += (w.postY - w.plugY) * 0.35;
-      w.nutAngle += (Math.PI * 2 - w.nutAngle) * 0.2;
-    }
+  function makeCellsRound(spec) {
+    return {
+      kind: 'cells',
+      machine: spec.machine,
+      machines: [spec.machine],
+      targetMachine: spec.machine,
+      gapSlot: -1, // wires & switch already closed; pure countable 1/2/3 battery cells
+      startClosed: true,
+      startCells: 1,
+      needCells: spec.need,
+      voiceKey: spec.voiceKey,
+    };
+  }
 
-    for (let i = 1; i < N - 1; i++) {
-      const p = w.pts[i];
-      const vx = (p.x - p.ox) * 0.84;
-      const vy = (p.y - p.oy) * 0.84;
-      p.ox = p.x;
-      p.oy = p.y;
-      p.x += vx;
-      p.y += vy + 0.45;
+  function buildRounds(mode) {
+    if (mode === 'light') {
+      /* Step 1: Light — 4 rounds with randomized wire gap positions (0, 1, 2) */
+      const gaps = shuffle([0, 1, 2]);
+      gaps.push(pick([0, 1, 2]));
+      return gaps.map((g) => makeLoopRound('bulb', g, false));
     }
+    if (mode === 'fan') {
+      /* Step 2: Fan & Boat — 4 rounds with randomized wire gap positions */
+      const gaps = shuffle([0, 1, 2]);
+      gaps.push(pick([0, 1, 2]));
+      return gaps.map((g) => makeLoopRound('fan', g, false));
+    }
+    if (mode === 'switches') {
+      /* Step 3: Switches — rounds 1-2 have 2 branches, rounds 3-4 have 3 branches;
+         every machine gets asked for, and positions are shuffled every round! */
+      const targets = shuffle(['bulb', 'fan', 'crane']);
+      targets.push(pick(['bulb', 'fan', 'crane']));
+      return [
+        makeSwitchRound(2, targets[0]),
+        makeSwitchRound(2, targets[1]),
+        makeSwitchRound(3, targets[2]),
+        makeSwitchRound(3, targets[3]),
+      ];
+    }
+    /* Step 4: Whole Workshop — 4 randomized rounds, ONE pure idea per round:
+       crane loop, countable 2/3 battery cells, switch choice, and bulb/fan loop */
+    const cellSpecs = [
+      { machine: 'crane', need: 3, voiceKey: 'cl-cells-3-crane' },
+      { machine: 'bulb',  need: 2, voiceKey: 'cl-cells-2-bulb' },
+      { machine: 'fan',   need: 2, voiceKey: 'cl-cells-2-fan' },
+      { machine: 'bulb',  need: 3, voiceKey: 'cl-cells-3-bulb' },
+    ];
+    const loopOther = Math.random() < 0.5 ? 'bulb' : 'fan';
+    const rounds = [
+      makeLoopRound('crane', pick([0, 1, 2]), false),
+      makeCellsRound(pick(cellSpecs)),
+      makeSwitchRound(3, pick(['bulb', 'fan', 'crane'])),
+      makeLoopRound(loopOther, pick([0, 1, 2]), false),
+    ];
+    return shuffle(rounds);
+  }
 
-    const seg = sagLen / (N - 1);
-    for (let iter = 0; iter < 5; iter++) {
-      w.pts[0].x = w.anchorX;
-      w.pts[0].y = w.anchorY;
-      w.pts[N - 1].x = w.plugX;
-      w.pts[N - 1].y = w.plugY;
-      for (let i = 0; i < N - 1; i++) {
-        const a = w.pts[i];
-        const b = w.pts[i + 1];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 0.001;
-        const diff = (d - seg) / d;
-        if (i > 0) {
-          a.x += dx * diff * 0.5;
-          a.y += dy * diff * 0.5;
-        }
-        if (i + 1 < N - 1) {
-          b.x -= dx * diff * 0.5;
-          b.y -= dy * diff * 0.5;
-        }
-      }
+  /* ---- Gentle Tactile WebAudio Feedback (respects EDSound.quiet(), zero buzzers) ---- */
+  function playNote(freq, opts) {
+    if (!window.EDSound || EDSound.quiet()) return;
+    EDSound.wake();
+    EDSound.note(freq, opts);
+  }
+  function sfxSwitch(closed) {
+    if (closed) {
+      playNote(320, { seconds: 0.07, wave: 'triangle', gain: 0.16 });
+      playNote(520, { seconds: 0.11, wave: 'sine', gain: 0.15, delay: 0.04 });
+      playNote(660, { seconds: 0.12, wave: 'sine', gain: 0.11, delay: 0.08 });
+    } else {
+      playNote(460, { seconds: 0.07, wave: 'triangle', gain: 0.14 });
+      playNote(300, { seconds: 0.10, wave: 'sine', gain: 0.12, delay: 0.04 });
     }
   }
+  function sfxWirePickup() {
+    playNote([360, 480], { seconds: 0.08, wave: 'sine', gain: 0.12 });
+  }
+  function sfxWireSnap() {
+    playNote(440, { seconds: 0.09, wave: 'triangle', gain: 0.16 });
+    playNote(659.25, { seconds: 0.14, wave: 'sine', gain: 0.16, delay: 0.05 });
+  }
+  function sfxBatteryCell(n) {
+    const notes = [330, 440, 587.33];
+    playNote(notes[Math.max(0, Math.min(2, n - 1))], { seconds: 0.16, wave: 'triangle', gain: 0.17 });
+  }
+  function sfxGapSpark() {
+    /* Soft curious wooden marimba dip — gentle, never harsh */
+    playNote(392, { seconds: 0.13, wave: 'sine', gain: 0.12 });
+    playNote(330, { seconds: 0.18, wave: 'sine', gain: 0.11, delay: 0.10 });
+  }
+  function sfxFanWhoosh() {
+    playNote([260, 390, 520], { seconds: 0.34, wave: 'sine', gain: 0.13 });
+  }
+  function sfxMagnetLift() {
+    playNote([280, 420, 630], { seconds: 0.32, wave: 'triangle', gain: 0.15 });
+  }
+  function sfxCelebrate() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playNote(f, { seconds: 0.25, wave: 'sine', gain: 0.15, delay: i * 0.08 });
+    });
+  }
+  function sfxInventorGiggle() {
+    if (!window.EDSound || EDSound.quiet()) return;
+    EDSound.wake();
+    EDSound.note(EDSound.wobble(640, 120, 3), { seconds: 0.22, wave: 'sine', gain: 0.14 });
+  }
+
+  const CSS = `
+    .cl-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #24140a;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      direction: ltr;
+      font-family: Fredoka, Heebo, system-ui, sans-serif;
+    }
+
+    .cl-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 46%;
+      display: block;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cl-stage.is-portrait .cl-bg {
+      object-position: center 40%;
+    }
+
+    /* Warm room light wash when the bulb glows (effect only) */
+    .cl-room-glow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .cl-stage.is-bulb-lit .cl-room-glow {
+      opacity: 1;
+    }
+
+    /* Thick soft coloured wires, glowing drag plugs, wind ribbons & water ripples (effects only) */
+    .cl-wire-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    /* Soft grounded contact shadows beneath every clay prop */
+    .cl-prop-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 2%;
+      width: 78%;
+      height: 15%;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(22, 10, 3, 0.62) 0%, transparent 74%);
+      pointer-events: none;
+    }
+
+    /* Little Inventor character (4 preloaded PNG poses, zero-flash swap) */
+    .cl-inv-btn {
+      position: absolute;
+      z-index: 5;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform: translate(-50%, -100%);
+      transform-origin: 50% 100%;
+    }
+    .cl-inv-btn img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .cl-inv-btn[data-pose="waiting"] .pose-waiting,
+    .cl-inv-btn[data-pose="pointing"] .pose-pointing,
+    .cl-inv-btn[data-pose="cheering"] .pose-cheering,
+    .cl-inv-btn[data-pose="hmm"] .pose-hmm {
+      opacity: 1;
+    }
+    .cl-inv-btn[data-pose="waiting"] .pose-waiting {
+      animation: cl-breathe 2.6s ease-in-out infinite;
+    }
+    .cl-inv-btn[data-pose="cheering"] .pose-cheering {
+      animation: cl-hop 0.58s ease-in-out infinite;
+    }
+    @keyframes cl-breathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2px) scaleY(1.02); }
+    }
+    @keyframes cl-hop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.03, 0.97); }
+    }
+
+    /* Workbench props layer */
+    .cl-props-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .cl-prop {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+    }
+    .cl-prop.is-interactive {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      pointer-events: auto;
+      cursor: pointer;
+      touch-action: manipulation;
+      min-width: 64px;
+      min-height: 64px;
+      transition: transform 0.14s ease;
+    }
+    .cl-prop.is-interactive:active {
+      transform: translate(-50%, -98%) scale(0.96);
+    }
+    .cl-prop img.cl-state-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .cl-prop img.cl-state-img.is-active {
+      opacity: 1;
+    }
+
+    /* Bulb radial warm glow behind bulb-on.png */
+    .cl-bulb-aura {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      width: 190%;
+      height: 130%;
+      transform: translate(-50%, -50%) scale(0.8);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 236, 138, 0.88) 0%, rgba(255, 192, 62, 0.34) 48%, transparent 74%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.32s ease, transform 0.35s ease;
+    }
+    .cl-bulb-wrap.is-dim .cl-bulb-aura {
+      opacity: 0.36;
+      transform: translate(-50%, -50%) scale(0.75);
+    }
+    .cl-bulb-wrap.is-on .cl-bulb-aura {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    /* Fan gentle vibration while spinning */
+    .cl-fan-wrap.is-on img.cl-state-img.is-active {
+      animation: cl-fan-hum 0.14s linear infinite;
+    }
+    @keyframes cl-fan-hum {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(1px, -0.8px); }
+    }
+
+    /* Water tray & sailing clay boat */
+    .cl-boat-img {
+      position: absolute;
+      object-fit: contain;
+      pointer-events: none;
+      transform: translate(-50%, -86%);
+      filter: drop-shadow(0 5px 4px rgba(10, 48, 56, 0.45));
+      will-change: left, top, transform;
+    }
+    .cl-water-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(224, 252, 255, 0.72);
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+      animation: cl-ripple 0.9s ease-out forwards;
+    }
+    @keyframes cl-ripple {
+      0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+    }
+
+    /* Standalone wooden box sitting beneath the magnet crane when off */
+    .cl-crane-box {
+      position: absolute;
+      object-fit: contain;
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      filter: drop-shadow(0 5px 5px rgba(20, 10, 3, 0.55));
+      transition: top 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease;
+    }
+    .cl-crane-box.is-hidden {
+      opacity: 0;
+    }
+    .cl-crane-box.is-wiggle {
+      animation: cl-box-wiggle 0.45s ease;
+    }
+    @keyframes cl-box-wiggle {
+      25% { transform: translate(-50%, -106%) rotate(-3deg); }
+      60% { transform: translate(-50%, -104%) rotate(3deg); }
+    }
+
+    /* Countable battery dots badge (only shown during battery-cell counting rounds) */
+    .cl-bat-dots {
+      position: absolute;
+      left: 50%;
+      bottom: -14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(20, 11, 5, 0.86);
+      border: 1.5px solid rgba(246, 196, 83, 0.75);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .cl-bat-dots[hidden] { display: none; }
+    .cl-bat-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .cl-bat-dot.is-filled {
+      background: #38bdf8;
+      border-color: #fde047;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    }
+
+    /* Gentle wobble on wrong switch or gentle hint (never red) */
+    .cl-wobble {
+      animation: cl-wobble 0.44s ease;
+    }
+    @keyframes cl-wobble {
+      20% { transform: translate(-54%, -100%) rotate(-3deg); }
+      55% { transform: translate(-46%, -100%) rotate(3deg); }
+      80% { transform: translate(-52%, -100%) rotate(-1.5deg); }
+    }
+
+    /* Draggable / tappable loose wire plug & matching open socket (>=68px touch target!) */
+    .cl-wire-hit {
+      position: absolute;
+      z-index: 12;
+      width: 72px;
+      height: 72px;
+      transform: translate(-50%, -50%);
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+    }
+    .cl-wire-hit[hidden] { display: none; }
+    .cl-wire-hit.is-dragging { cursor: grabbing; z-index: 25; }
+    .cl-plug-knob {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff4b8, #f59e0b 65%, #9a5b04 100%);
+      border: 3px solid #fffbeb;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52), 0 0 18px rgba(253, 224, 71, 0.85);
+      pointer-events: none;
+      animation: cl-plug-pulse 1.25s ease-in-out infinite;
+    }
+    .cl-wire-hit.is-dragging .cl-plug-knob {
+      transform: scale(1.22);
+      animation: none;
+    }
+    @keyframes cl-plug-pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.52), 0 0 12px rgba(253, 224, 71, 0.72); }
+      50% { transform: scale(1.13); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52), 0 0 24px 4px rgba(253, 224, 71, 0.96); }
+    }
+
+    .cl-target-ring {
+      position: absolute;
+      z-index: 11;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -50%);
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .cl-target-ring[hidden] { display: none; }
+    .cl-target-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px dashed #fde047;
+      background: rgba(253, 224, 71, 0.22);
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.55);
+      pointer-events: none;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .cl-target-ring.is-hover .cl-target-dot {
+      transform: scale(1.28);
+      background: rgba(253, 224, 71, 0.55);
+      border-style: solid;
+    }
+
+    /* Spark & particle effects layer */
+    .cl-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .cl-spark {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      animation: cl-spark-fly 0.85s ease-out forwards;
+    }
+    @keyframes cl-spark-fly {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1.15); opacity: 0; }
+    }
+
+    /* Minimal floating HUD (speaker, dots, reset, parent ? note) */
+    .cl-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 18;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .cl-hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .cl-say-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid #fffbeb;
+      background: linear-gradient(135deg, #f6c453, #d98218);
+      color: #160c02;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 0 #8a4c04, 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+    .cl-say-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #8a4c04; }
+    .cl-say-btn.nudge { animation: kit-nudge 1s ease infinite; }
+
+    .cl-dots-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 99px;
+      background: rgba(24, 13, 6, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(246, 196, 83, 0.36);
+    }
+    .cl-dots-pill .kit-dots { gap: 7px; }
+    .cl-dots-pill .kit-dot { width: 11px; height: 11px; background: rgba(255, 255, 255, 0.26); }
+    .cl-dots-pill .kit-dot.done { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.78); }
+
+    .cl-hud-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .cl-hud-right-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cl-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(246, 196, 83, 0.44);
+      background: rgba(24, 13, 6, 0.82);
+      backdrop-filter: blur(6px);
+      color: #fef3c7;
+      font: 700 18px Fredoka, sans-serif;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .cl-icon-btn:active { transform: scale(0.94); }
+
+    .cl-parent-note {
+      max-width: min(320px, 76vw);
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(24, 13, 6, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(246, 196, 83, 0.52);
+      color: #fef9e7;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+      text-align: start;
+    }
+    .cl-parent-note[hidden] { display: none; }
+    .cl-parent-note h2 { margin: 0 0 4px; font-size: 1rem; color: #fde68a; }
+    .cl-parent-note p { margin: 0; font-size: 0.85rem; color: #e8d5bc; line-height: 1.38; }
+
+    /* End-of-Step Overlay */
+    .cl-end-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(18, 10, 4, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      padding: 20px;
+      direction: rtl;
+    }
+    .cl-end-overlay[dir="ltr"] { direction: ltr; }
+    .cl-end-overlay[hidden] { display: none; }
+    .cl-end-overlay .kit-end {
+      background: rgba(34, 20, 10, 0.96);
+      border: 2px solid rgba(246, 196, 83, 0.65);
+      border-radius: 26px;
+      padding: 24px 26px;
+      color: #fef9e7;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      max-width: 400px;
+      width: 100%;
+    }
+    .cl-end-overlay .kit-end p { color: #e8d5bc; }
+    .cl-end-overlay .btn--ghost {
+      color: #fef9e7;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      box-shadow: none;
+    }
+
+    @media (max-height: 430px) {
+      .cl-hud-top { top: 6px; left: 8px; right: 8px; }
+      .cl-say-btn { width: 42px; height: 42px; font-size: 20px; }
+      .cl-icon-btn { width: 38px; height: 38px; font-size: 16px; }
+      .cl-end-overlay { padding: 10px; }
+      .cl-end-overlay .kit-end { padding: 14px 18px; }
+      .cl-end-overlay .kit-stars { font-size: 32px; }
+      .cl-end-overlay .kit-end h2 { font-size: 1.3rem; margin: 4px 0; }
+      .cl-end-overlay .kit-end p { margin: 0 0 12px; font-size: 0.9rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cl-inv-btn img, .cl-plug-knob, .cl-spark, .cl-fan-wrap.is-on img, .cl-water-ripple { animation: none !important; }
+    }
+  `;
 
   let cleanupFn = null;
 
   function mount(root, ctx) {
     EDKit.style('cl-style', CSS);
-    const lang = ctx.lang;
+
+    const lang = ctx.lang === 'en' ? 'en' : 'he';
+    const dir = lang === 'he' ? 'rtl' : 'ltr';
     const t = TEXT[lang] || TEXT.he;
-    const mode = (ctx.set && ctx.set.mode) || 'spark';
-    const rounds = ROUNDS[mode] || ROUNDS.spark;
-
-    let roundIdx = 0;
-    let round = rounds[0];
-    let locked = false;
-    let rafId = 0;
+    const mode = (ctx.set && ctx.set.mode) || 'light';
     const tm = EDKit.timers();
-    const pointerEvents = new AbortController();
-    let drag = null;
 
-    /* ---- Live Physical State ---- */
-    const wirePos = createVerletCable('pos', '#c93326', '#ff8b7e');
-    const wireNeg = createVerletCable('neg', '#252932', '#7a8499');
-    let sw1 = { closed: false, angle: -1 };
-    let sw2 = { closed: true, angle: 0 };
-    let diverter = 'A'; // 'A' | 'B' | 'AB'
-    let polarity = 1;   // 1 (+ East) | -1 (- West)
-    let supplyVolt = 6; // 3 | 6 | 9
-    let dialAngle = 0;
-
-    /* Continuous 60fps simulated physical state */
-    let meterVolt = 0;
-    let meterVel = 0;
-    let filamentTemp = 0;     // 0..1 (maps to 300K..2900K)
-    let fanAngle = 0;
-    let fanSpeed = 0;         // rad/frame
-    let boatPos = 0;          // -9..+9 continuous position in water tank
-    let boatVel = 0;
-    let sailBillow = 0;       // -1..+1
-    let bellSwing = 0;
-    let bellVel = 0;
-    let craneLift = 0;        // 0..1 vertical hoist height
-    let craneVel = 0;
-    let craneShake = 0;
-    let stability = 0;        // 0..1 progress ring toward automatic lock
-    let electronPhase = 0;
-    let timeTick = 0;
-
-    /* 30-Node Shallow Water Wave Tank for the Sailboat */
-    const WN = 30;
-    const waterH = new Float32Array(WN);
-    const waterV = new Float32Array(WN);
-
-    /* Sparks */
-    let sparks = [];
-
-    function spawnSparks(x, y, count = 14, col = '#ffd23f') {
-      for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const sp = 1.5 + Math.random() * 4.5;
-        sparks.push({
-          x, y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp - 1.4,
-          r: 1.5 + Math.random() * 2.4,
-          col,
-          life: 1,
-        });
-      }
+    if (window.EDVoice) {
+      EDVoice.warm([
+        'cl-light-bulb', 'cl-blow-boat', 'cl-lift-box',
+        'cl-only-bulb', 'cl-only-fan', 'cl-only-crane',
+        'cl-cells-2-bulb', 'cl-cells-3-bulb', 'cl-cells-2-fan', 'cl-cells-3-crane',
+        'cl-gap-hint', 'cl-wrong-switch', 'cl-need-more-cells', 'cl-yay',
+        'num-1', 'num-2', 'num-3',
+      ], lang);
     }
 
-    /* ---- Build Stage DOM ---- */
     root.innerHTML = `
-      <div class="kit cl-wrap">
-        <div class="cl-top">
-          ${EDKit.dots(rounds.length, 0)}
-          ${EDKit.head('', lang)}
-          <button type="button" class="cl-reset-btn" id="cl-reset">${t.resetBtn}</button>
-        </div>
-        <p class="kit-hint" id="cl-hint"></p>
-        <div class="cl-stage-box" id="cl-box">
-          <canvas class="cl-canvas" id="cl-canvas"></canvas>
-          <div class="cl-ui" id="cl-ui">
-            <button type="button" class="cl-hit" id="hit-wire-pos" aria-label="${t.wirePosAria}"></button>
-            <button type="button" class="cl-hit" id="hit-wire-neg" aria-label="${t.wireNegAria}"></button>
-            <button type="button" class="cl-hit" id="hit-sw1" aria-label="${t.sw1Aria}"></button>
-            <button type="button" class="cl-hit" id="hit-sw2" aria-label="${t.sw2Aria}"></button>
-            <button type="button" class="cl-hit" id="hit-diverter" aria-label="${t.diverterAria}"></button>
-            <button type="button" class="cl-hit" id="hit-polarity" aria-label="${t.polarityAria}"></button>
-            <button type="button" class="cl-volt-btn" data-volt="3" aria-label="${t.voltAria(3)}">3V</button>
-            <button type="button" class="cl-volt-btn" data-volt="6" aria-label="${t.voltAria(6)}">6V</button>
-            <button type="button" class="cl-volt-btn" data-volt="9" aria-label="${t.voltAria(9)}">9V</button>
-            <button type="button" class="cl-lock-cta" id="cl-lock-cta">${t.lockLabel}</button>
+      <div class="cl-stage" id="cl-stage">
+        <img class="cl-bg" src="${ART.bg}" alt="" draggable="false">
+        <div class="cl-room-glow" id="cl-room-glow" aria-hidden="true"></div>
+        <svg class="cl-wire-svg" id="cl-wire-svg" aria-hidden="true"></svg>
+
+        <button type="button" class="cl-inv-btn" id="cl-inv-btn" data-pose="waiting" aria-label="${t.inventorAria}">
+          <span class="cl-prop-shadow" aria-hidden="true"></span>
+          <img class="pose-waiting" src="${ART.invWaiting}" alt="" draggable="false">
+          <img class="pose-pointing" src="${ART.invPointing}" alt="" draggable="false">
+          <img class="pose-cheering" src="${ART.invCheering}" alt="" draggable="false">
+          <img class="pose-hmm" src="${ART.invHmm}" alt="" draggable="false">
+        </button>
+
+        <div class="cl-props-layer" id="cl-props-layer"></div>
+
+        <button type="button" class="cl-target-ring" id="cl-target-ring" hidden aria-label="${t.wireAria}">
+          <span class="cl-target-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="cl-wire-hit" id="cl-wire-hit" hidden aria-label="${t.wireAria}">
+          <span class="cl-plug-knob" aria-hidden="true"></span>
+        </button>
+
+        <div class="cl-fx-layer" id="cl-fx-layer" aria-hidden="true"></div>
+
+        <div class="cl-hud-top" dir="${dir}">
+          <div class="cl-hud-left">
+            <button type="button" class="cl-say-btn" id="cl-say" aria-label="${t.hearAgain}">🔊</button>
+            <div class="cl-dots-pill"><div class="kit-dots" id="cl-dots"></div></div>
+          </div>
+          <div class="cl-hud-right">
+            <div class="cl-hud-right-row">
+              <button type="button" class="cl-icon-btn" id="cl-reset-btn" aria-label="${t.resetLabel}" title="${t.resetLabel}">↺</button>
+              <button type="button" class="cl-icon-btn" id="cl-info-btn" aria-expanded="false" aria-label="${t.infoLabel}">?</button>
+            </div>
+            <div class="cl-parent-note" id="cl-parent-note" hidden>
+              <h2 id="cl-ask"></h2>
+              <p id="cl-tip"></p>
+            </div>
           </div>
         </div>
+
+        <div class="cl-end-overlay" id="cl-end" dir="${dir}" hidden></div>
       </div>
     `;
 
-    const box = root.querySelector('#cl-box');
-    const canvas = root.querySelector('#cl-canvas');
-    const ctx2d = canvas.getContext('2d');
-    const hintEl = root.querySelector('#cl-hint');
-    const headH2 = root.querySelector('.kit-head h2');
-    const dotsWrap = root.querySelector('.kit-dots');
-    const hitWirePos = root.querySelector('#hit-wire-pos');
-    const hitWireNeg = root.querySelector('#hit-wire-neg');
-    const hitSw1 = root.querySelector('#hit-sw1');
-    const hitSw2 = root.querySelector('#hit-sw2');
-    const hitDiverter = root.querySelector('#hit-diverter');
-    const hitPolarity = root.querySelector('#hit-polarity');
-    const voltBtns = Array.from(root.querySelectorAll('.cl-volt-btn'));
-    const lockCta = root.querySelector('#cl-lock-cta');
-    const resetBtn = root.querySelector('#cl-reset');
+    const stageEl = root.querySelector('#cl-stage');
+    const roomGlowEl = root.querySelector('#cl-room-glow');
+    const wireSvg = root.querySelector('#cl-wire-svg');
+    const invBtn = root.querySelector('#cl-inv-btn');
+    const propsLayer = root.querySelector('#cl-props-layer');
+    const wireHitBtn = root.querySelector('#cl-wire-hit');
+    const targetRingBtn = root.querySelector('#cl-target-ring');
+    const fxLayer = root.querySelector('#cl-fx-layer');
+    const sayBtn = root.querySelector('#cl-say');
+    const dotsEl = root.querySelector('#cl-dots');
+    const resetBtn = root.querySelector('#cl-reset-btn');
+    const infoBtn = root.querySelector('#cl-info-btn');
+    const parentNoteEl = root.querySelector('#cl-parent-note');
+    const askEl = root.querySelector('#cl-ask');
+    const tipEl = root.querySelector('#cl-tip');
+    const endOverlay = root.querySelector('#cl-end');
 
-    let W = 880, H = 500, dpr = 1;
-    let layout = {};
+    const rounds = buildRounds(mode);
+    let roundIdx = 0;
+    let round = rounds[0];
 
-    function computeLayout() {
-      const phone = W < 560;
-      const compact = W < 720;
+    /* Live round state */
+    let phase = 'play'; // 'play' | 'animating' | 'celebrate' | 'end'
+    let wireConnected = true;
+    let switchStates = []; // boolean per branch
+    let cells = 1;
+    let dragWire = null; // { pointerId, startX, startY, curX, curY, moved }
 
-      if (phone) {
-        /* 2-Tier Stacked Phone Workbench:
-           Top row (y: 10..212): Power Console on Left, Switches & Cables on Right.
-           Bottom row (y: 222..H-10): Full-width Apparatus Deck! */
-        const consoleX = 10;
-        const consoleY = 10;
-        const consoleW = Math.round(W * 0.46);
-        const consoleH = 204;
+    /* DOM references for current round's props */
+    let dom = {
+      battery: null,
+      switches: [],
+      machines: [], // { type, wrap, boatImg, trayWrap, boxImg, powered, boatProgress, liftProgress, lastRipple }
+    };
 
-        const midX = consoleX + consoleW + 8;
-        const midW = W - midX - 10;
+    /* Computed responsive layout coordinates */
+    let geom = {
+      vw: 1280,
+      vh: 720,
+      isPortrait: false,
+      isShort: false,
+      inv: { x: 180, y: 400, w: 140, h: 196 },
+      battery: { x: 260, y: 620, w: 200, h: 118, leftPost: { x: 0, y: 0 }, rightPost: { x: 0, y: 0 } },
+      switches: [],
+      machines: [],
+      wires: [], // { from, to, color, hi, isGap, loosePos, targetPos }
+    };
 
-        const rightX = 10;
-        const rightY = consoleY + consoleH + 10;
-        const rightW = W - 20;
-        const rightH = H - rightY - 10;
+    let rafId = 0;
+    let lastFrameAt = 0;
+    let pulseClock = 0;
 
-        const postPos = { x: consoleX + consoleW - 4, y: consoleY + 52 };
-        const postNeg = { x: consoleX + consoleW - 4, y: consoleY + consoleH - 34 };
-        const termPos = { x: midX + 16, y: consoleY + 52 };
-        const termNeg = { x: midX + 16, y: consoleY + consoleH - 34 };
+    function setInventorPose(pose) {
+      invBtn.setAttribute('data-pose', pose);
+    }
 
-        wirePos.anchorX = postPos.x;
-        wirePos.anchorY = postPos.y;
-        wirePos.postX = termPos.x;
-        wirePos.postY = termPos.y;
-        wirePos.restX = midX + 4;
-        wirePos.restY = termPos.y + 34;
-
-        wireNeg.anchorX = postNeg.x;
-        wireNeg.anchorY = postNeg.y;
-        wireNeg.postX = termNeg.x;
-        wireNeg.postY = termNeg.y;
-        wireNeg.restX = midX + 4;
-        wireNeg.restY = termNeg.y - 34;
-
-        const dialCx = consoleX + consoleW * 0.5;
-        const dialCy = consoleY + (round.hasPolarity ? 116 : 128);
-        const dialR = 20;
-
-        const polCx = consoleX + consoleW * 0.5;
-        const polCy = consoleY + consoleH - 19;
-
-        const swCenterX = midX + midW * 0.58;
-        const topBusY = termPos.y;
-        const botBusY = termNeg.y;
-
-        layout = {
-          phone, compact,
-          consoleX, consoleY, consoleW, consoleH,
-          midX, midW,
-          rightX, rightY, rightW, rightH,
-          postPos, postNeg, termPos, termNeg,
-          dialCx, dialCy, dialR,
-          polCx, polCy,
-          swCenterX, topBusY, botBusY,
-        };
-      } else {
-        /* 3-Column Wide Workbench for Tablet & Desktop */
-        const consoleW = compact ? Math.min(200, W * 0.29) : Math.min(242, W * 0.27);
-        const consoleX = 14;
-        const consoleY = 16;
-        const consoleH = H - 32;
-
-        const midX = consoleX + consoleW + (compact ? 12 : 16);
-        const midW = compact ? Math.max(150, W * 0.24) : Math.max(190, W * 0.24);
-        const rightX = midX + midW + (compact ? 12 : 16);
-        const rightY = consoleY;
-        const rightW = Math.max(180, W - rightX - 14);
-        const rightH = consoleH;
-
-        const postPos = { x: consoleX + consoleW - 6, y: consoleY + consoleH * 0.24 };
-        const postNeg = { x: consoleX + consoleW - 6, y: consoleY + consoleH * 0.78 };
-        const termPos = { x: midX + 20, y: consoleY + consoleH * 0.24 };
-        const termNeg = { x: midX + 20, y: consoleY + consoleH * 0.78 };
-
-        wirePos.anchorX = postPos.x;
-        wirePos.anchorY = postPos.y;
-        wirePos.postX = termPos.x;
-        wirePos.postY = termPos.y;
-        wirePos.restX = midX - 4;
-        wirePos.restY = termPos.y + 52;
-
-        wireNeg.anchorX = postNeg.x;
-        wireNeg.anchorY = postNeg.y;
-        wireNeg.postX = termNeg.x;
-        wireNeg.postY = termNeg.y;
-        wireNeg.restX = midX - 4;
-        wireNeg.restY = termNeg.y - 52;
-
-        const dialCx = consoleX + consoleW * 0.5;
-        const dialCy = consoleY + consoleH * (round.hasPolarity ? 0.54 : 0.62);
-        const dialR = compact ? 27 : 34;
-
-        const polCx = consoleX + consoleW * 0.5;
-        const polCy = consoleY + consoleH * 0.82;
-
-        const swCenterX = midX + midW * 0.54;
-        const topBusY = termPos.y;
-        const botBusY = termNeg.y;
-
-        layout = {
-          phone, compact,
-          consoleX, consoleY, consoleW, consoleH,
-          midX, midW,
-          rightX, rightY, rightW, rightH,
-          postPos, postNeg, termPos, termNeg,
-          dialCx, dialCy, dialR,
-          polCx, polCy,
-          swCenterX, topBusY, botBusY,
-        };
+    function spawnSparks(x, y, count = 14, colors = ['#fde047', '#fffbeb', '#38bdf8', '#fb923c']) {
+      for (let i = 0; i < count; i += 1) {
+        const sp = document.createElement('span');
+        sp.className = 'cl-spark';
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 22 + Math.random() * 48;
+        sp.style.left = `${x.toFixed(1)}px`;
+        sp.style.top = `${y.toFixed(1)}px`;
+        sp.style.background = colors[i % colors.length];
+        sp.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        sp.style.setProperty('--sx', `${(Math.cos(a) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--sy', `${(Math.sin(a) * dist - 14).toFixed(1)}px`);
+        fxLayer.appendChild(sp);
+        tm.later(() => sp.remove(), 900);
       }
     }
 
-    function positionWireHit(wire, button) {
-      button.style.left = `${wire.connected ? wire.postX : wire.plugX}px`;
-      button.style.top = `${wire.connected ? wire.postY : wire.plugY}px`;
+    function spawnWaterRipple(x, y, size = 26) {
+      const el = document.createElement('span');
+      el.className = 'cl-water-ripple';
+      el.style.left = `${x.toFixed(1)}px`;
+      el.style.top = `${y.toFixed(1)}px`;
+      el.style.width = `${size}px`;
+      el.style.height = `${Math.round(size * 0.45)}px`;
+      fxLayer.appendChild(el);
+      tm.later(() => el.remove(), 950);
     }
 
-    function syncHtmlControls() {
-      const { phone, compact, midX, midW, dialCx, dialCy, dialR, polCx, polCy, swCenterX, topBusY } = layout;
+    /* ---- Build Prop DOM Elements for Current Round ---- */
+    function buildPropDom() {
+      propsLayer.innerHTML = '';
+      dom = { battery: null, switches: [], machines: [] };
 
-      /* Wire hit targets follow either the loose plug or the binding post */
-      for (const [wire, button] of [[wirePos, hitWirePos], [wireNeg, hitWireNeg]]) {
-        positionWireHit(wire, button);
-        button.style.width = '54px';
-        button.style.height = '54px';
-        button.classList.toggle('cl-hit--pulse', !wire.connected);
+      /* 1. Battery Holder (interactive in 'cells' rounds, decorative with soft wiggle otherwise) */
+      const batInteractive = round.kind === 'cells';
+      const batEl = document.createElement(batInteractive ? 'button' : 'div');
+      if (batInteractive) batEl.type = 'button';
+      batEl.className = `cl-prop cl-bat-wrap${batInteractive ? ' is-interactive' : ''}`;
+      batEl.id = 'cl-battery';
+      batEl.dataset.cells = String(cells);
+      if (batInteractive) batEl.setAttribute('aria-label', t.batteryAria(cells));
+      batEl.innerHTML = `
+        <span class="cl-prop-shadow" aria-hidden="true"></span>
+        <img class="cl-state-img bat-1" src="${ART.bat1}" alt="" draggable="false">
+        <img class="cl-state-img bat-2" src="${ART.bat2}" alt="" draggable="false">
+        <img class="cl-state-img bat-3" src="${ART.bat3}" alt="" draggable="false">
+        <div class="cl-bat-dots" id="cl-bat-dots" ${batInteractive ? '' : 'hidden'}>
+          <span class="cl-bat-dot"></span>
+          <span class="cl-bat-dot"></span>
+          <span class="cl-bat-dot"></span>
+        </div>
+      `;
+      if (batInteractive) {
+        batEl.addEventListener('click', () => {
+          if (phase !== 'play') return;
+          cycleBatteryCells();
+        });
       }
+      propsLayer.appendChild(batEl);
+      dom.battery = batEl;
 
-      /* Switches */
-      if (round.topology === 'series') {
-        const sw1X = phone ? swCenterX : midX + midW * 0.34;
-        const sw1Y = topBusY;
-        const sw2X = phone ? swCenterX : midX + midW * 0.74;
-        const sw2Y = phone ? topBusY + 62 : topBusY;
+      /* 2. Machines (1 in loop/cells rounds, 2 or 3 in switches rounds) */
+      round.machines.forEach((mType, idx) => {
+        const entry = {
+          type: mType,
+          idx,
+          wrap: null,
+          trayWrap: null,
+          boatImg: null,
+          boxImg: null,
+          powered: false,
+          boatProgress: 0,
+          liftProgress: 0,
+          lastRipple: 0,
+        };
 
-        hitSw1.style.left = `${sw1X}px`;
-        hitSw1.style.top = `${sw1Y}px`;
-        hitSw1.style.width = `${compact ? 54 : 66}px`;
-        hitSw1.style.height = '48px';
-        hitSw1.hidden = false;
-        hitSw1.classList.toggle('cl-hit--pulse', !sw1.closed);
+        if (mType === 'bulb') {
+          const el = document.createElement('div');
+          el.className = 'cl-prop cl-bulb-wrap';
+          el.dataset.machine = 'bulb';
+          el.dataset.branch = String(idx);
+          el.setAttribute('aria-label', t.machineAria.bulb);
+          el.innerHTML = `
+            <span class="cl-prop-shadow" aria-hidden="true"></span>
+            <span class="cl-bulb-aura" aria-hidden="true"></span>
+            <img class="cl-state-img state-off is-active" src="${ART.bulbOff}" alt="" draggable="false">
+            <img class="cl-state-img state-on" src="${ART.bulbOn}" alt="" draggable="false">
+          `;
+          propsLayer.appendChild(el);
+          entry.wrap = el;
+        } else if (mType === 'fan') {
+          /* Water tray behind/next to fan, plus clay boat floating inside */
+          const tray = document.createElement('div');
+          tray.className = 'cl-prop cl-tray-wrap';
+          tray.dataset.machine = 'tray';
+          tray.dataset.branch = String(idx);
+          tray.innerHTML = `
+            <span class="cl-prop-shadow" aria-hidden="true"></span>
+            <img class="cl-state-img is-active" src="${ART.waterTray}" alt="" draggable="false">
+            <img class="cl-boat-img" src="${ART.boat}" alt="" draggable="false">
+          `;
+          propsLayer.appendChild(tray);
+          entry.trayWrap = tray;
+          entry.boatImg = tray.querySelector('.cl-boat-img');
 
-        hitSw2.style.left = `${sw2X}px`;
-        hitSw2.style.top = `${sw2Y}px`;
-        hitSw2.style.width = `${compact ? 54 : 66}px`;
-        hitSw2.style.height = '48px';
-        hitSw2.hidden = false;
-        hitSw2.classList.toggle('cl-hit--pulse', !sw2.closed);
-      } else if (round.topology === 'parallel') {
-        hitSw1.hidden = true;
-        hitSw2.style.left = `${swCenterX}px`;
-        hitSw2.style.top = `${topBusY + (phone ? 54 : 58)}px`;
-        hitSw2.style.width = '72px';
-        hitSw2.style.height = '50px';
-        hitSw2.hidden = false;
-        hitSw2.classList.toggle('cl-hit--pulse', !sw2.closed);
-      } else {
-        hitSw1.style.left = `${swCenterX}px`;
-        hitSw1.style.top = `${topBusY}px`;
-        hitSw1.style.width = '72px';
-        hitSw1.style.height = '50px';
-        hitSw1.hidden = false;
-        hitSw1.classList.toggle('cl-hit--pulse', !sw1.closed);
-        hitSw2.hidden = true;
-      }
+          const fan = document.createElement('div');
+          fan.className = 'cl-prop cl-fan-wrap';
+          fan.dataset.machine = 'fan';
+          fan.dataset.branch = String(idx);
+          fan.setAttribute('aria-label', t.machineAria.fan);
+          fan.innerHTML = `
+            <span class="cl-prop-shadow" aria-hidden="true"></span>
+            <img class="cl-state-img state-off is-active" src="${ART.fanStill}" alt="" draggable="false">
+            <img class="cl-state-img state-on" src="${ART.fanSpin}" alt="" draggable="false">
+          `;
+          propsLayer.appendChild(fan);
+          entry.wrap = fan;
+        } else if (mType === 'crane') {
+          const crane = document.createElement('div');
+          crane.className = 'cl-prop cl-crane-wrap';
+          crane.dataset.machine = 'crane';
+          crane.dataset.branch = String(idx);
+          crane.setAttribute('aria-label', t.machineAria.crane);
+          crane.innerHTML = `
+            <span class="cl-prop-shadow" aria-hidden="true"></span>
+            <img class="cl-state-img state-off is-active" src="${ART.craneOff}" alt="" draggable="false">
+            <img class="cl-state-img state-on" src="${ART.craneHold}" alt="" draggable="false">
+            <img class="cl-crane-box" src="${ART.box}" alt="" draggable="false">
+          `;
+          propsLayer.appendChild(crane);
+          entry.wrap = crane;
+          entry.boxImg = crane.querySelector('.cl-crane-box');
+        }
 
-      /* Diverter */
-      if (round.topology === 'diverter') {
-        hitDiverter.hidden = false;
-        hitDiverter.style.left = `${swCenterX}px`;
-        hitDiverter.style.top = `${topBusY + (phone ? 58 : 74)}px`;
-        hitDiverter.style.width = '84px';
-        hitDiverter.style.height = '50px';
-        hitDiverter.classList.toggle('cl-hit--pulse', diverter !== round.targetDiverter);
-      } else {
-        hitDiverter.hidden = true;
-      }
+        dom.machines.push(entry);
+      });
 
-      /* Polarity Reverser */
-      if (round.hasPolarity) {
-        hitPolarity.hidden = false;
-        hitPolarity.style.left = `${polCx}px`;
-        hitPolarity.style.top = `${polCy}px`;
-        hitPolarity.style.width = `${phone ? 112 : compact ? 128 : 156}px`;
-        hitPolarity.style.height = `${phone ? 30 : 42}px`;
-        hitPolarity.classList.toggle('cl-hit--pulse', polarity !== round.targetPolarity);
-      } else {
-        hitPolarity.hidden = true;
-      }
-
-      /* Voltage Dial Buttons (3V, 6V, 9V) */
-      const btnSpread = phone ? 38 : compact ? dialR + 22 : dialR + 28;
-      const btnYOffset = phone ? dialR + 14 : dialR + 20;
-      const vCoords = [
-        { v: 3, x: dialCx - btnSpread, y: dialCy + btnYOffset },
-        { v: 6, x: dialCx,             y: dialCy + btnYOffset + (phone ? 2 : 4) },
-        { v: 9, x: dialCx + btnSpread, y: dialCy + btnYOffset },
-      ];
-      voltBtns.forEach((btn) => {
-        const v = Number(btn.dataset.volt);
-        const pos = vCoords.find((c) => c.v === v);
-        btn.style.left = `${pos.x}px`;
-        btn.style.top = `${pos.y}px`;
-        btn.setAttribute('aria-pressed', String(supplyVolt === v));
+      /* 3. Switches (1 in loop/cells rounds, 1 per branch in switches rounds) */
+      round.machines.forEach((mType, idx) => {
+        const swInteractive = round.kind !== 'cells';
+        const swBtn = document.createElement('button');
+        swBtn.type = 'button';
+        swBtn.className = `cl-prop cl-sw-btn${swInteractive ? ' is-interactive' : ''}`;
+        swBtn.id = `cl-sw-${idx}`;
+        swBtn.dataset.switchIdx = String(idx);
+        swBtn.dataset.machine = mType;
+        swBtn.setAttribute('aria-pressed', String(Boolean(switchStates[idx])));
+        swBtn.setAttribute('aria-label', switchStates[idx] ? t.switchClosedAria : t.switchOpenAria);
+        swBtn.innerHTML = `
+          <span class="cl-prop-shadow" aria-hidden="true"></span>
+          <img class="cl-state-img state-open" src="${ART.swOpen}" alt="" draggable="false">
+          <img class="cl-state-img state-closed" src="${ART.swClosed}" alt="" draggable="false">
+        `;
+        swBtn.addEventListener('click', () => {
+          if (phase !== 'play') return;
+          if (!swInteractive) {
+            /* In battery-cell counting rounds, tapping the closed switch gently reminds to add batteries */
+            sfxGapSpark();
+            wobbleEl(dom.battery);
+            if (window.EDVoice) EDVoice.say('cl-need-more-cells', lang);
+            return;
+          }
+          toggleSwitch(idx);
+        });
+        propsLayer.appendChild(swBtn);
+        dom.switches.push(swBtn);
       });
     }
 
-    function resize() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      const scale = Math.min(window.devicePixelRatio || 1, 2);
-      if (!width || !height || (layout.consoleW && W === width && H === height && dpr === scale)) return;
-      stopDrag();
-      W = width;
-      H = height;
-      dpr = scale;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      computeLayout();
-      initCablePoints(wirePos);
-      initCablePoints(wireNeg);
-      syncHtmlControls();
+    function wobbleEl(el) {
+      if (!el) return;
+      el.classList.remove('cl-wobble');
+      void el.offsetWidth;
+      el.classList.add('cl-wobble');
     }
 
-    /* ---- Live Circuit Nodal Solver ---- */
-    function evaluateCircuit() {
-      const bothWires = wirePos.connected && wireNeg.connected;
-      let bridgeClosed = false;
-      if (round.topology === 'single') {
-        bridgeClosed = sw1.closed;
-      } else if (round.topology === 'series') {
-        bridgeClosed = sw1.closed && sw2.closed;
-      } else if (round.topology === 'parallel') {
-        bridgeClosed = sw2.closed;
-      } else if (round.topology === 'diverter') {
-        bridgeClosed = sw1.closed;
+    /* ---- Responsive Diorama Geometry Calculator (360..1460 & Sideways Phones!) ---- */
+    function computeGeom() {
+      const r = stageEl.getBoundingClientRect();
+      const vw = Math.max(300, r.width);
+      const vh = Math.max(200, r.height);
+      const isPortrait = vw / vh < 0.96;
+      const isShort = vh <= 430;
+      stageEl.classList.toggle('is-portrait', isPortrait);
+
+      const n = round.machines.length;
+      const single = n === 1;
+
+      /* Inventor placement: perched cozily on the left back edge of the wooden bench */
+      let invH, invW, invX, invY;
+      if (isPortrait) {
+        invH = Math.round(Math.min(168, Math.max(108, vh * 0.21)));
+        invW = Math.round(invH * (300 / 420));
+        invX = Math.round(Math.max(invW * 0.58 + 8, vw * 0.17));
+        invY = Math.round(vh * 0.43);
+      } else if (isShort) {
+        invH = Math.round(Math.min(126, Math.max(82, vh * 0.36)));
+        invW = Math.round(invH * (300 / 420));
+        invX = Math.round(Math.max(invW * 0.58 + 10, vw * 0.11));
+        invY = Math.round(vh * 0.56);
+      } else {
+        invH = Math.round(Math.min(230, Math.max(142, vh * 0.31)));
+        invW = Math.round(invH * (300 / 420));
+        invX = Math.round(Math.max(invW * 0.62 + 16, vw * 0.13));
+        invY = Math.round(vh * 0.57);
       }
 
-      const busLive = bothWires && bridgeClosed;
-      const busVolt = busLive ? supplyVolt : 0;
-      const signedVolt = busVolt * polarity;
-
-      let lampVolt = 0;
-      let boatVolt = 0;
-      let craneVolt = 0;
-
-      if (busLive) {
-        if (round.topology === 'diverter') {
-          const mA = round.machines[0];
-          const mB = round.machines[1] || round.machines[0];
-          if (diverter === 'A' || diverter === 'AB') {
-            if (mA === 'lamp') lampVolt = busVolt;
-            if (mA === 'crane') craneVolt = busVolt;
-            if (mA === 'boat') boatVolt = signedVolt;
-          }
-          if (diverter === 'B' || diverter === 'AB') {
-            if (mB === 'lamp') lampVolt = busVolt;
-            if (mB === 'crane') craneVolt = busVolt;
-            if (mB === 'boat') boatVolt = signedVolt;
-          }
+      /* Battery placement */
+      let batW, batH, batX, batY;
+      if (single) {
+        if (isPortrait) {
+          batW = Math.round(Math.min(166, Math.max(118, vw * 0.40)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.27);
+          batY = Math.round(vh * 0.91);
+        } else if (isShort) {
+          batW = Math.round(Math.min(138, Math.max(102, vh * 0.42)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.19);
+          batY = Math.round(vh * 0.92);
         } else {
-          if (round.machines.includes('lamp')) lampVolt = busVolt;
-          if (round.machines.includes('crane')) craneVolt = busVolt;
-          if (round.machines.includes('boat')) boatVolt = signedVolt;
+          batW = Math.round(Math.min(220, Math.max(150, vw * 0.175)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.22);
+          batY = Math.round(vh * 0.89);
+        }
+      } else {
+        /* Multi-branch switch step */
+        if (isPortrait) {
+          batW = Math.round(Math.min(148, Math.max(110, vw * 0.36)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.50);
+          batY = Math.round(vh * 0.96);
+        } else if (isShort) {
+          batW = Math.round(Math.min(126, Math.max(92, vh * 0.36)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.13);
+          batY = Math.round(vh * 0.92);
+        } else {
+          batW = Math.round(Math.min(194, Math.max(138, vw * 0.155)));
+          batH = Math.round(batW * (246 / 418));
+          batX = Math.round(vw * 0.16);
+          batY = Math.round(vh * 0.89);
         }
       }
 
-      let goalMet = busLive && supplyVolt === round.targetVolt;
-      if (round.hasPolarity && polarity !== round.targetPolarity) goalMet = false;
-      if (round.topology === 'diverter' && diverter !== round.targetDiverter) goalMet = false;
+      const battery = {
+        x: batX,
+        y: batY,
+        w: batW,
+        h: batH,
+        leftPost: { x: batX - batW * 0.46, y: batY - batH * 0.33 },
+        rightPost: { x: batX + batW * 0.46, y: batY - batH * 0.33 },
+      };
 
-      return {
-        bothWires,
-        bridgeClosed,
-        busLive,
-        busVolt,
-        signedVolt,
-        lampVolt,
-        boatVolt,
-        craneVolt,
-        goalMet,
+      /* Switches & Machines geometry */
+      const switches = [];
+      const machines = [];
+
+      if (single) {
+        const mType = round.machines[0];
+        let swH, swW, swX, swY;
+        if (isPortrait) {
+          swH = Math.round(Math.min(138, Math.max(96, vh * 0.165)));
+          swW = Math.round(swH * (338 / 380));
+          swX = Math.round(vw * 0.74);
+          swY = Math.round(vh * 0.92);
+        } else if (isShort) {
+          swH = Math.round(Math.min(108, Math.max(76, vh * 0.31)));
+          swW = Math.round(swH * (338 / 380));
+          swX = Math.round(vw * (mType === 'fan' ? 0.40 : 0.48));
+          swY = Math.round(vh * 0.93);
+        } else {
+          swH = Math.round(Math.min(186, Math.max(126, vh * 0.255)));
+          swW = Math.round(swH * (338 / 380));
+          swX = Math.round(vw * (mType === 'fan' ? 0.43 : 0.50));
+          swY = Math.round(vh * 0.91);
+        }
+        switches.push({
+          x: swX,
+          y: swY,
+          w: swW,
+          h: swH,
+          leftPost: { x: swX - swW * 0.38, y: swY - swH * 0.22 },
+          rightPost: { x: swX + swW * 0.36, y: swY - swH * 0.26 },
+        });
+
+        /* Machine placement */
+        if (mType === 'bulb') {
+          const h = isPortrait
+            ? Math.round(Math.min(200, Math.max(146, vh * 0.245)))
+            : (isShort ? Math.round(Math.min(148, vh * 0.44)) : Math.round(Math.min(278, vh * 0.39)));
+          const w = Math.round(h * (244 / 400));
+          const x = Math.round(isPortrait ? vw * 0.68 : vw * 0.78);
+          const y = Math.round(isPortrait ? vh * 0.61 : (isShort ? vh * 0.80 : vh * 0.78));
+          machines.push({
+            type: 'bulb', x, y, w, h,
+            leftPost: { x: x - w * 0.43, y: y - h * 0.23 },
+            rightPost: { x: x + w * 0.44, y: y - h * 0.25 },
+          });
+        } else if (mType === 'fan') {
+          const fanH = isPortrait
+            ? Math.round(Math.min(162, Math.max(116, vh * 0.20)))
+            : (isShort ? Math.round(Math.min(130, vh * 0.40)) : Math.round(Math.min(238, vh * 0.33)));
+          const fanW = Math.round(fanH * (275 / 400));
+          const trayW = isPortrait
+            ? Math.round(Math.min(198, Math.max(146, vw * 0.49)))
+            : (isShort ? Math.round(Math.min(200, vw * 0.25)) : Math.round(Math.min(310, vw * 0.245)));
+          const trayH = Math.round(trayW * (316 / 520));
+          const fanX = Math.round(isPortrait ? vw * 0.27 : vw * 0.61);
+          const fanY = Math.round(isPortrait ? vh * 0.66 : (isShort ? vh * 0.78 : vh * 0.76));
+          const trayX = Math.round(isPortrait ? vw * 0.68 : Math.min(vw - trayW * 0.54, fanX + fanW * 0.52 + trayW * 0.52));
+          const trayY = Math.round(isPortrait ? vh * 0.66 : (isShort ? vh * 0.81 : vh * 0.79));
+          machines.push({
+            type: 'fan', x: fanX, y: fanY, w: fanW, h: fanH,
+            trayX, trayY, trayW, trayH,
+            leftPost: { x: fanX - fanW * 0.04, y: fanY - fanH * 0.19 },
+            rightPost: { x: fanX + fanW * 0.19, y: fanY - fanH * 0.22 },
+          });
+        } else {
+          /* Magnet Crane */
+          const h = isPortrait
+            ? Math.round(Math.min(212, Math.max(150, vh * 0.26)))
+            : (isShort ? Math.round(Math.min(156, vh * 0.48)) : Math.round(Math.min(295, vh * 0.41)));
+          const w = Math.round(h * (329 / 440));
+          const x = Math.round(isPortrait ? vw * 0.68 : vw * 0.78);
+          const y = Math.round(isPortrait ? vh * 0.63 : (isShort ? vh * 0.82 : vh * 0.80));
+          machines.push({
+            type: 'crane', x, y, w, h,
+            leftPost: { x: x + w * 0.10, y: y - h * 0.18 },
+            rightPost: { x: x + w * 0.32, y: y - h * 0.24 },
+          });
+        }
+      } else {
+        /* 2 or 3 parallel branches for Switches step */
+        const colLeft = isPortrait ? vw * (n === 2 ? 0.27 : 0.19) : vw * (n === 2 ? 0.44 : 0.36);
+        const colRight = isPortrait ? vw * (n === 2 ? 0.73 : 0.81) : vw * (n === 2 ? 0.80 : 0.85);
+        const stepX = n > 1 ? (colRight - colLeft) / (n - 1) : 0;
+
+        const swH = isPortrait
+          ? Math.round(Math.min(112, Math.max(82, vh * 0.135)))
+          : (isShort ? Math.round(Math.min(92, Math.max(70, vh * 0.27))) : Math.round(Math.min(146, vh * 0.20)));
+        const swW = Math.round(swH * (338 / 380));
+        const swY = Math.round(isPortrait ? vh * 0.79 : (isShort ? vh * 0.94 : vh * 0.91));
+
+        const baseMchH = isPortrait
+          ? Math.round(Math.min(144, Math.max(106, vh * (n === 3 ? 0.155 : 0.185))))
+          : (isShort ? Math.round(Math.min(118, vh * 0.35)) : Math.round(Math.min(212, vh * (n === 3 ? 0.27 : 0.31))));
+        const mchY = Math.round(isPortrait ? vh * 0.58 : (isShort ? vh * 0.64 : vh * 0.64));
+
+        round.machines.forEach((mType, idx) => {
+          const cx = Math.round(colLeft + idx * stepX);
+          switches.push({
+            x: cx, y: swY, w: swW, h: swH,
+            leftPost: { x: cx - swW * 0.38, y: swY - swH * 0.22 },
+            rightPost: { x: cx + swW * 0.36, y: swY - swH * 0.26 },
+          });
+
+          if (mType === 'bulb') {
+            const h = baseMchH;
+            const w = Math.round(h * (244 / 400));
+            machines.push({
+              type: 'bulb', x: cx, y: mchY, w, h,
+              leftPost: { x: cx - w * 0.43, y: mchY - h * 0.23 },
+              rightPost: { x: cx + w * 0.44, y: mchY - h * 0.25 },
+            });
+          } else if (mType === 'fan') {
+            const fanH = Math.round(baseMchH * 0.86);
+            const fanW = Math.round(fanH * (275 / 400));
+            const trayW = Math.round(Math.min(isPortrait ? (n === 3 ? 88 : 118) : 148, fanW * 1.15));
+            const trayH = Math.round(trayW * (316 / 520));
+            const fx = Math.round(cx - trayW * 0.24);
+            const tx = Math.round(cx + fanW * 0.34);
+            machines.push({
+              type: 'fan', x: fx, y: mchY, w: fanW, h: fanH,
+              trayX: tx, trayY: mchY + 4, trayW, trayH,
+              leftPost: { x: fx - fanW * 0.04, y: mchY - fanH * 0.19 },
+              rightPost: { x: fx + fanW * 0.19, y: mchY - fanH * 0.22 },
+            });
+          } else {
+            const h = Math.round(baseMchH * 1.06);
+            const w = Math.round(h * (329 / 440));
+            machines.push({
+              type: 'crane', x: cx, y: mchY + 4, w, h,
+              leftPost: { x: cx + w * 0.10, y: mchY + 4 - h * 0.18 },
+              rightPost: { x: cx + w * 0.32, y: mchY + 4 - h * 0.24 },
+            });
+          }
+        });
+      }
+
+      /* Build wire segment descriptors */
+      const wires = [];
+      if (single) {
+        const sw = switches[0];
+        const mc = machines[0];
+        const segDefs = [
+          { from: battery.rightPost, to: sw.leftPost, color: '#d93829', hi: '#ff9688', bow: 24 },
+          { from: sw.rightPost, to: mc.rightPost, color: '#d97706', hi: '#fde047', bow: 28 },
+          { from: mc.leftPost, to: battery.leftPost, color: '#2563eb', hi: '#7dd3fc', bow: -26 },
+        ];
+        segDefs.forEach((seg, sIdx) => {
+          const isGap = round.gapSlot === sIdx;
+          const dx = seg.to.x - seg.from.x;
+          const dy = seg.to.y - seg.from.y;
+          /* Loose plug rests cleanly at ~48% along the wire (clamped well inside screen edges) */
+          const looseX = Math.max(44, Math.min(vw - 44, seg.from.x + dx * 0.44));
+          const looseY = Math.max(66, Math.min(vh - 44, seg.from.y + dy * 0.44 + (sIdx === 2 ? -12 : 12)));
+          const targetX = Math.max(44, Math.min(vw - 44, seg.to.x));
+          const targetY = Math.max(66, Math.min(vh - 44, seg.to.y));
+          wires.push({
+            ...seg,
+            branchIdx: 0,
+            isGap,
+            loosePos: { x: looseX, y: looseY },
+            targetPos: { x: targetX, y: targetY },
+          });
+        });
+      } else {
+        /* Parallel branches from Battery -> Switch[i] -> Machine[i] -> Battery */
+        switches.forEach((sw, idx) => {
+          const mc = machines[idx];
+          const pal = BRANCH_COLORS[idx % BRANCH_COLORS.length];
+          wires.push({
+            from: battery.rightPost,
+            to: sw.leftPost,
+            color: pal.stroke,
+            hi: pal.hi,
+            bow: 18 + idx * 10,
+            branchIdx: idx,
+            isGap: false,
+          });
+          wires.push({
+            from: sw.rightPost,
+            to: mc.rightPost,
+            color: pal.stroke,
+            hi: pal.hi,
+            bow: 14,
+            branchIdx: idx,
+            isGap: false,
+          });
+          wires.push({
+            from: mc.leftPost,
+            to: battery.leftPost,
+            color: pal.stroke,
+            hi: pal.hi,
+            bow: -18 - idx * 8,
+            branchIdx: idx,
+            isGap: false,
+          });
+        });
+      }
+
+      geom = {
+        vw, vh, isPortrait, isShort,
+        inv: { x: invX, y: invY, w: invW, h: invH },
+        battery,
+        switches,
+        machines,
+        wires,
       };
     }
 
-    function updateHeadlineAndHint() {
-      const state = evaluateCircuit();
-      let headline = '';
-      if (mode === 'spark') {
-        headline = t.askSpark(round.targetVolt, t.lightNames[round.targetVolt]);
-      } else if (mode === 'motor') {
-        const dirName = round.targetPolarity > 0 ? t.polEast : t.polWest;
-        const buoyKey = String(round.targetVolt * round.targetPolarity);
-        headline = t.askMotor(round.targetVolt, dirName, t.buoyNames[buoyKey]);
-      } else if (mode === 'switches') {
-        const logicName = round.topology === 'series' ? t.logicSeries
-          : round.topology === 'parallel' ? t.logicParallel : t.logicDiverter;
-        const targetMachine = round.machines.includes('crane')
-          ? t.cargoNames[round.targetVolt]
-          : t.lightNames[round.targetVolt];
-        headline = t.askSwitches(logicName, round.targetVolt, targetMachine);
-      } else {
-        const dirName = round.targetPolarity > 0 ? t.polEast : t.polWest;
-        headline = t.askMachine(round.targetVolt, dirName);
-      }
-      headH2.textContent = headline;
+    function applyLayout() {
+      computeGeom();
 
-      if (state.goalMet) {
-        hintEl.textContent = t.hintReady;
-      } else if (!wirePos.connected || !wireNeg.connected) {
-        hintEl.textContent = t.hintWire;
-      } else if (!state.bridgeClosed) {
-        hintEl.textContent = t.hintSwitch;
-      } else if (round.topology === 'diverter' && diverter !== round.targetDiverter) {
-        hintEl.textContent = t.hintDiverter;
-      } else if (round.hasPolarity && polarity !== round.targetPolarity) {
-        hintEl.textContent = t.hintPolarity;
-      } else if (supplyVolt !== round.targetVolt) {
-        hintEl.textContent = t.hintVolt(round.targetVolt);
-      } else {
-        hintEl.textContent = t.hintReady;
+      /* Inventor */
+      invBtn.style.left = `${geom.inv.x}px`;
+      invBtn.style.top = `${geom.inv.y}px`;
+      invBtn.style.width = `${geom.inv.w}px`;
+      invBtn.style.height = `${geom.inv.h}px`;
+
+      /* Battery */
+      if (dom.battery) {
+        dom.battery.style.left = `${geom.battery.x}px`;
+        dom.battery.style.top = `${geom.battery.y}px`;
+        dom.battery.style.width = `${geom.battery.w}px`;
+        dom.battery.style.height = `${geom.battery.h}px`;
       }
 
-      lockCta.classList.toggle('ready', state.goalMet && !locked);
-      syncHtmlControls();
+      /* Switches */
+      dom.switches.forEach((swEl, idx) => {
+        const g = geom.switches[idx];
+        swEl.style.left = `${g.x}px`;
+        swEl.style.top = `${g.y}px`;
+        swEl.style.width = `${g.w}px`;
+        swEl.style.height = `${g.h}px`;
+      });
+
+      /* Machines */
+      dom.machines.forEach((m, idx) => {
+        const g = geom.machines[idx];
+        m.wrap.style.left = `${g.x}px`;
+        m.wrap.style.top = `${g.y}px`;
+        m.wrap.style.width = `${g.w}px`;
+        m.wrap.style.height = `${g.h}px`;
+
+        if (m.type === 'bulb') {
+          roomGlowEl.style.background = `radial-gradient(circle at ${g.x}px ${g.y - g.h * 0.55}px, rgba(255, 224, 108, 0.34) 0%, rgba(255, 186, 56, 0.10) 45%, transparent 72%)`;
+        }
+        if (m.type === 'fan' && m.trayWrap) {
+          m.trayWrap.style.left = `${g.trayX}px`;
+          m.trayWrap.style.top = `${g.trayY}px`;
+          m.trayWrap.style.width = `${g.trayW}px`;
+          m.trayWrap.style.height = `${g.trayH}px`;
+          positionBoat(m, g);
+        }
+        if (m.type === 'crane' && m.boxImg) {
+          positionCraneBox(m, g);
+        }
+      });
+
+      /* Loose wire plug & open socket hit targets */
+      const gapWire = geom.wires.find((w) => w.isGap);
+      if (gapWire && !wireConnected && phase === 'play') {
+        const lx = dragWire ? dragWire.curX : gapWire.loosePos.x;
+        const ly = dragWire ? dragWire.curY : gapWire.loosePos.y;
+        wireHitBtn.hidden = false;
+        wireHitBtn.style.left = `${lx}px`;
+        wireHitBtn.style.top = `${ly}px`;
+        targetRingBtn.hidden = false;
+        targetRingBtn.style.left = `${gapWire.targetPos.x}px`;
+        targetRingBtn.style.top = `${gapWire.targetPos.y}px`;
+      } else {
+        wireHitBtn.hidden = true;
+        targetRingBtn.hidden = true;
+      }
+
+      drawWires();
     }
 
-    function loadRound(idx) {
-      stopDrag();
-      tm.clear();
-      roundIdx = idx;
-      round = rounds[idx];
-      locked = false;
-      stability = 0;
-
-      wirePos.connected = Boolean(round.startWires[0]);
-      wireNeg.connected = Boolean(round.startWires[1]);
-      sw1.closed = Boolean(round.startSwitches[0]);
-      sw1.angle = sw1.closed ? 0 : -1;
-      sw2.closed = Boolean(round.startSwitches[1]);
-      sw2.angle = sw2.closed ? 0 : -1;
-      diverter = round.startDiverter || 'A';
-      polarity = round.startPolarity || 1;
-      supplyVolt = round.startVolt || 6;
-
-      computeLayout();
-      initCablePoints(wirePos);
-      initCablePoints(wireNeg);
-
-      dotsWrap.outerHTML = EDKit.dots(rounds.length, roundIdx);
-      updateHeadlineAndHint();
-
-      const voiceKey = mode === 'spark' ? 'cl-spark'
-        : mode === 'motor' ? 'cl-motor'
-        : mode === 'switches' ? 'cl-switches' : 'cl-machine';
-      EDKit.voice(root, voiceKey, lang);
+    function positionBoat(m, g) {
+      if (!m.boatImg || !g) return;
+      /* Sail cleanly inside the turquoise water channel of water-tray.png (left -> right yellow flag) */
+      const p = m.boatProgress;
+      const bxPct = 28 + p * 43; // 28% -> 71% across water surface
+      const byPct = 55 - p * 12; // matches tray perspective slope!
+      const bob = m.powered ? Math.sin(pulseClock * 9) * 2.5 : Math.sin(pulseClock * 2.2) * 1.2;
+      const tilt = m.powered ? 4 + Math.sin(pulseClock * 7) * 2.5 : Math.sin(pulseClock * 2) * 1.2;
+      m.boatImg.style.left = `${bxPct.toFixed(1)}%`;
+      m.boatImg.style.top = `calc(${byPct.toFixed(1)}% + ${bob.toFixed(1)}px)`;
+      m.boatImg.style.width = `${Math.round(g.trayW * 0.36)}px`;
+      m.boatImg.style.height = `${Math.round(g.trayW * 0.39)}px`;
+      m.boatImg.style.transform = `translate(-50%, -84%) rotate(${tilt.toFixed(1)}deg)`;
     }
 
-    function completeRound() {
-      if (locked) return;
-      stopDrag();
-      locked = true;
-      lockCta.classList.remove('ready');
-      sfxBell(tm);
-      bellVel = 0.42;
-      spawnSparks(W * 0.72, H * 0.36, 26, '#ffd23f');
-      spawnSparks(W * 0.72, H * 0.64, 22, '#4ade80');
-      EDKit.praise(lang);
+    function positionCraneBox(m, g) {
+      if (!m.boxImg || !g) return;
+      const boxW = Math.round(g.w * 0.36);
+      const boxH = Math.round(boxW * (260 / 257));
+      /* Rests cleanly on the crane walnut base under the magnet (y=80%), rises smoothly into magnet (y=58%) */
+      const topPct = 80 - m.liftProgress * 21;
+      m.boxImg.style.left = '66%';
+      m.boxImg.style.top = `${topPct.toFixed(1)}%`;
+      m.boxImg.style.width = `${boxW}px`;
+      m.boxImg.style.height = `${boxH}px`;
+      m.boxImg.classList.toggle('is-hidden', m.powered && m.liftProgress >= 0.96);
+    }
 
-      const allDots = root.querySelectorAll('.kit-dot');
-      if (allDots[roundIdx]) allDots[roundIdx].classList.add('done');
+    /* ---- Draw Thick Friendly Coloured Cloth Wires & Live Energy Pulses (SVG Effects) ---- */
+    function isBranchLive(branchIdx) {
+      if (!wireConnected) return false;
+      if (!switchStates[branchIdx]) return false;
+      return cells >= round.needCells;
+    }
+
+    function isBranchWeakLive(branchIdx) {
+      if (!wireConnected) return false;
+      if (!switchStates[branchIdx]) return false;
+      return cells < round.needCells;
+    }
+
+    function drawWires() {
+      const parts = [];
+      const strokeW = geom.isShort ? 7.5 : (geom.isPortrait ? 8.5 : 10.5);
+
+      geom.wires.forEach((w) => {
+        const live = isBranchLive(w.branchIdx);
+        const weak = isBranchWeakLive(w.branchIdx);
+
+        if (w.isGap && !wireConnected) {
+          /* Draw broken wire from start post to loose draggable plug */
+          const endX = dragWire ? dragWire.curX : w.loosePos.x;
+          const endY = dragWire ? dragWire.curY : w.loosePos.y;
+          const mx = (w.from.x + endX) * 0.5;
+          const my = (w.from.y + endY) * 0.5 + 18;
+          const d = `M ${w.from.x.toFixed(1)} ${w.from.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+          parts.push(`<path d="${d}" fill="none" stroke="rgba(18,8,2,0.45)" stroke-width="${strokeW + 2.5}" stroke-linecap="round" transform="translate(0,5)"/>`);
+          parts.push(`<path d="${d}" fill="none" stroke="${w.color}" stroke-width="${strokeW}" stroke-linecap="round"/>`);
+          parts.push(`<path d="${d}" fill="none" stroke="${w.hi}" stroke-width="${strokeW * 0.3}" stroke-linecap="round" opacity="0.65" transform="translate(0,-1.5)"/>`);
+          /* Subtle dotted guide between plug and target only while actively dragging near target */
+          if (dragWire) {
+            parts.push(`<line x1="${endX.toFixed(1)}" y1="${endY.toFixed(1)}" x2="${w.targetPos.x.toFixed(1)}" y2="${w.targetPos.y.toFixed(1)}" stroke="#fde047" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.72"/>`);
+          }
+          return;
+        }
+
+        const mx = (w.from.x + w.to.x) * 0.5;
+        const my = (w.from.y + w.to.y) * 0.5 + w.bow;
+        const d = `M ${w.from.x.toFixed(1)} ${w.from.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${w.to.x.toFixed(1)} ${w.to.y.toFixed(1)}`;
+
+        parts.push(`<path d="${d}" fill="none" stroke="rgba(18,8,2,0.45)" stroke-width="${strokeW + 2.5}" stroke-linecap="round" transform="translate(0,5)"/>`);
+        parts.push(`<path d="${d}" fill="none" stroke="${w.color}" stroke-width="${strokeW}" stroke-linecap="round"/>`);
+        parts.push(`<path d="${d}" fill="none" stroke="${w.hi}" stroke-width="${strokeW * 0.3}" stroke-linecap="round" opacity="0.6" transform="translate(0,-1.5)"/>`);
+
+        if (live || weak) {
+          const dashOffset = -(pulseClock * (live ? 58 : 22));
+          parts.push(`<path d="${d}" fill="none" stroke="#fef08a" stroke-width="${live ? strokeW * 0.48 : strokeW * 0.28}" stroke-linecap="round" stroke-dasharray="${live ? '12 22' : '6 26'}" stroke-dashoffset="${dashOffset.toFixed(1)}" opacity="${live ? 0.92 : 0.45}"/>`);
+        }
+      });
+
+      /* Soft wind ribbons streaming from any spinning fan across the water tray */
+      dom.machines.forEach((m, idx) => {
+        if (m.type !== 'fan' || !m.powered) return;
+        const g = geom.machines[idx];
+        const fx = g.x + g.w * 0.34;
+        const fy = g.y - g.h * 0.58;
+        const tx = g.trayX + g.trayW * 0.25;
+        for (let r = 0; r < 3; r += 1) {
+          const yOff = (r - 1) * (g.h * 0.14);
+          const wave = Math.sin(pulseClock * 8 + r * 1.8) * 6;
+          const dashOff = -(pulseClock * 95 + r * 24);
+          parts.push(`<path d="M ${fx.toFixed(1)} ${(fy + yOff).toFixed(1)} Q ${((fx + tx) * 0.5).toFixed(1)} ${(fy + yOff + wave).toFixed(1)} ${tx.toFixed(1)} ${(fy + yOff * 0.7).toFixed(1)}" fill="none" stroke="rgba(224,250,255,0.72)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="18 20" stroke-dashoffset="${dashOff.toFixed(1)}"/>`);
+        }
+      });
+
+      wireSvg.innerHTML = parts.join('');
+    }
+
+    /* ---- Visual State Sync (Battery, Switches, Machines) ---- */
+    function syncPropsVisual() {
+      /* Battery visual */
+      if (dom.battery) {
+        dom.battery.dataset.cells = String(cells);
+        if (round.kind === 'cells') dom.battery.setAttribute('aria-label', t.batteryAria(cells));
+        dom.battery.querySelector('.bat-1').classList.toggle('is-active', cells === 1);
+        dom.battery.querySelector('.bat-2').classList.toggle('is-active', cells === 2);
+        dom.battery.querySelector('.bat-3').classList.toggle('is-active', cells >= 3);
+        const dotNodes = dom.battery.querySelectorAll('.cl-bat-dot');
+        dotNodes.forEach((d, i) => d.classList.toggle('is-filled', i < cells));
+      }
+
+      /* Switches */
+      dom.switches.forEach((swEl, idx) => {
+        const closed = Boolean(switchStates[idx]);
+        swEl.setAttribute('aria-pressed', String(closed));
+        swEl.setAttribute('aria-label', closed ? t.switchClosedAria : t.switchOpenAria);
+        swEl.querySelector('.state-open').classList.toggle('is-active', !closed);
+        swEl.querySelector('.state-closed').classList.toggle('is-active', closed);
+      });
+
+      /* Machines */
+      let anyBulbLit = false;
+      dom.machines.forEach((m, idx) => {
+        const live = isBranchLive(idx);
+        const weak = isBranchWeakLive(idx);
+        const wasPowered = m.powered;
+        m.powered = live;
+
+        if (m.type === 'bulb') {
+          if (live) anyBulbLit = true;
+          m.wrap.classList.toggle('is-on', live);
+          m.wrap.classList.toggle('is-dim', !live && weak);
+          m.wrap.querySelector('.state-off').classList.toggle('is-active', !live);
+          m.wrap.querySelector('.state-on').classList.toggle('is-active', live);
+        } else if (m.type === 'fan') {
+          m.wrap.classList.toggle('is-on', live);
+          m.wrap.querySelector('.state-off').classList.toggle('is-active', !live);
+          m.wrap.querySelector('.state-on').classList.toggle('is-active', live);
+          if (live && !wasPowered) sfxFanWhoosh();
+        } else if (m.type === 'crane') {
+          m.wrap.classList.toggle('is-on', live);
+          if (live && !wasPowered) sfxMagnetLift();
+          if (!live) {
+            m.liftProgress = 0;
+            m.wrap.querySelector('.state-off').classList.add('is-active');
+            m.wrap.querySelector('.state-on').classList.remove('is-active');
+            positionCraneBox(m, geom.machines[idx]);
+          }
+        }
+      });
+
+      stageEl.classList.toggle('is-bulb-lit', anyBulbLit);
+      applyLayout();
+    }
+
+    /* ---- Game Interactions ---- */
+    function connectLooseWire() {
+      if (phase !== 'play' || wireConnected) return;
+      wireConnected = true;
+      dragWire = null;
+      wireHitBtn.classList.remove('is-dragging');
+      targetRingBtn.classList.remove('is-hover');
+      sfxWireSnap();
+      const gapWire = geom.wires.find((w) => w.isGap);
+      if (gapWire) {
+        spawnSparks(gapWire.targetPos.x, gapWire.targetPos.y, 16, ['#fde047', '#fffbeb', '#38bdf8']);
+      }
+      setInventorPose('pointing');
+      syncPropsVisual();
+      evaluateCircuit();
+    }
+
+    function toggleSwitch(idx) {
+      if (phase !== 'play') return;
+      switchStates[idx] = !switchStates[idx];
+      sfxSwitch(switchStates[idx]);
+      syncPropsVisual();
+
+      if (switchStates[idx] && !wireConnected) {
+        /* Gap in the loop: gentle amber spark right at the open gap + inventor "hmm" (no buzzer!) */
+        const gapWire = geom.wires.find((w) => w.isGap);
+        if (gapWire) {
+          spawnSparks(gapWire.loosePos.x, gapWire.loosePos.y, 10, ['#fde047', '#fb923c']);
+          spawnSparks(gapWire.targetPos.x, gapWire.targetPos.y, 8, ['#fde047', '#fffbeb']);
+        }
+        sfxGapSpark();
+        setInventorPose('hmm');
+        if (window.EDVoice) EDVoice.say('cl-gap-hint', lang);
+        return;
+      }
+
+      evaluateCircuit();
+    }
+
+    function cycleBatteryCells() {
+      if (phase !== 'play' || round.kind !== 'cells') return;
+      cells = cells >= 3 ? 1 : cells + 1;
+      sfxBatteryCell(cells);
+      spawnSparks(geom.battery.x, geom.battery.y - geom.battery.h * 0.65, 12, ['#38bdf8', '#fde047', '#ffffff']);
+      /* Speak the count on every tap ("one... two... three!") per Game Standard §4 */
+      if (window.EDVoice && window.EDVoiceLines) {
+        EDVoice.say(EDVoiceLines.num(cells), lang);
+      }
+      setInventorPose('pointing');
+      syncPropsVisual();
+
+      if (cells < round.needCells) {
+        /* Cute light twitch on the machine so child sees it needs just a bit more power */
+        const m = dom.machines[0];
+        if (m && m.boxImg) {
+          m.boxImg.classList.remove('is-wiggle');
+          void m.boxImg.offsetWidth;
+          m.boxImg.classList.add('is-wiggle');
+        }
+        return;
+      }
+      evaluateCircuit();
+    }
+
+    function evaluateCircuit() {
+      if (phase !== 'play') return;
+
+      if (round.kind === 'loop') {
+        if (wireConnected && switchStates[0]) {
+          triggerRoundWin();
+        }
+        return;
+      }
+
+      if (round.kind === 'cells') {
+        if (cells === round.needCells) {
+          triggerRoundWin();
+        }
+        return;
+      }
+
+      if (round.kind === 'switches') {
+        const targetIdx = round.machines.indexOf(round.targetMachine);
+        const onIndices = switchStates.map((on, i) => (on ? i : -1)).filter((i) => i >= 0);
+
+        if (onIndices.length === 1 && onIndices[0] === targetIdx) {
+          triggerRoundWin();
+        } else if (onIndices.some((i) => i !== targetIdx)) {
+          /* Wrong machine turned on (or extra machine turned on): friendly "hmm" + gentle hint */
+          setInventorPose('hmm');
+          sfxGapSpark();
+          const wrongIdx = onIndices.find((i) => i !== targetIdx);
+          if (wrongIdx !== undefined) wobbleEl(dom.switches[wrongIdx]);
+          if (window.EDVoice) EDVoice.say('cl-wrong-switch', lang);
+        } else {
+          setInventorPose('waiting');
+        }
+      }
+    }
+
+    function triggerRoundWin() {
+      phase = 'celebrate';
+      wireHitBtn.hidden = true;
+      targetRingBtn.hidden = true;
+      setInventorPose('cheering');
+      sfxCelebrate();
+
+      const targetIdx = round.machines.indexOf(round.targetMachine);
+      const mg = geom.machines[targetIdx] || geom.machines[0];
+      if (mg) {
+        spawnSparks(mg.x, mg.y - mg.h * 0.62, 22, ['#fde047', '#fffbeb', '#38bdf8', '#fb923c']);
+      }
+      spawnSparks(geom.inv.x, geom.inv.y - geom.inv.h * 0.65, 16, ['#fde047', '#fb7185', '#38bdf8']);
+
+      updateHud(roundIdx + 1);
+
+      tm.later(() => {
+        if (window.EDVoice) EDVoice.say('cl-yay', lang);
+      }, 240);
 
       tm.later(() => {
         if (roundIdx + 1 < rounds.length) {
-          loadRound(roundIdx + 1);
+          startRound(roundIdx + 1);
         } else {
-          cancelAnimationFrame(rafId);
-          EDKit.end(root, ctx, lang);
+          phase = 'end';
+          endOverlay.hidden = false;
+          EDKit.end(endOverlay, ctx, lang, t.done);
+          if (SETS[SETS.length - 1].mode === mode) {
+            const againBtn = endOverlay.querySelector('[data-again]');
+            if (againBtn) againBtn.textContent = t.playAgain;
+          }
         }
-      }, 1150);
+      }, 1750);
     }
 
-    /* ---- Interactive Controls & Dragging ---- */
-    function clampCable(wire) {
-      if (locked || wire.connected) return;
-      wire.connected = true;
-      wire.dragging = false;
-      sfxClamp(tm);
-      spawnSparks(wire.postX, wire.postY, 12, '#ffd23f');
-      updateHeadlineAndHint();
-    }
-
-    hitWirePos.addEventListener('click', (e) => { if (e.detail === 0) clampCable(wirePos); });
-    hitWireNeg.addEventListener('click', (e) => { if (e.detail === 0) clampCable(wireNeg); });
-
-    hitSw1.addEventListener('click', () => {
-      if (locked) return;
-      sw1.closed = !sw1.closed;
-      const st = evaluateCircuit();
-      sfxKnifeSwitch(sw1.closed, st.busLive, tm);
-      if (sw1.closed && st.bothWires) {
-        spawnSparks(layout.swCenterX, layout.topBusY, 14, '#ffd23f');
-      }
-      updateHeadlineAndHint();
+    /* ---- Pointer Drag + Tap on Loose Wire Plug ---- */
+    wireHitBtn.addEventListener('pointerdown', (e) => {
+      if (phase !== 'play' || wireConnected || e.button > 0 || dragWire) return;
+      if (window.EDSound) EDSound.wake();
+      const sRect = stageEl.getBoundingClientRect();
+      const px = e.clientX - sRect.left;
+      const py = e.clientY - sRect.top;
+      dragWire = { pointerId: e.pointerId, startX: px, startY: py, curX: px, curY: py, moved: false };
+      try { wireHitBtn.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     });
 
-    hitSw2.addEventListener('click', () => {
-      if (locked) return;
-      sw2.closed = !sw2.closed;
-      const st = evaluateCircuit();
-      sfxKnifeSwitch(sw2.closed, st.busLive, tm);
-      if (sw2.closed && st.bothWires) {
-        spawnSparks(layout.swCenterX + 16, layout.topBusY + 30, 14, '#ffd23f');
+    wireHitBtn.addEventListener('pointermove', (e) => {
+      if (!dragWire || e.pointerId !== dragWire.pointerId) return;
+      const sRect = stageEl.getBoundingClientRect();
+      const px = Math.max(24, Math.min(geom.vw - 24, e.clientX - sRect.left));
+      const py = Math.max(44, Math.min(geom.vh - 24, e.clientY - sRect.top));
+
+      if (!dragWire.moved && Math.hypot(px - dragWire.startX, py - dragWire.startY) >= 9) {
+        dragWire.moved = true;
+        wireHitBtn.classList.add('is-dragging');
+        sfxWirePickup();
+        setInventorPose('pointing');
       }
-      updateHeadlineAndHint();
+      if (!dragWire.moved) return;
+
+      dragWire.curX = px;
+      dragWire.curY = py;
+      wireHitBtn.style.left = `${px}px`;
+      wireHitBtn.style.top = `${py}px`;
+
+      const gapWire = geom.wires.find((w) => w.isGap);
+      if (gapWire) {
+        const dist = Math.hypot(px - gapWire.targetPos.x, py - gapWire.targetPos.y);
+        targetRingBtn.classList.toggle('is-hover', dist < 76);
+      }
+      drawWires();
     });
 
-    hitDiverter.addEventListener('click', () => {
-      if (locked) return;
-      if (round.targetDiverter === 'AB') {
-        diverter = diverter === 'A' ? 'B' : diverter === 'B' ? 'AB' : 'A';
+    function endWireDrag(e, cancelled) {
+      if (!dragWire || e.pointerId !== dragWire.pointerId) return;
+      const st = dragWire;
+      dragWire = null;
+      wireHitBtn.classList.remove('is-dragging');
+      targetRingBtn.classList.remove('is-hover');
+
+      if (cancelled || phase !== 'play') {
+        applyLayout();
+        return;
+      }
+
+      if (!st.moved) {
+        /* Tap on loose wire plug snaps it right in (kid-friendly!) */
+        connectLooseWire();
+        return;
+      }
+
+      const gapWire = geom.wires.find((w) => w.isGap);
+      if (gapWire && Math.hypot(st.curX - gapWire.targetPos.x, st.curY - gapWire.targetPos.y) < 88) {
+        connectLooseWire();
       } else {
-        diverter = diverter === 'A' ? 'B' : 'A';
+        /* Dropped off-post: smoothly return plug to loose position */
+        applyLayout();
       }
-      sfxKnifeSwitch(true, true, tm);
-      spawnSparks(layout.swCenterX, layout.topBusY + 58, 12, '#ffd23f');
-      updateHeadlineAndHint();
+    }
+
+    wireHitBtn.addEventListener('pointerup', (e) => endWireDrag(e, false));
+    wireHitBtn.addEventListener('pointercancel', (e) => endWireDrag(e, true));
+    wireHitBtn.addEventListener('keydown', (e) => {
+      if (phase !== 'play' || wireConnected) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        connectLooseWire();
+      }
     });
 
-    hitPolarity.addEventListener('click', () => {
-      if (locked) return;
-      polarity = polarity === 1 ? -1 : 1;
-      sfxKnifeSwitch(true, true, tm);
-      spawnSparks(layout.polCx, layout.polCy, 10, '#60a5fa');
-      updateHeadlineAndHint();
+    /* Tapping the glowing open socket also snaps the loose wire right in */
+    targetRingBtn.addEventListener('click', () => {
+      if (phase === 'play' && !wireConnected) connectLooseWire();
     });
 
-    voltBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const v = Number(btn.dataset.volt);
-        supplyVolt = v;
-        sfxDetent(v);
-        spawnSparks(layout.dialCx, layout.dialCy, 8, '#ffd23f');
-        updateHeadlineAndHint();
+    /* ---- HUD, Speaker, Inventor & Reset Controls ---- */
+    function updateHud(doneCount) {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < rounds.length; i += 1) {
+        const d = document.createElement('span');
+        d.className = 'kit-dot' + (i < doneCount ? ' done' : '');
+        dotsEl.appendChild(d);
+      }
+      askEl.textContent = t.tasks[round.voiceKey] || '';
+      tipEl.textContent = t.tips[mode] || t.tips.light;
+    }
+
+    function speakTask() {
+      sayBtn.classList.remove('nudge');
+      if (!window.EDVoice || !round) return;
+      EDVoice.say(round.voiceKey, lang).then((heard) => {
+        if (!heard) sayBtn.classList.add('nudge');
       });
-    });
-
-    lockCta.addEventListener('click', () => {
-      const st = evaluateCircuit();
-      if (st.goalMet && !locked) completeRound();
-    });
-
-    resetBtn.addEventListener('click', () => {
-      if (locked) return;
-      loadRound(roundIdx);
-    });
-
-    /* Canvas pointer drag for Verlet cables and rotary dial */
-    function stopDrag() {
-      if (!drag) return;
-      const { id, wire } = drag;
-      drag = null;
-      if (wire) wire.dragging = false;
-      if (box.hasPointerCapture(id)) box.releasePointerCapture(id);
     }
 
-    function pointerPos(e) {
-      const r = canvas.getBoundingClientRect();
-      /* On a phone held sideways the page shrinks the game (CSS zoom), so the
-         screen distance is turned back into the board's own pixels. */
-      const k = canvas.clientWidth ? r.width / canvas.clientWidth : 1;
-      return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+    function resetCurrentRound() {
+      if (phase !== 'play') return;
+      dragWire = null;
+      wireConnected = round.gapSlot === -1;
+      switchStates = round.machines.map(() => round.startClosed);
+      cells = round.startCells;
+      dom.machines.forEach((m) => {
+        m.powered = false;
+        m.boatProgress = 0;
+        m.liftProgress = 0;
+      });
+      setInventorPose('waiting');
+      syncPropsVisual();
     }
 
-    box.addEventListener('pointerdown', (e) => {
-      if (locked || drag || !e.isPrimary || e.button !== 0) return;
-      const p = pointerPos(e);
-      const button = e.target.closest('button');
-      if (button && button !== hitWirePos && button !== hitWireNeg) return;
-      const wire = button === hitWirePos ? wirePos : button === hitWireNeg ? wireNeg
-        : [wirePos, wireNeg].find((w) => !w.connected && Math.hypot(p.x - w.plugX, p.y - w.plugY) < 42);
-      if (wire?.connected) return;
-      if (!wire && Math.hypot(p.x - layout.dialCx, p.y - layout.dialCy) > layout.dialR + 10) return;
+    function startRound(idx) {
+      tm.clear();
+      roundIdx = idx;
+      round = rounds[idx];
+      phase = 'play';
+      dragWire = null;
+      wireConnected = round.gapSlot === -1;
+      switchStates = round.machines.map(() => round.startClosed);
+      cells = round.startCells;
 
-      drag = { id: e.pointerId, wire, start: p, moved: false };
-      box.setPointerCapture(e.pointerId);
-      if (wire) {
-        wire.dragging = true;
-      } else {
-        const nextV = supplyVolt === 3 ? 6 : supplyVolt === 6 ? 9 : 3;
-        supplyVolt = nextV;
-        sfxDetent(nextV);
-        updateHeadlineAndHint();
+      stageEl.classList.remove('is-bulb-lit');
+      setInventorPose('waiting');
+      buildPropDom();
+      updateHud(roundIdx);
+      syncPropsVisual();
+      speakTask();
+    }
+
+    invBtn.addEventListener('click', () => {
+      if (phase === 'end') return;
+      sfxInventorGiggle();
+      const prev = invBtn.getAttribute('data-pose') || 'waiting';
+      setInventorPose('cheering');
+      spawnSparks(geom.inv.x, geom.inv.y - geom.inv.h * 0.65, 10, ['#fde047', '#38bdf8', '#fb7185']);
+      if (phase === 'play') {
+        tm.later(() => {
+          if (phase === 'play') setInventorPose(prev);
+        }, 850);
       }
     });
 
-    function movedFromStart(p) {
-      return Math.hypot(p.x - drag.start.x, p.y - drag.start.y) >= 9;
-    }
+    sayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakTask();
+    });
 
-    const onPointer = { signal: pointerEvents.signal };
-    box.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== drag?.id) return;
-      const p = pointerPos(e);
-      const { wire } = drag;
-      if (wire) {
-        if (wire.connected) return;
-        drag.moved ||= movedFromStart(p);
-        if (!drag.moved) return;
-        wire.plugX = p.x;
-        wire.plugY = p.y;
-        if (Math.hypot(p.x - wire.postX, p.y - wire.postY) < 44) clampCable(wire);
-      } else {
-        const dx = p.x - layout.dialCx;
-        const nextV = dx < -14 ? 3 : dx > 14 ? 9 : 6;
-        if (nextV !== supplyVolt) {
-          supplyVolt = nextV;
-          sfxDetent(nextV);
-          updateHeadlineAndHint();
+    resetBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetCurrentRound();
+      sfxSwitch(false);
+    });
+
+    infoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = parentNoteEl.hidden;
+      parentNoteEl.hidden = !open;
+      infoBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    /* ---- 60fps World Motion Loop (Wire Pulse, Boat Sailing + Ripples, Magnet Lift) ---- */
+    function tick(now) {
+      if (!lastFrameAt) lastFrameAt = now;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
+      lastFrameAt = now;
+      pulseClock += dt;
+
+      let needsWireRedraw = false;
+
+      dom.machines.forEach((m, idx) => {
+        const g = geom.machines[idx];
+        if (!g) return;
+
+        if (isBranchLive(idx) || isBranchWeakLive(idx)) {
+          needsWireRedraw = true;
         }
-      }
-    }, onPointer);
 
-    box.addEventListener('pointerup', (e) => {
-      if (e.pointerId !== drag?.id) return;
-      const { wire, moved } = drag;
-      if (wire) {
-        const p = pointerPos(e);
-        if ((!moved && !movedFromStart(p)) || Math.hypot(p.x - wire.postX, p.y - wire.postY) < 44) {
-          clampCable(wire);
+        if (m.type === 'fan' && m.boatImg) {
+          const targetP = m.powered ? 1 : 0;
+          const speed = m.powered ? 0.72 : 0.95;
+          if (Math.abs(m.boatProgress - targetP) > 0.004) {
+            m.boatProgress += Math.sign(targetP - m.boatProgress) * Math.min(Math.abs(targetP - m.boatProgress), dt * speed);
+          }
+          positionBoat(m, g);
+
+          if (m.powered && pulseClock - m.lastRipple > 0.36) {
+            m.lastRipple = pulseClock;
+            const bx = g.trayX - g.trayW * 0.5 + g.trayW * ((28 + m.boatProgress * 43) / 100);
+            const by = g.trayY - g.trayH + g.trayH * ((55 - m.boatProgress * 12) / 100);
+            spawnWaterRipple(bx - 10, by + 4, Math.round(g.trayW * 0.14));
+          }
         }
-      }
-      stopDrag();
-    }, onPointer);
 
-    function cancelPointer(e) {
-      if (e.pointerId === drag?.id) stopDrag();
-    }
-    box.addEventListener('pointercancel', cancelPointer, onPointer);
-    box.addEventListener('lostpointercapture', cancelPointer, onPointer);
-    window.addEventListener('edpause', stopDrag, onPointer);
-
-    /* ---- Drawing Helpers for Realistic Hardware ---- */
-    function drawScrew(x, y, r, angle = 0.4) {
-      ctx2d.save();
-      ctx2d.translate(x, y);
-      ctx2d.rotate(angle);
-      const g = ctx2d.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
-      g.addColorStop(0, '#f7deb0');
-      g.addColorStop(0.6, '#b8893d');
-      g.addColorStop(1, '#5e4114');
-      ctx2d.fillStyle = g;
-      ctx2d.beginPath();
-      ctx2d.arc(0, 0, r, 0, Math.PI * 2);
-      ctx2d.fill();
-      ctx2d.strokeStyle = '#3b2608';
-      ctx2d.lineWidth = Math.max(1.1, r * 0.28);
-      ctx2d.beginPath();
-      ctx2d.moveTo(-r * 0.65, 0);
-      ctx2d.lineTo(r * 0.65, 0);
-      ctx2d.stroke();
-      ctx2d.restore();
-    }
-
-    function drawBindingPost(x, y, col, label, connected, nutAngle, small) {
-      ctx2d.save();
-      const rad = small ? 10 : 12.5;
-      ctx2d.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx2d.beginPath();
-      ctx2d.arc(x + 2, y + 3, rad, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      const bg = ctx2d.createRadialGradient(x - 2, y - 2, 2, x, y, rad);
-      bg.addColorStop(0, '#ffe8b3');
-      bg.addColorStop(0.55, '#c89b4b');
-      bg.addColorStop(1, '#6e4f1a');
-      ctx2d.fillStyle = bg;
-      ctx2d.beginPath();
-      ctx2d.arc(x, y, rad, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      ctx2d.fillStyle = col;
-      ctx2d.beginPath();
-      ctx2d.arc(x, y, rad * 0.72, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      ctx2d.save();
-      ctx2d.translate(x, y);
-      ctx2d.rotate(nutAngle || 0);
-      ctx2d.fillStyle = '#e5bd6d';
-      ctx2d.beginPath();
-      ctx2d.arc(0, 0, rad * 0.42, 0, Math.PI * 2);
-      ctx2d.fill();
-      ctx2d.restore();
-
-      if (!connected) {
-        const pulse = 0.5 + 0.5 * Math.sin(timeTick * 0.12);
-        ctx2d.strokeStyle = `rgba(255, 215, 75, ${0.45 + pulse * 0.5})`;
-        ctx2d.lineWidth = 2.2;
-        ctx2d.beginPath();
-        ctx2d.arc(x, y, rad + 3 + pulse * 4, 0, Math.PI * 2);
-        ctx2d.stroke();
-      }
-
-      if (label) {
-        ctx2d.fillStyle = '#f8e6c2';
-        ctx2d.font = `700 ${small ? 10.5 : 12}px Fredoka, Heebo, sans-serif`;
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(label, x, y - rad - 4);
-      }
-      ctx2d.restore();
-    }
-
-    function drawVerletCable(w, liveVolt, small) {
-      const pts = w.pts;
-      if (!pts.length) return;
-      ctx2d.save();
-
-      ctx2d.strokeStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx2d.lineWidth = small ? 7.5 : 10;
-      ctx2d.lineCap = 'round';
-      ctx2d.lineJoin = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(pts[0].x + 2, pts[0].y + 5);
-      for (let i = 1; i < pts.length; i++) {
-        ctx2d.lineTo(pts[i].x + 2, pts[i].y + 5);
-      }
-      ctx2d.stroke();
-
-      ctx2d.strokeStyle = w.color;
-      ctx2d.lineWidth = small ? 6.5 : 8.5;
-      ctx2d.beginPath();
-      ctx2d.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx2d.lineTo(pts[i].x, pts[i].y);
-      }
-      ctx2d.stroke();
-
-      ctx2d.strokeStyle = w.rimColor;
-      ctx2d.lineWidth = small ? 2.4 : 3.2;
-      ctx2d.setLineDash([4, 6]);
-      ctx2d.beginPath();
-      ctx2d.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx2d.lineTo(pts[i].x, pts[i].y);
-      }
-      ctx2d.stroke();
-      ctx2d.setLineDash([]);
-
-      if (liveVolt > 0 && w.connected) {
-        ctx2d.strokeStyle = 'rgba(255, 230, 120, 0.72)';
-        ctx2d.lineWidth = 3;
-        ctx2d.setLineDash([6, 16]);
-        ctx2d.lineDashOffset = -electronPhase * (w.id === 'pos' ? 1 : -1);
-        ctx2d.beginPath();
-        ctx2d.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) {
-          ctx2d.lineTo(pts[i].x, pts[i].y);
-        }
-        ctx2d.stroke();
-        ctx2d.setLineDash([]);
-      }
-
-      const tip = pts[pts.length - 1];
-      const prev = pts[pts.length - 2];
-      const ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-      ctx2d.save();
-      ctx2d.translate(tip.x, tip.y);
-      ctx2d.rotate(ang);
-      ctx2d.fillStyle = '#e0b45c';
-      ctx2d.strokeStyle = '#6b4c18';
-      ctx2d.lineWidth = 1.5;
-      ctx2d.beginPath();
-      ctx2d.roundRect(-7, -5, 13, 10, 3);
-      ctx2d.fill();
-      ctx2d.stroke();
-      ctx2d.restore();
-
-      if (!w.connected) {
-        const bob = Math.sin(timeTick * 0.1) * 2.5;
-        ctx2d.fillStyle = 'rgba(28, 19, 12, 0.92)';
-        ctx2d.strokeStyle = '#ffd23f';
-        ctx2d.lineWidth = 1.6;
-        ctx2d.beginPath();
-        ctx2d.roundRect(tip.x - 32, tip.y + 12 + bob, 64, 20, 7);
-        ctx2d.fill();
-        ctx2d.stroke();
-        ctx2d.fillStyle = '#ffe596';
-        ctx2d.font = '700 10.5px Fredoka, Heebo, sans-serif';
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(`⚡ ${t.clampHint}`, tip.x, tip.y + 26 + bob);
-      }
-
-      ctx2d.restore();
-    }
-
-    function drawKnifeSwitch(cx, cy, sw, label, small) {
-      ctx2d.save();
-      const bw = small ? 50 : 64;
-      const bh = small ? 24 : 30;
-
-      ctx2d.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx2d.beginPath();
-      ctx2d.roundRect(cx - bw / 2 + 2, cy - bh / 2 + 3, bw, bh, 6);
-      ctx2d.fill();
-
-      const pg = ctx2d.createLinearGradient(cx, cy - bh / 2, cx, cy + bh / 2);
-      pg.addColorStop(0, '#f7f0e1');
-      pg.addColorStop(1, '#d5c8b0');
-      ctx2d.fillStyle = pg;
-      ctx2d.strokeStyle = '#8c7654';
-      ctx2d.lineWidth = 1.8;
-      ctx2d.beginPath();
-      ctx2d.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 6);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      const p1x = cx - bw * 0.28;
-      const p2x = cx + bw * 0.28;
-      ctx2d.fillStyle = '#c89b4b';
-      ctx2d.beginPath();
-      ctx2d.arc(p1x, cy, 4.5, 0, Math.PI * 2);
-      ctx2d.arc(p2x, cy, 4.5, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      const targetAngle = sw.closed ? 0 : -0.82;
-      sw.angle += (targetAngle - sw.angle) * 0.24;
-
-      ctx2d.save();
-      ctx2d.translate(p1x, cy);
-      ctx2d.rotate(sw.angle);
-      const bladeLen = p2x - p1x + 4;
-      ctx2d.strokeStyle = '#d98236';
-      ctx2d.lineWidth = small ? 4 : 5;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(0, 0);
-      ctx2d.lineTo(bladeLen, 0);
-      ctx2d.stroke();
-
-      ctx2d.fillStyle = sw.closed ? '#16a34a' : '#c93326';
-      ctx2d.strokeStyle = '#fff';
-      ctx2d.lineWidth = 1.3;
-      ctx2d.beginPath();
-      ctx2d.roundRect(bladeLen - 3, -5, 13, 10, 3.5);
-      ctx2d.fill();
-      ctx2d.stroke();
-      ctx2d.restore();
-
-      ctx2d.fillStyle = sw.closed ? '#86efac' : '#fde047';
-      ctx2d.font = `700 ${small ? 10 : 11}px Fredoka, Heebo, sans-serif`;
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(`${label}: ${sw.closed ? t.closedTag : t.openTag}`, cx, cy + bh / 2 + 12);
-      ctx2d.restore();
-    }
-
-    /* ---- Apparatus 1: Hand-Blown Edison Filament Lamp & Brass Photometer ---- */
-    function drawEdisonLampBox(x, y, w, h, lampVolt, targetVolt) {
-      ctx2d.save();
-      ctx2d.fillStyle = 'rgba(22, 14, 9, 0.82)';
-      ctx2d.strokeStyle = '#9b7432';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.beginPath();
-      ctx2d.roundRect(x, y, w, h, 14);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      drawScrew(x + 11, y + 11, 4);
-      drawScrew(x + w - 11, y + 11, 4);
-      drawScrew(x + 11, y + h - 11, 4);
-      drawScrew(x + w - 11, y + h - 11, 4);
-
-      ctx2d.fillStyle = '#f3dfc1';
-      ctx2d.font = '700 12px Fredoka, Heebo, sans-serif';
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(t.lampTitle, x + w * 0.5, y + 18);
-
-      const bulbCx = x + w * 0.36;
-      const bulbCy = y + h * 0.53;
-      const bulbR = Math.min(w * 0.22, h * 0.27, 46);
-
-      const targetTemp = lampVolt / 9;
-      filamentTemp += (targetTemp - filamentTemp) * 0.1;
-
-      if (filamentTemp > 0.03) {
-        const glowR = bulbR * (1.8 + filamentTemp * 2.2);
-        const rg = ctx2d.createRadialGradient(bulbCx, bulbCy - 6, 4, bulbCx, bulbCy - 6, glowR);
-        const rCol = 255;
-        const gCol = Math.round(110 + filamentTemp * 130);
-        const bCol = Math.round(25 + filamentTemp * 155);
-        rg.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${0.58 * filamentTemp})`);
-        rg.addColorStop(0.5, `rgba(255, 160, 45, ${0.26 * filamentTemp})`);
-        rg.addColorStop(1, 'rgba(255, 140, 20, 0)');
-        ctx2d.fillStyle = rg;
-        ctx2d.beginPath();
-        ctx2d.arc(bulbCx, bulbCy - 6, glowR, 0, Math.PI * 2);
-        ctx2d.fill();
-      }
-
-      /* Brass E27 screw socket base & turned wood pedestal */
-      const sockW = bulbR * 0.82;
-      const sockH = bulbR * 0.48;
-      const sockY = bulbCy + bulbR * 0.72;
-      const sg = ctx2d.createLinearGradient(bulbCx - sockW / 2, sockY, bulbCx + sockW / 2, sockY);
-      sg.addColorStop(0, '#7d5c21');
-      sg.addColorStop(0.45, '#f5d488');
-      sg.addColorStop(1, '#6b4c18');
-      ctx2d.fillStyle = sg;
-      ctx2d.beginPath();
-      ctx2d.roundRect(bulbCx - sockW / 2, sockY, sockW, sockH, 5);
-      ctx2d.fill();
-
-      /* Hand-blown glass envelope */
-      ctx2d.fillStyle = `rgba(255, 235, 185, ${0.09 + filamentTemp * 0.28})`;
-      ctx2d.strokeStyle = filamentTemp > 0.2 ? '#ffe6a3' : 'rgba(210, 225, 245, 0.48)';
-      ctx2d.lineWidth = 2.2;
-      ctx2d.beginPath();
-      ctx2d.arc(bulbCx, bulbCy - 4, bulbR, 0, Math.PI * 2);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      /* Coiled tungsten filament inside the bulb */
-      ctx2d.save();
-      if (filamentTemp > 0.05) {
-        ctx2d.shadowColor = filamentTemp > 0.7 ? '#fff7c2' : '#ff7b24';
-        ctx2d.shadowBlur = 10 + filamentTemp * 18;
-      }
-      const filColor = filamentTemp < 0.08 ? '#52525b'
-        : filamentTemp < 0.45 ? '#ff5722'
-        : filamentTemp < 0.78 ? '#ffb703' : '#fffbeb';
-      ctx2d.strokeStyle = filColor;
-      ctx2d.lineWidth = 2.4 + filamentTemp * 1.8;
-      ctx2d.lineCap = 'round';
-      ctx2d.lineJoin = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(bulbCx - bulbR * 0.28, sockY);
-      ctx2d.lineTo(bulbCx - bulbR * 0.28, bulbCy - bulbR * 0.15);
-      ctx2d.bezierCurveTo(
-        bulbCx - bulbR * 0.36, bulbCy - bulbR * 0.75,
-        bulbCx + bulbR * 0.36, bulbCy - bulbR * 0.75,
-        bulbCx + bulbR * 0.28, bulbCy - bulbR * 0.15
-      );
-      ctx2d.lineTo(bulbCx + bulbR * 0.28, sockY);
-      ctx2d.stroke();
-      ctx2d.restore();
-
-      /* Curved glass specular reflection streak */
-      ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-      ctx2d.lineWidth = 2.8;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.arc(bulbCx, bulbCy - 4, bulbR * 0.78, -Math.PI * 0.78, -Math.PI * 0.48);
-      ctx2d.stroke();
-
-      /* 3-Jewel Brass Photometer Column (3V, 6V, 9V) */
-      const meterX = x + w * 0.72;
-      const levels = [9, 6, 3];
-      levels.forEach((lv, i) => {
-        const ly = y + 34 + i * ((h - 54) / 2);
-        const isTarget = lv === targetVolt && round.machines.includes('lamp');
-        const isLit = lampVolt >= lv;
-
-        ctx2d.fillStyle = isLit
-          ? (lv === 3 ? '#f97316' : lv === 6 ? '#facc15' : '#fef08a')
-          : '#27201c';
-        ctx2d.strokeStyle = isTarget ? '#4ade80' : '#c89b4b';
-        ctx2d.lineWidth = isTarget ? 2.6 : 1.6;
-        ctx2d.beginPath();
-        ctx2d.arc(meterX, ly, 10, 0, Math.PI * 2);
-        ctx2d.fill();
-        ctx2d.stroke();
-
-        ctx2d.fillStyle = isLit ? '#1c130c' : '#d6c5ad';
-        ctx2d.font = '700 10px Fredoka, sans-serif';
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(`${lv}V`, meterX, ly + 3.5);
-
-        if (isTarget) {
-          ctx2d.fillStyle = '#4ade80';
-          ctx2d.font = '700 10.5px Fredoka, Heebo, sans-serif';
-          ctx2d.textAlign = 'left';
-          ctx2d.fillText(`◀ ${t.targetTag}`, meterX + 14, ly + 4);
+        if (m.type === 'crane' && m.boxImg) {
+          if (m.powered && m.liftProgress < 1) {
+            m.liftProgress = Math.min(1, m.liftProgress + dt * 2.8);
+            positionCraneBox(m, g);
+            if (m.liftProgress >= 0.96) {
+              /* Zero-flash handoff: reveal glowing crane-hold.png in the exact frame box.png hides! */
+              m.wrap.querySelector('.state-off').classList.remove('is-active');
+              m.wrap.querySelector('.state-on').classList.add('is-active');
+              spawnSparks(g.x + g.w * 0.14, g.y - g.h * 0.56, 12, ['#fde047', '#fffbeb']);
+            }
+          }
         }
       });
 
-      ctx2d.restore();
-    }
-
-    /* ---- Apparatus 2: Copper-Wound Electromagnet Cargo Crane ---- */
-    function drawElectromagnetBox(x, y, w, h, craneVolt, targetVolt) {
-      ctx2d.save();
-      ctx2d.fillStyle = 'rgba(22, 14, 9, 0.82)';
-      ctx2d.strokeStyle = '#9b7432';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.beginPath();
-      ctx2d.roundRect(x, y, w, h, 14);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      drawScrew(x + 11, y + 11, 4);
-      drawScrew(x + w - 11, y + 11, 4);
-
-      ctx2d.fillStyle = '#f3dfc1';
-      ctx2d.font = '700 12px Fredoka, Heebo, sans-serif';
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(t.craneTitle, x + w * 0.5, y + 18);
-
-      const cx = x + w * 0.45;
-      const coilY = y + 36;
-      const floorY = y + h - 14;
-
-      let targetLift = 0;
-      if (craneVolt >= targetVolt && craneVolt > 0) {
-        targetLift = craneVolt === targetVolt ? 1 : 0.75;
-        craneShake = 0;
-      } else if (craneVolt > 0) {
-        targetLift = 0.14;
-        craneShake = Math.sin(timeTick * 0.85) * 3.2;
-      } else {
-        targetLift = 0;
-        craneShake = 0;
-      }
-      craneVel = (craneVel + (targetLift - craneLift) * 0.12) * 0.78;
-      craneLift = Math.max(0, Math.min(1.08, craneLift + craneVel));
-
-      ctx2d.fillStyle = '#52525b';
-      ctx2d.strokeStyle = '#a1a1aa';
-      ctx2d.lineWidth = 1.4;
-      ctx2d.beginPath();
-      ctx2d.roundRect(x + 18, y + 24, w - 36, 8, 4);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      const coreW = 50;
-      const coreH = 24;
-      ctx2d.fillStyle = '#3f3f46';
-      ctx2d.strokeStyle = '#d4a959';
-      ctx2d.lineWidth = 2;
-      ctx2d.beginPath();
-      ctx2d.roundRect(cx - coreW / 2, coilY, coreW, coreH, 5);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      for (let i = 0; i < 7; i++) {
-        const wx = cx - coreW / 2 + 6 + i * 6.4;
-        ctx2d.strokeStyle = craneVolt > 0 ? '#f59e0b' : '#b45309';
-        ctx2d.lineWidth = 3.5;
-        ctx2d.beginPath();
-        ctx2d.moveTo(wx, coilY + 3);
-        ctx2d.lineTo(wx, coilY + coreH - 3);
-        ctx2d.stroke();
-      }
-
-      if (craneVolt > 0) {
-        const pulse = 0.5 + 0.5 * Math.sin(timeTick * 0.18);
-        ctx2d.strokeStyle = `rgba(96, 165, 250, ${0.35 + pulse * 0.35})`;
-        ctx2d.lineWidth = 1.6;
-        ctx2d.setLineDash([4, 4]);
-        ctx2d.beginPath();
-        ctx2d.arc(cx - 18, coilY + coreH + 5, 11 + pulse * 3, 0, Math.PI);
-        ctx2d.arc(cx + 18, coilY + coreH + 5, 11 + pulse * 3, 0, Math.PI);
-        ctx2d.stroke();
-        ctx2d.setLineDash([]);
-      }
-
-      const dockY = coilY + coreH + 6;
-      const cargoH = Math.min(28, (floorY - dockY) * 0.45);
-      ctx2d.strokeStyle = '#4ade80';
-      ctx2d.lineWidth = 2;
-      ctx2d.setLineDash([5, 4]);
-      ctx2d.beginPath();
-      ctx2d.roundRect(cx - 28, dockY, 56, cargoH, 6);
-      ctx2d.stroke();
-      ctx2d.setLineDash([]);
-      ctx2d.fillStyle = '#4ade80';
-      ctx2d.font = '700 10px Fredoka, Heebo, sans-serif';
-      ctx2d.textAlign = 'left';
-      ctx2d.fillText(`◀ ${t.targetTag} (${targetVolt}V)`, cx + 33, dockY + cargoH * 0.65);
-
-      const restCargoY = Math.max(dockY + 12, floorY - cargoH);
-      const curCargoY = restCargoY - (restCargoY - dockY) * craneLift;
-      const cargoX = cx + craneShake;
-
-      ctx2d.fillStyle = '#334155';
-      ctx2d.strokeStyle = craneLift > 0.9 ? '#4ade80' : '#94a3b8';
-      ctx2d.lineWidth = 2.2;
-      ctx2d.beginPath();
-      ctx2d.roundRect(cargoX - 26, curCargoY, 52, cargoH, 5);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      ctx2d.fillStyle = '#f8fafc';
-      ctx2d.font = '700 11px Fredoka, Heebo, sans-serif';
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(`⚓ ${targetVolt}V`, cargoX, curCargoY + cargoH * 0.68);
-
-      ctx2d.restore();
-    }
-
-    /* ---- Apparatus 3: Brushed-Brass Wind Motor & Glass Water Trough Sailboat ---- */
-    function drawBoatTankBox(x, y, w, h, boatVolt, targetVolt, targetPol) {
-      ctx2d.save();
-      ctx2d.fillStyle = 'rgba(22, 14, 9, 0.82)';
-      ctx2d.strokeStyle = '#9b7432';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.beginPath();
-      ctx2d.roundRect(x, y, w, h, 14);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      ctx2d.fillStyle = '#f3dfc1';
-      ctx2d.font = '700 12px Fredoka, Heebo, sans-serif';
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(t.boatTitle, x + w * 0.5, y + 18);
-
-      const fanCx = x + 32;
-      const fanCy = y + h * 0.55;
-      const fanR = Math.min(22, h * 0.22);
-
-      const targetFanSpeed = (boatVolt / 9) * 0.42;
-      fanSpeed += (targetFanSpeed - fanSpeed) * 0.1;
-      fanAngle += fanSpeed;
-
-      ctx2d.save();
-      ctx2d.translate(fanCx, fanCy);
-      ctx2d.rotate(fanAngle);
-      for (let i = 0; i < 4; i++) {
-        ctx2d.rotate(Math.PI / 2);
-        const bg = ctx2d.createLinearGradient(0, -4, fanR, 4);
-        bg.addColorStop(0, '#fde68a');
-        bg.addColorStop(1, '#b45309');
-        ctx2d.fillStyle = bg;
-        ctx2d.beginPath();
-        ctx2d.ellipse(fanR * 0.55, 0, fanR * 0.48, 5, 0.22, 0, Math.PI * 2);
-        ctx2d.fill();
-      }
-      ctx2d.restore();
-
-      ctx2d.strokeStyle = '#d4a959';
-      ctx2d.lineWidth = 2;
-      ctx2d.beginPath();
-      ctx2d.arc(fanCx, fanCy, fanR + 3, 0, Math.PI * 2);
-      ctx2d.stroke();
-      ctx2d.fillStyle = '#78350f';
-      ctx2d.beginPath();
-      ctx2d.arc(fanCx, fanCy, 6, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      const tankX = fanCx + fanR + 10;
-      const tankW = Math.max(80, x + w - tankX - 12);
-      const tankY = y + 26;
-      const tankH = h - 36;
-      const waterBaseY = tankY + tankH * 0.62;
-
-      if (Math.abs(fanSpeed) > 0.01) {
-        const waveIdx = Math.floor(Math.random() * WN);
-        waterV[waveIdx] += (Math.random() - 0.5) * Math.abs(fanSpeed) * 4.5;
-      }
-      for (let i = 0; i < WN; i++) {
-        const l = i > 0 ? waterH[i - 1] : waterH[i];
-        const r = i < WN - 1 ? waterH[i + 1] : waterH[i];
-        waterV[i] += ((l + r) * 0.5 - waterH[i]) * 0.18 - waterH[i] * 0.04;
-        waterV[i] *= 0.92;
-      }
-      for (let i = 0; i < WN; i++) waterH[i] += waterV[i];
-
-      const targetBoat = boatVolt;
-      boatVel = (boatVel + (targetBoat - boatPos) * 0.065) * 0.82;
-      boatPos += boatVel;
-      const targetBillow = Math.max(-1, Math.min(1, boatVolt / 6));
-      sailBillow += (targetBillow - sailBillow) * 0.12;
-
-      const hasNeg = round.hasPolarity;
-      const minScale = hasNeg ? -10.5 : -1.5;
-      const maxScale = 10.5;
-      const posToX = (val) => tankX + ((val - minScale) / (maxScale - minScale)) * tankW;
-
-      const stops = hasNeg ? [-9, -6, -3, 3, 6, 9] : [3, 6, 9];
-      const goalVal = targetVolt * (round.hasPolarity ? targetPol : 1);
-
-      stops.forEach((st) => {
-        const bx = posToX(st);
-        const isGoal = st === goalVal && round.machines.includes('boat');
-        ctx2d.strokeStyle = isGoal ? '#4ade80' : 'rgba(212, 169, 89, 0.35)';
-        ctx2d.lineWidth = isGoal ? 2.2 : 1.2;
-        ctx2d.beginPath();
-        ctx2d.moveTo(bx, tankY + 6);
-        ctx2d.lineTo(bx, tankY + tankH - 4);
-        ctx2d.stroke();
-
-        ctx2d.fillStyle = isGoal ? '#4ade80' : '#d6c5ad';
-        ctx2d.font = `${isGoal ? '700' : '600'} 9.5px Fredoka, sans-serif`;
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(`${st > 0 ? '+' : ''}${st}V`, bx, tankY + tankH - 5);
-
-        if (isGoal) {
-          bellVel = (bellVel - bellSwing * 0.18) * 0.9;
-          bellSwing += bellVel;
-          ctx2d.save();
-          ctx2d.translate(bx, tankY + 13);
-          ctx2d.rotate(bellSwing);
-          ctx2d.fillStyle = '#ffd23f';
-          ctx2d.strokeStyle = '#92400e';
-          ctx2d.lineWidth = 1.4;
-          ctx2d.beginPath();
-          ctx2d.arc(0, 0, 6, Math.PI, 0);
-          ctx2d.lineTo(8, 6);
-          ctx2d.lineTo(-8, 6);
-          ctx2d.closePath();
-          ctx2d.fill();
-          ctx2d.stroke();
-          ctx2d.restore();
-        }
-      });
-
-      /* Aerodynamic Wind Streamlines when motor fan spins */
-      if (Math.abs(fanSpeed) > 0.02) {
-        ctx2d.strokeStyle = 'rgba(186, 230, 253, 0.32)';
-        ctx2d.lineWidth = 1.6;
-        ctx2d.setLineDash([8, 12]);
-        ctx2d.lineDashOffset = -timeTick * (boatVolt > 0 ? 1.8 : -1.8);
-        for (let row = 0; row < 2; row++) {
-          const wy = tankY + tankH * (0.28 + row * 0.2);
-          ctx2d.beginPath();
-          ctx2d.moveTo(tankX + 6, wy);
-          ctx2d.lineTo(tankX + tankW - 6, wy);
-          ctx2d.stroke();
-        }
-        ctx2d.setLineDash([]);
-      }
-
-      const clampedBoat = Math.max(minScale + 1, Math.min(maxScale - 1, boatPos));
-      const boatX = posToX(clampedBoat);
-      const boatWaveIdx = Math.max(0, Math.min(WN - 1, Math.floor(((boatX - tankX) / tankW) * WN)));
-      const boatY = waterBaseY + waterH[boatWaveIdx] - 2;
-      const boatTilt = boatVel * 0.18;
-
-      ctx2d.save();
-      ctx2d.translate(boatX, boatY);
-      ctx2d.rotate(boatTilt);
-
-      const hg = ctx2d.createLinearGradient(-18, -5, 18, 7);
-      hg.addColorStop(0, '#d97706');
-      hg.addColorStop(1, '#78350f');
-      ctx2d.fillStyle = hg;
-      ctx2d.strokeStyle = '#fde68a';
-      ctx2d.lineWidth = 1.4;
-      ctx2d.beginPath();
-      ctx2d.moveTo(-18, -3);
-      ctx2d.lineTo(18, -3);
-      ctx2d.lineTo(12, 6);
-      ctx2d.lineTo(-12, 6);
-      ctx2d.closePath();
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      const mastH = Math.min(28, tankH * 0.36);
-      ctx2d.strokeStyle = '#e5bd6d';
-      ctx2d.lineWidth = 2.2;
-      ctx2d.beginPath();
-      ctx2d.moveTo(0, -3);
-      ctx2d.lineTo(0, -mastH);
-      ctx2d.stroke();
-
-      const curveX = sailBillow * 14 || 4;
-      ctx2d.fillStyle = '#fffbeb';
-      ctx2d.strokeStyle = '#d97706';
-      ctx2d.lineWidth = 1.4;
-      ctx2d.beginPath();
-      ctx2d.moveTo(0, -mastH + 2);
-      ctx2d.quadraticCurveTo(curveX, -mastH * 0.52, 0, -5);
-      ctx2d.closePath();
-      ctx2d.fill();
-      ctx2d.stroke();
-      ctx2d.restore();
-
-      const wg = ctx2d.createLinearGradient(0, waterBaseY - 6, 0, tankY + tankH);
-      wg.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
-      wg.addColorStop(1, 'rgba(12, 74, 110, 0.78)');
-      ctx2d.fillStyle = wg;
-      ctx2d.beginPath();
-      ctx2d.moveTo(tankX, tankY + tankH);
-      for (let i = 0; i < WN; i++) {
-        const wx = tankX + (i / (WN - 1)) * tankW;
-        const wy = waterBaseY + waterH[i];
-        ctx2d.lineTo(wx, wy);
-      }
-      ctx2d.lineTo(tankX + tankW, tankY + tankH);
-      ctx2d.closePath();
-      ctx2d.fill();
-
-      ctx2d.strokeStyle = '#bae6fd';
-      ctx2d.lineWidth = 1.8;
-      ctx2d.beginPath();
-      for (let i = 0; i < WN; i++) {
-        const wx = tankX + (i / (WN - 1)) * tankW;
-        const wy = waterBaseY + waterH[i];
-        if (i === 0) ctx2d.moveTo(wx, wy); else ctx2d.lineTo(wx, wy);
-      }
-      ctx2d.stroke();
-
-      ctx2d.strokeStyle = 'rgba(224, 242, 254, 0.55)';
-      ctx2d.lineWidth = 2;
-      ctx2d.beginPath();
-      ctx2d.roundRect(tankX, tankY, tankW, tankH, 8);
-      ctx2d.stroke();
-
-      ctx2d.restore();
-    }
-
-    /* ---- Main 60fps Canvas Render Loop ---- */
-    function tick() {
-      timeTick++;
-      const state = evaluateCircuit();
-      electronPhase = (electronPhase + (state.busVolt * 0.35)) % 220;
-
-      const meterTarget = state.busLive ? supplyVolt : 0;
-      meterVel = (meterVel + (meterTarget - meterVolt) * 0.16) * 0.76;
-      meterVolt += meterVel;
-
-      if (state.goalMet && !locked) {
-        stability = Math.min(1, stability + 0.019);
-        if (stability >= 1) {
-          completeRound();
-        }
-      } else {
-        stability = Math.max(0, stability - 0.04);
-      }
-
-      const {
-        phone, compact, consoleX, consoleY, consoleW, consoleH,
-        midX, midW, rightX, rightY, rightW, rightH,
-        postPos, postNeg, termPos, termNeg,
-        dialCx, dialCy, dialR, polCx, polCy,
-        swCenterX, topBusY, botBusY,
-      } = layout;
-
-      stepVerletCable(wirePos, phone ? 46 : 72);
-      stepVerletCable(wireNeg, phone ? 46 : 72);
-      if (!wirePos.connected) positionWireHit(wirePos, hitWirePos);
-      if (!wireNeg.connected) positionWireHit(wireNeg, hitWireNeg);
-
-      ctx2d.save();
-      ctx2d.scale(dpr, dpr);
-
-      /* 1. Realistic Walnut Workbench Planks */
-      const woodGrad = ctx2d.createLinearGradient(0, 0, 0, H);
-      woodGrad.addColorStop(0, '#2a1a10');
-      woodGrad.addColorStop(0.5, '#332014');
-      woodGrad.addColorStop(1, '#1e120b');
-      ctx2d.fillStyle = woodGrad;
-      ctx2d.fillRect(0, 0, W, H);
-
-      const plankCount = 5;
-      for (let i = 1; i < plankCount; i++) {
-        const py = (H / plankCount) * i;
-        ctx2d.strokeStyle = 'rgba(10, 5, 2, 0.65)';
-        ctx2d.lineWidth = 2;
-        ctx2d.beginPath();
-        ctx2d.moveTo(0, py);
-        ctx2d.lineTo(W, py);
-        ctx2d.stroke();
-      }
-
-      if (filamentTemp > 0.04) {
-        const amb = ctx2d.createRadialGradient(W * 0.7, H * 0.4, 20, W * 0.6, H * 0.5, W * 0.75);
-        amb.addColorStop(0, `rgba(255, 195, 85, ${0.22 * filamentTemp})`);
-        amb.addColorStop(1, 'rgba(255, 160, 50, 0)');
-        ctx2d.fillStyle = amb;
-        ctx2d.fillRect(0, 0, W, H);
-      }
-
-      /* 2. Power Supply & Voltmeter Console */
-      ctx2d.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx2d.beginPath();
-      ctx2d.roundRect(consoleX + 3, consoleY + 5, consoleW, consoleH, 14);
-      ctx2d.fill();
-
-      const cg = ctx2d.createLinearGradient(consoleX, consoleY, consoleX + consoleW, consoleY + consoleH);
-      cg.addColorStop(0, '#322923');
-      cg.addColorStop(1, '#1c1613');
-      ctx2d.fillStyle = cg;
-      ctx2d.strokeStyle = '#c89b4b';
-      ctx2d.lineWidth = 2.6;
-      ctx2d.beginPath();
-      ctx2d.roundRect(consoleX, consoleY, consoleW, consoleH, 14);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      drawScrew(consoleX + 10, consoleY + 10, 4);
-      drawScrew(consoleX + consoleW - 10, consoleY + 10, 4);
-      drawScrew(consoleX + 10, consoleY + consoleH - 10, 4);
-      drawScrew(consoleX + consoleW - 10, consoleY + consoleH - 10, 4);
-
-      ctx2d.fillStyle = '#e5bd6d';
-      ctx2d.font = `700 ${phone ? 10 : compact ? 11 : 12}px Fredoka, Heebo, sans-serif`;
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(t.powerUnit, consoleX + consoleW * 0.5, consoleY + (phone ? 17 : 22));
-
-      /* Curved-Glass Analog Voltmeter */
-      const vmX = consoleX + (phone ? 10 : 14);
-      const vmY = consoleY + (phone ? 23 : 32);
-      const vmW = consoleW - (phone ? 20 : 28);
-      const vmH = phone ? 54 : Math.min(104, consoleH * 0.27);
-      ctx2d.fillStyle = '#fdf6e2';
-      ctx2d.strokeStyle = '#9b7432';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.beginPath();
-      ctx2d.roundRect(vmX, vmY, vmW, vmH, 8);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      const pivotX = vmX + vmW * 0.5;
-      const pivotY = vmY + vmH - (phone ? 8 : 13);
-      const arcR = Math.min(vmW * 0.38, vmH * 0.72);
-
-      /* Printed scale arc */
-      ctx2d.strokeStyle = 'rgba(120, 85, 32, 0.35)';
-      ctx2d.lineWidth = 1.5;
-      ctx2d.beginPath();
-      ctx2d.arc(pivotX, pivotY, arcR, Math.PI, 0);
-      ctx2d.stroke();
-
-      [0, 3, 6, 9, 12].forEach((v) => {
-        const a = Math.PI + (v / 12) * Math.PI;
-        const tx1 = pivotX + Math.cos(a) * (arcR - 4);
-        const ty1 = pivotY + Math.sin(a) * (arcR - 4);
-        const tx2 = pivotX + Math.cos(a) * (arcR + 3);
-        const ty2 = pivotY + Math.sin(a) * (arcR + 3);
-        const isTarget = v === round.targetVolt;
-        ctx2d.strokeStyle = isTarget ? '#16a34a' : '#574327';
-        ctx2d.lineWidth = isTarget ? 2.6 : 1.4;
-        ctx2d.beginPath();
-        ctx2d.moveTo(tx1, ty1);
-        ctx2d.lineTo(tx2, ty2);
-        ctx2d.stroke();
-
-        const lx = pivotX + Math.cos(a) * (arcR - (phone ? 11 : 14));
-        const ly = pivotY + Math.sin(a) * (arcR - (phone ? 11 : 14));
-        ctx2d.fillStyle = isTarget ? '#15803d' : '#433018';
-        ctx2d.font = `700 ${phone ? 8.5 : 10.5}px Fredoka, sans-serif`;
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(`${v}`, lx, ly + 3);
-      });
-
-      const needleAng = Math.PI + (Math.max(0, Math.min(12, meterVolt)) / 12) * Math.PI;
-      ctx2d.strokeStyle = '#d93829';
-      ctx2d.lineWidth = 2.4;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(pivotX, pivotY);
-      ctx2d.lineTo(pivotX + Math.cos(needleAng) * (arcR - 2), pivotY + Math.sin(needleAng) * (arcR - 2));
-      ctx2d.stroke();
-
-      ctx2d.fillStyle = '#785520';
-      ctx2d.beginPath();
-      ctx2d.arc(pivotX, pivotY, 4, 0, Math.PI * 2);
-      ctx2d.fill();
-
-      /* Bakelite Rotary Voltage Regulator Dial */
-      const targetDialAng = supplyVolt === 3 ? -0.75 : supplyVolt === 6 ? 0 : 0.75;
-      dialAngle += (targetDialAng - dialAngle) * 0.22;
-
-      ctx2d.fillStyle = '#e5bd6d';
-      ctx2d.font = `700 ${phone ? 9.5 : 11}px Fredoka, Heebo, sans-serif`;
-      ctx2d.textAlign = 'center';
-      ctx2d.fillText(`${t.rheostat}: ${supplyVolt}V`, dialCx, dialCy - dialR - (phone ? 5 : 8));
-
-      ctx2d.save();
-      ctx2d.translate(dialCx, dialCy);
-      ctx2d.rotate(dialAngle);
-      const dg = ctx2d.createRadialGradient(-4, -4, 2, 0, 0, dialR);
-      dg.addColorStop(0, '#3f3731');
-      dg.addColorStop(0.75, '#1c1815');
-      dg.addColorStop(1, '#0c0a09');
-      ctx2d.fillStyle = dg;
-      ctx2d.strokeStyle = '#d4a959';
-      ctx2d.lineWidth = 2.4;
-      ctx2d.beginPath();
-      ctx2d.arc(0, 0, dialR, 0, Math.PI * 2);
-      ctx2d.fill();
-      ctx2d.stroke();
-
-      ctx2d.strokeStyle = '#ffd23f';
-      ctx2d.lineWidth = 3;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(0, 3);
-      ctx2d.lineTo(0, -dialR + 5);
-      ctx2d.stroke();
-      ctx2d.restore();
-
-      /* Commutator Polarity Reverser Switch (+ / -) */
-      if (round.hasPolarity) {
-        const pw = phone ? 104 : compact ? 120 : 146;
-        const ph = phone ? 22 : 30;
-        ctx2d.fillStyle = '#14110f';
-        ctx2d.strokeStyle = polarity === round.targetPolarity ? '#c89b4b' : '#ffd23f';
-        ctx2d.lineWidth = 1.8;
-        ctx2d.beginPath();
-        ctx2d.roundRect(polCx - pw / 2, polCy - ph / 2, pw, ph, 8);
-        ctx2d.fill();
-        ctx2d.stroke();
-
-        ctx2d.fillStyle = polarity > 0 ? '#2563eb' : '#d97706';
-        ctx2d.beginPath();
-        ctx2d.roundRect(polCx - pw / 2 + 3, polCy - ph / 2 + 3, pw - 6, ph - 6, 6);
-        ctx2d.fill();
-
-        ctx2d.fillStyle = '#fff';
-        ctx2d.font = `700 ${phone ? 10 : 12}px Fredoka, Heebo, sans-serif`;
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(polarity > 0 ? t.polEast : t.polWest, polCx, polCy + (phone ? 3.5 : 4.5));
-      }
-
-      drawBindingPost(postPos.x, postPos.y, '#c93326', '+', true, Math.PI * 2, phone);
-      drawBindingPost(postNeg.x, postNeg.y, '#1f242d', '−', true, Math.PI * 2, phone);
-
-      /* 3. Circuit Bus Bars & Porcelain Knife Switches */
-      const busEndX = phone ? (midX + midW - 10) : (rightX + 8);
-
-      ctx2d.strokeStyle = wireNeg.connected ? '#78716c' : '#44403c';
-      ctx2d.lineWidth = phone ? 4.5 : 6;
-      ctx2d.lineCap = 'round';
-      ctx2d.beginPath();
-      ctx2d.moveTo(termNeg.x, botBusY);
-      ctx2d.lineTo(busEndX, botBusY);
-      if (phone) {
-        ctx2d.lineTo(busEndX, rightY + 6);
-      }
-      ctx2d.stroke();
-
-      ctx2d.strokeStyle = state.busLive ? '#f59e0b' : '#9a7b4f';
-      ctx2d.lineWidth = phone ? 4.5 : 6;
-      if (round.topology === 'parallel') {
-        const splitX1 = midX + (phone ? 26 : 34);
-        const splitX2 = midX + midW - 12;
-        const branchBY = topBusY + (phone ? 54 : 58);
-        ctx2d.beginPath();
-        ctx2d.moveTo(termPos.x, topBusY);
-        ctx2d.lineTo(swCenterX - 15, topBusY);
-        ctx2d.moveTo(swCenterX + 15, topBusY);
-        ctx2d.lineTo(busEndX, topBusY);
-        ctx2d.moveTo(splitX1, topBusY);
-        ctx2d.lineTo(splitX1, branchBY);
-        ctx2d.lineTo(splitX2, branchBY);
-        ctx2d.lineTo(splitX2, topBusY);
-        ctx2d.stroke();
-
-        ctx2d.strokeStyle = '#ef4444';
-        ctx2d.lineWidth = 2;
-        ctx2d.beginPath();
-        ctx2d.arc(swCenterX, topBusY, 10, 0, Math.PI * 2);
-        ctx2d.stroke();
-        ctx2d.fillStyle = '#fca5a5';
-        ctx2d.font = '700 9.5px Fredoka, sans-serif';
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText('✕', swCenterX, topBusY + 3.5);
-
-        drawKnifeSwitch(swCenterX, branchBY, sw2, 'SW2', phone || compact);
-      } else if (round.topology === 'series' && phone) {
-        /* On phone, stack SW1 and SW2 vertically along a series serpentine bus so they never collide! */
-        const sw2Y = topBusY + 62;
-        ctx2d.beginPath();
-        ctx2d.moveTo(termPos.x, topBusY);
-        ctx2d.lineTo(busEndX, topBusY);
-        ctx2d.lineTo(busEndX, sw2Y);
-        ctx2d.lineTo(termPos.x + 14, sw2Y);
-        ctx2d.lineTo(termPos.x + 14, rightY + 6);
-        ctx2d.stroke();
-
-        drawKnifeSwitch(swCenterX, topBusY, sw1, 'SW1', true);
-        drawKnifeSwitch(swCenterX, sw2Y, sw2, 'SW2', true);
-      } else {
-        ctx2d.beginPath();
-        ctx2d.moveTo(termPos.x, topBusY);
-        ctx2d.lineTo(busEndX, topBusY);
-        if (phone) {
-          ctx2d.lineTo(busEndX, rightY + 6);
-        }
-        ctx2d.stroke();
-
-        if (round.topology === 'series') {
-          drawKnifeSwitch(midX + midW * 0.34, topBusY, sw1, 'SW1', compact);
-          drawKnifeSwitch(midX + midW * 0.74, topBusY, sw2, 'SW2', compact);
-        } else {
-          drawKnifeSwitch(swCenterX, topBusY, sw1, 'SW1', phone || compact);
-        }
-      }
-
-      if (round.topology === 'diverter') {
-        const dy = topBusY + (phone ? 58 : 74);
-        ctx2d.fillStyle = '#f5eedc';
-        ctx2d.strokeStyle = diverter === round.targetDiverter ? '#16a34a' : '#c89b4b';
-        ctx2d.lineWidth = 2.2;
-        ctx2d.beginPath();
-        ctx2d.roundRect(swCenterX - 38, dy - 15, 76, 30, 8);
-        ctx2d.fill();
-        ctx2d.stroke();
-
-        ctx2d.fillStyle = '#291d12';
-        ctx2d.font = '700 11.5px Fredoka, Heebo, sans-serif';
-        ctx2d.textAlign = 'center';
-        ctx2d.fillText(`🔀 ${diverter}`, swCenterX, dy + 4.5);
-      }
-
-      drawBindingPost(termPos.x, termPos.y, '#c93326', '+', wirePos.connected, wirePos.nutAngle, phone);
-      drawBindingPost(termNeg.x, termNeg.y, '#1f242d', '−', wireNeg.connected, wireNeg.nutAngle, phone);
-
-      /* 4. Apparatus Deck (1 or 2 Physical Machines) */
-      const hasTwo = round.machines.length === 2;
-      if (!hasTwo) {
-        const m = round.machines[0];
-        if (m === 'lamp') {
-          drawEdisonLampBox(rightX, rightY, rightW, rightH, state.lampVolt, round.targetVolt);
-        } else if (m === 'crane') {
-          drawElectromagnetBox(rightX, rightY, rightW, rightH, state.craneVolt, round.targetVolt);
-        } else {
-          drawBoatTankBox(rightX, rightY, rightW, rightH, state.boatVolt, round.targetVolt, round.targetPolarity);
-        }
-      } else {
-        const gap = phone ? 8 : 12;
-        const topH = (rightH - gap) * 0.48;
-        const botY = rightY + topH + gap;
-        const botH = rightH - topH - gap;
-        if (round.machines[0] === 'lamp') {
-          drawEdisonLampBox(rightX, rightY, rightW, topH, state.lampVolt, round.targetVolt);
-        } else {
-          drawElectromagnetBox(rightX, rightY, rightW, topH, state.craneVolt, round.targetVolt);
-        }
-        if (round.machines[1] === 'crane') {
-          drawElectromagnetBox(rightX, botY, rightW, botH, state.craneVolt, round.targetVolt);
-        } else {
-          drawBoatTankBox(rightX, botY, rightW, botH, state.boatVolt, round.targetVolt, round.targetPolarity);
-        }
-      }
-
-      /* 5. Foreground Verlet Braided Cloth Cables */
-      drawVerletCable(wirePos, state.busVolt, phone);
-      drawVerletCable(wireNeg, state.busVolt, phone);
-
-      /* 6. Brass Stability Jewel Indicator when Goal is Met */
-      if (stability > 0.02) {
-        const jx = midX + midW * 0.5;
-        const jy = phone ? (consoleY + consoleH - 18) : (consoleY + consoleH - 26);
-        ctx2d.fillStyle = 'rgba(20, 83, 45, 0.9)';
-        ctx2d.strokeStyle = '#4ade80';
-        ctx2d.lineWidth = 2.2;
-        ctx2d.beginPath();
-        ctx2d.arc(jx, jy, 13, 0, Math.PI * 2);
-        ctx2d.fill();
-        ctx2d.stroke();
-
-        ctx2d.strokeStyle = '#fde047';
-        ctx2d.lineWidth = 3;
-        ctx2d.beginPath();
-        ctx2d.arc(jx, jy, 13, -Math.PI / 2, -Math.PI / 2 + stability * Math.PI * 2);
-        ctx2d.stroke();
-      }
-
-      /* 7. Contact Sparks */
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy += 0.16;
-        s.life -= 0.045;
-        if (s.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx2d.globalAlpha = s.life;
-        ctx2d.fillStyle = s.col;
-        ctx2d.beginPath();
-        ctx2d.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx2d.fill();
-      }
-      ctx2d.globalAlpha = 1;
-
-      ctx2d.restore();
+      if (needsWireRedraw) drawWires();
       rafId = requestAnimationFrame(tick);
     }
 
-    resize();
-    const ro = new ResizeObserver(() => resize());
-    ro.observe(box);
-    loadRound(0);
+    const onResize = () => applyLayout();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (ro) ro.observe(stageEl);
+    window.addEventListener('resize', onResize);
+
+    startRound(0);
     rafId = requestAnimationFrame(tick);
 
+    /* Read-only debug hook for automated tests */
+    stageEl._clDebug = {
+      getState: () => ({
+        mode,
+        roundIdx,
+        totalRounds: rounds.length,
+        phase,
+        kind: round.kind,
+        machines: round.machines.slice(),
+        targetMachine: round.targetMachine,
+        gapSlot: round.gapSlot,
+        wireConnected,
+        switchStates: switchStates.slice(),
+        cells,
+        needCells: round.needCells,
+        geom: {
+          vw: geom.vw,
+          vh: geom.vh,
+          isPortrait: geom.isPortrait,
+          isShort: geom.isShort,
+        },
+      }),
+    };
+
     cleanupFn = () => {
-      stopDrag();
-      pointerEvents.abort();
       cancelAnimationFrame(rafId);
-      ro.disconnect();
       tm.clear();
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', onResize);
+      if (window.EDVoice) EDVoice.stop();
+      if (window.EDSound) EDSound.hush();
     };
   }
 

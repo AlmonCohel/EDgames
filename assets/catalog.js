@@ -86,15 +86,16 @@ const GAMES = [
   },
   {
     id: 'circuit-lab',
-    title: { he: 'מעבדת החשמל והמכונות', en: "The Inventor's Circuit Lab" },
+    title: { he: 'מעבדת החשמל והמכונות', en: 'Circuit Lab' },
     emoji: '⚡',
     subject: 'logic',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מחברים כבלי בד, סוגרים מפסקי נחושת ומכוונים מתח כדי להדליק נורת להט, להשיט סירת מפרש ברוח ולהרים מטענים באלקטרומגנט!',
-      en: 'Clamp braided cables, throw brass knife switches, and dial the voltage to heat an Edison filament, sail a wooden boat, and hoist cargo with an electromagnet!',
+      he: 'מחברים חוטים וסוגרים מפסקים על שולחן הסדנה כדי להדליק נורה, להפעיל מאוורר שמשיט סירה ולהרים קופסה עם מנוף מגנט!',
+      en: 'Join wires and flip big switches on the workbench to light a bulb, blow a little boat across the water, and lift a box with a magnet crane!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
