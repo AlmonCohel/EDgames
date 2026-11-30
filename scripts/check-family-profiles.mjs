@@ -29,6 +29,7 @@ try {
   let profiles = [];
   let offline = false;
   let profileReads = 0;
+  const progressWrites = [];
   const mutations = [];
   await page.route('**/*', async (route) => {
     const request = route.request();
@@ -52,6 +53,23 @@ try {
     if (path === 'GET /me/profiles') {
       profileReads += 1;
       return answer({ profiles });
+    }
+    if (path === 'GET /family/progress') return answer({
+      weekStartsOn: '2026-11-30',
+      profiles: profiles.map((profile) => ({
+        ...profile,
+        gamesPlayedThisWeek: ['count-the-ducks'],
+        minutesPerDay: Array.from({ length: 14 }, (_, i) => ({
+          date: `2026-11-${i + 17}`, minutes: i === 13 ? 4.25 : 0,
+        })),
+        skills: { english: { played: 0, finished: 0 }, maths: { played: 1, finished: 0 }, logic: { played: 0, finished: 0 } },
+        finished: [{ gameId: 'first-letter', level: 'three' }],
+        stuck: [{ gameId: 'count-the-ducks', level: 'ten', retries: 3 }],
+      })),
+    });
+    if (path === 'POST /me/progress') {
+      progressWrites.push(...request.postDataJSON().entries);
+      return answer({});
     }
     const fields = request.postDataJSON();
     mutations.push([path, fields]);
@@ -96,6 +114,9 @@ try {
   await page.locator('#cartridge-grid .cartridge').first().waitFor();
   assert.equal(await chooser.isVisible(), false);
   assert.equal(profileReads, 0);
+  const debug = '/account.html?view=progress-debug&lang=en';
+  await go(debug);
+  await page.getByRole('heading', { name: 'Log in' }).waitFor();
   await go(account);
   await page.locator('input[name="email"]').fill(user.email);
   await page.locator('input[name="password"]').fill('synthetic password');
@@ -138,10 +159,49 @@ try {
   await go('/game.html?id=sort-baskets&lang=en');
   await page.locator('#stage .stage-note').waitFor({ state: 'hidden' });
   await page.locator('#stage button').first().waitFor();
+  await go('/game.html?id=first-letter&lang=en');
+  await page.locator('.fl-choice').first().waitFor();
+  for (let i = 0; i < 3; i += 1) await page.locator('#game-reset').click();
+  for (let i = 0; i < 5; i += 1) {
+    const letter = await page.locator('.fl-word b').textContent();
+    await page.locator('.fl-choice').filter({ hasText: new RegExp(`^${letter}$`, 'u') }).click();
+    await page.locator('.fl[data-lock]').waitFor({ state: 'detached' });
+  }
+  await page.locator('.fl-end').waitFor();
+  await page.locator('#game-reset').click();
+  assert.equal(progressWrites.length, 0);
+  const savedProgress = (await page.context().storageState()).origins
+    .flatMap(({ localStorage }) => localStorage)
+    .filter(({ name }) => name.startsWith('edgames-progress-event:'))
+    .map(({ value }) => JSON.parse(value));
+  assert.deepEqual(savedProgress.filter(({ outcome }) => outcome).map(({ outcome }) => outcome).sort(),
+    ['pass', 'retry', 'retry', 'retry']);
+  assert.ok(savedProgress.some(({ profileId, minutesPlayed }) => profileId === id && minutesPlayed > 0));
   await go(account);
   await page.getByRole('alert').waitFor();
   offline = false;
   await page.getByRole('button', { name: 'Reload profiles' }).click();
+  await Promise.all([
+    page.waitForResponse((response) => response.request().method() === 'POST' && response.url() === api + '/me/progress'),
+    go('/game.html?id=color-pop&lang=en'),
+  ]);
+  const reported = progressWrites.filter(({ gameId, outcome }) => gameId === 'first-letter' && outcome);
+  assert.deepEqual(reported.map(({ outcome }) => outcome), ['retry', 'retry', 'retry', 'pass']);
+  assert.ok(reported.every(({ profileId, level, playedAt, eventId }) =>
+    profileId === id && level === 'three' && playedAt && eventId));
+
+  await go(debug);
+  await page.getByRole('heading', { name: 'Progress debug' }).waitFor();
+  const debugChild = page.locator('#progress-debug-results section').filter({ hasText: 'Sun Cub' });
+  await debugChild.getByText('Counting Ducks', { exact: true }).waitFor();
+  await debugChild.locator('summary').click();
+  await debugChild.getByText('2026-11-30 · 4.25', { exact: true }).waitFor();
+  await debugChild.locator('summary').click();
+  await capture('after');
+  await go('/account.html?view=progress-debug&lang=he');
+  await page.getByRole('heading', { name: 'נתוני התקדמות' }).waitFor();
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  await go(account);
   await row.locator('summary').click();
   page.once('dialog', (dialog) => dialog.dismiss());
   await row.getByRole('button', { name: 'Remove profile' }).click();
@@ -170,7 +230,7 @@ try {
   await go(play);
   assert.equal(await chooser.isVisible(), false);
   assert.deepEqual(errors, []);
-  console.log('Family UI passed: guest and sign-in, create/rename/remove, device selection, logout and offline play.');
+  console.log('Family UI passed: profiles, offline play and upload, retry/pass, and the English and Hebrew debug view.');
 } finally {
   await browser.close();
 }

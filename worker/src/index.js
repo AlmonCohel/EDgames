@@ -1,4 +1,6 @@
 import { withPulse } from './pulse.js';
+import catalog from '../../assets/catalog.js';
+import { progressDates, summarizeProgress } from './family-progress.mjs';
 
 /* EDgames accounts API and paid game delivery. Guest and free games are
    public static files and can play with this Worker switched off.
@@ -17,6 +19,7 @@ import { withPulse } from './pulse.js';
      DELETE /me/profiles   { id }
      GET    /me/progress?profileId=<id>
      POST   /me/progress   { entries: [{ profileId, gameId, level, stars, score, minutesPlayed, wordsMet, wordsMastered }] }
+     GET    /family/progress
      GET    /health
      GET    /games/<id>.js             -> JavaScript for an eligible session
      POST   /chatty/handoff            -> { url }   a one-time link into Chatty (paid plans)
@@ -455,6 +458,7 @@ async function removeProfile(env, request, body) {
 const PROGRESS_BATCH_LIMIT = 20;
 const PROGRESS_WORDS_LIMIT = 300;
 const PROGRESS_MINUTES_LIMIT = 180;
+const GAME_SUBJECTS = new Map(catalog.GAMES.map(({ id, subject }) => [id, subject]));
 
 function progressGameId(value) {
   if (typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value)) throw new Refused('bad_progress');
@@ -484,27 +488,29 @@ function progressWords(value) {
   return [...new Set(words)].slice(0, PROGRESS_WORDS_LIMIT);
 }
 
-function mergeWords(storedJson, fresh) {
-  if (!fresh.length) return storedJson || null;
-  let stored = [];
-  try { stored = storedJson ? JSON.parse(storedJson) : []; } catch { stored = []; }
-  const merged = [...new Set([...stored, ...fresh])].slice(0, PROGRESS_WORDS_LIMIT);
-  return JSON.stringify(merged);
+function mergedWords(column) {
+  return `(SELECT json_group_array(value) FROM (
+    SELECT value FROM (
+      SELECT value, key AS pos FROM json_each(progress.${column})
+      UNION ALL
+      SELECT value, key + ${PROGRESS_WORDS_LIMIT} AS pos FROM json_each(excluded.${column})
+    ) GROUP BY value ORDER BY MIN(pos) LIMIT ${PROGRESS_WORDS_LIMIT}
+  ))`;
 }
 
 async function saveProgress(env, request, body) {
   const user = await currentUser(env, request);
   const entries = Array.isArray(body.entries) ? body.entries.slice(0, PROGRESS_BATCH_LIMIT) : [];
-  if (!entries.length) throw new Refused('bad_progress');
+  if (!entries.length || entries.some((entry) => !entry || typeof entry !== 'object')) throw new Refused('bad_progress');
 
-  const ids = [...new Set(entries.map((e) => profileId(e.profileId)))];
-  const { results: owned } = await env.DB.prepare(
-    `SELECT id FROM child_profiles WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`,
-  ).bind(user.id, ...ids).all();
-  const ownedIds = new Set(owned.map((r) => r.id));
-
-  for (const raw of entries) {
-    const pid = profileId(raw.profileId);
+  const ids = entries.map((entry) => profileId(entry.profileId));
+  const { results: profiles } = await env.DB.prepare('SELECT id FROM child_profiles WHERE user_id = ?').bind(user.id).all();
+  const ownedIds = new Set(profiles.map(({ id }) => id));
+  const owns = 'EXISTS (SELECT 1 FROM child_profiles WHERE id = ? AND user_id = ?)';
+  const at = now();
+  const statements = [];
+  for (const [index, raw] of entries.entries()) {
+    const pid = ids[index];
     if (!ownedIds.has(pid)) continue;
     const gameId = progressGameId(raw.gameId);
     const level = progressLevel(raw.level);
@@ -514,28 +520,45 @@ async function saveProgress(env, request, body) {
     const wordsMet = progressWords(raw.wordsMet);
     const wordsMastered = progressWords(raw.wordsMastered);
 
-    const existing = await env.DB.prepare(
-      'SELECT minutes_played, words_met, words_mastered FROM progress WHERE profile_id = ? AND game_id = ?',
-    ).bind(pid, gameId).first();
-    const minutesPlayed = (existing?.minutes_played || 0) + minutes;
-    const met = mergeWords(existing?.words_met, wordsMet);
-    const mastered = mergeWords(existing?.words_mastered, wordsMastered);
-    const at = now();
+    const modern = raw.eventId !== undefined;
+    let playedAt = at;
+    if (modern) {
+      const { eventId, outcome = null } = raw;
+      const stamp = typeof raw.playedAt === 'string' && Date.parse(raw.playedAt);
+      if (typeof eventId !== 'string' || !/^[a-f0-9-]{36}$/.test(eventId) ||
+          !Number.isFinite(stamp) || new Date(stamp).toISOString() !== raw.playedAt ||
+          ![null, 'retry', 'pass'].includes(outcome) ||
+          (outcome && raw.level != null && (typeof raw.level !== 'string' || !/^[a-z0-9-]{1,40}$/.test(raw.level))) ||
+          (!outcome && !minutes)) throw new Refused('bad_progress');
+      /* Reports from an older catalog can still drain from the offline queue. */
+      playedAt = raw.playedAt;
+      const activityAt = outcome ? playedAt : playedAt.slice(0, 10) + 'T00:00:00.000Z';
+      statements.push(env.DB.prepare(`
+        INSERT INTO family_activity (profile_id, event_id, game_id, played_at, minutes, level, outcome)
+        SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${owns}
+        ON CONFLICT (profile_id, event_id) DO NOTHING`)
+        .bind(pid, eventId, gameId, activityAt, minutes, outcome ? level : null, outcome, pid, user.id));
+      if (outcome === 'retry' && !minutes) continue;
+    }
 
-    await env.DB.prepare(`
+    // The preceding insert gates modern updates, so a lost response can be retried.
+    statements.push(env.DB.prepare(`
       INSERT INTO progress (profile_id, game_id, level, stars, score, minutes_played, words_met, words_mastered, last_played_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE ${modern ? 'changes() > 0' : owns}
       ON CONFLICT (profile_id, game_id) DO UPDATE SET
         level = COALESCE(excluded.level, progress.level),
         stars = COALESCE(excluded.stars, progress.stars),
         score = COALESCE(excluded.score, progress.score),
-        minutes_played = excluded.minutes_played,
-        words_met = excluded.words_met,
-        words_mastered = excluded.words_mastered,
-        last_played_at = excluded.last_played_at,
+        minutes_played = progress.minutes_played + excluded.minutes_played,
+        words_met = ${mergedWords('words_met')},
+        words_mastered = ${mergedWords('words_mastered')},
+        last_played_at = MAX(COALESCE(progress.last_played_at, ''), excluded.last_played_at),
         updated_at = excluded.updated_at`)
-      .bind(pid, gameId, level, stars, score, minutesPlayed, met, mastered, at, at).run();
+      .bind(pid, gameId, level, stars, score, minutes, JSON.stringify(wordsMet), JSON.stringify(wordsMastered),
+        playedAt, at, ...(modern ? [] : [pid, user.id])));
   }
+  if (statements.length) await env.DB.batch(statements);
   return {};
 }
 
@@ -554,6 +577,38 @@ async function getProgress(env, request) {
       wordsMet: r.wordsMet ? JSON.parse(r.wordsMet) : [],
       wordsMastered: r.wordsMastered ? JSON.parse(r.wordsMastered) : [],
     })),
+  };
+}
+
+async function familyProgress(env, request) {
+  const user = await currentUser(env, request);
+  const dates = progressDates(now());
+  const ownProfiles = 'SELECT id FROM child_profiles WHERE user_id = ?';
+  const [profiles, daily, games, levels] = await env.DB.batch([
+    env.DB.prepare(`SELECT ${PROFILE_FIELDS} FROM child_profiles WHERE user_id = ? ORDER BY rowid`).bind(user.id),
+    env.DB.prepare(`
+      SELECT profile_id AS profileId, game_id AS gameId, substr(played_at, 1, 10) AS day, SUM(minutes) AS minutesPlayed
+      FROM family_activity
+      WHERE profile_id IN (${ownProfiles}) AND played_at >= ? AND played_at <= ? AND (minutes > 0 OR outcome = 'pass')
+      GROUP BY profile_id, game_id, day`).bind(user.id, dates.days[0], dates.days.at(-1) + 'T23:59:59.999Z'),
+    env.DB.prepare(`SELECT profile_id AS profileId, game_id AS gameId FROM progress
+      WHERE profile_id IN (${ownProfiles})`).bind(user.id),
+    env.DB.prepare(`
+      WITH outcomes AS (
+        SELECT profile_id, game_id, level, played_at, outcome,
+          MAX(CASE WHEN outcome = 'pass' THEN played_at END) OVER (PARTITION BY profile_id, game_id, level) AS passedAt
+        FROM family_activity WHERE profile_id IN (${ownProfiles}) AND outcome IS NOT NULL
+      )
+      SELECT profile_id AS profileId, game_id AS gameId, level, passedAt,
+        SUM(CASE WHEN outcome = 'retry' AND (passedAt IS NULL OR played_at > passedAt) THEN 1 ELSE 0 END) AS retries
+      FROM outcomes GROUP BY profile_id, game_id, level, passedAt ORDER BY game_id, level`).bind(user.id),
+  ]);
+  return {
+    weekStartsOn: dates.weekStart,
+    profiles: profiles.results.map((profile) => {
+      const rows = (result) => result.results.filter(({ profileId }) => profileId === profile.id);
+      return { ...profile, ...summarizeProgress(dates, rows(daily), rows(games), rows(levels), GAME_SUBJECTS) };
+    }),
   };
 }
 
@@ -603,6 +658,7 @@ const ROUTES = {
   'DELETE /me/profiles': removeProfile,
   'GET /me/progress': getProgress,
   'POST /me/progress': saveProgress,
+  'GET /family/progress': familyProgress,
   'GET /health': async () => ({}),
   'POST /chatty/handoff': chattyHandoff,
   'POST /chatty/redeem': chattyRedeem,

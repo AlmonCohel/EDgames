@@ -282,5 +282,5 @@
     if (onResize) { window.removeEventListener('resize', onResize); onResize = null; }
   }
 
-  EDGames.register('memory-pairs', { sets: SETS, mount, unmount });
+  EDGames.register('memory-pairs', { sets: SETS, mount, unmount, reportsCompletion: true });
 })();

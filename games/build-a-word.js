@@ -359,5 +359,5 @@
     timers = [];
   }
 
-  EDGames.register('build-a-word', { sets: SETS, mount, unmount });
+  EDGames.register('build-a-word', { sets: SETS, mount, unmount, reportsCompletion: true });
 })();

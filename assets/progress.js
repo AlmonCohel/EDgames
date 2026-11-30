@@ -1,65 +1,80 @@
-/* Each child's progress, queued here and sent to the Worker when there is a
-   connection — a game is never made to wait on the network for this.
-
-   Nothing is kept unless a grown-up is signed in and a profile is chosen
-   (EDAuth.activeProfile()); a guest or an undecided profile has nothing of
-   its own to save, on purpose (docs/ACCOUNTS.md: accounts belong to the
-   grown-up). The queue lives in localStorage, keyed by profile and game, so a
-   game finished offline is still there to send next time the site opens. */
-
+/* Each report is saved before sending. Separate keys keep an acknowledgement
+   in one game frame from clearing reports another frame just queued. */
 const EDProgress = window.EDProgress = (() => {
-  const QUEUE_KEY = 'edgames-progress-queue';
+  const LEGACY_KEY = 'edgames-progress-queue';
+  const PREFIX = 'edgames-progress-event:';
   const FLUSH_MS = 2 * 60 * 1000;
-
-  const readQueue = () => {
-    try { return JSON.parse(localStorage.getItem(QUEUE_KEY)) || []; } catch { return []; }
-  };
-  const writeQueue = (queue) => {
-    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(queue)); } catch { /* then this tab forgets it */ }
-  };
-
-  const union = (a, b) => (a || b ? [...new Set([...(a || []), ...(b || [])])] : undefined);
-
-  function enqueue(entry) {
-    const queue = readQueue();
-    const i = queue.findIndex((e) => e.profileId === entry.profileId && e.gameId === entry.gameId);
-    if (i === -1) { queue.push(entry); writeQueue(queue); return; }
-    queue[i] = {
-      ...queue[i],
-      ...entry,
-      minutesPlayed: (queue[i].minutesPlayed || 0) + (entry.minutesPlayed || 0),
-      wordsMet: union(queue[i].wordsMet, entry.wordsMet),
-      wordsMastered: union(queue[i].wordsMastered, entry.wordsMastered),
-    };
-    writeQueue(queue);
-  }
-
-  /* Called by game-host.js: once for the minutes played whether or not the
-     game itself has anything to say, and again by a game's own finish screen
-     with whatever of level/stars/score/wordsMet/wordsMastered it has. */
-  function record(gameId, details = {}) {
-    const profileId = EDAuth.activeProfile();
-    if (!profileId) return;
-    enqueue({ profileId, gameId, ...details });
-    flush();
-  }
-
+  const MINUTE_MS = 60000;
+  const DAY_MS = 24 * 60 * MINUTE_MS;
   let flushing = false;
-  async function flush() {
-    if (flushing || !navigator.onLine) return;
-    const queue = readQueue();
-    if (!queue.length) return;
-    flushing = true;
+  let queuedDuringFlush = false;
+
+  function enqueue(profileId, gameId, details) {
+    const eventId = crypto.randomUUID();
+    const entry = { ...details, eventId, profileId, gameId };
+    localStorage.setItem(PREFIX + eventId, JSON.stringify(entry));
+    if (flushing) queuedDuringFlush = true;
+  }
+
+  function record(profileId, gameId, details) {
+    if (!profileId || EDAuth.activeProfile() !== profileId) return;
+    try { enqueue(profileId, gameId, { ...details, playedAt: new Date().toISOString() }); } catch { return; }
+    void flush();
+  }
+
+  function recordTime(profileId, gameId, startedAt, stoppedAt) {
+    if (!profileId || EDAuth.activeProfile() !== profileId) return;
     try {
-      await EDAuth.familyCall('POST', '/me/progress', { entries: queue });
-      writeQueue([]);
-    } catch { /* still queued; the next flush tries again */ }
+      for (let from = startedAt; from < stoppedAt;) {
+        const midnight = (Math.floor(from / DAY_MS) + 1) * DAY_MS;
+        const to = Math.min(stoppedAt, midnight, from + 180 * MINUTE_MS);
+        enqueue(profileId, gameId, {
+          playedAt: new Date(from).toISOString(),
+          minutesPlayed: (to - from) / MINUTE_MS,
+        });
+        from = to;
+      }
+    } catch { /* storage is unavailable */ }
+    void flush();
+  }
+
+  async function flush() {
+    if (flushing || !navigator.onLine || !EDAuth.user()) return;
+    flushing = true;
+    queuedDuringFlush = false;
+    try {
+      let legacy = localStorage.getItem(LEGACY_KEY);
+      while (legacy) {
+        const pending = JSON.parse(legacy);
+        if (pending.length) await EDAuth.saveProgress(pending.splice(0, 20));
+        if (localStorage.getItem(LEGACY_KEY) !== legacy) break;
+        legacy = pending.length ? JSON.stringify(pending) : null;
+        if (legacy) localStorage.setItem(LEGACY_KEY, legacy);
+        else localStorage.removeItem(LEGACY_KEY);
+      }
+      const pending = Object.keys(localStorage).filter((key) => key.startsWith(PREFIX))
+        .map((key) => [key, localStorage.getItem(key)]).filter(([, value]) => value)
+        .sort((a, b) => JSON.parse(a[1]).playedAt.localeCompare(JSON.parse(b[1]).playedAt));
+      while (pending.length) {
+        const batch = [];
+        let length = 20;
+        while (pending.length && batch.length < 20 && length + pending[0][1].length + 1 <= 10000) {
+          const item = pending.shift();
+          batch.push(item);
+          length += item[1].length + 1;
+        }
+        if (!batch.length) break;
+        await EDAuth.saveProgress(batch.map(([, value]) => JSON.parse(value)));
+        for (const [key] of batch) localStorage.removeItem(key);
+      }
+    } catch { queuedDuringFlush = false; /* still queued; the next flush tries again */ }
     flushing = false;
+    if (queuedDuringFlush) void flush();
   }
 
   window.addEventListener('online', flush);
   setInterval(flush, FLUSH_MS);
-  flush();
+  void flush();
 
-  return { record, flush };
+  return { record, recordTime, flush };
 })();

@@ -1,13 +1,14 @@
 /* Signing up, logging in, the forgotten password and the account itself: one page,
    one card, drawn per ?view=.
 
-     ?view=signup|login|forgot|reset|account|family
+     ?view=signup|login|forgot|reset|account|family|progress-debug
      ?plan=free|basic|pro   the plan to preselect
      ?next=<game id>        the game to open once it can be opened
      ?token=...             with view=reset, from the email */
 
 (function () {
   const params = new URLSearchParams(location.search);
+  const protectedViews = ['account', 'family', 'progress-debug'];
   const box = document.getElementById('view');
   const t = (key) => EDLang.t(key);
 
@@ -132,7 +133,7 @@
         <p class="card-links"><a href="${viewLink('forgot')}">${t('auth.forgot.link')}</a><a href="${viewLink('signup')}">${t('auth.toSignup')}</a><a href="${link('play.html')}">${t('auth.guest')}</a></p>`;
       onSubmit(box.querySelector('form'), async (data) => {
         await EDAuth.login(data.get('email'), data.get('password'));
-        if (params.get('view') === 'family') return draw('family');
+        if (['family', 'progress-debug'].includes(params.get('view'))) return draw(params.get('view'));
         /* Logged in on a plan that does not open the game they came for: the
            account page offers it, rather than the game saying "locked" again. */
         if (nextGame && !EDAuth.canPlay(nextGame)) return draw('account');
@@ -398,13 +399,50 @@
 
       await load();
     },
+
+    async 'progress-debug'() {
+      box.innerHTML = `
+        <h1>${t('auth.title.progress-debug')}</h1>
+        <p role="status">${t('auth.busy')}</p>
+        <div id="progress-debug-results"></div>
+        <p class="card-links"><a href="${viewLink('family')}">${t('family.heading')}</a></p>`;
+      const status = box.querySelector('[role="status"]');
+      const results = box.querySelector('#progress-debug-results');
+      const gameName = (id) => EDLang.pick(gameById(id)?.title) || id;
+      const list = (items) => items.length ? `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` : '<p>—</p>';
+      try {
+        const { profiles, weekStartsOn } = await EDAuth.familyProgress();
+        status.textContent = profiles.length ? `${t('progress.week')} · ${weekStartsOn} UTC` : t('family.empty');
+        results.innerHTML = profiles.map((child) => `
+          <section>
+            <h2>${esc(child.nickname)}</h2>
+            <h3>${t('progress.week')}</h3>
+            ${list(child.gamesPlayedThisWeek.map(gameName))}
+            <details>
+              <summary>${t('progress.minutes')}</summary>
+              ${list(child.minutesPerDay.map(({ date, minutes }) => `${date} · ${minutes}`))}
+            </details>
+            <h3>${t('progress.skills')}</h3>
+            ${list(Object.entries(child.skills).map(([area, { played, finished }]) =>
+              `${t(`progress.${area}`)} · ${played} / ${finished}`))}
+            <h3>${t('progress.finished')}</h3>
+            ${list(child.finished.map(({ gameId, level }) => [gameName(gameId), level].filter(Boolean).join(' · ')))}
+            <h3>${t('progress.stuck')}</h3>
+            ${list(child.stuck.map(({ gameId, level, retries }) => [gameName(gameId), level, retries].filter(Boolean).join(' · ')))}
+          </section>`).join('');
+      } catch (err) {
+        if (!status.isConnected) return;
+        if (!EDAuth.user()) return draw('progress-debug');
+        status.textContent = errorText(err);
+      }
+    },
   };
 
   function draw(view) {
     /* Signed in, there is nothing to sign up for; signed out, there is no account to show. */
     let name = VIEWS[view] ? view : (EDAuth.user() ? 'account' : 'signup');
     if (EDAuth.user() && (name === 'signup' || name === 'login')) name = 'account';
-    if (!EDAuth.user() && (name === 'account' || name === 'family')) name = 'login';
+    if (!EDAuth.user() && protectedViews.includes(name)) name = 'login';
     document.title = t(`auth.title.${name}`);
     VIEWS[name]();
     const first = box.querySelector('input:not([type="radio"]):not([type="checkbox"])');
@@ -419,15 +457,16 @@
 
   draw(params.get('view'));
 
-  if (params.get('view') === 'family') {
+  const scopedView = params.get('view');
+  if (['family', 'progress-debug'].includes(scopedView)) {
     window.addEventListener('storage', ({ key }) => {
-      if (key === 'edgames-session' || key === 'edgames-user' || key === null) draw('family');
+      if (key === 'edgames-session' || key === 'edgames-user' || key === null) draw(scopedView);
     });
-    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) draw('family'); });
+    window.addEventListener('pageshow', ({ persisted }) => { if (persisted) draw(scopedView); });
   }
 
   /* The account page shows the server's plan, not this device's memory of it. */
-  if (EDAuth.user() && params.get('view') !== 'family') {
+  if (EDAuth.user() && !['family', 'progress-debug'].includes(scopedView)) {
     EDAuth.refresh().then((changed) => {
       if (changed || !EDAuth.user()) draw(params.get('view'));
     });

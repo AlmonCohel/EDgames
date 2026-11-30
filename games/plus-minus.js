@@ -260,5 +260,5 @@
     timers = [];
   }
 
-  EDGames.register('plus-minus', { sets: SETS, mount, unmount });
+  EDGames.register('plus-minus', { sets: SETS, mount, unmount, reportsCompletion: true });
 })();

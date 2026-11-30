@@ -270,5 +270,5 @@
     timers = [];
   }
 
-  EDGames.register('count-the-ducks', { sets: SETS, mount, unmount });
+  EDGames.register('count-the-ducks', { sets: SETS, mount, unmount, reportsCompletion: true });
 })();

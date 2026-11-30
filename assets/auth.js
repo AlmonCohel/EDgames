@@ -147,6 +147,8 @@ const EDAuth = window.EDAuth = (() => {
   }
 
   const profiles = async () => (await familyCall('GET', '/me/profiles')).profiles;
+  const familyProgress = () => familyCall('GET', '/family/progress');
+  const saveProgress = (entries) => familyCall('POST', '/me/progress', { entries });
   const addProfile = async (fields) => (await familyCall('POST', '/me/profiles', fields)).profile;
   const renameProfile = async (id, nickname) => (await familyCall('POST', '/me/profiles/rename', { id, nickname })).profile;
   async function removeProfile(id) {
@@ -175,7 +177,7 @@ const EDAuth = window.EDAuth = (() => {
   return {
     user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset,
     setPlan, deleteAccount, refresh, hasChatty, chattyLink,
-    profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile,
+    profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile, familyProgress, saveProgress,
     profileAvatars: Object.freeze({ fox: '🦊', owl: '🦉', frog: '🐸', cat: '🐱', bear: '🐻', rabbit: '🐰' }),
     profileAges: Object.freeze(['3-5', '6-8', '9-11']),
   };

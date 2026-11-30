@@ -226,5 +226,5 @@
     timers = [];
   }
 
-  EDGames.register('first-letter', { sets: SETS, mount, unmount });
+  EDGames.register('first-letter', { sets: SETS, mount, unmount, reportsCompletion: true });
 })();

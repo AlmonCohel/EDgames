@@ -54,18 +54,19 @@ const embedded = Boolean(window.EDPause && EDPause.embedded);
    the game is really left, so a child who quits mid-round still counts. */
 let playStartedAt = 0;
 let trackedGameId = null;
+const gameProfileId = EDAuth.activeProfile();
 function trackStart(id) {
   if (id) trackedGameId = id;
-  if (!playStartedAt) playStartedAt = Date.now();
+  if (trackedGameId && !playStartedAt && !document.hidden && !window.EDPause?.paused) playStartedAt = Date.now();
 }
 function trackStop() {
   if (!playStartedAt) return;
-  const minutesPlayed = (Date.now() - playStartedAt) / 60000;
+  EDProgress.recordTime(gameProfileId, trackedGameId, playStartedAt, Date.now());
   playStartedAt = 0;
-  if (trackedGameId && minutesPlayed > 0) EDProgress.record(trackedGameId, { minutesPlayed });
 }
 window.addEventListener('edpause', trackStop);
 window.addEventListener('edresume', () => trackStart());
+document.addEventListener('visibilitychange', () => document.hidden ? trackStop() : trackStart());
 /* Full screen (Almon, 27 Nov 2026: on a phone held sideways the browser bars
    left too little of the game). The button only shows where the browser can
    do it; iPhone Safari cannot for a page, so there it stays hidden. */
@@ -300,6 +301,7 @@ async function start() {
 
   const sets = Array.isArray(module.sets) && module.sets.length ? module.sets : null;
   let index = sets ? readSetIndex(sets) : 0;
+  let finished = false;
 
   function play() {
     if (typeof module.unmount === 'function') module.unmount();
@@ -312,10 +314,12 @@ async function start() {
        not just the first, so "again" and the set picker keep it true to
        whichever set is on screen when the child leaves. */
     EDRecent.write(game.id, sets ? sets[index].id : null);
+    const set = sets ? sets[index] : null;
+    finished = false;
     module.mount(stage, {
       game,
       lang: EDLang.current,
-      set: sets ? sets[index] : null,
+      set,
       /* "Again" moves on to the next set rather than replaying the one just
          finished — that is what makes three runs in a row three different
          games. The picker above the stage is how you go back to one on
@@ -325,10 +329,10 @@ async function start() {
       /* A tiny hook a game calls from its own finish screen with whatever it
          has — level, stars, score, and for English games the words it met and
          mastered this run. Minutes played are tracked here regardless. */
-      reportProgress: (details = {}) => EDProgress.record(game.id, {
-        level: sets ? sets[index].id : null,
-        ...details,
-      }),
+      reportProgress: (details = {}) => {
+        finished = true;
+        EDProgress.record(gameProfileId, game.id, { level: set?.id, ...details, outcome: 'pass' });
+      },
     });
     trackStart(game.id);
     /* Sized before the first frame on a phone held sideways, so nothing moves
@@ -343,6 +347,9 @@ async function start() {
   resetBtn.setAttribute('aria-label', EDLang.t('game.reset'));
   resetBtn.title = EDLang.t('game.reset');
   resetBtn.addEventListener('click', () => {
+    if (module.reportsCompletion && !finished) {
+      EDProgress.record(gameProfileId, game.id, { level: sets?.[index]?.id, outcome: 'retry' });
+    }
     if (window.EDVoice) EDVoice.stop();
     if (window.EDSound) EDSound.hush();
     play();

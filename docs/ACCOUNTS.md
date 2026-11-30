@@ -47,14 +47,22 @@ last played, and for English games the words met and mastered. `GET
 profile belongs to the signed-in grown-up. Level/stars/score are the newest
 report, not the best one; minutes add up and word lists merge across batches.
 
-The client never depends on this: `assets/progress.js` (`EDProgress`) queues
-in localStorage and only sends when `EDAuth.activeProfile()` is set (a guest,
-or a signed-in device with no profile chosen, keeps nothing). `game-host.js`
-calls it twice — on every leave, with however many minutes were just played,
-whether or not the game said anything; and through `ctx.reportProgress(...)`,
-a tiny hook a game's own finish screen can call with its level/stars/score
-and, in English, the words it met and mastered. First-letter, build-a-word,
-count-the-ducks, memory-pairs and plus-minus call it; the rest don't yet.
+The client queues reports in localStorage for the selected profile and sends
+them in the background. The game host times visible play for every game and
+splits it at midnight UTC. First-letter, build-a-word, count-the-ducks,
+memory-pairs and plus-minus report completion through `ctx.reportProgress(...)`.
+The host also records a reset before completion as a retry for those five games.
+
+`GET /family/progress` returns only the signed-in grown-up's profiles. It
+includes distinct games played since Monday UTC, daily minutes for the last
+14 UTC dates, lifetime counts of distinct games played and finished in the
+catalog's English, maths (including Numbers & counting), and logic subjects,
+the latest pass for each finished level, and levels with three or more retries
+since their last pass. The local review view is `account.html?view=progress-debug`.
+`family_activity` (migration 0005) stores dated reports with an ID so retrying
+an offline upload counts each report once. Existing lifetime totals still
+count toward skills. Daily history and explicit passes start with dated
+reports.
 
 ## Chatty (2026-11-11)
 

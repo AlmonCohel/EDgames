@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSy
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { progressDates, summarizeProgress } from '../src/family-progress.mjs';
 
 /* Probes an OS-assigned free port rather than a fixed number, so the suite
    does not fail with "address already in use" next to another local run. */
@@ -285,11 +286,35 @@ test('profile nicknames accept a curly apostrophe, Hebrew geresh and maqaf', asy
 });
 
 const PROGRESS = '/me/progress';
+const FAMILY_PROGRESS = '/family/progress';
+
+test('progress calendar uses Monday UTC and includes 14 days across a year boundary', () => {
+  const dates = progressDates('2026-01-05T07:00:00.000Z');
+  assert.equal(dates.weekStart, '2026-01-05');
+  assert.equal(dates.days.length, 14);
+  assert.equal(dates.days[0], '2025-12-23');
+  assert.equal(dates.days.at(-1), '2026-01-05');
+  assert.equal(progressDates('2026-01-04T23:59:59.999Z').weekStart, '2025-12-29');
+  const summary = summarizeProgress(dates, [
+    { day: '2025-12-22', gameId: 'too-old', minutesPlayed: 10 },
+    { day: '2026-01-04', gameId: 'yesterday', minutesPlayed: 2 },
+    { day: '2026-01-05', gameId: 'today', minutesPlayed: 1.125 },
+    { day: '2026-01-05', gameId: 'another', minutesPlayed: 2.002 },
+    { day: '2026-01-06', gameId: 'future', minutesPlayed: 10 },
+  ], [], [], new Map());
+  assert.deepEqual(summary.gamesPlayedThisWeek, ['another', 'today']);
+  assert.deepEqual(summary.minutesPerDay.slice(-2), [
+    { date: '2026-01-04', minutes: 2 },
+    { date: '2026-01-05', minutes: 3.13 },
+  ]);
+  assert.equal(summary.minutesPerDay[0].minutes, 0);
+});
 
 test('progress routes require a current account session', async () => {
   for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
     assert.equal((await call('GET', `${PROGRESS}?profileId=${'a'.repeat(36)}`, undefined, token)).status, 401);
     assert.equal((await call('POST', PROGRESS, { entries: [] }, token)).status, 401);
+    assert.equal((await call('GET', FAMILY_PROGRESS, undefined, token)).status, 401);
   }
 });
 
@@ -353,6 +378,69 @@ test('progress batches refuse an empty list and a bad game id', async () => {
   assert.equal((await call('POST', PROGRESS, {
     entries: [{ profileId: profile.id, gameId: 'Not Valid!' }],
   }, token)).error, 'bad_progress');
+});
+
+test('family progress summarizes each owned profile and replays dated reports safely', async () => {
+  const { token } = await signup('family-progress@example.test', 'free', '10.0.30.5');
+  const other = await signup('family-progress-other@example.test', 'free', '10.0.30.6');
+  const empty = await call('GET', FAMILY_PROGRESS, undefined, token);
+  assert.deepEqual(empty.profiles, []);
+  assert.equal(empty.headers.get('cache-control'), 'no-store');
+  const { profile } = await call('POST', PROFILES, cub, token);
+  const sibling = (await call('POST', PROFILES, cub, token)).profile;
+  const foreign = (await call('POST', PROFILES, cub, other.token)).profile;
+  const clock = new Date();
+  const today = clock.toISOString().slice(0, 10);
+  const yesterday = new Date(clock.getTime() - 86400000).toISOString().slice(0, 10);
+  const { weekStart } = progressDates(clock.toISOString());
+  let seq = 0;
+  const event = (gameId, at, fields) => ({
+    profileId: profile.id, gameId, playedAt: at, ...fields,
+    eventId: `10000000-0000-4000-8000-${String(++seq).padStart(12, '0')}`,
+  });
+  const at = (minute) => `${today}T00:${String(minute).padStart(2, '0')}:00.000Z`;
+  const play = event('make-ten', at(0), { minutesPlayed: 2.25 });
+  const pass = event('make-ten', at(3), { level: 'one', outcome: 'pass', stars: 3 });
+  const entries = [
+    play,
+    event('english-words', `${yesterday}T23:59:00.000Z`, { minutesPlayed: 1 }),
+    event('what-next', at(1), { minutesPlayed: 2 }),
+    event('color-pop', at(1), { profileId: foreign.id, minutesPlayed: 7 }),
+    event('color-pop', at(1), { profileId: sibling.id, minutesPlayed: 1 }),
+    ...[1, 2, 4, 5, 6].map((n) => event('make-ten', at(n), { level: 'one', outcome: 'retry' })),
+    ...[2, 3].map((n) => event('make-ten', at(n), { level: 'two', outcome: 'retry' })),
+    pass,
+  ];
+  const save = (batch, session = token) => call('POST', PROGRESS, { entries: batch }, session);
+  const outcomes = await Promise.all([save(entries), save([play, pass])]);
+  assert.deepEqual(outcomes.map((res) => res.status), [200, 200]);
+  assert.equal((await save([event('make-ten', at(7), { level: 'one', outcome: 'unknown' })])).error, 'bad_progress');
+  assert.equal((await save([event('make-ten', 'yesterday', { minutesPlayed: 2 })])).error, 'bad_progress');
+  assert.equal((await save([event('make-ten', at(7), { level: '<script>', outcome: 'pass' })])).error, 'bad_progress');
+  assert.equal((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token))
+    .progress.find(({ gameId }) => gameId === 'make-ten').minutesPlayed, 2.25);
+
+  const family = await call('GET', FAMILY_PROGRESS, undefined, token);
+  assert.equal(family.status, 200);
+  assert.equal(family.weekStartsOn, weekStart);
+  assert.deepEqual(family.profiles.map(({ id }) => id), [profile.id, sibling.id]);
+  const [first, second] = family.profiles;
+  assert.deepEqual(first.gamesPlayedThisWeek, [...(yesterday >= weekStart ? ['english-words'] : []), 'make-ten', 'what-next']);
+  assert.deepEqual(first.minutesPerDay.slice(-2), [{ date: yesterday, minutes: 1 }, { date: today, minutes: 4.25 }]);
+  assert.deepEqual(first.skills, { english: { played: 1, finished: 0 }, maths: { played: 1, finished: 1 }, logic: { played: 1, finished: 0 } });
+  assert.deepEqual(first.finished, [{ gameId: 'make-ten', level: 'one', passedAt: at(3) }]);
+  assert.deepEqual(first.stuck, [{ gameId: 'make-ten', level: 'one', retries: 3 }]);
+  assert.deepEqual(second.gamesPlayedThisWeek, ['color-pop']);
+  assert.deepEqual(second.stuck, []);
+  const otherFamily = await call('GET', FAMILY_PROGRESS, undefined, other.token);
+  assert.deepEqual(otherFamily.profiles.map(({ id, gamesPlayedThisWeek }) => [id, gamesPlayedThisWeek]), [[foreign.id, []]]);
+
+  assert.equal((await save([event('make-ten', at(7), { level: 'one', outcome: 'pass' })])).status, 200);
+  assert.deepEqual((await call('GET', FAMILY_PROGRESS, undefined, token)).profiles[0].stuck, []);
+  await call('DELETE', PROFILES, { id: profile.id }, token);
+  const audit = execFileSync(npx, [...wrangler, 'd1', 'execute', 'edgames', '--local', '--persist-to', persist,
+    '--json', '--command', `SELECT COUNT(*) AS count FROM family_activity WHERE profile_id = '${profile.id}'`], cli);
+  assert.equal(JSON.parse(audit)[0].results[0].count, 0);
 });
 
 test('deleting the grown-up account deletes its profile rows', async () => {
