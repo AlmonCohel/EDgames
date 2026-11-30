@@ -773,101 +773,17 @@ const EDCovers = (() => {
       ${[[76, 88], [68, 116], [80, 144], [124, 88], [132, 116], [120, 144]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9.5" fill="#1e2a44"/>`).join('')}
       ${gloss(76, 78, 12, 6, -25)}${sparkle(166, 40, 8, '#fff6b0')}`,
 
-    /* Lumi's Star Factory: glowing energy blocks forming a bridge, a golden star orb rolling across, and Lumi cheering. */
+    /* Lumi's Star Factory: cover composed from the game's own clay-diorama art. */
     'star-factory': () => `
-      ${bg('cv-night')}
-      <circle cx="44" cy="48" r="26" fill="none" stroke="#ffd23f" stroke-opacity=".22" stroke-width="7" stroke-dasharray="8 6"/>
-      <circle cx="152" cy="40" r="18" fill="none" stroke="#5fd0f5" stroke-opacity=".25" stroke-width="5" stroke-dasharray="6 5"/>
-      <path d="M0 128h34v72H0zM156 128h44v72h-44z" fill="#1d2b53" stroke="#4b6cb7" stroke-width="2.5"/>
-      <rect x="34" y="124" width="54" height="28" rx="7" fill="#ff5d8f" stroke="#fff" stroke-width="2.5"/>
-      <text x="61" y="145" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#fff">3</text>
-      <rect x="90" y="124" width="66" height="28" rx="7" fill="#2fc57d" stroke="#fff" stroke-width="2.5"/>
-      <text x="123" y="145" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="20" fill="#fff">4</text>
-      <line x1="89" y1="114" x2="89" y2="160" stroke="#5fd0f5" stroke-width="3.5" stroke-dasharray="4 3"/>
-      <circle cx="76" cy="96" r="20" fill="url(#cv-sun)" stroke="#fff" stroke-width="2.5"/>
-      ${star(76, 96, 12, '#fffdf0')}
-      <g transform="translate(174 96)">
-        <line x1="0" y1="-22" x2="0" y2="-34" stroke="#5fd0f5" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="0" cy="-36" r="4.5" fill="#ffd23f"/>
-        <rect x="-18" y="-22" width="36" height="44" rx="14" fill="#f4f8ff" stroke="#5fd0f5" stroke-width="2.5"/>
-        <rect x="-13" y="-14" width="26" height="14" rx="6" fill="#162447"/>
-        <circle cx="-6" cy="-7" r="3" fill="#5fd0f5"/><circle cx="6" cy="-7" r="3" fill="#5fd0f5"/>
-        ${star(0, 10, 6, '#ffd23f')}
-      </g>
-      <rect x="26" y="164" width="148" height="26" rx="10" fill="#131c38" stroke="#3b5998" stroke-width="2"/>
-      <text x="100" y="183" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#ffd23f">3 + 4 = 7</text>
-      ${sparkle(32, 82, 8, '#ffd23f')}${sparkle(122, 68, 9, '#5fd0f5')}${sparkle(144, 34, 6, '#fff')}`,
+      <image href="assets/worlds/star-factory/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
 
-    /* Moko's Magic Potion Lab: graduated glass cauldron bubbling over fire, tilted ruby flask pouring, and furry horned Moko cheering. */
+    /* Moko's Magic Potion Lab: cover composed from the game's sculpted clay diorama art. */
     'potion-lab': () => `
-      ${bg('cv-night')}
-      <rect y="148" width="200" height="52" fill="url(#cv-wood)"/>
-      <rect y="146" width="200" height="5" fill="#f3c68f" opacity=".5"/>
-      ${shadow(80, 162, 48, 9)}
-      <path d="M62 156q6-14 18 0 6-16 18 0" fill="#ff7033"/>
-      <path d="M68 156q5-10 12 0 5-12 12 0" fill="#ffd23f"/>
-      <path d="M36 94h88a44 48 0 0 1-88 0z" fill="rgba(210,235,255,.22)" stroke="#b8e0ff" stroke-width="3.5"/>
-      <path d="M40 110q20-6 40 0t40 0a40 36 0 0 1-80 0z" fill="#10b981"/>
-      <ellipse cx="80" cy="110" rx="40" ry="7" fill="#34d399"/>
-      <line x1="62" y1="104" x2="76" y2="104" stroke="#fff" stroke-width="2.2"/><text x="53" y="108" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#fff">8</text>
-      <line x1="62" y1="120" x2="76" y2="120" stroke="#fff" stroke-width="2.2"/><text x="53" y="124" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#fff">5</text>
-      <line x1="62" y1="136" x2="76" y2="136" stroke="#fff" stroke-width="2.2"/><text x="53" y="140" font-family="Fredoka, sans-serif" font-weight="700" font-size="12" fill="#fff">2</text>
-      <rect x="30" y="88" width="100" height="9" rx="4.5" fill="#d9f2ff" stroke="#7fd0ff" stroke-width="2"/>
-      <g transform="translate(52 40) rotate(52)">
-        <circle cx="0" cy="0" r="18" fill="#ff3b6b" stroke="#fff" stroke-width="2.5"/>
-        <rect x="-6" y="-26" width="12" height="10" rx="3" fill="#ff3b6b" stroke="#fff" stroke-width="2"/>
-        <text x="0" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="15" fill="#fff">+3</text>
-      </g>
-      <path d="M70 54 Q78 76 78 106" stroke="#ff5d8f" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <circle cx="72" cy="96" r="4.5" fill="#a7f3d0"/><circle cx="92" cy="88" r="6" fill="#6ee7b7"/><circle cx="84" cy="74" r="3.5" fill="#ffd23f"/>
-      <g transform="translate(154 114)">
-        <path d="M-22-34 Q-28-50 -14-44" fill="#ffd23f" stroke="#d97706" stroke-width="2"/>
-        <path d="M22-34 Q28-50 14-44" fill="#ffd23f" stroke="#d97706" stroke-width="2"/>
-        <ellipse cx="0" cy="4" rx="32" ry="38" fill="#8b5cf6" stroke="#5b21b6" stroke-width="2.5"/>
-        <ellipse cx="0" cy="14" rx="20" ry="22" fill="#ddd6fe"/>
-        <circle cx="-11" cy="-12" r="8.5" fill="#fff"/><circle cx="11" cy="-12" r="8.5" fill="#fff"/>
-        ${eye(-12, -12, 4.2)}${eye(10, -12, 4.2)}
-        <path d="M-12 3 Q0 17 12 3 Z" fill="#4c1d95"/>
-        <ellipse cx="0" cy="10" rx="6" ry="3.5" fill="#fb7185"/>
-      </g>
-      ${sparkle(116, 42, 9, '#ffd23f')}${sparkle(26, 66, 7, '#6ee7b7')}`,
+      <image href="assets/worlds/potion-lab/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
 
-    /* The Inventor's Circuit Lab: walnut workbench, brass analog voltmeter, glowing Edison tungsten filament bulb, brass knife switch, and braided cables. */
+    /* Circuit Lab: cover composed from the game's sculpted clay workshop art. */
     'circuit-lab': () => `
-      <rect width="200" height="200" fill="#24170f"/>
-      <rect y="14" width="200" height="42" fill="#2d1d12" opacity=".7"/>
-      <rect y="60" width="200" height="44" fill="#352216" opacity=".65"/>
-      <rect y="108" width="200" height="44" fill="#2b1b11" opacity=".75"/>
-      <rect y="156" width="200" height="44" fill="#22140c"/>
-      <circle cx="144" cy="76" r="64" fill="url(#cv-sun)" opacity=".32"/>
-      <!-- Brass Battery & Voltmeter Unit -->
-      ${shadow(54, 154, 42, 9)}
-      <rect x="16" y="48" width="76" height="104" rx="10" fill="#3a2e25" stroke="#c89d54" stroke-width="3"/>
-      <rect x="22" y="54" width="64" height="44" rx="7" fill="#fdf6e2" stroke="#9b7432" stroke-width="2.5"/>
-      <path d="M32 86 A24 24 0 0 1 76 86" fill="none" stroke="#8c6728" stroke-width="2" stroke-dasharray="3 3"/>
-      <path d="M54 86 L69 66" stroke="#d93829" stroke-width="2.8" stroke-linecap="round"/>
-      <circle cx="54" cy="86" r="4" fill="#9b7432"/>
-      <!-- Bakelite Rotary Dial -->
-      <circle cx="54" cy="124" r="18" fill="#1e1916" stroke="#d4a959" stroke-width="2.5"/>
-      <circle cx="54" cy="124" r="11" fill="#2c2520" stroke="#8c6728" stroke-width="1.5"/>
-      <line x1="54" y1="124" x2="64" y2="114" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>
-      <!-- Braided Cloth Cables -->
-      <path d="M88 68 Q112 96 130 88" fill="none" stroke="#d93829" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M88 136 Q116 164 144 138" fill="none" stroke="#2b303a" stroke-width="5.5" stroke-linecap="round"/>
-      <!-- Brass Knife Switch -->
-      <rect x="96" y="148" width="46" height="22" rx="5" fill="#e6dec8" stroke="#9b7432" stroke-width="2"/>
-      <circle cx="107" cy="159" r="5" fill="#d4a959"/><circle cx="131" cy="159" r="5" fill="#d4a959"/>
-      <line x1="107" y1="159" x2="133" y2="147" stroke="#e09f3e" stroke-width="4.5" stroke-linecap="round"/>
-      <rect x="129" y="141" width="12" height="8" rx="3" fill="#b52b1e" transform="rotate(-24 133 145)"/>
-      <!-- Glowing Hand-Blown Edison Bulb -->
-      ${shadow(146, 152, 34, 8)}
-      <rect x="130" y="114" width="32" height="22" rx="5" fill="#c89d54" stroke="#7d5c21" stroke-width="2"/>
-      <line x1="132" y1="121" x2="160" y2="121" stroke="#7d5c21" stroke-width="2"/>
-      <line x1="132" y1="128" x2="160" y2="128" stroke="#7d5c21" stroke-width="2"/>
-      <path d="M122 74 C122 50 170 50 170 74 C170 92 158 102 158 114 H134 C134 102 122 92 122 74 Z" fill="rgba(255,220,120,.38)" stroke="#ffe596" stroke-width="2.5"/>
-      <path d="M138 112 V82 C138 70 144 68 146 78 C148 68 154 70 154 82 V112" fill="none" stroke="#fff7c2" stroke-width="3" stroke-linecap="round"/>
-      ${gloss(134, 68, 6, 14, -18)}
-      ${sparkle(146, 40, 8, '#ffe596')}${sparkle(178, 74, 7, '#ffd23f')}`,
+      <image href="assets/worlds/circuit-lab/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
 
     /* The Lantern in the Whispering Woods: cover composed from the game's sculpted clay diorama art. */
     'whispering-woods': () => `

@@ -68,7 +68,7 @@
         ],
         [
           { emoji: '🏰', he: 'שמחה בטירה', en: 'A happy castle' },
-          { emoji: '🧵', he: 'דוקרת אצבע בכישור', en: 'A prick from a spindle' },
+          { emoji: '🧵', he: 'נדקרת באצבע ממחט', en: 'Pricks her finger on a needle' },
           { emoji: '😴', he: 'שינה ארוכה מאוד', en: 'A very long sleep' },
           { emoji: '🥱', he: 'מתעוררים', en: 'Waking up' },
         ],
@@ -93,7 +93,7 @@
         ],
         [
           { emoji: '🌾', he: 'חדר מלא קש', en: 'A room full of straw' },
-          { emoji: '🧵', he: 'גלגל טווייה', en: 'A spinning wheel' },
+          { emoji: '🧵', he: 'גלגל חוטים קסום', en: 'A magic thread wheel' },
           { emoji: '🌾🏅', he: 'הקש הופך לזהב', en: 'The straw turns to gold' },
           { emoji: '👑', he: 'המלך מופתע', en: 'The king is amazed' },
           { emoji: '🍽️🎉', he: 'חגיגה בארמון', en: 'A feast in the palace' },
@@ -113,7 +113,7 @@
     he: {
       step:     (n, of) => `שלב ${n} מתוך ${of}`,
       ask:      'מה קרה קודם, ומה אחר כך?',
-      placed:   (n, of) => `${n} תמונות מתוך ${of} בסדר הנכון`,
+      placed:   (n, of) => (n === 1 ? `תמונה אחת מתוך ${of} בסדר הנכון` : `${n} תמונות מתוך ${of} בסדר הנכון`),
       notYet:   'משהו קרה לפני זה. מחפשים מה קרה קודם',
       slot:     (n) => `תמונה ${n}`,
       blank:    'מקום ריק',
@@ -126,7 +126,7 @@
       step:     (n, of) => `Step ${n} of ${of}`,
       ask:      'What happened first, and what came next?',
       placed:   (n, of) => `${n} of ${of} pictures in the right order`,
-      notYet:   'Something happened before that. Look for what came first',
+      notYet:   'Something happened before that. Look for what came earlier',
       slot:     (n) => `picture ${n}`,
       blank:    'empty place',
       wellDone: 'Well done!',

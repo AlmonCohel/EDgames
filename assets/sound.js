@@ -285,5 +285,27 @@ const EDSound = (() => {
   window.addEventListener('edpause', () => { hush(); if (audio && audio.state === 'running') audio.suspend().catch(() => {}); });
   window.addEventListener('edresume', () => { if (audio && audio.state === 'suspended') audio.resume().catch(() => {}); });
 
-  return { wake, running, note, drum, wobble, hush, sample, load, listen, quiet };
+  /* Some games ask "can I make a sound right now" before they try, rather
+     than calling wake() themselves — the page's own pointerdown listener
+     already does that on every touch, ahead of any game's own handler. */
+  const canPlay = () => running() && !quiet();
+
+  /* A second, shorter spelling of note() for games that grew up naming a
+     sound by its start and end pitch rather than a pitch curve. */
+  function tone(opts = {}) {
+    if (!canPlay()) return;
+    const { freq, end, dur = 0.2, type = 'sine', gain = 0.2, delay = 0 } = opts;
+    const pitch = (typeof end === 'number' && end !== freq) ? [freq, end] : freq;
+    note(pitch, { seconds: dur, wave: type, gain, delay });
+  }
+
+  return {
+    wake, running, note, drum, wobble, hush, sample, load, listen, quiet,
+    canPlay, tone,
+  };
 })();
+
+/* A top-level const never becomes a window property the way var does, and
+   the five newest games check window.EDSound before making any sound at
+   all — so without this line every one of them stayed silent. */
+window.EDSound = EDSound;

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעבדת השיקויים של מוקו — מוקאפ אמנות · Moko's Potion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120c08;
+    --panel: #1c130d;
+    --border: rgba(253, 224, 150, 0.22);
+    --gold: #fbbf24;
+    --ink: #fef7e8;
+    --soft: #d6c5ad;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 Heebo, system-ui, sans-serif;
+    padding: 20px clamp(14px, 3vw, 36px) 56px;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  h1, h2, h3 { font-family: Fredoka, Heebo, sans-serif; margin: 0; }
+  h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); color: #fde68a; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .lang-btn {
+    border: 1.5px solid var(--gold); background: rgba(251, 191, 36, 0.14);
+    color: #fef3c7; font: 700 0.95rem Fredoka, sans-serif; padding: 8px 16px;
+    border-radius: 99px; cursor: pointer;
+  }
+  .section { margin-bottom: 42px; }
+  .section h2 { font-size: 1.35rem; color: #fde68a; margin-bottom: 14px; }
+  .cover-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+  .cover-card {
+    width: 220px; border-radius: 22px; overflow: hidden;
+    border: 2px solid var(--border); box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+  }
+  .cover-card img { display: block; width: 100%; height: auto; }
+  .art-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px;
+  }
+  .swatch {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px; text-align: center;
+  }
+  .swatch .box {
+    height: 126px; border-radius: 12px; display: grid; place-items: center;
+    padding: 8px; overflow: hidden;
+  }
+  .swatch:nth-child(odd) .box { background: #141c24; }
+  .swatch:nth-child(even) .box { background: #e8decb; }
+  .swatch img { max-width: 100%; max-height: 108px; object-fit: contain; display: block; }
+  .swatch figcaption { font-size: 12px; color: var(--soft); margin-top: 6px; direction: ltr; }
+
+  .step-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
+    padding: 18px; margin-bottom: 26px;
+  }
+  .step-card h3 { font-size: 1.15rem; color: #fde68a; margin-bottom: 6px; }
+  .heard { color: #93f5e4; margin: 0 0 14px; font-weight: 600; }
+  .screens { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+
+  /* Layered real-art Laptop & Phone previews */
+  .frame-laptop {
+    position: relative; width: min(640px, 100%); aspect-ratio: 16 / 9;
+    border-radius: 16px; overflow: hidden; border: 2px solid var(--border);
+    background: #140c07; direction: ltr;
+  }
+  .frame-phone {
+    position: relative; width: 220px; aspect-ratio: 390 / 764;
+    border-radius: 26px; overflow: hidden; border: 3px solid rgba(255,224,155,0.35);
+    background: #140c07; direction: ltr; flex: none;
+  }
+  .frame-laptop .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame-phone .bg-top {
+    position: absolute; left: -50%; top: 13%; width: 200%; height: 55%; object-fit: cover;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
+  }
+  .frame-phone .counter {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 45%;
+    background:
+      radial-gradient(ellipse 68% 36% at 50% 16%, rgba(255, 168, 68, 0.24) 0%, transparent 72%),
+      linear-gradient(to bottom, rgba(42, 22, 10, 0) 0%, #4d2a13 18%, #5c3318 28%, #462511 66%, #2c1609 100%);
+  }
+  .prop { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+  .prop img { display: block; width: 100%; height: auto; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.55)); }
+  .liq {
+    position: absolute; left: 47.4%; top: 51.8%; width: 8.1%; height: 17.7%;
+    border-radius: 50% 50% 7% 7% / 36% 36% 7% 7%; overflow: hidden;
+  }
+  .liq-fill { position: absolute; left: 0; right: 0; bottom: 0; }
+  .frame-phone .liq { left: 42%; top: 41.2%; width: 16.2%; height: 10.2%; }
+  .line-gold {
+    position: absolute; left: 0; right: 0; height: 3px; background: #fde047;
+    box-shadow: 0 0 8px #fde047;
+  }
+  .frame-tag {
+    position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 99px;
+    background: rgba(14, 9, 5, 0.84); border: 1px solid rgba(253,224,71,0.5);
+    color: #fef3c7; font-size: 11px; font-weight: 700; z-index: 5;
+  }
+  [data-lang="en"] { display: none; }
+  html[lang="en"] [data-lang="he"] { display: none; }
+  html[lang="en"] [data-lang="en"] { display: revert; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>
+      <span data-lang="he">מעבדת השיקויים של מוקו — מוקאפ אמנות</span>
+      <span data-lang="en">Moko's Potion Lab — Art Mock-up</span>
+    </h1>
+    <p class="sub">
+      <span data-lang="he">סגנון דיורמת חימר חמימה (כמו פנס היער) · רקע נקי + חיתוכים ב-2× + כיסוי</span>
+      <span data-lang="en">Warm sculpted clay-diorama style (Whispering Woods light) · clean background + 2× cut-outs + cover</span>
+    </p>
+  </div>
+  <button type="button" class="lang-btn" id="toggle-lang">English</button>
+</header>
+
+<section class="section">
+  <h2>
+    <span data-lang="he">כיסוי (800×800) ורקע נקי (2560×1429)</span>
+    <span data-lang="en">Cover (800×800) &amp; Clean Background (2560×1429)</span>
+  </h2>
+  <div class="cover-row">
+    <div class="cover-card"><img src="../../assets/worlds/potion-lab/cover.jpg" alt="Cover"></div>
+    <div class="frame-laptop" style="max-width:420px"><img class="bg" src="../../assets/worlds/potion-lab/bg.jpg" alt="Clean background"></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>
+    <span data-lang="he">ארבעת השלבים — מסך מחשב וטלפון עומד</span>
+    <span data-lang="en">All 4 Steps — Laptop &amp; Upright Phone</span>
+  </h2>
+
+  <!-- Step 1: Pour -->
+  <article class="step-card">
+    <h3><span data-lang="he">שלב 1 · מוזגים</span><span data-lang="en">Step 1 · Pour</span></h3>
+    <p class="heard">
+      <span data-lang="he">🔊 "מְמַלְּאִים שִׁקּוּי עַד הַקַּו שֶׁל חָמֵשׁ!"</span>
+      <span data-lang="en">🔊 "Fill up to five!"</span>
+    </p>
+    <div class="screens">
+      <div class="frame-laptop">
+        <span class="frame-tag">Laptop · 1280×800</span>
+        <img class="bg" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="liq"><div class="liq-fill" style="height:40%;background:#10b981"></div><div class="line-gold" style="bottom:60%"></div></div>
+        <div class="prop" style="left:40.5%;top:27.5%;width:5.4%"><img src="../../assets/worlds/potion-lab/bottle-ruby-full.png" alt=""></div>
+        <div class="prop" style="left:52%;top:27.5%;width:6.2%"><img src="../../assets/worlds/potion-lab/bottle-emerald-full.png" alt=""></div>
+        <div class="prop" style="left:63.5%;top:27.5%;width:6.6%"><img src="../../assets/worlds/potion-lab/bottle-sapphire-full.png" alt=""></div>
+        <div class="prop" style="left:78%;top:79.5%;width:16.5%"><img src="../../assets/worlds/potion-lab/moko-waiting.png" alt=""></div>
+      </div>
+      <div class="frame-phone">
+        <span class="frame-tag">Phone · 390×844</span>
+        <img class="bg-top" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="counter"></div>
+        <div class="liq"><div class="liq-fill" style="height:40%;background:#10b981"></div><div class="line-gold" style="bottom:60%"></div></div>
+        <div class="prop" style="left:24%;top:28.5%;width:15%"><img src="../../assets/worlds/potion-lab/bottle-ruby-full.png" alt=""></div>
+        <div class="prop" style="left:50%;top:28.5%;width:17%"><img src="../../assets/worlds/potion-lab/bottle-emerald-full.png" alt=""></div>
+        <div class="prop" style="left:76%;top:28.5%;width:18%"><img src="../../assets/worlds/potion-lab/bottle-sapphire-full.png" alt=""></div>
+        <div class="prop" style="left:72%;top:96%;width:40%"><img src="../../assets/worlds/potion-lab/moko-waiting.png" alt=""></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Step 2: Cut -->
+  <article class="step-card">
+    <h3><span data-lang="he">שלב 2 · חותכים</span><span data-lang="en">Step 2 · Cut</span></h3>
+    <p class="heard">
+      <span data-lang="he">🔊 "חוֹתְכִים אֶת הַפְּרִי לְאַרְבַּע חֲתִיכוֹת!"</span>
+      <span data-lang="en">🔊 "Cut the fruit into four pieces!"</span>
+    </p>
+    <div class="screens">
+      <div class="frame-laptop">
+        <span class="frame-tag">Laptop · 1280×800</span>
+        <img class="bg" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="liq"><div class="liq-fill" style="height:55%;background:#26d4be"></div></div>
+        <div class="prop" style="left:21.5%;top:80%;width:24%"><img src="../../assets/worlds/potion-lab/board.png" alt=""></div>
+        <div class="prop" style="left:17.5%;top:72%;width:7.5%"><img src="../../assets/worlds/potion-lab/lemon-whole.png" alt=""></div>
+        <div class="prop" style="left:27%;top:72%;width:7.5%"><img src="../../assets/worlds/potion-lab/lemon-half.png" alt=""></div>
+        <div class="prop" style="left:78%;top:79.5%;width:16.5%"><img src="../../assets/worlds/potion-lab/moko-waiting.png" alt=""></div>
+      </div>
+      <div class="frame-phone">
+        <span class="frame-tag">Phone · 390×844</span>
+        <img class="bg-top" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="counter"></div>
+        <div class="liq"><div class="liq-fill" style="height:55%;background:#26d4be"></div></div>
+        <div class="prop" style="left:28%;top:91%;width:48%"><img src="../../assets/worlds/potion-lab/board.png" alt=""></div>
+        <div class="prop" style="left:22%;top:84%;width:18%"><img src="../../assets/worlds/potion-lab/lemon-whole.png" alt=""></div>
+        <div class="prop" style="left:38%;top:84%;width:16%"><img src="../../assets/worlds/potion-lab/lemon-half.png" alt=""></div>
+        <div class="prop" style="left:72%;top:96%;width:40%"><img src="../../assets/worlds/potion-lab/moko-waiting.png" alt=""></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Step 3: Just Right -->
+  <article class="step-card">
+    <h3><span data-lang="he">שלב 3 · בדיוק עד הקו</span><span data-lang="en">Step 3 · Just Right</span></h3>
+    <p class="heard">
+      <span data-lang="he">🔊 "הַגִּיעוּ בְּדִיּוּק עַד הַקַּו שֶׁל אַרְבַּע!" (מוקו עושה "הממ" כשיש יותר מדי)</span>
+      <span data-lang="en">🔊 "Bring the potion right to four!" (Moko goes "hmm" when too high)</span>
+    </p>
+    <div class="screens">
+      <div class="frame-laptop">
+        <span class="frame-tag">Laptop · Too High</span>
+        <img class="bg" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="liq"><div class="liq-fill" style="height:78%;background:#7c5cf6"></div><div class="line-gold" style="bottom:48%"></div></div>
+        <div class="prop" style="left:39%;top:66%;width:8.6%"><img src="../../assets/worlds/potion-lab/drain-tap.png" alt=""></div>
+        <div class="prop" style="left:40.5%;top:27.5%;width:5.4%"><img src="../../assets/worlds/potion-lab/bottle-ruby-full.png" alt=""></div>
+        <div class="prop" style="left:52%;top:27.5%;width:6.2%"><img src="../../assets/worlds/potion-lab/bottle-emerald-full.png" alt=""></div>
+        <div class="prop" style="left:63.5%;top:27.5%;width:6.6%"><img src="../../assets/worlds/potion-lab/bottle-sapphire-full.png" alt=""></div>
+        <div class="prop" style="left:78%;top:79.5%;width:16.5%"><img src="../../assets/worlds/potion-lab/moko-hmm.png" alt=""></div>
+      </div>
+      <div class="frame-phone">
+        <span class="frame-tag">Phone · Too High</span>
+        <img class="bg-top" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="counter"></div>
+        <div class="liq"><div class="liq-fill" style="height:78%;background:#7c5cf6"></div><div class="line-gold" style="bottom:48%"></div></div>
+        <div class="prop" style="left:21%;top:50%;width:18%"><img src="../../assets/worlds/potion-lab/drain-tap.png" alt=""></div>
+        <div class="prop" style="left:24%;top:28.5%;width:15%"><img src="../../assets/worlds/potion-lab/bottle-ruby-full.png" alt=""></div>
+        <div class="prop" style="left:50%;top:28.5%;width:17%"><img src="../../assets/worlds/potion-lab/bottle-emerald-full.png" alt=""></div>
+        <div class="prop" style="left:76%;top:28.5%;width:18%"><img src="../../assets/worlds/potion-lab/bottle-sapphire-full.png" alt=""></div>
+        <div class="prop" style="left:72%;top:96%;width:40%"><img src="../../assets/worlds/potion-lab/moko-hmm.png" alt=""></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Step 4: Feed Moko -->
+  <article class="step-card">
+    <h3><span data-lang="he">שלב 4 · מוקו רעב (רגע ההצלחה!)</span><span data-lang="en">Step 4 · Feed Moko (Success Moment!)</span></h3>
+    <p class="heard">
+      <span data-lang="he">🔊 "הַשִּׁקּוּי מוּכָן! תְּנוּ לְמוֹקוֹ לִשְׁתּוֹת!" ← "וָאוּ! תִּרְאוּ לְמָה מוֹקוֹ הָפַךְ!"</span>
+      <span data-lang="en">🔊 "The potion is ready! Give Moko a drink!" → "Wow! Look what Moko turned into!"</span>
+    </p>
+    <div class="screens">
+      <div class="frame-laptop">
+        <span class="frame-tag">Laptop · Transformed!</span>
+        <img class="bg" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="liq"><div class="liq-fill" style="height:68%;background:#38bdf8"></div><div class="line-gold" style="bottom:68%;background:#4ade80"></div></div>
+        <div class="prop" style="left:65%;top:75%;width:7.4%"><img src="../../assets/worlds/potion-lab/mug.png" alt=""></div>
+        <div class="prop" style="left:78%;top:79.5%;width:17.5%"><img src="../../assets/worlds/potion-lab/moko-wings.png" alt=""></div>
+      </div>
+      <div class="frame-phone">
+        <span class="frame-tag">Phone · Transformed!</span>
+        <img class="bg-top" src="../../assets/worlds/potion-lab/bg.jpg" alt="">
+        <div class="counter"></div>
+        <div class="liq"><div class="liq-fill" style="height:68%;background:#38bdf8"></div><div class="line-gold" style="bottom:68%;background:#4ade80"></div></div>
+        <div class="prop" style="left:33%;top:92%;width:21%"><img src="../../assets/worlds/potion-lab/mug.png" alt=""></div>
+        <div class="prop" style="left:72%;top:96%;width:42%"><img src="../../assets/worlds/potion-lab/moko-wings.png" alt=""></div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section class="section">
+  <h2>
+    <span data-lang="he">כל 25 חיתוכי האמנות (רקע כהה ובהיר)</span>
+    <span data-lang="en">All 25 Art Cut-Outs (Dark &amp; Light Swatches)</span>
+  </h2>
+  <div class="art-grid" id="art-grid"></div>
+</section>
+
+<script>
+const FILES = [
+  'moko-waiting.png', 'moko-drinking.png', 'moko-happy.png', 'moko-hmm.png',
+  'moko-wings.png', 'moko-sparkles.png', 'moko-rainbow.png',
+  'bottle-ruby-full.png', 'bottle-ruby-pour.png',
+  'bottle-emerald-full.png', 'bottle-emerald-pour.png',
+  'bottle-sapphire-full.png', 'bottle-sapphire-pour.png',
+  'lemon-whole.png', 'lemon-half.png', 'lemon-quarter.png',
+  'apple-whole.png', 'apple-half.png', 'apple-quarter.png',
+  'starfruit-whole.png', 'starfruit-half.png', 'starfruit-quarter.png',
+  'board.png', 'drain-tap.png', 'mug.png',
+];
+const grid = document.getElementById('art-grid');
+FILES.forEach((f) => {
+  const fig = document.createElement('figure');
+  fig.className = 'swatch';
+  fig.innerHTML = `<div class="box"><img src="../../assets/worlds/potion-lab/${f}" alt="${f}"></div><figcaption>${f}</figcaption>`;
+  grid.appendChild(fig);
+});
+
+const btn = document.getElementById('toggle-lang');
+btn.addEventListener('click', () => {
+  const isEn = document.documentElement.lang === 'en';
+  document.documentElement.lang = isEn ? 'he' : 'en';
+  document.documentElement.dir = isEn ? 'rtl' : 'ltr';
+  btn.textContent = isEn ? 'English' : 'עברית';
+});
+</script>
+</body>
+</html>

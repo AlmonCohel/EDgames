@@ -86,22 +86,25 @@
   };
 
   const CSS = `
-    .sm { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; width: 100%; }
+    .sm { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; width: 100%; --sm-scale: 1; }
+    .sm.sm--many { --sm-scale: 0.82; gap: 10px; }
     .sm-progress { display: flex; gap: 9px; }
     .sm-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .sm-dot.done { background: var(--pos); }
     .sm-ask { text-align: center; }
-    .sm-ask h2 { margin: 0 0 6px; font-size: 1.4rem; }
-    .sm-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.6em; }
+    .sm-ask h2 { margin: 0 0 4px; font-size: 1.4rem; }
+    .sm-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.4em; }
 
     .sm-board {
       display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-      gap: 16px; padding: 22px; width: 100%; max-width: 660px; min-height: 230px;
+      gap: 14px; padding: 18px; width: 100%; max-width: 660px; min-height: 180px;
       background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
     }
+    .sm.sm--many .sm-board { padding: 14px; gap: 12px; min-height: 140px; }
     .sm-hole, .sm-piece {
       display: grid; place-items: center;
-      background: none; border: none; padding: 6px; margin: 0; cursor: pointer;
+      min-width: 48px; min-height: 48px;
+      background: none; border: none; padding: 5px; margin: 0; cursor: pointer;
       border-radius: var(--radius-sm);
       transition: transform 0.12s ease;
     }
@@ -111,7 +114,7 @@
     .sm-hole.nope { animation: sm-shake 0.36s ease; }
     @keyframes sm-shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
 
-    .sm-shape { width: var(--sm-w); height: var(--sm-h); background: rgba(20, 51, 31, 0.13); }
+    .sm-shape { width: calc(var(--sm-w) * var(--sm-scale, 1)); height: calc(var(--sm-h) * var(--sm-scale, 1)); background: rgba(20, 51, 31, 0.13); }
     .sm-shape.solid { background: var(--sub-ink, var(--accent-strong)); }
     .sm-shape.set { animation: sm-drop 0.3s ease; }
     @keyframes sm-drop { from { transform: scale(1.35); opacity: 0.4; } }
@@ -125,8 +128,9 @@
     .sm-star     { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
     .sm-cross    { clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%); }
 
+    .sm-tray-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
     .sm-tray-label { color: var(--text-soft); font-size: 0.95rem; margin: 0; }
-    .sm-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 96px; align-items: center; }
+    .sm-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 76px; align-items: center; }
     .sm-piece[aria-pressed="true"] { background: var(--sub-tint, var(--sel-tint)); box-shadow: inset 0 0 0 2px var(--sub-ink, var(--sel-ink)); }
     .sm-piece.gone { visibility: hidden; }
 
@@ -137,8 +141,24 @@
     .sm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
     @media (max-width: 560px) {
-      .sm-board { padding: 14px; gap: 10px; min-height: 190px; }
+      .sm { gap: 10px; }
+      .sm.sm--many { --sm-scale: 0.72; gap: 8px; }
+      .sm-board { padding: 12px; gap: 8px; min-height: 140px; }
       .sm-hole, .sm-piece { padding: 3px; }
+      .sm-tray { gap: 8px; min-height: 68px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .sm { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; align-items: center; padding: 2px 6px; --sm-scale: 0.72; }
+      .sm.sm--many { --sm-scale: 0.62; }
+      .sm-progress, .sm-ask { grid-column: 1 / -1; justify-self: center; }
+      .sm-ask { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
+      .sm-ask h2 { margin: 0; font-size: 1.15rem; }
+      .sm-hint { min-height: 0; font-size: 0.88rem; }
+      .sm-board { min-height: 170px; padding: 10px; gap: 8px; }
+      .sm-tray-wrap { gap: 4px; }
+      .sm-tray-label { font-size: 0.88rem; }
+      .sm-tray { gap: 6px; min-height: 0; }
+      .sm-end { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sm-shape.set { animation: none; }
@@ -215,6 +235,7 @@
       pieces = shuffle(deck).slice(0, Math.min(set.holes, deck.length))
         .map((p) => ({ ...p, placed: false }));
 
+      wrap.classList.toggle('sm--many', pieces.length >= 6);
       wrap.innerHTML = `
         <div class="sm-progress" role="img" aria-label="${text.step(board + 1, set.boards)}">
           ${Array.from({ length: set.boards }, (_, i) => `<span class="sm-dot ${i < board ? 'done' : ''}"></span>`).join('')}
@@ -224,8 +245,10 @@
           <p class="sm-hint">${text.lead}</p>
         </div>
         <div class="sm-board"></div>
-        <p class="sm-tray-label">${text.tray}</p>
-        <div class="sm-tray"></div>`;
+        <div class="sm-tray-wrap">
+          <p class="sm-tray-label">${text.tray}</p>
+          <div class="sm-tray"></div>
+        </div>`;
 
       const boardEl = wrap.querySelector('.sm-board');
       shuffle(pieces).forEach((piece) => {

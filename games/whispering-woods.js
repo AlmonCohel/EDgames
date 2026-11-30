@@ -1,4 +1,4 @@
-/* פנס היער הלוחץ / The Lantern in the Whispering Woods
+/* פנס היער הלוחש / The Lantern in the Whispering Woods
    Sculpted polymer-clay nocturnal woodland diorama for ages 3–4.
 
    - Empty clay diorama background (assets/worlds/whispering-woods/bg.jpg)
@@ -96,9 +96,9 @@
     { id: 'trunk-right',     u: 0.592, v: 0.535, cover: 'fern',      perch: false, ground: true  },
     { id: 'center-roots',    u: 0.495, v: 0.590, cover: 'leaves',    perch: false, ground: true  },
     { id: 'left-roots',      u: 0.415, v: 0.655, cover: 'mushrooms', perch: false, ground: true  },
-    { id: 'right-roots',     u: 0.588, v: 0.650, cover: 'mushrooms', perch: false, ground: true  },
+    { id: 'right-roots',     u: 0.575, v: 0.618, cover: 'mushrooms', perch: false, ground: true  },
     { id: 'moss-left',       u: 0.448, v: 0.735, cover: 'leaves',    perch: false, ground: true  },
-    { id: 'moss-right',      u: 0.552, v: 0.735, cover: 'none',      perch: false, ground: true  },
+    { id: 'moss-right',      u: 0.532, v: 0.735, cover: 'none',      perch: false, ground: true  },
   ];
 
   const PERCH_SPECIES = new Set(['owl', 'squirrel']);
@@ -334,14 +334,14 @@
       pointer-events: auto;
     }
     .ww-info-btn {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(255, 224, 150, 0.35);
       background: rgba(6, 19, 28, 0.76);
       backdrop-filter: blur(6px);
       color: #fef3c7;
-      font: 700 18px Fredoka, sans-serif;
+      font: 700 19px Fredoka, sans-serif;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -775,7 +775,8 @@
         const allDots = dotsPill.querySelectorAll('.kit-dot');
         if (allDots[roundIdx]) allDots[roundIdx].classList.add('done');
 
-        const gp = sceneGeom().map(GIRL_POS.u, GIRL_POS.v);
+        const gg = sceneGeom();
+        const gp = girlFramePos(gg, girlFrameHeight(gg));
         spawnSparks(gp.x, gp.y - 30, 24);
         sfxCheer();
 
@@ -1013,6 +1014,17 @@
       }
     }
 
+    function girlFrameHeight(g) {
+      const base = Math.max(115, g.dh * 0.34);
+      return g.isPortrait ? Math.max(115, Math.min(base, g.H * 0.21, g.W * 0.42)) : base;
+    }
+    function girlFramePos(g, gh) {
+      if (g.isPortrait) {
+        return { x: g.W - Math.max(52, gh * 0.34), y: g.H * 0.725 };
+      }
+      return g.map(GIRL_POS.u, GIRL_POS.v);
+    }
+
     function drawBackground(g) {
       ctx2d.fillStyle = '#04121b';
       ctx2d.fillRect(0, 0, W, H);
@@ -1037,7 +1049,7 @@
 
       const focus = g.map(lanternU, lanternV);
       const beamRadius = Math.max(76, Math.min(g.dw * 0.125, g.dh * 0.22));
-      const girlH = Math.max(115, g.dh * 0.34);
+      const girlH = girlFrameHeight(g);
       const unitFor = (sp) => Math.max(28, girlH * (SPECIES_SCALE[sp] || 0.24));
 
       /* Compute whether any unfound target animal is near the lantern beam -> girl points! */
@@ -1127,7 +1139,7 @@
 
       /* 3. Compute Lantern Girl pose + lantern hand position */
       const girlPose = roundWon ? 'cheering' : (nearUnfound ? 'pointing' : 'looking');
-      const girlPos = g.map(GIRL_POS.u, GIRL_POS.v);
+      const girlPos = girlFramePos(g, girlH);
       const cheerBounce = roundWon ? -Math.abs(Math.sin(timeTick * 0.14)) * (girlH * 0.08) : Math.sin(timeTick * 0.04) * 1.5;
       const girlImg = loadImg(`${ART}girl-${girlPose}.png`);
       let gw = girlH * 0.6, gh = girlH;

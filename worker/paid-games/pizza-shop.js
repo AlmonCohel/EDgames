@@ -43,18 +43,35 @@
   const SPOTS = [[50, 50], [30, 34], [68, 32], [28, 66], [70, 68], [50, 22], [50, 78], [18, 50], [82, 50], [36, 50], [64, 50], [50, 36]];
 
   const CSS = `
-    .pz-shop { display: flex; flex-wrap: wrap; gap: 14px 22px; justify-content: center; align-items: center; width: 100%; }
+    .pz { gap: 8px; padding: 2px 0 6px; }
+    .pz .kit-hint { min-height: 1.2em; margin: -2px 0 0; }
+    .pz-shop { display: flex; flex-wrap: wrap; gap: 12px 22px; justify-content: center; align-items: center; width: 100%; }
     .pz-ticket { background: #fffdf3; border: 2px dashed #d9c98a; border-radius: 18px; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: center; }
     .pz-who { font-size: 2.8rem; line-height: 1.1; }
-        .pz-line { font-size: 1.6rem; font-weight: 700; display: flex; gap: 8px; justify-content: center; align-items: center; border-radius: 10px; padding: 1px 8px; }
+    .pz-line { font-size: 1.6rem; font-weight: 700; display: flex; gap: 8px; justify-content: center; align-items: center; border-radius: 10px; padding: 1px 8px; }
     .pz-line.off { background: #ffe1da; }
-    .pz-pizza { position: relative; width: min(58vw, 36vh, 280px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f9d976 0 58%, #f3b94d 60% 66%, #d98b34 68% 100%); box-shadow: 0 8px 0 #a86d38; }
-    .pz-top { position: absolute; transform: translate(-50%, -50%); font-size: clamp(26px, 8vw, 38px); line-height: 1; background: none; border: 0; padding: 4px; cursor: pointer; animation: pz-drop .22s ease-out; }
+    .pz-pizza { position: relative; width: min(56vw, 240px, max(175px, calc(100vh - 595px))); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f9d976 0 58%, #f3b94d 60% 66%, #d98b34 68% 100%); box-shadow: 0 8px 0 #a86d38; }
+    .pz-top { position: absolute; transform: translate(-50%, -50%); font-size: clamp(24px, 6vw, 34px); line-height: 1; background: none; border: 0; padding: 4px; cursor: pointer; animation: pz-drop .22s ease-out; }
     @keyframes pz-drop { from { transform: translate(-50%, -90%) scale(1.5); opacity: 0; } }
     .pz-counter { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .pz-counter .kit-opt { min-width: 68px; min-height: 68px; font-size: 2.1rem; padding: 6px; }
-    .pz-serve { min-width: 180px; justify-content: center; }
+    .pz-counter .kit-opt { min-width: 66px; min-height: 66px; font-size: 2.1rem; padding: 6px; }
+    .pz-serve { min-width: 180px; min-height: 48px; justify-content: center; }
     .pz-happy { font-size: 4.4rem; text-align: center; animation: kit-pop .5s ease; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .pz:has(.pz-shop) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 6px 18px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .pz-shop { grid-column: 1; grid-row: 1 / span 5; flex-wrap: nowrap; gap: 12px; width: auto; }
+      .pz-ticket { flex-direction: column; flex-wrap: nowrap; padding: 6px 12px; gap: 4px; }
+      .pz-who { font-size: 2.1rem; }
+      .pz-line { font-size: 1.3rem; }
+      .pz-pizza { width: clamp(175px, calc(100dvh - 135px), 235px); }
+      .pz .kit-dots, .pz .kit-head, .pz .kit-hint, .pz-counter, .pz-serve { grid-column: 2; justify-self: center; }
+      .pz .kit-head h2 { font-size: 1.15rem; }
+      .pz .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .pz-counter { gap: 8px; }
+      .pz-counter .kit-opt { min-width: 60px; min-height: 60px; font-size: 1.9rem; }
+      .pz-serve { min-height: 48px; padding: 8px 20px; }
+      .pz .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -67,7 +84,7 @@
 
     let round = 0;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit pz';
     root.append(wrap);
 
     function makeOrder() {

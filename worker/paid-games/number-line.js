@@ -24,11 +24,11 @@
 
   const TEXT = {
     he: {
-      hop: 'קפיצה', back: 'אחורה', here: 'הגעתי!', hops: (n) => (n === 1 ? 'קפיצה אחת' : `${n} קפיצות`),
+      hop: 'קפיצה', back: 'חזרה', here: 'הגעתי!', frog: 'צפרדע', hops: (n) => (n === 1 ? 'קפיצה אחת' : `${n} קפיצות`),
       skip: (s, k) => `קפיצות של ${s}, ${k} פעמים`, gap: (a, b) => `מ-${a} עד ${b}: כמה קפיצות?`, cant: 'זה הקצה של הציר',
     },
     en: {
-      hop: 'Hop', back: 'Back', here: "I'm here!", hops: (n) => (n === 1 ? '1 hop' : `${n} hops`),
+      hop: 'Hop', back: 'Undo', here: "I'm here!", frog: 'frog', hops: (n) => (n === 1 ? '1 hop' : `${n} hops`),
       skip: (s, k) => `Hop by ${s}, ${k} times`, gap: (a, b) => `From ${a} to ${b}: how many hops?`, cant: 'That is the end of the line',
     },
   };
@@ -110,8 +110,8 @@
           const k = between(3, s >= 10 ? 4 : (s === 5 ? 4 : 5));
           p = { start: 0, step: s, dir: 1, answer: s * k, max: Math.max(10, Math.ceil((s * k + s) / 10) * 10), title: text.skip(s, k), say: [`nl-skip-${s}-${k}`], label: s };
         } else {
-          const from = between(0, 12);
           const hops = between(3, 9);
+          const from = between(0, 20 - hops);
           p = { start: from, goal: from + hops, step: 1, dir: 1, answer: hops, max: 20, title: text.gap(from, from + hops), say: ['nl-gap', numKey(from), 'nl-to', numKey(from + hops), 'nl-howmany'] };
         }
         p.say = p.say.filter(Boolean);
@@ -138,7 +138,7 @@
 
       wrap.innerHTML = `
         ${EDKit.dots(ROUNDS, round)}
-        ${EDKit.head(`<span dir="ltr">${p.title}</span>`, lang)}
+        ${EDKit.head(set.mode === 'add' || set.mode === 'sub' ? `<span dir="ltr">${p.title}</span>` : p.title, lang)}
         <div class="nl-view">
           <div class="nl-track" style="width:${(p.max + 1) * T}px">
             <div class="nl-line"></div>
@@ -146,7 +146,7 @@
             <svg class="nl-arcs" width="${(p.max + 1) * T}" height="90" aria-hidden="true"></svg>
             ${gap ? `<div class="nl-flag" style="left:${x(p.goal)}px" aria-hidden="true">🚩</div>` : ''}
             <div class="nl-ring" style="left:${x(p.answer)}px;display:none"></div>
-            <div class="nl-frog" style="left:${x(pos)}px" role="img" aria-label="frog">${FROG}</div>
+            <div class="nl-frog" style="left:${x(pos)}px" role="img" aria-label="${text.frog}">${FROG}</div>
           </div>
         </div>
         <div class="nl-pill" aria-live="polite"></div>

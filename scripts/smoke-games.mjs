@@ -40,6 +40,16 @@ async function settled(page, net, timeout) {
 }
 const cartridges = '#cartridge-grid .cartridge[data-status="ready"]';
 const firstScreen = '#stage > :not(.stage-note, script, style):is(:not(:empty), canvas, img, svg):visible';
+// A top-level `const` in assets/sound.js never became a window property, so
+// every game that checked `window.EDSound` before making a sound stayed
+// silent while still passing every other check here. Catch that again for
+// any game, not just the five with their own afterLoad check below.
+async function checkSound(page) {
+  const hasSound = await page.evaluate(
+    () => Boolean(window.EDSound && typeof window.EDSound.note === 'function'),
+  );
+  if (!hasSound) throw new Error('window.EDSound is missing — this game’s sound effects cannot play');
+}
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -190,8 +200,10 @@ try {
       ] }] },
     });
     for (const id of ids || []) {
-      await record(pro, id, `/game.html?id=${encodeURIComponent(id)}`, firstScreen,
-        checks[gameCheck]);
+      await record(pro, id, `/game.html?id=${encodeURIComponent(id)}`, firstScreen, async (page) => {
+        await checkSound(page);
+        return checks[gameCheck]?.(page);
+      });
     }
     if (!gameCheck) {
       const gameUrl = '/game.html?id=pizza-shop&lang=en';

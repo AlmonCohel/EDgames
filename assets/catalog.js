@@ -45,7 +45,7 @@ const AGE_GROUPS = [
 const GAMES = [
   {
     id: 'whispering-woods',
-    title: { he: 'פנס היער הלוחץ', en: 'The Lantern in the Whispering Woods' },
+    title: { he: 'פנס היער הלוחש', en: 'The Lantern in the Whispering Woods' },
     emoji: '🏮',
     subject: 'nature',
     ageMin: 3, ageMax: 4,
@@ -87,15 +87,16 @@ const GAMES = [
   },
   {
     id: 'circuit-lab',
-    title: { he: 'מעבדת החשמל והמכונות', en: "The Inventor's Circuit Lab" },
+    title: { he: 'מעבדת החשמל והמכונות', en: 'Circuit Lab' },
     emoji: '⚡',
     subject: 'logic',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מחברים כבלי בד, סוגרים מפסקי נחושת ומכוונים מתח כדי להדליק נורת להט, להשיט סירת מפרש ברוח ולהרים מטענים באלקטרומגנט!',
-      en: 'Clamp braided cables, throw brass knife switches, and dial the voltage to heat an Edison filament, sail a wooden boat, and hoist cargo with an electromagnet!',
+      he: 'מחברים חוטים וסוגרים מפסקים על שולחן הסדנה כדי להדליק נורה, להפעיל מאוורר שמשיט סירה ולהרים קופסה עם מנוף מגנט!',
+      en: 'Join wires and flip big switches on the workbench to light a bulb, blow a little boat across the water, and lift a box with a magnet crane!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
@@ -105,10 +106,11 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מוזגים שיקויים זוהרים לקדרה המבעבעת, חותכים פירות קסומים, ומשקים את מוקו המפלצת כדי לראות למה הוא הופך!',
-      en: 'Pour glowing potions into the bubbling cauldron, slice magical fruits, and feed Moko the monster to see how he transforms!',
+      he: 'מוזגים שיקויים לקדרה עד הקו, חותכים פירות לחתיכות ונותנים למוקו לשתות כדי לראות למה הוא הופך!',
+      en: 'Pour potions into the cauldron up to the line, cut fruit into pieces, and give Moko a drink to see what he turns into!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
@@ -118,10 +120,11 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מחברים וחותכים קוביות אנרגיה זוהרות כדי לבנות גשר כוכבים ללומי הרובוט — ורואים את כדור הכוכב מתגלגל!',
-      en: 'Fuse and slice glowing energy blocks to build a star bridge for Lumi the robot — then watch the star orb roll across!',
+      he: 'מחברים וחותכים קוביות מספרים כדי לבנות גשר באורך הנכון — ורואים את כדור הכוכב מתגלגל אל לומי הרובוט!',
+      en: 'Join and split number blocks to build a bridge of the right length — then watch the star roll across to Lumi the robot!',
     },
     sound: true,
+    fullscreen: true,
     status: 'ready',
   },
   {
@@ -668,7 +671,7 @@ const GAMES = [
     subject: 'english',
     ageMin: 5, ageMax: 8,
     blurb: {
-      he: 'שומעים מילה באנגלית ומאיתים אותה: גוררים אותיות למקום, אות אחרי אות, ושומעים את שמה של כל אות.',
+      he: 'שומעים מילה באנגלית ומאייתים אותה: גוררים אותיות למקום, אות אחרי אות, ושומעים את שמה של כל אות.',
       en: 'Hear an English word and spell it: drag the letters into place one by one, and hear every letter\'s name.',
     },
     sound: true,
@@ -723,7 +726,7 @@ const GAMES = [
     subject: 'logic',
     ageMin: 5, ageMax: 8,
     blurb: {
-      he: 'תמונה אחת בכל שורה, עמודה ותיבה. חידה חדשה בכל פעם, תמיד אפשר לפתור אותה בהיגיון, בלי לנחש.',
+      he: 'כל תמונה פעם אחת בכל שורה, עמודה ותיבה. חידה חדשה בכל פעם, תמיד אפשר לפתור אותה בהיגיון, בלי לנחש.',
       en: 'One of each picture in every row, column and box. A new puzzle every time, always solvable by thinking, never by guessing.',
     },
     status: 'ready',

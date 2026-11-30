@@ -53,7 +53,8 @@
   };
 
   const CSS = `
-    .cb-site { direction: ltr; position: relative; width: min(100%, 520px, max(280px, calc((100vh - 452px) * 1.15))); border-radius: var(--radius); overflow: hidden;
+    .cb { gap: 10px; padding: 4px 0 8px; }
+    .cb-site { direction: ltr; position: relative; width: min(100%, 460px, max(230px, calc((100vh - 555px) * 1.15))); border-radius: var(--radius); overflow: hidden;
       background: #2f6ae8; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 20px 20px; }
     .cb-site.built { background: linear-gradient(180deg, #8fd3ff, #e4f6ff 75%, #8fdc7a 75%); transition: background .8s; }
     .cb-site svg { display: block; width: 100%; height: auto; }
@@ -65,8 +66,19 @@
     .cb-flag { transform-box: fill-box; transform-origin: 0 50%; animation: cb-wave .6s ease-in-out infinite alternate; }
     @keyframes cb-wave { to { transform: skewY(-10deg) scaleX(.9); } }
     .cb-tray { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .cb-tray .kit-opt { min-width: 84px; min-height: 84px; padding: 10px; }
-    .cb-tray svg { width: 56px; height: 56px; }
+    .cb-tray .kit-opt { min-width: 80px; min-height: 80px; padding: 10px; }
+    .cb-tray svg { width: 52px; height: 52px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .cb:has(.cb-site) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 8px 18px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .cb-site { grid-column: 1; grid-row: 1 / span 3; width: clamp(230px, calc((100dvh - 105px) * 1.15), 310px); }
+      .cb .kit-dots, .cb .kit-head, .cb-tray { grid-column: 2; justify-self: center; }
+      .cb .kit-head h2 { font-size: 1.15rem; }
+      .cb .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .cb-tray { gap: 8px; max-width: 340px; }
+      .cb-tray .kit-opt { min-width: 68px; min-height: 68px; padding: 8px; }
+      .cb-tray svg { width: 46px; height: 46px; }
+      .cb .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   function shape(p, cls, fill) {
@@ -96,7 +108,7 @@
     let at = 0;
 
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit cb';
     root.append(wrap);
     wrap.innerHTML = `
       ${EDKit.dots(plan.length, 0)}

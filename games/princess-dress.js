@@ -45,23 +45,39 @@
   const ROUNDS = 3;
 
   const CSS = `
+    .pd { gap: 10px; padding: 4px 0 8px; }
     .pd-room { position: relative; width: min(100%, 520px); border-radius: var(--radius); padding: 10px 0 0;
       background: radial-gradient(circle at 50% 20%, #fff5fb 0 30%, #ffd6ea 60%, #f7b6d6); overflow: hidden; display: grid; place-items: center; }
     .pd-room::before { content: ''; position: absolute; inset: 0; background:
       radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 85% 30%, #fff 0 2px, transparent 3px),
       radial-gradient(circle at 70% 10%, #fff 0 1.5px, transparent 3px), radial-gradient(circle at 25% 60%, #fff 0 1.5px, transparent 3px); }
     /* Sized to the height left on the screen, so the colours to pick stay in view on a laptop. */
-    .pd-girl { position: relative; width: min(64vw, clamp(140px, calc((100vh - 462px) / 1.5), 250px)); height: auto; display: block; }
+    .pd-girl { position: relative; width: min(58vw, clamp(120px, calc((100vh - 545px) / 1.5), 220px)); height: auto; display: block; }
     .pd-girl .pd-dress, .pd-girl .pd-gem, .pd-girl .pd-shoe { transition: fill .35s ease; }
     .pd-girl.twirl { animation: pd-twirl 1.4s ease; transform-origin: 50% 90%; }
     @keyframes pd-twirl { 30% { transform: rotateY(180deg) scale(1.04); } 60% { transform: rotateY(360deg) scale(1.04); } }
     .pd-opts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-    .pd-opt { width: 86px; height: 86px; padding: 8px; border-radius: 22px; border: 2px solid var(--border); background: var(--surface); cursor: pointer;
+    .pd-opt { width: 82px; height: 82px; padding: 8px; border-radius: 22px; border: 2px solid var(--border); background: var(--surface); cursor: pointer;
       box-shadow: 0 6px 0 var(--edge, var(--border)); display: grid; place-items: center; }
     .pd-opt:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge, var(--border)); }
     .pd-opt svg { width: 100%; height: 100%; }
     .pd-sparkle { position: absolute; font-size: 26px; animation: pd-spark 1.4s ease forwards; pointer-events: none; }
     @keyframes pd-spark { from { transform: scale(0); opacity: 1; } to { transform: translateY(-50px) scale(1.3); opacity: 0; } }
+    @media (max-width: 480px) {
+      .pd-opts { gap: 8px; flex-wrap: nowrap; }
+      .pd-opt { width: 74px; height: 74px; padding: 6px; border-radius: 18px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .pd { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 8px 18px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .pd-room { grid-column: 1; grid-row: 1 / span 4; width: 240px; padding: 6px 0 0; }
+      .pd-girl { width: 170px; }
+      .pd .kit-dots, .pd .kit-head, .pd-opts { grid-column: 2; justify-self: center; }
+      .pd .kit-head h2 { font-size: 1.15rem; }
+      .pd .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .pd-opts { gap: 10px; flex-wrap: nowrap; }
+      .pd-opt { width: 72px; height: 72px; padding: 6px; border-radius: 18px; }
+      .pd .kit-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) { .pd-girl.twirl, .pd-sparkle { animation: none; } }
   `;
 
@@ -106,7 +122,7 @@
 
     let round = 0;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit pd';
     root.append(wrap);
 
     function nextRound() {

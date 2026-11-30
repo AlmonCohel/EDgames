@@ -599,12 +599,27 @@
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const L = layout();
       cam.targetX = computeCamTarget(L);
-      cam.x = clampCam(cam.x, L);
+      cam.x = cam.targetX;
       layoutHitTargets();
     }
 
     function isPortrait() {
       return viewW / viewH < 0.95;
+    }
+
+    function bearHalfWidth(L) {
+      /* Widest bear sprite is bear-cheer (273x360, aspect ~0.76) */
+      return L.bearH * 0.38;
+    }
+
+    function needsCameraPan(L) {
+      if (isPortrait()) return true;
+      if (L.drawW <= viewW + 1) return false;
+      const centered = (L.drawW - viewW) * 0.5;
+      const pad = bearHalfWidth(L) + 14;
+      const bearVisible = L.bankLeft.x - centered >= pad;
+      const burrowVisible = L.burrow.x - centered <= viewW - pad;
+      return !bearVisible || !burrowVisible;
     }
 
     /* Compute responsive coordinates that keep Bear, bridge slots, burrow, and shore stones
@@ -627,7 +642,8 @@
            and let the camera slide smoothly from the burrow to Bear and across every hop. */
         const baseStoneW = Math.min(viewW * 0.255, 100);
         const bridgeStoneW = Math.min(viewW * 0.245, 96);
-        const bearH = Math.min(viewH * 0.195, 154);
+        const bankLeft = worldMap(0.180, 0.415);
+        const bearH = Math.max(60, Math.min(viewH * 0.195, 154, bankLeft.y - 12));
         const slots = slotCount === 3
           ? [
               worldMap(0.340, 0.530),
@@ -647,7 +663,7 @@
         ];
         return {
           drawY, drawW, drawH, baseStoneW, bridgeStoneW, bearH,
-          bankLeft: worldMap(0.180, 0.415),
+          bankLeft,
           burrow:   worldMap(0.805, 0.355),
           slots,
           shore,
@@ -693,25 +709,28 @@
     }
 
     function computeCamTarget(L) {
-      if (!isPortrait()) return (L.drawW - viewW) * 0.5;
-      if (cam.introPhase === 'burrow') {
-        /* Frame the warm candlelit burrow doorway on the right bank */
-        return clampCam(L.drawW * 0.84 - viewW * 0.52, L);
-      }
+      if (!needsCameraPan(L)) return (L.drawW - viewW) * 0.5;
+      const pad = bearHalfWidth(L) + Math.min(18, viewW * 0.045);
+      const bearPt = bearAnchorFor(bear.slotIdx, L);
+      let desired;
       if (bear.slotIdx >= L.slots.length) {
         /* Bear heading into or cheering at the burrow */
-        return clampCam(L.drawW * 0.84 - viewW * 0.54, L);
+        desired = L.burrow.x - viewW * 0.5;
+      } else {
+        const actIdx = activeSlotIdx();
+        const targetPt = actIdx >= 0 ? L.slots[actIdx] : L.burrow;
+        /* Frame both Bear and the next glowing target comfortably inside the viewport */
+        desired = (bearPt.x + targetPt.x) * 0.5 - viewW * 0.5;
       }
-      const bearPt = bearAnchorFor(bear.slotIdx, L);
-      const actIdx = activeSlotIdx();
-      const targetPt = actIdx >= 0 ? L.slots[actIdx] : L.burrow;
-      /* Frame both Bear and the next glowing target comfortably inside the portrait viewport */
-      const midX = (bearPt.x + targetPt.x) * 0.5;
-      return clampCam(midX - viewW * 0.5, L);
+      /* Always keep Little Bear fully inside the visible frame with comfortable margin */
+      const maxCamForBear = bearPt.x - pad;
+      const minCamForBear = bearPt.x - (viewW - pad);
+      desired = Math.max(minCamForBear, Math.min(maxCamForBear, desired));
+      return clampCam(desired, L);
     }
 
     function activeCamX(L) {
-      if (!isPortrait()) return (L.drawW - viewW) * 0.5;
+      if (!needsCameraPan(L)) return (L.drawW - viewW) * 0.5;
       return clampCam(cam.x, L);
     }
 
@@ -831,25 +850,10 @@
       bear.oopsTimer = 0;
       loadSubStep(true);
       const L = layout();
-      if (isPortrait()) {
-        /* Hold on the glowing burrow (~1.5s while the task is spoken), then glide back to Bear (~1s) */
-        cam.introPhase = 'burrow';
-        cam.x = computeCamTarget(L);
-        cam.targetX = cam.x;
-        cam.glideT = 1;
-        tm.later(() => {
-          if (cam.introPhase === 'burrow') {
-            cam.introPhase = 'glide';
-            cam.glideFromX = cam.x;
-            cam.glideT = 0;
-          }
-        }, 1500);
-      } else {
-        cam.introPhase = 'follow';
-        cam.glideT = 1;
-        cam.x = computeCamTarget(L);
-        cam.targetX = cam.x;
-      }
+      cam.introPhase = 'follow';
+      cam.glideT = 1;
+      cam.targetX = computeCamTarget(L);
+      cam.x = cam.targetX;
     }
 
     function hopBearTo(targetSlotIdx, onLand) {
@@ -1194,7 +1198,7 @@
 
       const L = layout();
       cam.targetX = computeCamTarget(L);
-      if (isPortrait()) {
+      if (needsCameraPan(L)) {
         if (cam.introPhase === 'glide') {
           cam.glideT = Math.min(1, cam.glideT + dt / 1.0);
           const u = cam.glideT;

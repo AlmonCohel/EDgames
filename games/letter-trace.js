@@ -60,18 +60,19 @@
   const COLOURS = ['#7c4ced', '#2f6ae8', '#e8621c', '#1c9a57'];
 
   const CSS = `
-    .lt { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0 16px; width: 100%; }
+    .lt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0 8px; width: 100%; }
     .lt-progress { display: flex; gap: 9px; }
     .lt-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .lt-dot.done { background: var(--pos); }
     .lt h2 { margin: 0; font-size: 1.35rem; text-align: center; }
-    .lt-hint { margin: 0; color: var(--text-soft); font-size: .95rem; min-height: 1.6em; text-align: center; }
-    .lt-pad { position: relative; width: min(100%, 340px); aspect-ratio: 1; border-radius: 28px; background:
+    .lt-hint { margin: 0; color: var(--text-soft); font-size: .95rem; min-height: 1.4em; text-align: center; }
+    .lt-pad { position: relative; width: min(100%, 340px, max(220px, calc(100vh - 540px))); aspect-ratio: 1; border-radius: 28px; background:
       repeating-linear-gradient(#fff 0 47px, #dbe8f7 47px 49px); border: 2px solid var(--border); box-shadow: 0 6px 0 var(--edge, var(--border)); overflow: hidden; touch-action: none; }
     .lt-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .lt-meter { width: min(100%, 340px); height: 14px; border-radius: 7px; background: var(--border); overflow: hidden; }
+    .lt-meter { width: min(100%, 340px, max(220px, calc(100vh - 540px))); height: 14px; border-radius: 7px; background: var(--border); overflow: hidden; }
     .lt-meter i { display: block; height: 100%; width: 0; background: var(--pos); border-radius: 7px; transition: width .15s; }
     .lt-row { display: flex; gap: 10px; }
+    .lt-row .btn { min-height: 48px; min-width: 96px; }
     .lt-head { display: flex; align-items: center; gap: 12px; justify-content: center; }
     .lt-say { width: 54px; height: 54px; flex: none; border-radius: 50%; border: none; cursor: pointer; font-size: 26px; line-height: 1;
       background: var(--sub-solid, var(--accent-strong)); color: #fff; box-shadow: 0 5px 0 var(--sub-edge, rgba(0,0,0,.2)); }
@@ -85,6 +86,17 @@
     .lt-end h2 { margin: 10px 0 6px; font-size: 1.7rem; }
     .lt-end p { color: var(--text-soft); margin: 0 0 22px; }
     .lt-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .lt:has(.lt-pad) { display: grid; grid-template-columns: auto minmax(240px, 1fr); gap: 6px 20px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .lt-pad { grid-column: 1; grid-row: 1 / span 5; width: clamp(200px, calc(100dvh - 105px), 265px); border-radius: 22px; }
+      .lt-progress, .lt-head, .lt-meter, .lt-hint, .lt-row { grid-column: 2; justify-self: center; }
+      .lt-meter { width: min(100%, 240px); }
+      .lt-head h2 { font-size: 1.15rem; }
+      .lt-say { width: 50px; height: 50px; font-size: 24px; }
+      .lt-hint { font-size: 0.85rem; min-height: 1.2em; }
+      .lt-row .btn { min-height: 48px; min-width: 96px; padding: 8px 18px; }
+      .lt-end { grid-column: 1 / -1; }
+    }
   `;
 
   const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
