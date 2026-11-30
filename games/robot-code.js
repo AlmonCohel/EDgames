@@ -29,7 +29,7 @@
   const TEXT = {
     he: {
       ask: 'בונים דרך לסוללה, ואז מפעילים', run: 'הפעלה ▶', undo: 'מחיקת צעד', clear: 'מתחילים מחדש',
-      steps: (n) => `יש לכם ${n} צעדים בדיוק`, up: 'למעלה', down: 'למטה', left: 'שמאלה', right: 'ימינה', empty: 'התוכנית ריקה. לוחצים על חיצים',
+      steps: (n) => `יש לכם ${n} צעדים בדיוק`, up: 'למעלה', down: 'למטה', left: 'שמאלה', right: 'ימינה', empty: 'התוכנית ריקה. לוחצים על החצים',
     },
     en: {
       ask: 'Plan a way to the battery, then run it', run: 'Run ▶', undo: 'Delete a step', clear: 'Start again',

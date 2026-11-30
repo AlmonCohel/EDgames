@@ -428,8 +428,8 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 3, ageMax: 5,
     blurb: {
-      he: 'שני סלים של פירות — באיזה יש יותר, באיזה פחות, ובאיזה בדיוק המספר.',
-      en: 'Two baskets of fruit — which has more, which has less, and which has exactly the number.',
+      he: 'סלים של פירות — באיזה יש יותר, באיזה פחות, ובאיזה בדיוק המספר.',
+      en: 'Baskets of fruit — which has more, which has less, and which has exactly the number.',
     },
     status: 'ready',
   },
@@ -452,8 +452,8 @@ const GAMES = [
     subject: 'fairytale',
     ageMin: 3, ageMax: 6,
     blurb: {
-      he: 'צובעים קשת לפי התוכנית כדי שחד-הקרן יגיע לטירה בעננים.',
-      en: 'Paint a rainbow to the plan so the unicorn can reach the castle in the clouds.',
+      he: 'צובעים קשת לפי התמונה כדי שחד-הקרן יגיע לטירה בעננים.',
+      en: 'Paint a rainbow to match the picture so the unicorn can reach the castle in the clouds.',
     },
     status: 'ready',
   },
@@ -536,7 +536,7 @@ const GAMES = [
     subject: 'letters',
     ageMin: 4, ageMax: 7,
     blurb: {
-      he: 'לזחל חסרה אות באמצע. איזו אות באנגלית באה שם?',
+      he: 'לזחל חסרה אות. איזו אות באנגלית באה שם?',
       en: 'The caterpillar is missing a letter. Which English letter goes there?',
     },
     status: 'ready',
@@ -558,7 +558,7 @@ const GAMES = [
   {
     id: 'odd-one-out',
     tier: 'free',
-    title: { he: 'מי לא שייך?', en: 'Who Does Not Belong?' },
+    title: { he: 'מי לא שייך?', en: 'Which One Does Not Belong?' },
     emoji: '🔎',
     subject: 'memory',
     ageMin: 4, ageMax: 7,
@@ -576,7 +576,7 @@ const GAMES = [
     subject: 'memory',
     ageMin: 3, ageMax: 6,
     blurb: {
-      he: 'כל דבר הולך לסל שלו: לפי צבע, לפי מקום, ולפי מה הוא בכלל.',
+      he: 'כל דבר הולך לסל שלו: לפי צבע, לפי מקום, ולפי מה שהוא.',
       en: 'Everything goes in its own basket: by colour, by place, and by what it is.',
     },
     status: 'ready',
@@ -657,7 +657,7 @@ const GAMES = [
     subject: 'logic',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מוצאים את החוק: סדרות של צורות, קפיצות של מספרים, ולוח שחסר בו משבצת.',
+      he: 'מוצאים את החוק: סדרות של צורות, קפיצות של מספרים, ולוח שחסרה בו משבצת.',
       en: 'Find the rule: patterns of shapes, jumps between numbers, and a board with one square missing.',
     },
     status: 'ready',

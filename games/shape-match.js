@@ -19,7 +19,7 @@
     { id: 'star',     w: 1.15, h: 1.1,  he: 'כוכב',   en: 'star' },
     { id: 'diamond',  w: 1,    h: 1.15, he: 'מעוין',  en: 'diamond' },
     { id: 'cross',    w: 1,    h: 1,    he: 'פלוס',   en: 'cross' },
-    { id: 'oval',     w: 1.4,  h: 0.9,  he: 'אליפסה', en: 'oval' },
+    { id: 'oval',     w: 1.4,  h: 0.9,  he: 'אליפסה', en: 'oval', fem: true },
   ];
 
   /* The big/small run only ever uses circle, square and triangle — all
@@ -57,7 +57,7 @@
   const TEXT = {
     he: {
       step:     (n, of) => `לוח ${n} מתוך ${of}`,
-      ask:      (def) => `איפה מתאים ${def}?`,
+      ask:      (def, fem) => `איפה ${fem ? 'מתאימה' : 'מתאים'} ${def}?`,
       lead:     'בוחרים צורה ולוחצים על החור שמתאים לה',
       notHere:  'החור הזה לא מתאים, ננסה אחר',
       tray:     'הצורות שלנו',
@@ -225,7 +225,7 @@
     function select(i) {
       selected = i;
       pieces.forEach((p, n) => p.chip.setAttribute('aria-pressed', String(n === i)));
-      wrap.querySelector('.sm-ask h2').textContent = text.ask(nameOf(pieces[i], true));
+      wrap.querySelector('.sm-ask h2').textContent = text.ask(nameOf(pieces[i], true), Boolean(shapeById(pieces[i].shape).fem));
     }
 
     function nextBoard() {

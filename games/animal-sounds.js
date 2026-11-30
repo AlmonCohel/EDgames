@@ -44,7 +44,7 @@
       ],
     },
     {
-      id: 'duck', emoji: '🦆', he: 'ברווז', en: 'duck', says: { he: 'גַע גַע', en: 'Quack' },
+      id: 'duck', emoji: '🦆', he: 'ברווז', en: 'duck', says: { he: 'גַּע גַּע', en: 'Quack' },
       voice: [
         { pitch: [330, 250], wave: 'sawtooth', seconds: 0.14, gain: 0.15 },
         { pitch: [330, 240], wave: 'sawtooth', seconds: 0.16, gain: 0.15, delay: 0.24 },
@@ -58,7 +58,7 @@
       ],
     },
     {
-      id: 'cat', emoji: '🐱', he: 'חתול', en: 'cat', says: { he: 'מִיאָאוּ', en: 'Meow' },
+      id: 'cat', emoji: '🐱', he: 'חתול', en: 'cat', says: { he: 'מִיָּאוּ', en: 'Meow' },
       voice: [{ pitch: [430, 720, 660, 420], wave: 'sawtooth', seconds: 0.7, gain: 0.14 }],
     },
     {
@@ -69,7 +69,7 @@
       ],
     },
     {
-      id: 'bird', emoji: '🐦', he: 'ציפור', en: 'bird', says: { he: 'צִיוּ צִיוּ', en: 'Tweet' },
+      id: 'bird', emoji: '🐦', he: 'ציפור', en: 'bird', says: { he: 'צִיץ צִיץ', en: 'Tweet' },
       voice: [
         { pitch: [2100, 3100], wave: 'sine', seconds: 0.09, gain: 0.1 },
         { pitch: [2200, 3200], wave: 'sine', seconds: 0.09, gain: 0.1, delay: 0.15 },
@@ -77,7 +77,7 @@
       ],
     },
     {
-      id: 'frog', emoji: '🐸', he: 'צפרדע', en: 'frog', says: { he: 'קְוָואק', en: 'Ribbit' },
+      id: 'frog', emoji: '🐸', he: 'צפרדע', en: 'frog', says: { he: 'קְוָאק', en: 'Ribbit' },
       voice: [
         { pitch: [150, 108], wave: 'square', seconds: 0.18, gain: 0.15 },
         { pitch: [148, 104], wave: 'square', seconds: 0.2, gain: 0.15, delay: 0.3 },
@@ -120,7 +120,7 @@
       ask:       'מי אמר את זה?',
       press:     'לוחצים על הרמקול כדי לשמוע',
       hearAgain: 'אפשר לשמוע שוב כמה פעמים שרוצים',
-      tryAgain:  'לא זאת החיה. שומעים עוד פעם?',
+      tryAgain:  'זאת לא החיה. שומעים עוד פעם?',
       noSound:   'במכשיר הזה אין קול — הקול כתוב מתחת לרמקול.',
       speaker:   'להשמיע את הקול',
       wellDone:  'כל הכבוד!',
@@ -134,7 +134,7 @@
       press:     'Press the speaker to listen',
       hearAgain: 'You can hear it again as often as you like',
       tryAgain:  'Not that one. Shall we listen again?',
-      noSound:   'This device has no sound — the call is written under the speaker.',
+      noSound:   'This device has no sound — the sound is written under the speaker.',
       speaker:   'Play the sound',
       wellDone:  'Well done!',
       foundAll:  'You knew every animal!',

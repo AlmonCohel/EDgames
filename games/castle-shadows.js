@@ -19,9 +19,22 @@
     ring: '💍', pumpkin: '🎃', fairy: '🧚', swan: '🦢', key: '🗝️', gem: '💎', horse: '🐴', apple: '🍎', rose: '🌹', mermaid: '🧜‍♀️',
   };
 
+  const ITEM_NAMES = {
+    he: {
+      crown: 'כתר', princess: 'נסיכה', prince: 'נסיך', unicorn: 'חד-קרן', dragon: 'דרקון', castle: 'טירה',
+      frog: 'צפרדע', shoe: 'נעל', ring: 'טבעת', pumpkin: 'דלעת', fairy: 'פייה', swan: 'ברבור',
+      key: 'מפתח', gem: 'יהלום', horse: 'סוס', apple: 'תפוח', rose: 'ורד', mermaid: 'בת ים',
+    },
+    en: {
+      crown: 'crown', princess: 'princess', prince: 'prince', unicorn: 'unicorn', dragon: 'dragon', castle: 'castle',
+      frog: 'frog', shoe: 'shoe', ring: 'ring', pumpkin: 'pumpkin', fairy: 'fairy', swan: 'swan',
+      key: 'key', gem: 'jewel', horse: 'horse', apple: 'apple', rose: 'rose', mermaid: 'mermaid',
+    },
+  };
+
   const SETS = [
     { id: 'easy', emoji: '👻', label: { he: 'צללים שונים', en: 'Different shadows' }, pool: ['crown', 'unicorn', 'castle', 'frog', 'shoe', 'pumpkin', 'dragon', 'apple', 'key'], options: 3 },
-    { id: 'more', emoji: '👑', label: { he: 'יותר לבחור', en: 'More to choose' }, pool: Object.keys(ITEMS), options: 4 },
+    { id: 'more', emoji: '👑', label: { he: 'יותר אפשרויות', en: 'More to choose' }, pool: Object.keys(ITEMS), options: 4 },
     { id: 'alike', emoji: '🧚', label: { he: 'צללים דומים', en: 'Look-alike shadows' }, groups: [['princess', 'fairy', 'mermaid', 'prince'], ['ring', 'gem', 'crown', 'key'], ['unicorn', 'horse', 'dragon', 'swan'], ['rose', 'apple', 'pumpkin', 'gem']], options: 4 },
   ];
 
@@ -94,7 +107,7 @@
         ${EDKit.head(text.ask, lang)}
         <div class="cs-hall">
           <div class="cs-mirror"><span class="cs-shadow" aria-hidden="true">${ITEMS[target]}</span></div>
-          <div class="cs-shelf">${opts.map((k) => `<button type="button" class="kit-opt" data-k="${k}" aria-label="${k}">${ITEMS[k]}</button>`).join('')}</div>
+          <div class="cs-shelf">${opts.map((k) => `<button type="button" class="kit-opt" data-k="${k}" aria-label="${ITEM_NAMES[lang][k] || k}">${ITEMS[k]}</button>`).join('')}</div>
         </div>`;
       EDKit.voice(wrap, 'shadow-ask', lang);
       wrap.querySelectorAll('.kit-opt').forEach((b) => b.addEventListener('click', () => {
