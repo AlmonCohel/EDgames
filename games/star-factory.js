@@ -569,13 +569,19 @@
       pointer-events: none;
     }
 
-    /* Glowing tappable seam markers perched cleanly ABOVE splittable blocks (never colliding with block touch) */
+    .sf-block-body.has-seams .sf-block-num {
+      left: 4px;
+      transform: none;
+      bottom: -14px;
+    }
+
+    /* Glowing tappable seam markers perched cleanly ABOVE (or staggered below) splittable blocks */
     .sf-seam-btn {
       position: absolute;
-      top: -36px;
+      top: -50px;
       transform: translateX(-50%);
-      width: 34px;
-      height: 34px;
+      width: 48px;
+      height: 48px;
       border: 0;
       background: transparent;
       cursor: pointer;
@@ -583,6 +589,10 @@
       display: grid;
       place-items: center;
       z-index: 4;
+    }
+    .sf-seam-btn.is-below {
+      top: auto;
+      bottom: -50px;
     }
     .sf-seam-line {
       position: absolute;
@@ -597,13 +607,13 @@
       z-index: 3;
     }
     .sf-seam-pill {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: linear-gradient(135deg, #fde047, #f59e0b);
       border: 1.5px solid #fffbeb;
       color: #1c1002;
-      font: 700 14px/27px Fredoka, sans-serif;
+      font: 700 15px/31px Fredoka, sans-serif;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52), 0 0 12px rgba(253, 224, 71, 0.78);
       pointer-events: none;
       transition: transform 0.12s ease;
@@ -707,14 +717,14 @@
       gap: 8px;
     }
     .sf-icon-btn {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(246, 196, 83, 0.42);
       background: rgba(7, 18, 38, 0.80);
       backdrop-filter: blur(6px);
       color: #fef3c7;
-      font: 700 18px Fredoka, sans-serif;
+      font: 700 19px Fredoka, sans-serif;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -770,9 +780,10 @@
 
     @media (max-height: 430px) {
       .sf-hud-top { top: 6px; left: 8px; right: 8px; }
-      .sf-say-btn { width: 42px; height: 42px; font-size: 20px; }
-      .sf-icon-btn { width: 38px; height: 38px; font-size: 16px; }
+      .sf-say-btn { width: 48px; height: 48px; font-size: 22px; }
+      .sf-icon-btn { width: 48px; height: 48px; font-size: 18px; }
       .sf-gap-badge { font-size: 0.9rem; padding: 3px 10px; }
+      .sf-seam-btn { top: -48px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sf-lumi-btn img, .sf-overhang-cut, .sf-spark, .sf-pop-num { animation: none !important; }
@@ -997,7 +1008,7 @@
         gapX = Math.round(leftPad + (maxGapW - gapW) * 0.5);
 
         orbSize = Math.round(Math.max(44, Math.min(56, gapUnit * 1.15)));
-        orbHomeX = Math.max(Math.round(orbSize * 0.54), Math.round(gapX * 0.5));
+        orbHomeX = Math.max(34, Math.round(orbSize * 0.56), Math.round(gapX * 0.5));
 
         benchTop = Math.round(Math.max(trackY + gapUnit + 32, paintedBenchRailY + 14));
         benchBottom = Math.round(vh - 14);
@@ -1333,8 +1344,10 @@
         numTag.textContent = String(blk.value);
         body.appendChild(numTag);
 
-        /* Tappable golden split seams perched above oversized blocks or Split rounds */
+        /* Tappable golden split seams perched above (and staggered below when tight) splittable blocks */
         if (showSeamsForBlock(blk)) {
+          body.classList.add('has-seams');
+          const stagger = !geom.isShort && blk.value >= 5;
           for (let cut = 1; cut < blk.value; cut += 1) {
             const pct = `${(cut / blk.value) * 100}%`;
             const line = document.createElement('span');
@@ -1344,7 +1357,7 @@
 
             const seam = document.createElement('button');
             seam.type = 'button';
-            seam.className = 'sf-seam-btn';
+            seam.className = stagger && cut % 2 === 0 ? 'sf-seam-btn is-below' : 'sf-seam-btn';
             seam.dataset.seamCut = String(cut);
             seam.style.left = pct;
             seam.setAttribute('aria-label', t.splitAria(cut, blk.value - cut));

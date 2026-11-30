@@ -40,10 +40,10 @@
   const ROUNDS = 3;
 
   const CSS = `
-    .sd { gap: 12px; }
+    .sd { gap: 8px; padding: 2px 0 8px; }
     .sd-board { display: grid; direction: ltr; gap: 0; padding: 8px; border-radius: 22px; background: #5b4a8f; box-shadow: 0 8px 0 #3d3066, 0 16px 24px rgba(40,30,80,.25); }
-    .sd-cell { position: relative; width: clamp(62px, 19vw, 86px); aspect-ratio: 1; border: none; padding: 0; cursor: pointer; display: grid; place-items: center;
-      font-size: clamp(2rem, 9vw, 3rem); line-height: 1; background: #fffdf6; border-right: 1px solid #d9d2ee; border-bottom: 1px solid #d9d2ee; transition: background .15s; }
+    .sd-cell { position: relative; width: clamp(50px, min(19vw, calc((100vh - 535px) / var(--sd-n, 4))), 74px); aspect-ratio: 1; border: none; padding: 0; cursor: pointer; display: grid; place-items: center;
+      font-size: clamp(1.7rem, 6.5vw, 2.5rem); line-height: 1; background: #fffdf6; border-right: 1px solid #d9d2ee; border-bottom: 1px solid #d9d2ee; transition: background .15s; }
     .sd-cell.tint { background: #efe9ff; }
     .sd-cell.given { background: #e3dcf7; cursor: default; }
     .sd-cell.given.tint { background: #d6ccf2; }
@@ -60,12 +60,26 @@
     .sd-cell.win { animation: sd-win .6s ease both; animation-delay: calc(var(--i) * 60ms); }
     @keyframes sd-win { 40% { transform: scale(1.18); background: #b9f0c9; } }
     .sd-cell .ghost { opacity: .35; }
-    .sd-pal { display: flex; gap: 12px; justify-content: center; }
-    .sd-pick { width: clamp(58px, 17vw, 74px); aspect-ratio: 1; border-radius: 20px; border: 3px solid var(--border); background: #fff; cursor: grab;
-      font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1; box-shadow: 0 6px 0 var(--edge); transition: transform .1s; }
+    .sd-bar { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .sd-pal { display: flex; gap: 10px; justify-content: center; }
+    .sd-pick { width: clamp(52px, 16vw, 60px); aspect-ratio: 1; border-radius: 18px; border: 3px solid var(--border); background: #fff; cursor: grab;
+      font-size: clamp(1.7rem, 7vw, 2.2rem); line-height: 1; box-shadow: 0 5px 0 var(--edge); transition: transform .1s; }
     .sd-pick.on { border-color: var(--sub-solid); background: var(--sub-tint); transform: translateY(-6px); box-shadow: 0 12px 0 var(--sub-edge); }
-    .sd-msg { min-height: 2.6em; max-width: 420px; text-align: center; color: var(--text-soft); font-weight: 500; }
+    .sd-msg { min-height: 1.4em; max-width: 420px; text-align: center; color: var(--text-soft); font-weight: 500; }
     .sd-tools { display: flex; gap: 10px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .sd { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 6px 20px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .sd-board { grid-column: 1; grid-row: 1 / span 5; padding: 6px; border-radius: 18px; box-shadow: 0 5px 0 #3d3066, 0 10px 18px rgba(40,30,80,.22); }
+      .sd-cell { width: clamp(48px, calc((100dvh - 104px) / var(--sd-n, 4)), 68px); font-size: clamp(1.5rem, 6dvh, 2.1rem); }
+      .sd .kit-dots, .sd .kit-head, .sd-bar, .sd-msg { grid-column: 2; justify-self: center; }
+      .sd-bar { flex-direction: column; gap: 8px; }
+      .sd .kit-head h2 { font-size: 1.05rem; }
+      .sd .kit-say { width: 48px; height: 48px; font-size: 22px; }
+      .sd-pick { width: 54px; font-size: 1.8rem; border-radius: 15px; }
+      .sd-msg { min-height: 1.3em; font-size: 0.9rem; }
+      .sd-tools .btn { min-height: 48px; padding: 8px 18px; }
+      .sd .kit-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) { .sd-cell .pc, .sd-cell.hint, .sd-cell.win, .sd-cell.blink { animation: none; } }
   `;
 
@@ -190,7 +204,7 @@
       wrap.innerHTML = `
         ${EDKit.dots(ROUNDS, round)}
         ${EDKit.head(text.ask, lang)}
-        <div class="sd-board" style="grid-template-columns:repeat(${n}, auto)" role="grid">
+        <div class="sd-board" style="--sd-n:${n};grid-template-columns:repeat(${n}, auto)" role="grid">
           ${grid.map((_, i) => {
     const r = Math.floor(i / n);
     const c = i % n;
@@ -199,11 +213,13 @@
     return `<button type="button" class="sd-cell${rb}${bb}" data-i="${i}" role="gridcell"></button>`;
   }).join('')}
         </div>
-        <div class="sd-pal">
-          ${pieces.map((p, k) => `<button type="button" class="sd-pick" data-v="${k + 1}" aria-label="${p}">${p}</button>`).join('')}
+        <div class="sd-bar">
+          <div class="sd-pal">
+            ${pieces.map((p, k) => `<button type="button" class="sd-pick" data-v="${k + 1}" aria-label="${p}">${p}</button>`).join('')}
+          </div>
+          <div class="sd-tools"><button type="button" class="btn btn--ghost" data-hint>💡 ${text.hint}</button></div>
         </div>
-        <div class="sd-msg" aria-live="polite">${text.pick}</div>
-        <div class="sd-tools"><button type="button" class="btn btn--ghost" data-hint>💡 ${text.hint}</button></div>`;
+        <div class="sd-msg" aria-live="polite">${text.pick}</div>`;
 
       const cells = [...wrap.querySelectorAll('.sd-cell')];
       const picks = [...wrap.querySelectorAll('.sd-pick')];

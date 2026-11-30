@@ -73,27 +73,28 @@
   const ROUNDS = 4;
 
   const CSS = `
-    .lh { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; width: 100%; }
+    .lh { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 8px; width: 100%; }
     .lh-progress { display: flex; gap: 9px; }
     .lh-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .lh-dot.done { background: var(--pos); }
-    .lh-ask { text-align: center; }
-    .lh-ask h2 { margin: 0 0 6px; font-size: 1.4rem; }
-    .lh-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.6em; }
+    .lh-ask { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; text-align: center; }
+    .lh-ask h2 { margin: 0; font-size: 1.35rem; }
+    .lh-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.4em; }
     .lh-target {
-      font-weight: 700; font-size: 3rem; line-height: 1.2;
-      width: 96px; height: 96px; margin: 0 auto; border-radius: 24px;
-      display: grid; place-items: center;
+      font-weight: 700; font-size: 2.2rem; line-height: 1.1;
+      width: 64px; height: 64px; margin: 0; border-radius: 18px;
+      display: grid; place-items: center; flex: none;
       background: var(--sub-tint, var(--sel-tint)); color: var(--sub-ink, var(--sel-ink));
     }
     .lh-grid {
-      display: grid; gap: 12px;
+      display: grid; gap: 10px;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      width: 100%; max-width: 520px;
+      width: 100%; max-width: min(460px, calc((100vh - 425px) * 4 / var(--lh-rows, 4)));
     }
     .lh-cell {
       aspect-ratio: 1 / 1;
-      font-weight: 700; font-size: clamp(1.6rem, 6vw, 2.2rem);
+      min-width: 52px; min-height: 52px;
+      font-weight: 700; font-size: clamp(1.5rem, 5vw, 2.1rem);
       background: var(--bg-raise); color: var(--text);
       border: 2px solid var(--border); border-radius: var(--radius-sm);
       cursor: pointer;
@@ -109,8 +110,20 @@
     .lh-end p { color: var(--text-soft); margin: 0 0 22px; }
     .lh-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     @media (max-width: 560px) {
-      .lh-grid { gap: 8px; }
-      .lh-target { width: 76px; height: 76px; font-size: 2.4rem; }
+      .lh-grid { gap: 8px; max-width: 100%; }
+      .lh-ask { flex-direction: column; gap: 8px; }
+      .lh-target { width: 72px; height: 72px; font-size: 2.4rem; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .lh { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: 6px 20px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .lh-progress, .lh-ask, .lh-hint { grid-column: 1; justify-self: center; }
+      .lh-ask { flex-direction: column; gap: 8px; }
+      .lh-ask h2 { font-size: 1.1rem; max-width: 280px; }
+      .lh-target { width: 70px; height: 70px; font-size: 2.4rem; }
+      .lh-hint { font-size: 0.95rem; }
+      .lh-grid { grid-column: 2; grid-row: 1 / span 4; gap: 6px; width: min(340px, calc((100dvh - 96px) * 4 / var(--lh-rows, 4))); max-width: none; }
+      .lh-cell { min-width: 52px; min-height: 52px; font-size: 1.55rem; }
+      .lh-end { grid-column: 1 / -1; }
     }
   `;
 
@@ -184,7 +197,7 @@
           <div class="lh-target" aria-hidden="true">${target}</div>
         </div>
         <p class="lh-hint">${text.found(0, set.targets)}</p>
-        <div class="lh-grid"></div>`;
+        <div class="lh-grid" style="--lh-rows:${Math.ceil(set.cells / 4)}"></div>`;
 
       const grid = wrap.querySelector('.lh-grid');
       shuffle([...Array.from({ length: set.targets }, () => target), ...others]).forEach((letter) => {

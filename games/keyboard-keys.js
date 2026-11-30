@@ -85,21 +85,22 @@
   ];
 
   const CSS = `
-    .kk { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 8px 0 20px; width: 100%; }
+    .kk { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; width: 100%; }
     .kk-progress { display: flex; gap: 9px; }
     .kk-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .kk-dot.done { background: var(--pos); }
     .kk-ask { text-align: center; }
-    .kk-ask h2 { margin: 0 0 6px; font-size: 1.5rem; }
+    .kk-ask h2 { margin: 0 0 4px; font-size: 1.45rem; }
     .kk-lit { display: inline-block; color: var(--accent-ink); }
-    .kk-lead { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.6em; }
+    .kk-lead { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.4em; }
     /* The board is a picture of a physical keyboard, so it stays LTR in both
        languages — a mirrored QWERTY would be a picture of nothing. */
-    .kk-board { direction: ltr; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
-    .kk-row { display: flex; gap: 7px; justify-content: center; width: 100%; }
+    .kk-board { direction: ltr; display: flex; flex-direction: row; align-items: flex-end; justify-content: center; gap: 14px; width: 100%; }
+    .kk-main { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .kk-row { display: flex; gap: 6px; justify-content: center; }
     .kk-key {
       font: inherit; font-weight: 700;
-      width: clamp(30px, 7.2vw, 54px); height: clamp(38px, 8vw, 54px);
+      width: clamp(48px, 5.2vw, 52px); height: clamp(48px, 6.2vh, 52px);
       display: inline-flex; align-items: center; justify-content: center;
       background: var(--bg-raise); color: var(--text);
       border: 1.5px solid var(--border); border-radius: 11px;
@@ -107,14 +108,14 @@
       cursor: pointer; padding: 0;
       transition: transform 0.08s ease, background 0.15s ease;
     }
-    .kk-key[data-wide="big"]   { width: clamp(52px, 12vw, 86px); }
-    .kk-key[data-wide="space"] { width: clamp(150px, 44vw, 320px); }
+    .kk-key[data-wide="big"]   { width: clamp(64px, 8.5vw, 82px); }
+    .kk-key[data-wide="space"] { width: clamp(180px, 34vw, 300px); }
     .kk-key:hover  { background: var(--sub-tint, var(--sel-tint)); }
     .kk-key:active { transform: translateY(2px); box-shadow: none; }
     .kk-key.target { background: var(--sel-tint); color: var(--sel-ink); border-color: var(--accent); animation: kk-pulse 1s ease-in-out infinite; }
     .kk-key.hit    { background: var(--pos); color: #fff; border-color: var(--pos); animation: none; }
     .kk-key.nope   { animation: kk-shake 0.36s ease; }
-    .kk-arrows { display: grid; grid-template-columns: repeat(3, auto); gap: 7px; justify-content: center; direction: ltr; }
+    .kk-arrows { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; justify-content: center; direction: ltr; }
     .kk-arrows .kk-key[data-code="ArrowUp"]    { grid-column: 2; }
     .kk-arrows .kk-key[data-code="ArrowLeft"]  { grid-column: 1; grid-row: 2; }
     .kk-arrows .kk-key[data-code="ArrowDown"]  { grid-column: 2; grid-row: 2; }
@@ -126,9 +127,32 @@
     .kk-end h2 { margin: 10px 0 6px; font-size: 1.7rem; }
     .kk-end p { color: var(--text-soft); margin: 0 0 22px; }
     .kk-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 720px) {
+      .kk-board { flex-direction: column; align-items: center; gap: 8px; }
+    }
     @media (max-width: 560px) {
-      .kk-row, .kk-board { gap: 5px; }
-      .kk-key { border-radius: 9px; }
+      .kk { gap: 5px; padding: 0; }
+      .kk-ask h2 { margin: 0 0 2px; font-size: 1.2rem; }
+      .kk-lead { font-size: 0.86rem; min-height: 1.1em; }
+      .kk-board { gap: 5px; }
+      .kk-main { gap: 4px; width: 100%; }
+      .kk-row { flex-wrap: wrap; gap: 3px; max-width: 326px; width: 100%; }
+      .kk-key { width: 56px; height: 48px; border-radius: 9px; font-size: 1rem; }
+      .kk-key[data-wide="big"] { width: 70px; }
+      .kk-key[data-wide="space"] { width: 168px; }
+      .kk-arrows { gap: 3px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .kk { gap: 4px; padding: 0; }
+      .kk-ask { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
+      .kk-ask h2 { margin: 0; font-size: 1.1rem; }
+      .kk-lead { font-size: 0.85rem; min-height: 0; }
+      .kk-board { flex-direction: row; align-items: flex-end; gap: 10px; }
+      .kk-main { gap: 4px; }
+      .kk-row, .kk-arrows { gap: 4px; flex-wrap: nowrap; max-width: none; }
+      .kk-key { width: 48px; height: 48px; font-size: 0.95rem; border-radius: 9px; }
+      .kk-key[data-wide="big"] { width: 64px; }
+      .kk-key[data-wide="space"] { width: 220px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .kk-key.target { animation: none; outline: 3px solid var(--accent-strong); outline-offset: 2px; }
@@ -205,12 +229,15 @@
         <div class="kk-board"></div>`;
 
       const board = wrap.querySelector('.kk-board');
+      const main = document.createElement('div');
+      main.className = 'kk-main';
       ROWS.forEach((row) => {
         const r = document.createElement('div');
         r.className = 'kk-row';
         row.forEach((code) => r.append(keyButton(code)));
-        board.append(r);
+        main.append(r);
       });
+      board.append(main);
 
       const arrows = document.createElement('div');
       arrows.className = 'kk-arrows';

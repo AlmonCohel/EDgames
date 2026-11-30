@@ -2195,7 +2195,37 @@ body.game-deck.game-fullscreen .stage {
   overflow: hidden;
   display: flex;
 }
-@media (max-width: 640px), (max-height: 520px) and (orientation: landscape) {
+@media (max-width: 640px) {
+  body.game-deck.game-fullscreen .game-deck-bar {
+    overflow-x: visible;
+    padding: 4px 8px;
+  }
+  body.game-deck.game-fullscreen .game-sets {
+    align-items: center;
+    gap: 5px;
+  }
+  body.game-deck.game-fullscreen .game-sets-chips {
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  body.game-deck.game-fullscreen .hw-reset-btn {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 8px;
+    justify-content: center;
+  }
+  body.game-deck.game-fullscreen .hw-reset-btn span {
+    display: none;
+  }
+  body.game-deck.game-fullscreen .game-sets-chips .chip {
+    min-height: 28px;
+    padding: 0 7px;
+    font-size: 0.74rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
   body.game-deck.game-fullscreen .hw-reset-btn span {
     display: none;
   }

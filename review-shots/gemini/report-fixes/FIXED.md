@@ -1,0 +1,67 @@
+# EDgames — Report Fixes Status (`gemini/report-fixes`)
+
+Based on `review-shots/games-check/REPORT.md` (on `origin/gemini/games-check`), branched from `origin/main` (`a33d193`, where the WebAudio sound fix for the 5 world games had already landed).
+- **10 games fixed** (layout/text only, capped at 10 games per instructions)
+- **16 games already OK** in `REPORT.md`
+- **4 games skipped** by instruction (`circuit-lab`, `mouse-moves`, `stream-crossing`, `frog-hops` — owned by other agents)
+- **27 games not fixed** in this pass (lower severity than the top 10 layout/text fixes; deferred due to 10-game limit)
+
+## Per-Game Status (57 Games)
+
+- **abc-big-small**: NOT FIXED — deferred (10-game limit; minor 46×46 px speaker on sideways phone only)
+- **abc-caterpillar**: OK — no problems in REPORT.md
+- **alefbet-dots**: NOT FIXED — deferred (10-game limit; letter dots 41–45 px on phone / 31–36 px sideways)
+- **animal-sounds**: OK — no problems in REPORT.md
+- **arrow-trail**: NOT FIXED — deferred (10-game limit; arrows cut off at 1280×800 and 30×30 px sideways)
+- **balance-scale**: NOT FIXED — deferred (10-game limit; buttons 29–31 px sideways, +49 px scroll at 1280×800)
+- **birthday-candles**: NOT FIXED — deferred (10-game limit; sideways phone zoom shrinks buttons/hint text)
+- **bubble-count**: NOT FIXED — deferred (10-game limit; minor 44×44 px speaker on sideways phone only)
+- **build-a-word**: OK — no problems in REPORT.md
+- **castle-builder**: NOT FIXED — deferred (10-game limit; bottom shapes cut off at 1280×800 English, 36×36 px speaker sideways)
+- **castle-shadows**: NOT FIXED — deferred (10-game limit; 38×38 px speaker sideways, +61 px scroll at 1280×800 English)
+- **circuit-lab**: SKIPPED — excluded by instruction (owned by another agent)
+- **click-catch**: NOT FIXED — deferred (10-game limit; moving target 45×45 px phone / 34×34 px sideways)
+- **color-lab**: NOT FIXED — deferred (10-game limit; 38×38 px speaker sideways)
+- **color-pop**: OK — no problems in REPORT.md
+- **cookie-share**: NOT FIXED — deferred (10-game limit; cookies 31×31 px and hint 9.9 px sideways)
+- **count-the-ducks**: OK — no problems in REPORT.md
+- **english-words**: NOT FIXED — deferred (10-game limit; 37×37 px speaker sideways)
+- **final-letters**: OK — no problems in REPORT.md
+- **first-letter**: OK — no problems in REPORT.md
+- **frog-hops**: SKIPPED — excluded by instruction (owned by another agent)
+- **keyboard-keys**: FIXED — split wide rows into 5-key sub-rows on 390 phone (every key now >= 56×48 px, 0 scroll), placed arrows beside main keyboard on desktop & sideways phone (every key >= 48×48 px, 0 cut-off, zoom=1, text >= 13.6 px)
+- **ladybug-spots**: NOT FIXED — deferred (10-game limit; Hebrew "1 נקודות" grammar, +48 px desktop scroll, 31 px sideways buttons)
+- **letter-balloons**: OK — no problems in REPORT.md
+- **letter-hunt**: FIXED — placed target box inline and sized 4×4 grid to viewport height on desktop (0 scroll, 0 cut-off, 86×86 px tiles), and added 2-column layout on sideways phone (zoom=1, 69×69 px tiles, 15.2 px counter text)
+- **letter-listen**: OK — no problems in REPORT.md
+- **letter-trace**: NOT FIXED — deferred (10-game limit; Clear button clipped at 1280×800 and 50×28 px sideways)
+- **make-ten**: NOT FIXED — deferred (10-game limit; 42×42 px speaker sideways)
+- **memory-pairs**: NOT FIXED — deferred (10-game limit; +/- buttons 46 px phone / 33 px sideways, +41 px desktop scroll)
+- **mini-sudoku**: FIXED — sized grid to viewport height and paired palette with Hint button on desktop (0 scroll, Hint 100% visible), and added 2-column layout on sideways phone (zoom=1, cells & speaker >= 48×48 px, text >= 14.4 px)
+- **more-or-less**: NOT FIXED — deferred (10-game limit; 42×42 px speaker sideways)
+- **mouse-moves**: SKIPPED — excluded by instruction (owned by another agent)
+- **number-line**: NOT FIXED — deferred (10-game limit; speaker/jump buttons 39–40 px sideways)
+- **number-rods**: FIXED — switched tower/ruler heights to CSS `--nr-u` variable with compact desktop/phone spacing (0 scroll, 0 cut-off, >= 54 px buttons, min 48 px stack tap target) and 2-column sideways phone layout (zoom=1, 30 px units, >= 48×48 px buttons, text >= 13.6 px)
+- **odd-one-out**: NOT FIXED — deferred (10-game limit; 43×43 px speaker sideways)
+- **piano-pets**: NOT FIXED — deferred (10-game limit; "Hear the song" 40.5 px tall sideways)
+- **pizza-shop**: NOT FIXED — deferred (10-game limit; "Serve it!" cut off at 1280×800 English and 35 px tall sideways)
+- **plus-minus**: OK — no problems in REPORT.md
+- **potion-lab**: FIXED — wrapped fullscreen step chips on narrow phones so top Reset stays 100% on-screen in Hebrew & English, raised `?` and sideways speaker buttons to 48×48 px, raised cauldron scale numbers to >= 12 px (sound skipped/already fixed on main)
+- **princess-dress**: FIXED — adjusted princess height formula so bottom dress choices fit at 1280×800 (0 scroll, 0 cut-off), kept all 4 step-3 dress buttons on one row on 390 phone (74×74 px, 0 scroll), and added 2-column sideways phone layout (zoom=1, speaker 51×51 px)
+- **puzzle-park**: NOT FIXED — deferred (10-game limit; 4th piece cut off sideways, 38 px pieces, 5.4 px caption)
+- **rhythm-tap**: NOT FIXED — deferred (10-game limit; "Hear the beat" 34 px tall sideways)
+- **robot-code**: OK — no problems in REPORT.md
+- **sentence-train**: NOT FIXED — deferred (10-game limit; word cards 29×32 px and speaker 34–37 px sideways)
+- **shape-match**: FIXED — scaled step-3 ("Big and small") shapes proportionally so all 6 holes and 6 tray pieces fit with 0 scroll and >= 48×48 px tap targets on 390 phone and 1280 desktop, and added 2-column sideways phone layout (zoom=1, >= 48×48 px targets, text >= 14.1 px)
+- **sort-baskets**: OK — no problems in REPORT.md
+- **spell-it**: NOT FIXED — deferred (10-game limit; tiles/speaker 28–32 px sideways, +64 px scroll at 1280×800)
+- **star-factory**: FIXED — enlarged scissor cut buttons to 48×48 px and staggered alternating cuts above/below the block so they never crowd, moved the block count badge off the center cut line, wrapped fullscreen step chips so top Reset stays 100% on-screen, raised `?`/`↺`/sideways speaker buttons to 48×48 px, and nudged left orb home inside frame (sound skipped/already fixed on main)
+- **story-order**: OK — no problems in REPORT.md
+- **stream-crossing**: SKIPPED — excluded by instruction (owned by another agent)
+- **sun-mirror-valley**: FIXED — wrapped fullscreen step chips on narrow phones so "The Whole Valley" is unclipped and top Reset stays 100% on-screen in Hebrew & English, and raised `?` button to 48×48 px (sound skipped/already fixed on main)
+- **tower-steps**: OK — no problems in REPORT.md
+- **unicorn-rainbow**: NOT FIXED — deferred (10-game limit; colour buttons cut off at 1280×800, 43 px speaker and 9.2 px label sideways)
+- **weather-day**: OK — no problems in REPORT.md
+- **what-next**: NOT FIXED — deferred (10-game limit; 40×40 px speaker sideways)
+- **whispering-woods**: FIXED — placed Lantern Girl inside the upright 390 phone frame on the right mossy bank with proportional animal scale, fixed Hebrew catalog title typo ("פנס היער הלוחש"), and raised `?` button to 48×48 px (sound skipped/already fixed on main)
+- **wizard-spell**: OK — no problems in REPORT.md
