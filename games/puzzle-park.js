@@ -237,6 +237,39 @@
         white-space: normal; line-height: 1.15;
       }
     }
+    @media (max-height: 520px) and (orientation: landscape) {
+      body.game-deck #stage:has(> .pk) { min-height: 0; padding: 6px 10px; }
+      .pk {
+        --pk-piece-size: clamp(52px, 14.5dvh, 64px);
+        grid-template-columns: minmax(175px, 1fr) auto minmax(130px, auto);
+        grid-template-areas: none;
+        align-items: center; justify-items: center;
+        gap: 10px 14px; max-width: 100%; margin: auto;
+      }
+      .pk:has([data-peek]) { grid-template-areas: none; }
+      .pk-reference {
+        display: flex; flex-direction: column; align-items: center; gap: 5px;
+        grid-column: 1; grid-area: auto; min-width: 0;
+      }
+      .pk-progress, .pk-ask, .pk-model, .pk [data-peek], .pk-board, .pk-pieces { grid-area: auto; }
+      .pk-ask h2 { font-size: 1rem; margin: 0 0 2px; line-height: 1.2; }
+      .pk-hint { font-size: 0.78rem; line-height: 1.2; min-height: 0; }
+      .pk-model { gap: 2px; }
+      .pk-model .pk-grid { width: 84px; gap: 2px; }
+      .pk-model .pk-cell { font-size: 13px; border-radius: 4px; }
+      .pk-model-label { font-size: 0.78rem; line-height: 1.2; }
+      .pk [data-peek] { min-width: 48px; min-height: 48px; padding: 6px 12px; font-size: 0.85rem; }
+      .pk-board {
+        --pk-cell-size: clamp(50px, calc((100dvh - 135px) / var(--pk-cols)), 72px);
+        width: auto; padding: 5px; grid-column: 2;
+      }
+      .pk-board .pk-grid { width: calc(var(--pk-cols) * (var(--pk-cell-size) + 6px) - 6px); }
+      .pk-board .pk-cell { font-size: calc(var(--pk-cell-size) * 0.52); }
+      .pk-pieces { grid-column: 3; gap: 4px; }
+      .pk-tray-label { font-size: 0.8rem; }
+      .pk-tray { width: auto; max-width: calc(2 * var(--pk-piece-size) + 8px); gap: 6px; }
+      .pk-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .pk-cell.set { animation: none; }
     }

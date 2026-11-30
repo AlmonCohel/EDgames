@@ -23,7 +23,7 @@
 
   const TEXT = {
     he: {
-      wings: (n) => `שימו ${n} נקודות גם על הכנף השנייה`,
+      wings: (n) => (n === 1 ? 'שימו נקודה אחת גם על הכנף השנייה' : `שימו ${n} נקודות גם על הכנף השנייה`),
       count: 'כמה נקודות יש לחיפושית ביחד?',
       make: (t) => `הוסיפו נקודות עד שלחיפושית יהיו ${t} נקודות`,
       hintAdd: 'לוחצים על הכנף הימנית או גוררים נקודה כדי להוסיף',
@@ -62,17 +62,17 @@
   const PENTA = [262, 294, 330, 392, 440, 523, 587, 659];
 
   const CSS = `
-    .lb { gap: 10px; }
-    .lb-stage { position: relative; width: min(100%, 460px); height: 268px; border-radius: 26px; overflow: hidden;
+    .lb { gap: 8px; padding: 2px 0 6px; }
+    .lb-stage { position: relative; width: min(100%, 440px); height: clamp(200px, calc(100vh - 575px), 250px); border-radius: 26px; overflow: hidden;
       background: radial-gradient(circle at 50% 45%, #a8eb7d 0%, #58b947 72%, #3d9130 100%);
       border: 3px solid #fff; box-shadow: 0 6px 0 var(--edge); display: grid; place-items: center; direction: ltr; }
     .lb-goal { position: absolute; top: 10px; right: 14px; background: #ffd23f; color: #4a3000;
       border: 3px solid #fff; border-radius: 18px; padding: 4px 14px; font: 700 1.45rem/1.1 Fredoka, sans-serif;
       box-shadow: 0 4px 0 rgba(0,0,0,.18); z-index: 3; }
-    .lb-wing-badges { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 86px; pointer-events: none; z-index: 3; }
+    .lb-wing-badges { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 86px; pointer-events: none; z-index: 3; }
     .lb-wbadge { min-width: 34px; height: 34px; padding: 0 9px; border-radius: 17px; background: rgba(255,255,255,.9);
       color: #1e2a44; font: 700 1.2rem/34px Fredoka, sans-serif; text-align: center; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
-    .lb-svg { width: min(100%, 320px); height: 256px; display: block; overflow: visible; }
+    .lb-svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); display: block; overflow: visible; }
     .lb-stage.flutter .lb-svg { animation: lb-fly .7s ease-in-out; }
     @keyframes lb-fly { 30% { transform: translateY(-10px) scale(1.05); } 65% { transform: translateY(-4px) scale(1.02); } }
     .lb-wing-r.interactive { cursor: pointer; }
@@ -80,14 +80,28 @@
     .lb-spot { cursor: pointer; transition: transform .15s, fill .15s; transform-box: fill-box; transform-origin: center; }
     .lb-spot.pop { animation: kit-pop .32s ease; }
     .lb-spot.lit { fill: #ffd23f; stroke: #fff; stroke-width: 3; transform: scale(1.22); }
-    .lb-eq { min-height: 2.1rem; font: 700 1.7rem/1.2 Fredoka, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
-    .lb-controls { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 70px; }
-    .lb-dot-btn { border: 2px solid var(--border); background: var(--surface); border-radius: 20px; padding: 10px 20px; min-height: 62px;
+    .lb-eq { min-height: 1.5rem; font: 700 1.5rem/1.2 Fredoka, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
+    .lb-controls { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 62px; }
+    .lb-dot-btn { border: 2px solid var(--border); background: var(--surface); border-radius: 20px; padding: 10px 20px; min-height: 58px;
       cursor: pointer; box-shadow: 0 5px 0 var(--edge); display: flex; align-items: center; gap: 10px;
       font: 700 1.3rem/1 Fredoka, Heebo, sans-serif; color: var(--text); }
     .lb-dot-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge); }
     .lb-dot-circle { width: 28px; height: 28px; border-radius: 50%; background: #1e2a44; display: inline-block; box-shadow: inset -3px -3px 0 rgba(255,255,255,.22); }
-    .lb-controls .kit-opt { min-width: 72px; min-height: 72px; font-size: 2.2rem; }
+    .lb-controls .kit-opt { min-width: 68px; min-height: 68px; font-size: 2.1rem; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .lb:has(.lb-stage) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 6px 18px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .lb-stage { grid-column: 1; grid-row: 1 / span 5; width: clamp(240px, 38vw, 310px); height: clamp(210px, calc(100dvh - 100px), 265px); }
+      .lb-wing-badges { gap: 68px; }
+      .lb .kit-dots, .lb .kit-head, .lb-eq, .lb-controls, .lb .kit-hint { grid-column: 2; justify-self: center; margin: 0; }
+      .lb .kit-head h2 { font-size: 1.15rem; }
+      .lb .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .lb-eq { min-height: 1.3rem; font-size: 1.3rem; }
+      .lb-controls { min-height: 56px; gap: 10px; }
+      .lb-controls .kit-opt { min-width: 60px; min-height: 60px; font-size: 1.8rem; }
+      .lb-dot-btn { min-height: 52px; padding: 8px 18px; font-size: 1.15rem; }
+      .lb .kit-hint { font-size: 0.85rem; min-height: 1.2em; }
+      .lb .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();

@@ -32,28 +32,44 @@
   };
 
   const CSS = `
-    .ur-sky { direction: ltr; position: relative; width: min(100%, 640px, max(300px, calc((100vh - 430px) * 1.78))); aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
+    .ur { gap: 10px; padding: 4px 0 8px; }
+    .ur-sky { direction: ltr; position: relative; width: min(100%, 600px, max(280px, calc((100vh - 525px) * 1.78))); aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
       background: linear-gradient(180deg, #8fd3ff, #d6f0ff 70%, #f4fbff); }
     .ur-sky svg.ur-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
     .ur-stripe { fill: none; stroke-linecap: butt; transition: stroke .3s; }
     .ur-stripe.empty { stroke: rgba(255,255,255,.55); stroke-dasharray: 6 6; }
     .ur-stripe.now { stroke: #fff; stroke-dasharray: none; animation: ur-glow .9s ease-in-out infinite alternate; }
     @keyframes ur-glow { to { stroke: #fff6c2; } }
-    .ur-plan { position: absolute; top: 8px; inset-inline-end: 8px; width: 26%; background: rgba(255,255,255,.8); border-radius: 14px; padding: 4px 4px 0; text-align: center;
-      font-size: .7rem; font-weight: 700; color: var(--text-soft); }
+    .ur-plan { position: absolute; top: 8px; inset-inline-end: 8px; width: 27%; background: rgba(255,255,255,.84); border-radius: 14px; padding: 4px 5px 0; text-align: center;
+      font-size: .8rem; font-weight: 700; color: var(--text-soft); }
     .ur-plan svg { width: 100%; display: block; }
     .ur-sky .ur-plan { right: 8px; left: auto; }
     .ur-who { position: absolute; font-size: clamp(34px, 8vw, 62px); line-height: 1; transform: translate(-50%, -100%); transition: left .28s linear, top .28s linear; z-index: 2; }
     .ur-castle { position: absolute; right: 2%; bottom: 6%; font-size: clamp(38px, 9vw, 70px); line-height: 1; }
     .ur-cloud { position: absolute; bottom: 2%; width: 26%; height: 16%; background: #fff; border-radius: 40px; box-shadow: 20px -14px 0 4px #fff, -10px -8px 0 2px #fff; }
     .ur-pots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .ur-pot { width: 70px; height: 70px; border-radius: 50% 50% 18px 18px; border: 3px solid rgba(0,0,0,.12); cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.15), inset 0 8px 0 rgba(255,255,255,.35); }
+    .ur-pot { width: 68px; height: 68px; border-radius: 50% 50% 18px 18px; border: 3px solid rgba(0,0,0,.12); cursor: pointer; box-shadow: 0 6px 0 rgba(0,0,0,.15), inset 0 8px 0 rgba(255,255,255,.35); }
     .ur-pot:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
     .ur-path { direction: ltr; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 18px 10px; border-radius: var(--radius); width: min(100%, 680px);
       background: linear-gradient(180deg, #c7f0c4, #8fd88a); position: relative; }
     .ur-step { width: 58px; height: 58px; border-radius: 50%; background: #fff8e6; display: grid; place-items: center; font-size: 32px; box-shadow: 0 5px 0 #e6d3a8; }
     .ur-step.gap { background: rgba(255,255,255,.4); border: 3px dashed #fff; box-shadow: none; }
     .ur-step .uni { font-size: 40px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .ur { gap: 8px; padding: 2px 8px; }
+      .ur:has(.ur-sky) { display: grid; grid-template-columns: auto minmax(240px, 1fr); gap: 8px 18px; align-items: center; justify-content: center; }
+      .ur:has(.ur-sky) .ur-sky { grid-column: 1; grid-row: 1 / span 3; width: clamp(290px, calc((100dvh - 105px) * 1.78), 420px); }
+      .ur:has(.ur-sky) .kit-dots, .ur:has(.ur-sky) .kit-head, .ur:has(.ur-sky) .ur-pots { grid-column: 2; justify-self: center; }
+      .ur .kit-head h2 { font-size: 1.15rem; }
+      .ur .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .ur-pots { gap: 8px; max-width: 240px; }
+      .ur-pot { width: 58px; height: 58px; }
+      .ur-path { padding: 10px 8px; gap: 6px; }
+      .ur-step { width: 50px; height: 50px; font-size: 26px; }
+      .ur-step .uni { font-size: 32px; }
+      .ur .kit-opt { min-width: 72px; min-height: 72px; font-size: 2rem; }
+      .ur .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   /* A rainbow on a 400 × 225 page: stripe i (0 = outer). */
@@ -72,7 +88,7 @@
 
     let round = 0;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit ur';
     root.append(wrap);
 
     const nextRound = () => {

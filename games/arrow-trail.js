@@ -146,7 +146,7 @@
   const HINT_AFTER = 8000;
 
   const CSS = `
-    .at { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 8px 0 20px; width: 100%; }
+    .at { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 0 12px; width: 100%; }
     .at-progress { display: flex; gap: 9px; }
     .at-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .at-dot.done { background: var(--pos); }
@@ -168,8 +168,8 @@
     .at-cell.nope { animation: at-shake 0.36s ease; }
     .at-pad { display: grid; grid-template-columns: repeat(3, auto); gap: 7px; justify-content: center; direction: ltr; }
     .at-key {
-      font: inherit; font-weight: 700;
-      width: clamp(46px, 12vw, 58px); height: clamp(46px, 12vw, 58px);
+      font: inherit; font-weight: 700; font-size: 1.25rem;
+      width: clamp(50px, 13.5vw, 58px); height: clamp(50px, 13.5vw, 58px);
       display: inline-flex; align-items: center; justify-content: center;
       background: var(--bg-raise); color: var(--text);
       border: 1.5px solid var(--border); border-radius: 13px;
@@ -192,9 +192,34 @@
     .at-end h2 { margin: 10px 0 6px; font-size: 1.7rem; }
     .at-end p { color: var(--text-soft); margin: 0 0 22px; }
     .at-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @media (min-width: 760px) {
+      .at:has(.at-board) {
+        display: grid; grid-template-columns: auto auto;
+        gap: 10px 32px; align-items: center; justify-content: center;
+      }
+      .at-progress, .at-ask { grid-column: 1 / -1; justify-self: center; }
+      .at-board { grid-column: 1; }
+      .at-pad { grid-column: 2; }
+    }
     @media (max-width: 560px) {
       .at-board { gap: 5px; }
       .at-cell { border-radius: 10px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .at:has(.at-board) {
+        display: grid; grid-template-columns: auto minmax(210px, 1fr);
+        gap: 6px 22px; align-items: center; justify-content: center; padding: 2px 10px;
+      }
+      .at-board {
+        grid-column: 1; grid-row: 1 / span 3; gap: 5px;
+        --at-cell: clamp(44px, calc((100dvh - 125px) / 4), 62px) !important;
+      }
+      .at-cell { border-radius: 10px; }
+      .at-progress, .at-ask, .at-pad { grid-column: 2; justify-self: center; }
+      .at-ask h2 { font-size: 1.15rem; margin-bottom: 2px; }
+      .at-lead { font-size: 0.85rem; min-height: 1.2em; }
+      .at-key { width: 52px; height: 52px; font-size: 1.2rem; }
+      .at-end { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) {
       .at-key.target { animation: none; outline: 3px solid var(--accent-strong); outline-offset: 2px; }
