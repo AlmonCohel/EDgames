@@ -29,7 +29,7 @@
     Space:      { cap: '⎵', wide: 'space', he: 'מקש הרווח',   en: 'the space bar' },
     Enter:      { cap: '↵', wide: 'big',   he: 'מקש אנטר',    en: 'the Enter key' },
     Backspace:  { cap: '⌫', wide: 'big',   he: 'מקש המחיקה',  en: 'the backspace key' },
-    ShiftLeft:  { cap: '⇧', wide: 'big',   he: 'מקש השיפט',   en: 'the Shift key' },
+    ShiftLeft:  { cap: '⇧', wide: 'big',   he: 'מקש שיפט',    en: 'the Shift key' },
     ArrowLeft:  { cap: '←', he: 'החץ שמאלה', en: 'the left arrow key' },
     ArrowRight: { cap: '→', he: 'החץ ימינה',  en: 'the right arrow key' },
     ArrowUp:    { cap: '↑', he: 'החץ למעלה',  en: 'the up arrow key' },

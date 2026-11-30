@@ -14,6 +14,10 @@
 
 (function () {
   const PAINT = { red: '#ff4d4d', orange: '#ff9a1f', yellow: '#ffd23f', green: '#3ccf7a', blue: '#4aa3ff', purple: '#a66cff', pink: '#ff7eb6' };
+  const COLOR_NAMES = {
+    he: { red: 'אדום', orange: 'כתום', yellow: 'צהוב', green: 'ירוק', blue: 'כחול', purple: 'סגול', pink: 'ורוד' },
+    en: { red: 'red', orange: 'orange', yellow: 'yellow', green: 'green', blue: 'blue', purple: 'purple', pink: 'pink' },
+  };
   const REAL = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
 
   const SETS = [
@@ -27,8 +31,8 @@
   ];
 
   const TEXT = {
-    he: { copy: 'צובעים את הקשת כמו בתמונה הקטנה', pattern: 'מה בא עכשיו בשביל?', plan: 'התוכנית', go: 'חד-הקרן יוצא לדרך!' },
-    en: { copy: 'Paint the rainbow like the little picture', pattern: 'What comes next on the path?', plan: 'The plan', go: 'Off goes the unicorn!' },
+    he: { copy: 'צובעים את הקשת כמו בתמונה הקטנה', pattern: 'מה בא עכשיו בשביל?', plan: 'התמונה', go: 'חד-הקרן יוצא לדרך!' },
+    en: { copy: 'Paint the rainbow like the little picture', pattern: 'What comes next on the path?', plan: 'The picture', go: 'Off goes the unicorn!' },
   };
 
   const CSS = `
@@ -116,7 +120,7 @@
           <div class="ur-castle" aria-hidden="true">🏰</div>
           <div class="ur-who" aria-hidden="true" style="left:9%;top:92%">🦄</div>
         </div>
-        <div class="ur-pots">${pots.map((c) => `<button type="button" class="ur-pot" data-c="${c}" style="background:${PAINT[c]}" aria-label="${c}"></button>`).join('')}</div>`;
+        <div class="ur-pots">${pots.map((c) => `<button type="button" class="ur-pot" data-c="${c}" style="background:${PAINT[c]}" aria-label="${COLOR_NAMES[lang][c] || c}"></button>`).join('')}</div>`;
       EDKit.voice(wrap, 'rainbow-ask', lang);
       wrap.querySelectorAll('.ur-pot').forEach((p) => p.addEventListener('click', () => {
         if (at >= n) return;

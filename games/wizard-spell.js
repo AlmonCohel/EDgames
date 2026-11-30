@@ -28,7 +28,7 @@
       { emoji: '🌲', word: 'יער' },
       { emoji: '🐴', word: 'סוס' },
       { emoji: '🕯️', word: 'נר' },
-      { emoji: '🧚', word: 'פיה' },
+      { emoji: '🧚', word: 'פייה' },
       { emoji: '🏰', word: 'טירה' },
       { emoji: '🥚', word: 'ביצה' },
       { emoji: '🍎', word: 'תפוח' },

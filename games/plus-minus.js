@@ -39,6 +39,7 @@
       askCookies: 'כמה עוגיות יש עכשיו?',
       askNumbers: 'כמה יוצא?',
       countThem: 'אפשר לספור את העוגיות אחת־אחת',
+      countLeft: 'אפשר לספור רק את העוגיות שנשארו',
       thinkAgain: 'לא בדיוק. חושבים עוד רגע ומנסים שוב',
       number:    (n) => `המספר ${n}`,
       wellDone:  'כל הכבוד!',
@@ -51,6 +52,7 @@
       askCookies: 'How many cookies are there now?',
       askNumbers: 'What does it come to?',
       countThem: 'You can count the cookies one by one',
+      countLeft: 'You can count only the cookies that are left',
       thinkAgain: 'Not quite. Have another think and try again',
       number:    (n) => `the number ${n}`,
       wellDone:  'Well done!',
@@ -212,12 +214,12 @@
         b.className = 'pm-number';
         b.textContent = n;
         b.setAttribute('aria-label', text.number(n));
-        b.addEventListener('click', () => answerWith(b, n, answer));
+        b.addEventListener('click', () => answerWith(b, n, answer, sum.op));
         row.append(b);
       });
     }
 
-    function answerWith(button, picked, answer) {
+    function answerWith(button, picked, answer, op) {
       if (locked) return;
 
       if (picked !== answer) {
@@ -226,7 +228,7 @@
         button.classList.remove('nope');
         void button.offsetWidth;
         button.classList.add('nope');
-        hint(set.cookies ? text.countThem : text.thinkAgain);
+        hint(set.cookies ? (op === '-' ? text.countLeft : text.countThem) : text.thinkAgain);
         return;
       }
 

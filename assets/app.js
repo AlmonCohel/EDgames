@@ -308,7 +308,7 @@ function render() {
   } else {
     els.baySubjectName.textContent = EDLang.t('console.allGames');
   }
-  els.bayCount.textContent = EDLang.t('console.cartridges').replace('{count}', list.length);
+  els.bayCount.textContent = EDLang.t(list.length === 1 ? 'console.cartridgesOne' : 'console.cartridges').replace('{count}', list.length);
 
   /* Ensure selectedId is valid inside current list */
   if (!list.some((g) => g.id === state.selectedId) && list.length) {

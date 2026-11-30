@@ -27,7 +27,7 @@
   const TEXT = {
     he: {
       sizeAsk:  { s: 'הדובון צריך את האבן הקטנה!', m: 'הדובון צריך את האבן הבינונית!', l: 'הדובון צריך את האבן הגדולה!', xl: 'הדובון צריך את האבן הענקית!' },
-      countAsk: { 1: 'שימו את האבן עם נקודה אחת!', 2: 'שימו את האבן עם שתי נקודות!', 3: 'שימו את האבן עם שלוש נקודות!', 4: 'שימו את האבן עם ארבע נקודות!' },
+      countAsk: { 1: 'מצאו את האבן עם נקודה אחת!', 2: 'מצאו את האבן עם שתי נקודות!', 3: 'מצאו את האבן עם שלוש נקודות!', 4: 'מצאו את האבן עם ארבע נקודות!' },
       shapeAsk: { circle: 'מצאו את העיגול!', square: 'מצאו את הריבוע!', triangle: 'מצאו את המשולש!', star: 'מצאו את הכוכב!' },
       tip: 'גררו או לחצו על האבן המתאימה כדי לעזור לדובון לחצות את הנחל הביתה',
       infoLabel: 'הוראות להורים',
@@ -35,6 +35,7 @@
       sizeName:  { s: 'קטנה', m: 'בינונית', l: 'גדולה', xl: 'ענקית' },
       shapeName: { circle: 'עיגול', square: 'ריבוע', triangle: 'משולש', star: 'כוכב' },
       stoneAria: (label) => `אבן ${label}`,
+      countStoneAria: (n) => (n === 1 ? 'אבן עם נקודה אחת' : `אבן עם ${n} נקודות`),
     },
     en: {
       sizeAsk:  { s: 'Little Bear needs the small stone!', m: 'Little Bear needs the medium stone!', l: 'Little Bear needs the big stone!', xl: 'Little Bear needs the giant stone!' },
@@ -46,6 +47,7 @@
       sizeName:  { s: 'small', m: 'medium', l: 'big', xl: 'giant' },
       shapeName: { circle: 'circle', square: 'square', triangle: 'triangle', star: 'star' },
       stoneAria: (label) => `${label} stone`,
+      countStoneAria: (n) => (n === 1 ? 'stone with 1 dot' : `stone with ${n} dots`),
     },
   };
 
@@ -810,10 +812,10 @@
         btn.style.top = `${pos.y}px`;
         btn.style.width = `${hitW}px`;
         btn.style.height = `${hitH}px`;
-        const label = ch.idea === 'sizes' ? t.sizeName[ch.size]
-          : ch.idea === 'shapes' ? t.shapeName[ch.shape]
-          : String(ch.dots);
-        btn.setAttribute('aria-label', t.stoneAria(label));
+        const ariaLabel = ch.idea === 'sizes' ? t.stoneAria(t.sizeName[ch.size])
+          : ch.idea === 'shapes' ? t.stoneAria(t.shapeName[ch.shape])
+          : t.countStoneAria(ch.dots);
+        btn.setAttribute('aria-label', ariaLabel);
         btn.dataset.idx = String(idx);
         btn.addEventListener('pointerdown', (e) => onChoiceDown(e, idx));
         btn.addEventListener('keydown', (e) => {

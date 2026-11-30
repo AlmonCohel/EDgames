@@ -48,7 +48,7 @@
   const TEXT = {
     he: {
       step:      (n, of) => `שלב ${n} מתוך ${of}`,
-      ask:       (color) => `מצאו את הבלון ה${color}`,
+      ask:       (color) => `מצאו את הבלון ה${color.startsWith('ו') ? 'ו' : ''}${color}`,
       balloon:   (color) => `בלון ${color}`,
       wellDone:  'כל הכבוד!',
       poppedAll: 'פוצצתם את כל הבלונים!',

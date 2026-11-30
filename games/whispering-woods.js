@@ -26,8 +26,8 @@
   const TEXT = {
     he: {
       ask: (n, name) => `מצאו ${n} ${name}!`,
-      tip: 'הזיזו את האצבע להאיר בפנס ולחצו על כל חיה שמצאתם',
-      done: 'כל הכבוד! מצאתם את כולם!',
+      tip: 'הזיזו את האצבע או העכבר להאיר בפנס ולחצו על כל חיה שמצאתם',
+      done: 'כל הכבוד! מצאתם את כל החיות!',
       infoLabel: 'הוראות להורים',
       targetAria: (name, idx) => `${name} ${idx}`,
       species: {
@@ -41,7 +41,7 @@
     },
     en: {
       ask: (n, name) => `Find ${n} ${name}!`,
-      tip: 'Move your finger to shine the lantern, then tap each animal you find',
+      tip: 'Move your finger or mouse to shine the lantern, then tap each animal you find',
       done: 'Yay! You found them all!',
       infoLabel: 'Parent note',
       targetAria: (name, idx) => `${name} ${idx}`,

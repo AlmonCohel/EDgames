@@ -21,7 +21,7 @@
       ],
     },
     {
-      id: 'middle', emoji: '🐸', label: { he: 'משפטים באורך בינוני', en: 'Middle sentences' },
+      id: 'middle', emoji: '🐸', label: { he: 'משפטים באורך בינוני', en: 'Medium sentences' },
       items: [
         ['The frog can jump high', '🐸⬆️', 'הצפרדע יכולה לקפוץ גבוה'], ['I have a red ball', '⚽🔴', 'יש לי כדור אדום'], ['The bird is in the tree', '🐦🌳', 'הציפור על העץ'],
         ['My mom has a car', '👩🚗', 'לאמא שלי יש מכונית'], ['The cake is very big', '🍰🐘', 'העוגה גדולה מאוד'], ['The horse eats an apple', '🐴🍎', 'הסוס אוכל תפוח'],
@@ -178,7 +178,7 @@
         cards.forEach((c) => c.classList.remove('glow'));
         round += 1;
         EDVoice.say([sentKey(sentence)], lang).then(() => {
-          wrap.querySelector('.st-line').innerHTML = `<b dir="ltr">${sentence}.</b><span>${he}</span>`;
+          wrap.querySelector('.st-line').innerHTML = `<b dir="ltr">${sentence}.</b>${lang === 'he' ? `<span>${he}</span>` : ''}`;
           EDSound.note([440, 440, 660], { seconds: 0.5, wave: 'square', gain: 0.1 });
           EDSound.note(660, { seconds: 0.4, wave: 'square', gain: 0.1, delay: 0.55 });
           EDKit.confetti(24);

@@ -17,8 +17,8 @@
   ];
 
   const TEXT = {
-    he: { ask: 'מפוצצים את הבלונים עם האות', left: (n) => `עוד ${n}` },
-    en: { ask: 'Pop the balloons with the letter', left: (n) => `${n} to go` },
+    he: { ask: 'מפוצצים את הבלונים עם האות', left: (n) => (n > 0 ? `עוד ${n}` : 'כל הכבוד!') },
+    en: { ask: 'Pop the balloons with the letter', left: (n) => (n > 0 ? `${n} to go` : 'Well done!') },
   };
 
   const ROUNDS = 4;

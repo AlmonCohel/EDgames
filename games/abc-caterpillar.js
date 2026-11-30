@@ -19,8 +19,8 @@
   ];
 
   const TEXT = {
-    he: { ask: 'איזו אות חסרה בזחל?' },
-    en: { ask: 'Which letter is missing from the caterpillar?' },
+    he: { ask: 'איזו אות חסרה בזחל?', askFirst: 'איזו אות חסרה קודם בזחל?' },
+    en: { ask: 'Which letter is missing from the caterpillar?', askFirst: 'Which missing letter comes first?' },
   };
 
   const ROUNDS = 5;
@@ -39,6 +39,7 @@
     .ac-seg { width: clamp(46px, 12vw, 66px); aspect-ratio: 1; border-radius: 50%; margin-inline-start: -6px; display: grid; place-items: center;
       font: 700 clamp(1.5rem, 5vw, 2.3rem)/1 Fredoka, sans-serif; color: #1e5a2a; box-shadow: inset -5px -6px 0 rgba(0,0,0,.1); }
     .ac-seg.gap { background: rgba(255,255,255,.55) !important; border: 3px dashed #4fbf6a; color: transparent; }
+    .ac-seg.gap.now { background: rgba(255,255,255,.88) !important; border-color: #ff9f1c; box-shadow: 0 0 0 4px rgba(255,159,28,.28); }
     .ac-seg.lit { animation: kit-pop .4s ease; }
     .ac-leaves { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .ac-leaves .kit-opt { border-radius: 50% 6px 50% 6px; background: #5cc94e; color: #fff; border-color: #3fa63a; box-shadow: 0 6px 0 #2f8a2c; font-family: Fredoka, sans-serif; }
@@ -75,10 +76,10 @@
 
       wrap.innerHTML = `
         ${EDKit.dots(ROUNDS, round)}
-        ${EDKit.head(text.ask, lang)}
+        ${EDKit.head(gapAt.length > 1 ? text.askFirst : text.ask, lang)}
         <div class="ac-garden">
           <div class="ac-body">
-            ${run.map((l, i) => `<span class="ac-seg${gapAt.includes(i) ? ' gap' : ''}" data-i="${i}" style="background:${HUES[i % HUES.length]}">${l}</span>`).join('')}
+            ${run.map((l, i) => `<span class="ac-seg${gapAt.includes(i) ? ' gap' : ''}${i === gapAt[0] && gapAt.length > 1 ? ' now' : ''}" data-i="${i}" style="background:${HUES[i % HUES.length]}">${l}</span>`).join('')}
             <span class="ac-head" aria-hidden="true"><i></i><i></i></span>
           </div>
         </div>
@@ -94,10 +95,17 @@
           EDVoice.say(EDVoiceLines.letter(l), lang);
           if (l !== want()) { EDKit.nope(b); return; }
           const seg = wrap.querySelector(`.ac-seg[data-i="${gapAt[filled]}"]`);
-          seg.classList.remove('gap');
+          seg.classList.remove('gap', 'now');
           seg.classList.add('lit');
           filled += 1;
-          if (filled < gapAt.length) { leaves(); return; }
+          if (filled < gapAt.length) {
+            const nextGap = wrap.querySelector(`.ac-seg[data-i="${gapAt[filled]}"]`);
+            if (nextGap) nextGap.classList.add('now');
+            const headEl = wrap.querySelector('.kit-head h2');
+            if (headEl) headEl.textContent = gapAt.length - filled > 1 ? text.askFirst : text.ask;
+            leaves();
+            return;
+          }
           row.querySelectorAll('.kit-opt').forEach((o) => { o.disabled = true; });
           /* Read the whole caterpillar out, then off it goes. */
           clock.later(() => {
