@@ -33,21 +33,32 @@
   const ROUNDS = 5;
 
   const CSS = `
-    .cs-hall { width: min(100%, 560px); border-radius: var(--radius); padding: 16px 12px 18px; display: grid; justify-items: center; gap: 16px;
+    .csh { gap: 8px; padding: 4px 0 8px; }
+    .cs-hall { width: min(100%, 560px); border-radius: var(--radius); padding: 24px 12px 14px; display: grid; justify-items: center; gap: 12px;
       background: linear-gradient(180deg, #5b3fb3, #8a5ad8 60%, #b98ae8); position: relative; overflow: hidden; }
     .cs-hall::before { content: ''; position: absolute; inset: 0; background:
       radial-gradient(circle at 10% 15%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 88% 22%, #fff 0 2px, transparent 3px),
       radial-gradient(circle at 70% 8%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 30% 30%, #fff 0 1px, transparent 2px); opacity: .7; }
-    .cs-mirror { position: relative; width: min(52vw, 210px, max(130px, calc((100vh - 480px) * .75))); aspect-ratio: 3 / 4; border-radius: 50% 50% 46% 46% / 40% 40% 30% 30%;
+    .cs-mirror { position: relative; width: min(46vw, 184px, max(120px, calc((100vh - 545px) * .75))); aspect-ratio: 3 / 4; border-radius: 50% 50% 46% 46% / 40% 40% 30% 30%;
       background: radial-gradient(circle at 40% 30%, #ffffff, #dff3ff 50%, #a8d8f5); border: 12px solid #ffcf3f; box-shadow: 0 0 0 5px #e09a00, 0 0 40px rgba(255, 230, 140, .6);
       display: grid; place-items: center; }
     .cs-mirror::after { content: ''; position: absolute; top: -26px; left: 50%; transform: translateX(-50%); width: 40px; height: 30px;
       background: radial-gradient(circle at 50% 70%, #ff7eb6 0 9px, transparent 10px), linear-gradient(#ffcf3f, #e09a00); clip-path: polygon(0 100%, 20% 20%, 50% 60%, 80% 20%, 100% 100%); }
-    .cs-shadow { font-size: clamp(70px, 20vw, 120px); line-height: 1; filter: brightness(0) opacity(.82); transition: filter .6s ease; }
+    .cs-shadow { font-size: clamp(64px, 18vw, 108px); line-height: 1; filter: brightness(0) opacity(.82); transition: filter .6s ease; }
     .cs-mirror.found .cs-shadow { filter: none; animation: kit-pop .6s ease; }
     .cs-mirror.found { box-shadow: 0 0 0 5px #e09a00, 0 0 70px 20px rgba(255, 240, 160, .9); }
     .cs-shelf { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    .cs-shelf .kit-opt { font-size: 3rem; min-width: 96px; min-height: 96px; }
+    .cs-shelf .kit-opt { font-size: 2.8rem; min-width: 84px; min-height: 84px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .csh { gap: 6px; padding: 2px 10px; }
+      .csh .kit-head h2 { font-size: 1.15rem; }
+      .csh .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .cs-hall { width: min(100%, 660px); display: flex; align-items: center; justify-content: center; gap: 20px; padding: 22px 16px 12px; }
+      .cs-mirror { width: clamp(112px, calc((100dvh - 190px) * .75), 140px); border-width: 9px; flex: none; }
+      .cs-shadow { font-size: 62px; }
+      .cs-shelf { gap: 10px; }
+      .cs-shelf .kit-opt { font-size: 2.4rem; min-width: 78px; min-height: 78px; padding: 6px; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -61,7 +72,7 @@
     let round = 0;
     let last = null;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit csh';
     root.append(wrap);
 
     function choose() {

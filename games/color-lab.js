@@ -55,6 +55,20 @@
     .cl-pot svg { width: 100%; height: 100%; display: block; }
     .cl-pot:active { transform: translateY(4px); }
     .cl-pot[disabled] { cursor: default; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .cl:has(.cl-bench) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 6px 20px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .cl-bench { grid-column: 1; grid-row: 1 / span 2; gap: 16px; }
+      .cl-sum { grid-column: 1; grid-row: 3; min-height: 32px; }
+      .cl .kit-dots, .cl .kit-head, .cl-pots { grid-column: 2; }
+      .cl .kit-head h2 { font-size: 1.15rem; }
+      .cl .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .cl-goal { font-size: 0.9rem; }
+      .cl-splat { width: 76px; height: 76px; }
+      .cl-flask { width: 102px; }
+      .cl-pots { gap: 8px; }
+      .cl-pot { width: 66px; height: 74px; }
+      .cl .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const POT = (hex) => `<svg viewBox="0 0 80 88" aria-hidden="true">
@@ -83,7 +97,7 @@
     const targets = EDKit.shuffle(set.targets);
     let round = 0;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit cl';
     root.append(wrap);
 
     function next() {

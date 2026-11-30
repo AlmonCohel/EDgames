@@ -70,17 +70,17 @@
   const PEEK_MS = 1100;
 
   const CSS = `
-    .mp { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; width: 100%; }
+    .mp { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; width: 100%; }
     .mp-ask { text-align: center; }
-    .mp-ask h2 { margin: 0 0 6px; font-size: 1.4rem; }
-    .mp-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.6em; }
+    .mp-ask h2 { margin: 0 0 4px; font-size: 1.35rem; }
+    .mp-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.5em; }
     .mp-board {
       display: grid; gap: 12px;
       grid-template-columns: repeat(var(--mp-cols), minmax(0, 1fr));
       width: 100%; max-width: var(--mp-width, 560px);
     }
-    .mp-size { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-    .mp-size .chip { min-width: 46px; justify-content: center; font-size: 1.15rem; font-weight: 700; }
+    .mp-size { display: flex; gap: 8px; justify-content: center; margin-top: 6px; }
+    .mp-size .chip { min-width: 48px; min-height: 48px; justify-content: center; font-size: 1.2rem; font-weight: 700; }
     .mp-card {
       aspect-ratio: 3 / 4;
       background: none; border: none; padding: 0; margin: 0;
@@ -121,6 +121,12 @@
     .mp-end p { color: var(--text-soft); margin: 0 0 22px; }
     .mp-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     @media (max-width: 560px) {
+      .mp-board { gap: 8px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .mp:has(.mp-board) { display: grid; grid-template-columns: minmax(190px, 230px) minmax(0, 1fr); gap: 8px 16px; align-items: center; justify-items: center; padding: 2px 8px; }
+      .mp-ask h2 { font-size: 1.15rem; margin-bottom: 4px; }
+      .mp-hint { font-size: 0.85rem; }
       .mp-board { gap: 8px; }
     }
   `;
@@ -174,28 +180,31 @@
 
     function fit() {
       if (!board.isConnected) return;
-      const top = board.getBoundingClientRect().top + window.scrollY;
-      /* The height under the header, never less than a usable minimum. */
-      const room = Math.max(260, window.innerHeight - top - 18);
-      const width = Math.min(wrap.clientWidth, 980);
-      /* A wide, short screen (a laptop) gets more columns and fewer rows when
+      const sideways = window.matchMedia('(max-height: 520px) and (orientation: landscape)').matches;
+      const gap = sideways || window.innerWidth <= 560 ? 8 : GAP;
+      const top = sideways ? (wrap.getBoundingClientRect().top + window.scrollY) : (board.getBoundingClientRect().top + window.scrollY);
+      /* The height under the header, accounting for stage/frame bottom padding so desktop and sideways fit without scrolling. */
+      const room = Math.max(sideways ? 180 : 220, window.innerHeight - top - (sideways ? 24 : 74));
+      const askW = sideways ? (wrap.querySelector('.mp-ask')?.offsetWidth || 220) + 28 : 0;
+      const width = Math.min(Math.max(240, wrap.clientWidth - askW), 980);
+      /* A wide, short screen (a laptop or sideways phone) gets more columns and fewer rows when
          that makes every card bigger. Decided when the board is laid out, never
          while a child is mid-game on it. */
       let best = { cols: set.columns, w: 0 };
-      [set.columns, 5, 6, 8].filter((c) => c >= set.columns && c <= cards).forEach((cols) => {
-        const rows = Math.ceil(cards / cols);
-        const byHeight = (((room - GAP * (rows - 1)) / rows) * 3) / 4;
-        const byWidth = (width - GAP * (cols - 1)) / cols;
+      [set.columns, 5, 6, 8].filter((c) => c >= set.columns && c <= cards).forEach((c) => {
+        const rows = Math.ceil(cards / c);
+        const byHeight = (((room - gap * (rows - 1)) / rows) * 3) / 4;
+        const byWidth = (width - gap * (c - 1)) / c;
         const w = Math.min(byHeight, byWidth, 150);
-        if (w > best.w * 1.08) best = { cols, w };
+        if (w > best.w * 1.08) best = { cols: c, w };
       });
       if (!laidOut) { cols = best.cols; laidOut = true; }
       const rows = Math.ceil(cards / cols);
-      const byHeight = (((room - GAP * (rows - 1)) / rows) * 3) / 4;
-      const byWidth = (width - GAP * (cols - 1)) / cols;
-      const cardW = Math.max(44, Math.min(byWidth, byHeight, 150) * scale);
+      const byHeight = (((room - gap * (rows - 1)) / rows) * 3) / 4;
+      const byWidth = (width - gap * (cols - 1)) / cols;
+      const cardW = Math.max(48, Math.min(byWidth, byHeight, 150) * scale);
       board.style.setProperty('--mp-cols', cols);
-      board.style.setProperty('--mp-width', `${Math.round(cardW * cols + GAP * (cols - 1))}px`);
+      board.style.setProperty('--mp-width', `${Math.round(cardW * cols + gap * (cols - 1))}px`);
       board.style.setProperty('--mp-face', `${Math.round(Math.min(56, cardW * 0.5))}px`);
     }
 

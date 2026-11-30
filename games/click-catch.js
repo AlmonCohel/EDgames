@@ -79,7 +79,7 @@
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const CSS = `
-    .cc { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 8px 0 20px; width: 100%; }
+    .cc { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 4px 0 8px; width: 100%; }
     .cc-progress { display: flex; gap: 9px; }
     .cc-dot { width: 13px; height: 13px; border-radius: 50%; background: var(--border); }
     .cc-dot.done { background: var(--pos); }
@@ -88,13 +88,14 @@
     .cc-hint { margin: 0; color: var(--text-soft); font-size: 0.95rem; min-height: 1.6em; }
     .cc-field {
       direction: ltr;
-      position: relative; width: 100%; max-width: 720px; height: 360px;
+      position: relative; width: 100%; max-width: 720px; height: min(340px, max(220px, calc(100vh - 410px)));
       background: var(--surface); border: 1.5px solid var(--border);
       border-radius: var(--radius); overflow: hidden;
       touch-action: none;
     }
     .cc-thing {
       position: absolute; font-size: var(--cc-size); line-height: 1;
+      min-width: 52px; min-height: 52px; display: grid; place-items: center;
       background: none; border: none; padding: 4px; margin: 0;
       cursor: pointer; user-select: none;
     }
@@ -114,7 +115,15 @@
     .cc-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     @media (max-width: 560px) {
       .cc-field { height: 300px; }
-      .cc-thing { font-size: calc(var(--cc-size) * 0.8); }
+      .cc-thing { font-size: max(38px, calc(var(--cc-size) * 0.85)); }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .cc:has(.cc-field) { display: grid; grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 6px 14px; align-items: center; padding: 2px 6px; }
+      .cc-progress { grid-column: 1; justify-content: center; }
+      .cc-ask { grid-column: 1; }
+      .cc-ask h2 { font-size: 1.15rem; }
+      .cc-hint { font-size: 0.85rem; }
+      .cc-field { grid-column: 2; grid-row: 1 / span 2; height: min(292px, calc(100dvh - 90px)); }
     }
     @media (prefers-reduced-motion: reduce) {
       .cc-thing.gone { opacity: 0; animation: none; }

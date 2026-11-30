@@ -133,6 +133,7 @@
     .rt-tap.on { background: var(--pos); border-color: var(--pos); }
 
     .rt-listen { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; align-items: center; }
+    .rt-listen .btn, .rt-mic { min-height: 48px; }
     .rt-mic[aria-pressed="true"] { background: var(--sub-tint, var(--sel-tint)); color: var(--sub-ink, var(--text)); }
     .rt-mic[disabled] { opacity: .6; }
     .rt-mic[hidden] { display: none; }
@@ -147,6 +148,15 @@
 
     @media (max-width: 560px) {
       .rt-drum { width: 156px; height: 156px; font-size: 62px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .rt:has(.rt-drum) { display: grid; grid-template-columns: minmax(250px, 360px) auto; gap: 8px 28px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .rt-progress, .rt-ask, .rt-taps, .rt-listen { grid-column: 1; }
+      .rt-ask h2 { font-size: 1.15rem; margin-bottom: 4px; }
+      .rt-hint { font-size: 0.9rem; }
+      .rt-drum { grid-column: 2; grid-row: 1 / span 4; width: 164px; height: 164px; font-size: 64px; }
+      .rt-listen .btn { min-height: 48px; padding: 10px 20px; }
+      .rt-end { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) {
       .rt-drum.hit, .rt-drum.nope { animation: none; }

@@ -47,8 +47,8 @@
   const slug = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
 
   const CSS = `
-    .st { gap: 12px; overflow: hidden; }
-    .st-pic { font-size: 3.6rem; line-height: 1; padding: 10px 26px; border-radius: 26px; background: #fff; border: 3px solid var(--border);
+    .st { gap: 8px; padding: 4px 0 8px; overflow: hidden; }
+    .st-pic { font-size: 3.1rem; line-height: 1; padding: 8px 22px; border-radius: 26px; background: #fff; border: 3px solid var(--border);
       box-shadow: 0 6px 0 var(--edge); letter-spacing: 8px; }
     .st-rail { width: 100%; padding: 6px 0 4px; direction: ltr; }
     .st-train { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 26px 8px; margin: 0 auto; padding: 0 10px 14px; position: relative; }
@@ -64,16 +64,35 @@
     .st-car.in { border: 3px solid var(--sub-edge); background: var(--sub-solid); box-shadow: 0 5px 0 var(--sub-edge); animation: st-couple .4s cubic-bezier(.3,1.7,.5,1); }
     @keyframes st-couple { 0% { transform: translateY(-26px) scale(1.15); } 100% { transform: none; } }
     @keyframes sp-pulse { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--sub-solid) 22%, transparent); } }
-    .st-line { min-height: 4.4rem; text-align: center; }
+    .st-line { min-height: 3.6rem; text-align: center; }
     .st-line b { display: block; font-size: 1.6rem; color: var(--sub-ink); }
     .st-line span { color: var(--text-soft); font-size: 1.1rem; }
-    .st-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 520px; direction: ltr; min-height: 60px; }
-    .st-card { padding: 12px 18px; border-radius: 14px; border: 2px solid var(--border); background: #fff; cursor: grab;
+    .st-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 680px; direction: ltr; min-height: 56px; }
+    .st-card { min-width: 54px; min-height: 50px; padding: 10px 16px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 14px; border: 2px solid var(--border); background: #fff; cursor: grab;
       font: 700 1.4rem/1 Fredoka, system-ui, sans-serif; color: var(--text); box-shadow: 0 5px 0 var(--edge); transform: rotate(var(--tilt, 0deg)); }
     .st-card:active { cursor: grabbing; }
     .st-card.used { visibility: hidden; }
     .st-card.glow { animation: st-glow .9s ease-in-out infinite; }
     @keyframes st-glow { 50% { box-shadow: 0 0 0 6px #ffd23f, 0 5px 0 var(--edge); } }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .st:has(.st-rail) { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; justify-items: center; padding: 2px 8px; }
+      .st .kit-dots { grid-column: 1 / -1; }
+      .st .kit-head { grid-column: 1; justify-self: center; }
+      .st .kit-head h2 { font-size: 1.15rem; }
+      .st .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .st-pic { grid-column: 2; justify-self: start; font-size: 2.2rem; padding: 6px 16px; border-radius: 18px; letter-spacing: 4px; }
+      .st-rail { grid-column: 1 / -1; padding: 2px 0; }
+      .st-train { gap: 14px 6px; padding: 0 6px 12px; }
+      .st-engine { font-size: 2.2rem; }
+      .st-car { min-width: 52px; height: 46px; font-size: 1rem; padding: 0 8px; }
+      .st-line { grid-column: 1 / -1; min-height: 2rem; display: flex; gap: 10px; align-items: baseline; justify-content: center; flex-wrap: wrap; }
+      .st-line b { font-size: 1.25rem; }
+      .st-line span { font-size: 0.95rem; }
+      .st-pool { grid-column: 1 / -1; max-width: 100%; gap: 8px; min-height: 50px; }
+      .st-card { min-width: 52px; min-height: 48px; padding: 8px 14px; font-size: 1.2rem; }
+      .st .kit-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) { .st.go .st-train { animation: none; opacity: 0; } .st-car.now, .st-car.in, .st-card.glow { animation: none; } }
   `;
 
