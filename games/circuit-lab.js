@@ -46,10 +46,10 @@
   };
 
   const SETS = [
-    { id: 'light',    emoji: '💡', label: { he: 'נורה',      en: 'Light'          }, mode: 'light'    },
-    { id: 'fan',      emoji: '⛵', label: { he: 'מאוורר',    en: 'Fan'            }, mode: 'fan'      },
-    { id: 'switches', emoji: '🔀', label: { he: 'מפסקים',    en: 'Switches'       }, mode: 'switches' },
-    { id: 'workshop', emoji: '⚡', label: { he: 'כל הסדנה',  en: 'Whole Workshop' }, mode: 'workshop' },
+    { id: 'light',    emoji: '💡', label: { he: 'נורה',      en: 'Light'    }, mode: 'light'    },
+    { id: 'fan',      emoji: '⛵', label: { he: 'מאוורר',    en: 'Fan'      }, mode: 'fan'      },
+    { id: 'switches', emoji: '🔀', label: { he: 'מפסקים',    en: 'Switches' }, mode: 'switches' },
+    { id: 'workshop', emoji: '⚡', label: { he: 'כל הסדנה',  en: 'All'      }, mode: 'workshop' },
   ];
 
   const TEXT = {
@@ -242,7 +242,7 @@
 
   /* ---- Gentle Tactile WebAudio Feedback (respects EDSound.quiet(), zero buzzers) ---- */
   function playNote(freq, opts) {
-    if (!window.EDSound || EDSound.quiet()) return;
+    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
     EDSound.wake();
     EDSound.note(freq, opts);
   }
@@ -284,7 +284,7 @@
     });
   }
   function sfxInventorGiggle() {
-    if (!window.EDSound || EDSound.quiet()) return;
+    if (typeof EDSound === 'undefined' || EDSound.quiet()) return;
     EDSound.wake();
     EDSound.note(EDSound.wobble(640, 120, 3), { seconds: 0.22, wave: 'sine', gain: 0.14 });
   }
@@ -702,8 +702,8 @@
       gap: 8px;
     }
     .cl-icon-btn {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(246, 196, 83, 0.44);
       background: rgba(24, 13, 6, 0.82);
@@ -765,8 +765,8 @@
 
     @media (max-height: 430px) {
       .cl-hud-top { top: 6px; left: 8px; right: 8px; }
-      .cl-say-btn { width: 42px; height: 42px; font-size: 20px; }
-      .cl-icon-btn { width: 38px; height: 38px; font-size: 16px; }
+      .cl-say-btn { width: 48px; height: 48px; font-size: 22px; }
+      .cl-icon-btn { width: 48px; height: 48px; font-size: 18px; }
       .cl-end-overlay { padding: 10px; }
       .cl-end-overlay .kit-end { padding: 14px 18px; }
       .cl-end-overlay .kit-stars { font-size: 32px; }
@@ -1092,10 +1092,12 @@
       /* Inventor placement: perched cozily on the left back edge of the wooden bench */
       let invH, invW, invX, invY;
       if (isPortrait) {
-        invH = Math.round(Math.min(168, Math.max(108, vh * 0.21)));
+        invH = single
+          ? Math.round(Math.min(168, Math.max(108, vh * 0.21)))
+          : Math.round(Math.min(146, Math.max(100, vh * 0.185)));
         invW = Math.round(invH * (300 / 420));
         invX = Math.round(Math.max(invW * 0.58 + 8, vw * 0.17));
-        invY = Math.round(vh * 0.43);
+        invY = Math.round(vh * (single ? 0.43 : 0.37));
       } else if (isShort) {
         invH = Math.round(Math.min(126, Math.max(82, vh * 0.36)));
         invW = Math.round(invH * (300 / 420));
@@ -1112,12 +1114,12 @@
       let batW, batH, batX, batY;
       if (single) {
         if (isPortrait) {
-          batW = Math.round(Math.min(166, Math.max(118, vw * 0.40)));
+          batW = Math.round(Math.min(166, Math.max(118, vw * 0.39)));
           batH = Math.round(batW * (246 / 418));
-          batX = Math.round(vw * 0.27);
+          batX = Math.round(vw * 0.25);
           batY = Math.round(vh * 0.91);
         } else if (isShort) {
-          batW = Math.round(Math.min(138, Math.max(102, vh * 0.42)));
+          batW = Math.round(Math.min(138, Math.max(110, vh * 0.42)));
           batH = Math.round(batW * (246 / 418));
           batX = Math.round(vw * 0.19);
           batY = Math.round(vh * 0.92);
@@ -1135,7 +1137,7 @@
           batX = Math.round(vw * 0.50);
           batY = Math.round(vh * 0.96);
         } else if (isShort) {
-          batW = Math.round(Math.min(126, Math.max(92, vh * 0.36)));
+          batW = Math.round(Math.min(126, Math.max(110, vh * 0.36)));
           batH = Math.round(batW * (246 / 418));
           batX = Math.round(vw * 0.13);
           batY = Math.round(vh * 0.92);
@@ -1166,7 +1168,7 @@
         if (isPortrait) {
           swH = Math.round(Math.min(138, Math.max(96, vh * 0.165)));
           swW = Math.round(swH * (338 / 380));
-          swX = Math.round(vw * 0.74);
+          swX = Math.round(vw * 0.76);
           swY = Math.round(vh * 0.92);
         } else if (isShort) {
           swH = Math.round(Math.min(108, Math.max(76, vh * 0.31)));
@@ -1242,14 +1244,14 @@
 
         const swH = isPortrait
           ? Math.round(Math.min(112, Math.max(82, vh * 0.135)))
-          : (isShort ? Math.round(Math.min(92, Math.max(70, vh * 0.27))) : Math.round(Math.min(146, vh * 0.20)));
+          : (isShort ? Math.round(Math.min(92, Math.max(72, vh * 0.27))) : Math.round(Math.min(146, vh * 0.20)));
         const swW = Math.round(swH * (338 / 380));
-        const swY = Math.round(isPortrait ? vh * 0.79 : (isShort ? vh * 0.94 : vh * 0.91));
+        const swY = Math.round(isPortrait ? vh * 0.81 : (isShort ? vh * 0.94 : vh * 0.91));
 
         const baseMchH = isPortrait
           ? Math.round(Math.min(144, Math.max(106, vh * (n === 3 ? 0.155 : 0.185))))
           : (isShort ? Math.round(Math.min(118, vh * 0.35)) : Math.round(Math.min(212, vh * (n === 3 ? 0.27 : 0.31))));
-        const mchY = Math.round(isPortrait ? vh * 0.58 : (isShort ? vh * 0.64 : vh * 0.64));
+        const mchY = Math.round(isPortrait ? vh * 0.61 : (isShort ? vh * 0.64 : vh * 0.64));
 
         round.machines.forEach((mType, idx) => {
           const cx = Math.round(colLeft + idx * stepX);
@@ -1297,18 +1299,34 @@
       if (single) {
         const sw = switches[0];
         const mc = machines[0];
+        const topReturnBow = isPortrait ? -26 : (isShort ? -58 : -88);
         const segDefs = [
           { from: battery.rightPost, to: sw.leftPost, color: '#d93829', hi: '#ff9688', bow: 24 },
           { from: sw.rightPost, to: mc.rightPost, color: '#d97706', hi: '#fde047', bow: 28 },
-          { from: mc.leftPost, to: battery.leftPost, color: '#2563eb', hi: '#7dd3fc', bow: -26 },
+          { from: mc.leftPost, to: battery.leftPost, color: '#2563eb', hi: '#7dd3fc', bow: topReturnBow },
         ];
         segDefs.forEach((seg, sIdx) => {
           const isGap = round.gapSlot === sIdx;
           const dx = seg.to.x - seg.from.x;
           const dy = seg.to.y - seg.from.y;
-          /* Loose plug rests cleanly at ~48% along the wire (clamped well inside screen edges) */
-          const looseX = Math.max(44, Math.min(vw - 44, seg.from.x + dx * 0.44));
-          const looseY = Math.max(66, Math.min(vh - 44, seg.from.y + dy * 0.44 + (sIdx === 2 ? -12 : 12)));
+          /* Loose plug rests cleanly along the wire, well clear of the switch hitbox and target ring */
+          const spanLen = Math.hypot(dx, dy);
+          let looseX;
+          let looseY;
+          if (sIdx === 2 && !isPortrait) {
+            /* Keep the upper blue return wire plug well above the switch lever on sideways phones & desktops */
+            looseX = Math.max(44, Math.min(vw - 44, seg.from.x + dx * 0.34));
+            const arcY = (seg.from.y + seg.to.y) * 0.5 + topReturnBow * 0.55;
+            looseY = Math.max(76, Math.min(sw.y - sw.h - 42, arcY));
+          } else if (sIdx === 1 && isPortrait) {
+            /* Keep the vertical right wire plug cleanly above the red switch lever tip on upright phones */
+            looseX = Math.max(44, Math.min(vw - 44, seg.from.x + dx * 0.54));
+            looseY = Math.max(66, Math.min(sw.y - sw.h - 40, seg.from.y + dy * 0.54));
+          } else {
+            const liftY = spanLen < 115 ? -44 : (sIdx === 2 ? -12 : 12);
+            looseX = Math.max(44, Math.min(vw - 44, seg.from.x + dx * 0.42));
+            looseY = Math.max(66, Math.min(vh - 44, seg.from.y + dy * 0.42 + liftY));
+          }
           const targetX = Math.max(44, Math.min(vw - 44, seg.to.x));
           const targetY = Math.max(66, Math.min(vh - 44, seg.to.y));
           wires.push({
@@ -1725,7 +1743,7 @@
     /* ---- Pointer Drag + Tap on Loose Wire Plug ---- */
     wireHitBtn.addEventListener('pointerdown', (e) => {
       if (phase !== 'play' || wireConnected || e.button > 0 || dragWire) return;
-      if (window.EDSound) EDSound.wake();
+      if (typeof EDSound !== 'undefined') EDSound.wake();
       const sRect = stageEl.getBoundingClientRect();
       const px = e.clientX - sRect.left;
       const py = e.clientY - sRect.top;
@@ -1937,7 +1955,15 @@
       rafId = requestAnimationFrame(tick);
     }
 
-    const onResize = () => applyLayout();
+    const onResize = () => {
+      const r = stageEl.getBoundingClientRect();
+      if (dragWire && (Math.abs(r.width - geom.vw) > 16 || Math.abs(r.height - geom.vh) > 16)) {
+        dragWire = null;
+        wireHitBtn.classList.remove('is-dragging');
+        targetRingBtn.classList.remove('is-hover');
+      }
+      applyLayout();
+    };
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
     if (ro) ro.observe(stageEl);
     window.addEventListener('resize', onResize);
@@ -1975,7 +2001,7 @@
       if (ro) ro.disconnect();
       window.removeEventListener('resize', onResize);
       if (window.EDVoice) EDVoice.stop();
-      if (window.EDSound) EDSound.hush();
+      if (typeof EDSound !== 'undefined') EDSound.hush();
     };
   }
 

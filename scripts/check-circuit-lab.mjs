@@ -39,6 +39,11 @@ export async function checkCircuitLab(page) {
         const r = el.getBoundingClientRect();
         return { id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
       });
+      const hudBtns = [...stageEl.querySelectorAll('.cl-say-btn, .cl-icon-btn')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height), left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      const resetBarBtn = document.querySelector('#game-reset')?.getBoundingClientRect();
       return {
         stageW: sr.width,
         stageH: sr.height,
@@ -47,18 +52,26 @@ export async function checkCircuitLab(page) {
         srTop: sr.top,
         srBottom: sr.bottom,
         pageScrolls: document.documentElement.scrollWidth > window.innerWidth + 1,
+        verticalScrolls: document.documentElement.scrollHeight > window.innerHeight + 1,
+        resetInFrame: !resetBarBtn || (resetBarBtn.left >= -1 && resetBarBtn.right <= window.innerWidth + 1),
         invInFrame: inv.left >= sr.left - 8 && inv.right <= sr.right + 8 && inv.bottom <= sr.bottom + 8,
         batInFrame: bat.left >= sr.left - 8 && bat.right <= sr.right + 8 && bat.bottom <= sr.bottom + 8,
         interactives,
+        hudBtns,
       };
     });
     assert.equal(m.pageScrolls, false, `${stepLabel}: horizontal scroll at ${viewport.width}x${viewport.height}`);
+    assert.equal(m.verticalScrolls, false, `${stepLabel}: vertical scroll at ${viewport.width}x${viewport.height}`);
+    assert.equal(m.resetInFrame, true, `${stepLabel}: #game-reset clipped at ${viewport.width}x${viewport.height}`);
     assert.equal(m.invInFrame, true, `${stepLabel}: inventor clipped at ${viewport.width}x${viewport.height}`);
     assert.equal(m.batInFrame, true, `${stepLabel}: battery clipped at ${viewport.width}x${viewport.height}`);
     for (const el of m.interactives) {
       assert.ok(el.w >= 64 && el.h >= 64, `${stepLabel}: ${el.id} target ${el.w}x${el.h} < 64px at ${viewport.width}x${viewport.height}`);
       assert.ok(el.left >= m.srLeft - 12 && el.right <= m.srRight + 12, `${stepLabel}: ${el.id} overflows horizontally`);
       assert.ok(el.top >= m.srTop - 12 && el.bottom <= m.srBottom + 12, `${stepLabel}: ${el.id} overflows vertically`);
+    }
+    for (const el of m.hudBtns) {
+      assert.ok(el.w >= 48 && el.h >= 48, `${stepLabel}: ${el.id} HUD button ${el.w}x${el.h} < 48px at ${viewport.width}x${viewport.height}`);
     }
   }
 
@@ -104,6 +117,17 @@ export async function checkCircuitLab(page) {
         assert.equal((await readState()).wireConnected, false, 'Cancelled touch should not connect wire');
         await cdp.detach();
       }
+
+      /* Live resize to 844x390 and back keeps loose wire & target post inside stage */
+      const altSize = viewport.width === 844 ? { width: 390, height: 844 } : { width: 844, height: 390 };
+      await page.setViewportSize(altSize);
+      await page.waitForFunction((w) => Math.abs((document.querySelector('#cl-stage')?._clDebug?.getState()?.geom?.vw || 0) - w) <= 4, altSize.width);
+      const resizedWire = await wireHit.boundingBox();
+      const resizedTarget = await targetRing.boundingBox();
+      assert.ok(resizedWire && resizedWire.width >= 64 && resizedWire.x >= -12 && resizedWire.x + resizedWire.width <= altSize.width + 12, 'Loose wire lost coordinates on resize');
+      assert.ok(resizedTarget && resizedTarget.width >= 64 && resizedTarget.y >= 0 && resizedTarget.y + resizedTarget.height <= altSize.height + 12, 'Target post lost coordinates on resize');
+      await page.setViewportSize(viewport);
+      await page.waitForFunction((w) => Math.abs((document.querySelector('#cl-stage')?._clDebug?.getState()?.geom?.vw || 0) - w) <= 4, viewport.width);
 
       /* Drag-to-post connects the wire */
       const sb = await wireHit.boundingBox();
@@ -177,8 +201,8 @@ export async function checkCircuitLab(page) {
     });
     await cdp.send('WebAudio.enable');
     await tapEl(stage.locator('#cl-sw-0'));
-    await delay(140);
-    assert.ok(oscillators > 0, 'Flipping a switch should play audio notes');
+    await delay(160);
+    assert.ok(oscillators >= 3, `Flipping a switch should play circuit-lab EDSound notes (got ${oscillators} oscillators)`);
     const toggle = page.locator('#sound-toggle');
     for (let i = 0; i < 3 && await toggle.getAttribute('data-state') !== 'off'; i += 1) {
       await toggle.press('Enter');
