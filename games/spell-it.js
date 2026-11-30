@@ -36,13 +36,13 @@
   const SCALE = [523, 587, 659, 698, 784, 880];
 
   const CSS = `
-    .sp { gap: 12px; }
-    .sp-pic { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; font-size: 4.4rem; line-height: 1.25; overflow: visible;
+    .sp { gap: 10px; padding: 4px 0 8px; }
+    .sp-pic { width: 126px; height: 126px; border-radius: 50%; display: grid; place-items: center; font-size: 3.8rem; line-height: 1.25; overflow: visible;
       background: radial-gradient(circle at 35% 30%, #fff 0%, var(--sub-tint) 72%); border: 3px solid #fff;
       box-shadow: 0 10px 0 var(--sub-edge, rgba(0,0,0,.2)), 0 18px 28px rgba(30,42,68,.16); animation: sp-bob 3s ease-in-out infinite; }
     @keyframes sp-bob { 50% { transform: translateY(-6px); } }
-    .sp-slots { display: flex; gap: 8px; justify-content: center; direction: ltr; margin-top: 6px; min-height: 76px; }
-    .sp-slot { width: clamp(46px, 14vw, 62px); height: clamp(60px, 18vw, 76px); border-radius: 14px; display: grid; place-items: center;
+    .sp-slots { display: flex; gap: 8px; justify-content: center; direction: ltr; margin-top: 4px; min-height: 70px; }
+    .sp-slot { width: clamp(46px, 14vw, 62px); height: clamp(60px, 18vw, 72px); border-radius: 14px; display: grid; place-items: center;
       font: 700 clamp(2rem, 9vw, 2.8rem)/1 Fredoka, system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.7);
       border: 3px dashed var(--border); transition: border-color .2s, background .2s; }
     .sp-slot.now { border-color: var(--sub-solid); background: #fff; animation: sp-pulse 1.3s ease-in-out infinite; }
@@ -51,18 +51,31 @@
     @keyframes sp-land { 0% { transform: translateY(-22px) scale(1.25); } 100% { transform: none; } }
     .sp-slot.wave { animation: sp-wave .6s ease both; animation-delay: calc(var(--i) * 90ms); }
     @keyframes sp-wave { 40% { transform: translateY(-16px) scale(1.12); } }
-    .sp-gloss { min-height: 2.2rem; display: flex; gap: 12px; align-items: baseline; justify-content: center; font-weight: 700; }
+    .sp-gloss { min-height: 1.8rem; display: flex; gap: 12px; align-items: baseline; justify-content: center; font-weight: 700; }
     .sp-gloss b { font-size: 1.5rem; color: var(--sub-ink); }
     .sp-gloss span { font-size: 1.15rem; color: var(--text-soft); }
-    .sp-bench { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 420px; padding: 14px; border-radius: 22px;
+    .sp-bench { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 560px; padding: 12px 14px; border-radius: 22px;
       background: linear-gradient(#e7c595, #d2a56a); box-shadow: inset 0 3px 0 rgba(255,255,255,.35), 0 6px 0 #a8773d; direction: ltr; }
-    .sp-tile { width: clamp(50px, 15vw, 64px); height: clamp(58px, 17vw, 72px); border-radius: 12px; border: none; cursor: grab;
+    .sp-tile { width: clamp(50px, 15vw, 64px); height: clamp(58px, 17vw, 70px); border-radius: 12px; border: none; cursor: grab;
       font: 700 clamp(1.9rem, 8vw, 2.6rem)/1 Fredoka, system-ui, sans-serif; color: var(--text); background: #fffdf6;
       box-shadow: 0 5px 0 #c9b88f, 0 8px 10px rgba(60,40,10,.25); transform: rotate(var(--tilt, 0deg)); transition: transform .15s; }
     .sp-tile:active { cursor: grabbing; }
     .sp-tile.used { visibility: hidden; }
     .sp-tile.glow { animation: sp-glow 0.9s ease-in-out infinite; }
     @keyframes sp-glow { 50% { box-shadow: 0 0 0 6px #ffd23f, 0 5px 0 #c9b88f; transform: translateY(-6px) rotate(var(--tilt, 0deg)); } }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .sp:has(.sp-pic) { display: grid; grid-template-columns: auto minmax(340px, 1fr); gap: 6px 18px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .sp-pic { grid-column: 1; grid-row: 1 / span 5; width: 130px; height: 130px; font-size: 3.8rem; }
+      .sp .kit-dots, .sp .kit-head, .sp-slots, .sp-gloss, .sp-bench { grid-column: 2; justify-self: center; }
+      .sp .kit-head h2 { font-size: 1.15rem; }
+      .sp .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .sp-slots { min-height: 60px; margin-top: 0; gap: 6px; }
+      .sp-slot { width: 52px; height: 60px; font-size: 2rem; }
+      .sp-gloss { min-height: 1.4rem; }
+      .sp-bench { max-width: 520px; padding: 10px 12px; gap: 8px; }
+      .sp-tile { width: 52px; height: 56px; font-size: 1.9rem; }
+      .sp .kit-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) { .sp-pic, .sp-slot.now, .sp-slot.wave, .sp-slot.in, .sp-tile.glow { animation: none; } }
   `;
 

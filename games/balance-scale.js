@@ -25,32 +25,44 @@
   const COLOURS = ['#2f6ae8', '#e8621c', '#1c9a57', '#d6337a', '#7c4ced', '#d98a00'];
 
   const CSS = `
-    .bs { gap: 10px; }
-    .bs-stage { position: relative; width: min(100%, 520px); height: 290px; direction: ltr; border-radius: 26px; overflow: hidden;
+    .bs { gap: 8px; padding: 2px 0 6px; }
+    .bs-stage { position: relative; width: min(100%, 520px); height: 232px; direction: ltr; border-radius: 26px; overflow: hidden;
       background: linear-gradient(#cfeaff, #f1faff 70%, #f6e3bd 70.4%, #ecd09b); border: 3px solid #fff; box-shadow: 0 6px 0 var(--edge); }
-    .bs-post { position: absolute; left: 50%; bottom: 0; width: 22px; height: 200px; margin-left: -11px; background: linear-gradient(90deg, #8a6a3d, #b99058, #8a6a3d); border-radius: 8px 8px 0 0; }
+    .bs-post { position: absolute; left: 50%; bottom: 0; width: 22px; height: 162px; margin-left: -11px; background: linear-gradient(90deg, #8a6a3d, #b99058, #8a6a3d); border-radius: 8px 8px 0 0; }
     .bs-base { position: absolute; left: 50%; bottom: 0; width: 150px; height: 20px; margin-left: -75px; background: #7a5a30; border-radius: 12px 12px 0 0; }
-    .bs-beam { position: absolute; left: 6%; right: 6%; top: 62px; height: 14px; border-radius: 8px; background: linear-gradient(#e2b765, #b98c3e);
+    .bs-beam { position: absolute; left: 6%; right: 6%; top: 44px; height: 14px; border-radius: 8px; background: linear-gradient(#e2b765, #b98c3e);
       box-shadow: 0 3px 0 #8a6528; transform: rotate(var(--rot, 0deg)); transition: transform .9s cubic-bezier(.3,1.6,.5,1); }
     .bs-hub { position: absolute; left: 50%; top: -9px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b0, #d9a520); box-shadow: 0 2px 0 #8a6528; }
     .bs-pan { position: absolute; top: 7px; width: 0; transform: rotate(calc(var(--rot, 0deg) * -1)); transform-origin: 50% 0; transition: transform .9s cubic-bezier(.3,1.6,.5,1); }
     .bs-pan.l { left: 68px; } .bs-pan.r { right: 68px; }
-    .bs-chains { position: absolute; left: -54px; top: 0; width: 108px; height: 78px; border-top: 0;
+    .bs-chains { position: absolute; left: -54px; top: 0; width: 108px; height: 64px; border-top: 0;
       background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), #8a929c calc(50% - 1.5px), #8a929c calc(50% + 1.5px), transparent calc(50% + 1.5px)) left/50% 100% no-repeat,
                   linear-gradient(to bottom left, transparent calc(50% - 1.5px), #8a929c calc(50% - 1.5px), #8a929c calc(50% + 1.5px), transparent calc(50% + 1.5px)) right/50% 100% no-repeat; }
-    .bs-dish { position: absolute; left: -64px; top: 76px; width: 128px; height: 16px; border-radius: 0 0 64px 64px / 0 0 16px 16px; background: linear-gradient(#cfd6e4, #8e9ab3); box-shadow: 0 3px 0 #66718a; }
-    .bs-load { position: absolute; left: -64px; top: 22px; width: 128px; height: 54px; display: flex; gap: 4px; justify-content: center; align-items: flex-end; }
+    .bs-dish { position: absolute; left: -64px; top: 62px; width: 128px; height: 16px; border-radius: 0 0 64px 64px / 0 0 16px 16px; background: linear-gradient(#cfd6e4, #8e9ab3); box-shadow: 0 3px 0 #66718a; }
+    .bs-load { position: absolute; left: -64px; top: 8px; width: 128px; height: 54px; display: flex; gap: 4px; justify-content: center; align-items: flex-end; }
     .bs-w { min-width: 38px; height: 40px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center; color: #fff;
       font: 700 1.3rem/1 Fredoka, system-ui, sans-serif; box-shadow: 0 4px 0 rgba(0,0,0,.25), inset 0 3px 0 rgba(255,255,255,.3); }
     .bs-w.q { background: rgba(255,255,255,.75) !important; color: var(--sub-ink); border: 3px dashed var(--sub-solid); box-shadow: none; }
     .bs-w.q.has { background: var(--sub-solid) !important; color: #fff; border: 3px solid var(--sub-edge); box-shadow: 0 4px 0 var(--sub-edge); animation: kit-pop .4s ease; }
     .bs-plus { align-self: center; font: 700 1.1rem Fredoka, system-ui; color: var(--text-soft); }
     .bs-stage.level .bs-hub { box-shadow: 0 0 0 8px rgba(255,214,64,.55), 0 2px 0 #8a6528; }
-    .bs-eq { min-height: 2.4rem; font: 700 1.8rem/1 Fredoka, system-ui, sans-serif; color: var(--sub-ink); direction: ltr; }
-    .bs-tray { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 520px; }
+    .bs-eq { min-height: 1.6rem; font: 700 1.5rem/1 Fredoka, system-ui, sans-serif; color: var(--sub-ink); direction: ltr; }
+    .bs-tray { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 720px; }
     .bs-tray .kit-opt { min-width: 58px; min-height: 58px; padding: 4px; font-size: 1.8rem; border-radius: 16px; }
     .bs-tray .kit-opt.on { background: var(--sub-solid); color: #fff; border-color: var(--sub-edge); }
     .bs-tray .kit-opt[disabled] { opacity: .55; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .bs:has(.bs-stage) { display: grid; grid-template-columns: auto minmax(300px, 1fr); gap: 6px 16px; align-items: center; justify-content: center; padding: 2px 10px; }
+      .bs-stage { grid-column: 1; grid-row: 1 / span 4; width: clamp(310px, 43vw, 385px); height: 232px; }
+      .bs-pan.l { left: 52px; } .bs-pan.r { right: 52px; }
+      .bs .kit-dots, .bs .kit-head, .bs-eq, .bs-tray { grid-column: 2; justify-self: center; }
+      .bs .kit-head h2 { font-size: 1.1rem; }
+      .bs .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .bs-eq { min-height: 1.4rem; font-size: 1.35rem; }
+      .bs-tray { gap: 7px; max-width: 390px; }
+      .bs-tray .kit-opt { min-width: 52px; min-height: 52px; font-size: 1.5rem; border-radius: 14px; }
+      .bs .kit-end { grid-column: 1 / -1; }
+    }
     @media (prefers-reduced-motion: reduce) { .bs-beam, .bs-pan { transition: none; } }
   `;
 

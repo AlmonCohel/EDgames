@@ -67,6 +67,14 @@
       .ad-info .kit-head { flex-direction: column; }
       .ad-paper { min-height: 260px; }
     }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .kit.ad-game:has(.ad-paper) { flex-direction: row; height: 100%; padding: 0; gap: 10px; }
+      .ad-info { flex: 0 0 22%; gap: 6px; }
+      .ad-info .kit-head { flex-direction: column; gap: 6px; }
+      .ad-info .kit-head h2 { font-size: 1.1rem; }
+      .ad-info .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .ad-paper { min-height: 0; height: 100%; }
+    }
     .ad-shape { fill: transparent; transition: fill .8s ease; }
     .ad-shape.on { fill: var(--f); }
     .ad-line { stroke: var(--sub-solid, #0f8ea0); stroke-width: 1.6; stroke-linecap: round; }
@@ -75,12 +83,12 @@
     .ad-guides circle { fill: #52607c; }
     .ad-dot { cursor: pointer; }
     .ad-dot circle.hit { fill: transparent; }
-    .ad-dot circle.pin { fill: #fff; stroke: #52607c; stroke-width: .8; }
+    .ad-dot circle.pin { fill: #fff; stroke: #52607c; stroke-width: .9; }
     .ad-dot.next circle.pin { fill: #ffe27a; stroke: #a57900; animation: ad-pulse .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-    @keyframes ad-pulse { to { transform: scale(1.16); } }
+    @keyframes ad-pulse { to { transform: scale(1.12); } }
     .ad-dot.done circle.pin { fill: var(--sub-solid, #0f8ea0); stroke: none; }
     .ad-dot.done text { fill: #fff; }
-    .ad-dot text { font: 800 9px Heebo, Fredoka, sans-serif; fill: #1e2a44; }
+    .ad-dot text { font: 800 12px Heebo, Fredoka, sans-serif; fill: #1e2a44; }
     .ad-marker { pointer-events: none; }
     .ad-dot.wob .ad-marker { animation: kit-shake .4s ease; transform-box: fill-box; transform-origin: center; }
   `;
@@ -106,13 +114,19 @@
       const n = pic.pts.length;
       let at = 0;
       const targets = TARGETS[name];
+      const allPts = [...pic.pts, ...targets];
+      const minX = Math.min(...allPts.map(([x]) => x)) - 15;
+      const maxX = Math.max(...allPts.map(([x]) => x)) + 15;
+      const minY = Math.min(...allPts.map(([, y]) => y)) - 15;
+      const maxY = Math.max(...allPts.map(([, y]) => y)) + 15;
+      const vb = `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
       wrap.innerHTML = `
         <div class="ad-info">
           ${EDKit.dots(set.rounds, round)}
           ${EDKit.head(text.ask, lang)}
         </div>
         <div class="ad-paper">
-          <svg viewBox="-16 -20 132 150" aria-hidden="true">
+          <svg viewBox="${vb}" aria-hidden="true">
             <polygon class="ad-shape" style="--f:${pic.fill}" points="${pic.pts.map((p) => p.join(',')).join(' ')}"/>
             <g class="ad-guides">
               ${pic.pts.map(([x, y], i) => `
@@ -124,8 +138,8 @@
               <g class="ad-dot${i === 0 ? ' next' : ''}" data-i="${i}" transform="translate(${x} ${y})">
                 <circle class="hit" r="14"/>
                 <g class="ad-marker">
-                  <circle class="pin" r="8"/>
-                  <text y="3.25" text-anchor="middle">${ALEFBET[i]}</text>
+                  <circle class="pin" r="12"/>
+                  <text y="4.2" text-anchor="middle">${ALEFBET[i]}</text>
                 </g>
               </g>`).join('')}
           </svg>
