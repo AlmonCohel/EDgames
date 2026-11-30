@@ -74,7 +74,7 @@
     .fn-word { display: flex; gap: 8px; direction: rtl; }
     .fn-slot { width: 64px; height: 76px; border-radius: 18px; display: grid; place-items: center; font-size: 2.6rem; font-weight: 700; background: var(--bg-raise); border: 2px solid var(--border); color: var(--text); box-shadow: 0 4px 0 var(--edge, var(--border)); }
     button.fn-slot { cursor: pointer; font: inherit; font-size: 2.6rem; font-weight: 700; }
-    .fn-slot.empty { border-style: dashed; color: var(--text-soft); box-shadow: none; }
+    .fn-slot.fn-gap { border-style: dashed; color: var(--text-soft); box-shadow: none; }
     .fn-choices { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .fn-choice { width: 84px; height: 84px; border-radius: 24px; font: inherit; font-weight: 700; font-size: 2.6rem; background: var(--bg-raise); color: var(--text); border: 2px solid var(--border); box-shadow: 0 5px 0 var(--edge, var(--border)); cursor: pointer; transition: transform .08s, box-shadow .08s; }
     .fn-choice:active, button.fn-slot:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge, var(--border)); }
@@ -156,10 +156,10 @@
       if (set.mode === 'ending') {
         const fin = letters[letters.length - 1];
         wrap.innerHTML = `${progress()}<h2>${text.ending}</h2><div class="fn-pic" role="img" aria-label="${word}">${pic}</div>
-          <div class="fn-word">${letters.map((l, i) => `<span class="fn-slot ${i === letters.length - 1 ? 'empty' : ''}">${i === letters.length - 1 ? '?' : l}</span>`).join('')}</div>
+          <div class="fn-word">${letters.map((l, i) => `<span class="fn-slot ${i === letters.length - 1 ? 'fn-gap' : ''}">${i === letters.length - 1 ? '?' : l}</span>`).join('')}</div>
           <div class="fn-choices"></div><p class="fn-hint" aria-live="polite">${text.endingHint}</p>`;
-        const slot = wrap.querySelector('.fn-slot.empty');
-        choiceButtons(wrap.querySelector('.fn-choices'), shuffle([fin, regularOf(fin)]), fin, () => { slot.textContent = fin; slot.classList.remove('empty'); slot.classList.add('yes'); });
+        const slot = wrap.querySelector('.fn-slot.fn-gap');
+        choiceButtons(wrap.querySelector('.fn-choices'), shuffle([fin, regularOf(fin)]), fin, () => { slot.textContent = fin; slot.classList.remove('fn-gap'); slot.classList.add('yes'); });
         return;
       }
 

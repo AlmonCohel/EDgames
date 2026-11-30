@@ -46,7 +46,7 @@ export function checkStreamCrossing(page) {
     const dots = page.locator('#sc-dots .done');
     const stones = page.locator('.sc-hit');
     const prompt = (num) => note.filter({ hasText: `Find the stone with ${num} dot` });
-    const stone = (num) => page.getByRole('button', { name: `${num} stone`, exact: true });
+    const stone = (num) => page.getByRole('button', { name: num === 1 ? 'stone with 1 dot' : `stone with ${num} dots`, exact: true });
 
     if (touch) {
       await check('a canceled touch does not place a stone', 'count', async () => {
@@ -63,7 +63,7 @@ export function checkStreamCrossing(page) {
       await check('a second finger cannot take over or finish a stone drag', 'count', async () => {
         await page.locator('#sc-info-btn').click();
         const correct = await center(stone(1), 0);
-        const wrong = await center(stones.and(page.locator(':not([aria-label="1 stone"])')).first(), 1);
+        const wrong = await center(stones.and(page.locator(':not([aria-label="stone with 1 dot"])')).first(), 1);
         await sendTouch('touchStart', [correct]);
         await sendTouch('touchStart', [correct, wrong]);
         await sendTouch('touchEnd');
@@ -100,7 +100,10 @@ export function checkStreamCrossing(page) {
       });
 
       await check('the bear lands on the same stone when resized during a hop', 'count', async () => {
-        const landingSize = { width: 980, height: 800 };
+        /* Wide enough that the whole crossing fits, so the camera holds still
+           (narrower screens pan to follow Little Bear since 30 Nov 2026, and
+           this check samples a fixed spot of the picture). */
+        const landingSize = { width: 1300, height: 800 };
         const launchSize = { width: 1800, height: 740 };
         const now = new Date();
         await page.clock.install({ time: now });
