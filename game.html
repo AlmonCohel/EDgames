@@ -116,9 +116,20 @@
 
 </div>
 
+<dialog class="lock-dialog" id="lock-dialog" aria-labelledby="lock-title">
+  <div id="lock-cover" class="lock-cover"></div>
+  <h2 id="lock-title"></h2>
+  <p id="lock-text"></p>
+  <div class="lock-actions">
+    <a class="btn" id="lock-go"></a>
+    <button type="button" class="btn btn--ghost" id="lock-close" data-i18n="lock.close"></button>
+  </div>
+</dialog>
+
 <script src="assets/catalog.js"></script>
 <script src="assets/tiers.js"></script>
 <script src="assets/auth.js"></script>
+<script src="assets/lock.js"></script>
 <script src="assets/recent.js"></script>
 <!-- The listening games make their sounds rather than fetching them; only the
      game page ever needs it. -->

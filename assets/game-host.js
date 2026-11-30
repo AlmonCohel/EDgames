@@ -1,5 +1,5 @@
 /* Game host: reads ?id=, dresses the page from the catalog, and mounts the game
-   module from games/<id>.js.
+   module from the site or the accounts Worker, depending on its tier.
 
    A game module registers itself:
 
@@ -204,14 +204,30 @@ function markSet(index) {
   if (chips[index]) setsCurrent.innerHTML = chips[index].innerHTML;
 }
 
-function loadModule(game) {
+function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = `games/${game.id}.js`;
+    s.src = src;
     s.onload = resolve;
     s.onerror = () => reject(new Error('script failed to load'));
     document.body.append(s);
   });
+}
+
+async function loadModule(game, paid) {
+  if (!paid) {
+    await loadScript(`games/${game.id}.js`);
+    return true;
+  }
+  const source = await EDAuth.paidGameSource(game.id);
+  if (!source) return false;
+  const url = URL.createObjectURL(source);
+  try {
+    await loadScript(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  return true;
 }
 
 async function start() {
@@ -234,7 +250,8 @@ async function start() {
     return;
   }
 
-  if (!EDAuth.canPlay(game)) {
+  const paid = ['basic', 'pro'].includes(gameTier(game));
+  if (!paid && !EDAuth.canPlay(game)) {
     lockedNote(game);
     return;
   }
@@ -242,7 +259,13 @@ async function start() {
   note('⏳', EDLang.t('game.loading.heading'), EDLang.t('game.loading.text'));
 
   try {
-    await loadModule(game);
+    if (!(await loadModule(game, paid))) {
+      if (embedded && window.parent.EDPlayer?.deny?.(game.id, window)) return;
+      stage.replaceChildren();
+      document.getElementById('lock-dialog').addEventListener('close', () => lockedNote(game), { once: true });
+      openLock(game);
+      return;
+    }
   } catch {
     note('😕', EDLang.t('game.failed.heading'), EDLang.t('game.failed.text'), EDLang.t('game.allGames'));
     return;
