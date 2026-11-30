@@ -1163,6 +1163,124 @@ body[data-kid-theme="spiderman"] .kid-crust--spiderman {
   background: #ffd03b;
 }
 
+/* The family dropdown is anchored to the chip and stays above the game bay. */
+.player-picker {
+  position: relative;
+  min-inline-size: 0;
+}
+.player-chip.hw-btn {
+  min-height: 44px;
+  max-inline-size: 100%;
+  background: var(--console-highlight);
+  color: #151821;
+  border-color: transparent;
+  box-shadow: inset 0 -3px 0 rgba(36, 24, 0, 0.23);
+  font-weight: 800;
+}
+.player-chip:hover, .player-chip[aria-expanded="true"] {
+  background: #ffe072;
+}
+.player-chip bdi {
+  max-inline-size: clamp(7ch, 18vw, 20ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-chevron {
+  flex: none;
+}
+.player-chip[aria-expanded="true"] .player-chevron {
+  transform: rotate(180deg);
+}
+.player-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 8px;
+  background: var(--player-avatar-bg);
+  font-size: 1.3rem;
+}
+.player-chip .player-avatar {
+  inline-size: 27px;
+  block-size: 27px;
+  font-size: 1rem;
+}
+.player-options {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  inline-size: min(300px, calc(100vw - 64px));
+  max-block-size: 68dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  background: var(--console-shell);
+  color: var(--console-ink);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+  font-size: 0.85rem;
+}
+.player-options-title {
+  margin: 2px 8px 8px;
+  font-weight: 800;
+}
+.player-row, .player-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 6px 8px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.player-row {
+  margin-block-end: 5px;
+  background: var(--console-screen);
+  color: var(--console-card-ink);
+}
+.player-row:hover {
+  border-color: var(--console-accent);
+}
+.player-row[aria-pressed="true"] {
+  border-color: #ff5722;
+}
+.player-row-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.player-row-text bdi {
+  font-weight: 800;
+}
+.player-last {
+  font-size: 0.75rem;
+  color: var(--console-muted);
+}
+.player-action {
+  color: var(--console-ink);
+  background: rgba(255, 255, 255, 0.09);
+  font-weight: 700;
+}
+.player-action + .player-action {
+  margin-block-start: 5px;
+}
+.player-action:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.player-picker[hidden], .player-options[hidden], .player-action[hidden] {
+  display: none;
+}
+
+
 /* Inner Console Screen Bezel */
 .console-screen {
   flex: 1;
@@ -1195,27 +1313,6 @@ body[data-kid-theme="spiderman"] .console-screen {
 }
 
 /* 2-Column Deck Layout */
-.profile-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  align-self: start;
-  gap: 6px 12px;
-  max-width: 100%;
-  font-weight: 700;
-}
-.profile-switcher[hidden] { display: none; }
-.profile-switcher select {
-  max-width: 100%;
-  min-height: 44px;
-  padding: 0 10px;
-  font: inherit;
-  color: var(--console-card-ink);
-  background: #fff;
-  border: 2px solid currentColor;
-  border-radius: 12px;
-}
-
 .deck-layout {
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
@@ -1624,96 +1721,7 @@ body[data-kid-theme="spiderman"] .cartridge[aria-selected="true"] {
 
 /* "Who's playing?" gate — shown once per sign-in on a family account,
    before the console (deck layout + channel dock) opens. */
-.who-gate {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  flex: 1;
-}
-.who-gate[hidden] {
-  display: none;
-}
-body.who-gate-open .deck-layout,
-body.who-gate-open .channel-dock,
-body.who-gate-open .profile-switcher {
-  display: none;
-}
 
-.who-card {
-  cursor: pointer;
-}
-a.who-card {
-  text-decoration: none;
-}
-.who-avatar {
-  background: var(--who-bg, #eef2f8);
-  font-size: 2.4rem;
-}
-.who-emoji {
-  line-height: 1;
-}
-.who-last {
-  justify-content: flex-start;
-}
-.who-last-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.who-last-empty {
-  color: var(--console-muted);
-}
-.who-cover {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  overflow: hidden;
-  flex: none;
-  display: grid;
-  place-items: center;
-  background: var(--sub-tint, #eef2f8);
-}
-.who-cover svg {
-  width: 100%;
-  height: 100%;
-}
-.who-add {
-  border-style: dashed;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  color: var(--console-muted);
-  font-weight: 800;
-  min-height: 100%;
-}
-.who-add::before {
-  display: none;
-}
-.who-plus {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 3px dashed rgba(21, 24, 33, 0.22);
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  margin-bottom: 4px;
-}
-.who-lock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin: 4px 0 0;
-  color: var(--console-muted);
-  font-size: 0.8rem;
-  font-weight: 700;
-  min-height: 44px;
-  width: fit-content;
-  margin-inline: auto;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 /* Settings & Kid Theme Picker Dialog */
 .settings-dialog {
@@ -1949,6 +1957,9 @@ body.app .age-btn::after {
 }
 
 @media (max-width: 520px) {
+  .player-picker:not([hidden]) + .age-segmented .age-btn {
+    padding-inline: 8px;
+  }
   .theme-grid {
     grid-template-columns: 1fr;
   }

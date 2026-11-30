@@ -49,6 +49,23 @@
     </div>
 
     <div class="console-controls">
+      <div class="player-picker" id="player-picker" hidden>
+        <button type="button" class="hw-btn player-chip" id="player-chip" aria-expanded="false" aria-controls="player-options">
+          <span class="player-avatar" aria-hidden="true"></span>
+          <bdi data-player-name></bdi>
+          <span class="player-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="player-options" id="player-options" hidden>
+          <p class="player-options-title" data-i18n="family.whoPlaying">מי משחק עכשיו?</p>
+          <div id="player-rows"></div>
+          <a class="player-action" id="player-add" href="account.html?view=family">
+            <span aria-hidden="true">＋</span><span data-i18n="family.addChild">ילד נוסף</span>
+          </a>
+          <a class="player-action" id="player-parents" href="parents.html">
+            <span aria-hidden="true">🔒</span><span data-i18n="parents.area">אזור הורים</span>
+          </a>
+        </div>
+      </div>
       <div class="age-segmented" id="age-chips" role="group" data-i18n-label="filters.age" aria-label="גיל"></div>
       <button type="button" class="hw-btn sound-toggle" id="sound-toggle"></button>
       <button type="button" class="hw-btn lang-toggle" id="lang-toggle"></button>
@@ -62,24 +79,6 @@
 
   <!-- Main Console Screen -->
   <main class="console-screen">
-    <label class="profile-switcher" id="profile-switcher" hidden>
-      <span data-i18n="family.playAs"></span>
-      <select id="active-profile"></select>
-    </label>
-
-    <!-- Who's playing? Shown once per sign-in on a family (basic/pro) account,
-         before the console opens, so progress saves to the right child. -->
-    <section class="who-gate" id="who-gate" hidden data-i18n-label="family.whoPlaying" aria-label="מי משחק היום?">
-      <div class="bay-header">
-        <h2 class="bay-title">
-          <span data-i18n="family.whoPlaying">מי משחק היום?</span>
-          <span class="bay-count" id="who-count"></span>
-        </h2>
-      </div>
-      <div class="who-grid cartridge-grid" id="who-grid"></div>
-      <a class="who-lock" id="who-parents" href="parents.html"><span aria-hidden="true">🔒</span><span data-i18n="family.lockLine">אזור הורים · עד 5 ילדים בחשבון</span></a>
-    </section>
-
     <div class="deck-layout">
       <!-- Spotlight Active Game Stage -->
       <section class="spotlight-stage" id="spotlight-stage" aria-live="polite">

@@ -20,9 +20,10 @@
 
 const EDPlayer = window.EDPlayer = (() => {
   const MAX = 4;
-  const frames = new Map();   // game id -> { frame, used }
+  const frames = new Map();   // game id -> { frame, used, profile }
   let layer = null;
   let current = null;
+  let requestedGame = 0;
 
   function ensureLayer() {
     if (layer) return layer;
@@ -65,11 +66,32 @@ const EDPlayer = window.EDPlayer = (() => {
     });
   }
 
-  function show(id, href) {
+  function clearOtherProfiles() {
+    const profile = EDAuth.activeProfile();
+    frames.forEach((entry, id) => {
+      if (entry.profile === profile) return;
+      if (current === id) { hide(); close(); }
+      entry.frame.remove();
+      frames.delete(id);
+    });
+  }
+
+  async function show(id, href) {
+    const request = ++requestedGame;
+    while (window.EDApp?.playerReady) {
+      await EDApp.playerReady;
+      if (request !== requestedGame) return;
+    }
     const game = gameById(id);
     if (!EDAuth.canPlay(game)) { openLock(game); return false; }
     ensureLayer();
+    const profile = EDAuth.activeProfile();
     let entry = frames.get(id);
+    if (entry && entry.profile !== profile) {
+      entry.frame.remove();
+      frames.delete(id);
+      entry = null;
+    }
     if (!entry) {
       evict();
       const frame = document.createElement('iframe');
@@ -89,7 +111,7 @@ const EDPlayer = window.EDPlayer = (() => {
         } catch { /* fine */ }
       });
       layer.append(frame);
-      entry = { frame, used: 0 };
+      entry = { frame, used: 0, profile };
       frames.set(id, entry);
     }
     frames.forEach((v, k) => { v.frame.hidden = k !== id; if (k !== id) { const c = ctl(v); if (c) c.pause(); } });
@@ -105,6 +127,7 @@ const EDPlayer = window.EDPlayer = (() => {
   }
 
   function hide() {
+    requestedGame++;
     if (!layer || layer.hidden) return;
     const entry = frames.get(current);
     if (entry) { const c = ctl(entry); if (c) c.pause(); }
@@ -195,5 +218,5 @@ const EDPlayer = window.EDPlayer = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', resumeFromHash);
   else resumeFromHash();
 
-  return { open, close, deny, discard, clearLocked, get current() { return current; } };
+  return { open, close, deny, discard, clearLocked, clearOtherProfiles, get current() { return current; } };
 })();

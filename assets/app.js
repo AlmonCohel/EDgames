@@ -136,80 +136,214 @@ function coverGraphic(game) {
   return `${EDGlyphs.mark(game.subject, 'mark ghost')}${EDScenes.picture(game)}`;
 }
 
-/* ---- "Who's playing?" gate (player cartridges) ----
-
-   Shown once per sign-in on a family (basic/pro) account, before the deck
-   layout and channel dock open, so the child picked stores the active
-   profile and progress saves to the right one. Free and guest visitors, and
-   anyone who already has an active profile, skip straight to the console. */
+/* ---- Player chip ---- */
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PLAYER_AVATARS = {
+  fox: ['#ffd9a0', 'spiderman'],
+  owl: ['#ffe9b8', 'default'],
+  frog: ['#c6efd4', 'spiderman'],
+  cat: ['#d8e6ff', 'princess'],
+  bear: ['#e3cab0', 'default'],
+  rabbit: ['#ffc9e2', 'princess'],
+};
+const isFamilyPlan = () => ['basic', 'pro'].includes(EDAuth.plan());
 
-const WHO_AVATAR_BG = { fox: '#ffd9a0', owl: '#ffe9b8', frog: '#c6efd4', cat: '#d8e6ff', bear: '#e3cab0', rabbit: '#ffc9e2' };
+const playerPicker = (() => {
+  const picker = document.getElementById('player-picker');
+  const chip = document.getElementById('player-chip');
+  const panel = document.getElementById('player-options');
+  const rows = document.getElementById('player-rows');
+  const add = document.getElementById('player-add');
+  const parents = document.getElementById('player-parents');
+  const themeKey = (id) => 'edgames-profile-theme:' + id;
+  let profiles = null;
+  let pending = null;
+  let request = 0;
+  let appliedProfile = null;
+  let accountTheme = EDTheme.current;
 
-const isFamilyPlan = () => Boolean(EDAuth.user()) && ['basic', 'pro'].includes(EDAuth.plan());
+  add.href = 'account.html?' + EDLang.stamp(new URLSearchParams({ view: 'family' })) + '#family-add';
+  parents.href = 'parents.html' + (EDLang.current === 'en' ? '?lang=en' : '');
 
-function setWhoGateOpen(open) {
-  document.body.classList.toggle('who-gate-open', open);
-  document.getElementById('who-gate').hidden = !open;
-}
-
-/* There is no stored "last game" per child yet (no new data fields for this
-   screen) — the most recently passed level stands in for it, falling back to
-   any game played this week when nothing has been passed yet. */
-function whoLastGame(profile) {
-  const finished = (profile.finished || []).slice()
-    .sort((a, b) => (b.passedAt || '').localeCompare(a.passedAt || ''));
-  const gameId = finished[0]?.gameId || (profile.gamesPlayedThisWeek || [])[0];
-  return gameId ? gameById(gameId) : null;
-}
-
-function renderWhoGate(profiles) {
-  const grid = document.getElementById('who-grid');
-  document.getElementById('who-count').textContent = EDLang.t('family.players').replace('{count}', profiles.length);
-  const cards = profiles.map((profile, i) => {
-    const last = whoLastGame(profile);
-    const lastLine = last
-      ? `<span class="who-last-label">▶ ${esc(EDLang.pick(last.title))}</span><span class="who-cover">${coverGraphic(last)}</span>`
-      : `<span class="who-last-label who-last-empty">${EDLang.t('family.notPlayedYet')}</span>`;
-    return `
-      <button type="button" class="cartridge who-card" data-profile="${esc(profile.id)}">
-        <div class="cart-art who-avatar" style="--who-bg:${WHO_AVATAR_BG[profile.avatar] || '#eef2f8'}">
-          <span class="cart-num">P${i + 1}</span>
-          <span class="who-emoji" aria-hidden="true">${EDAuth.profileAvatars[profile.avatar] || '🙂'}</span>
-        </div>
-        <span class="cart-title"><bdi>${esc(profile.nickname)}</bdi></span>
-        <span class="cart-meta who-last">${lastLine}</span>
-      </button>`;
-  }).join('');
-  const addHref = `account.html?${EDLang.stamp(new URLSearchParams({ view: 'family' }))}`;
-  const addCard = profiles.length >= 5 ? '' : `
-    <a class="cartridge who-card who-add" href="${addHref}">
-      <span class="who-plus" aria-hidden="true">+</span>
-      <span class="cart-title">${EDLang.t('family.addChild')}</span>
-    </a>`;
-  grid.innerHTML = cards + addCard;
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.who-card[data-profile]');
-    if (!card) return;
-    EDAuth.selectProfile(card.dataset.profile);
-    location.reload();
-  });
-}
-
-async function initWhoGate() {
-  if (!document.getElementById('who-gate') || !isFamilyPlan() || EDAuth.activeProfile()) return;
-  setWhoGateOpen(true);
-  let profiles;
-  try {
-    ({ profiles } = await EDAuth.familyProgress());
-  } catch {
-    setWhoGateOpen(false);
-    return;
+  function activeProfile() {
+    return profiles?.find(({ id }) => id === EDAuth.activeProfile());
   }
-  if (EDAuth.activeProfile()) { setWhoGateOpen(false); return; }
-  renderWhoGate(profiles || []);
-}
+
+  function syncProfileTheme() {
+    const profile = activeProfile();
+    const id = profile?.id || null;
+    if (id !== appliedProfile) {
+      if (!appliedProfile) accountTheme = EDTheme.current;
+      appliedProfile = id;
+      window.EDPlayer?.clearOtherProfiles();
+    }
+    let theme = accountTheme;
+    if (profile) {
+      theme = PLAYER_AVATARS[profile.avatar]?.[1] || 'default';
+      try { theme = localStorage.getItem(themeKey(id)) || theme; } catch { /* use the avatar's theme */ }
+    }
+    if (EDTheme.current !== theme) EDTheme.set(theme, false);
+  }
+
+  function setTheme(theme) {
+    const profile = activeProfile();
+    if (profile) {
+      try { localStorage.setItem(themeKey(profile.id), theme); } catch { /* use it for this visit */ }
+    } else {
+      accountTheme = theme;
+    }
+    EDTheme.set(theme, !profile);
+  }
+
+  function avatar(profile) {
+    return EDAuth.profileAvatars[profile?.avatar] || '🙂';
+  }
+
+  function avatarColor(profile) {
+    return PLAYER_AVATARS[profile?.avatar]?.[0] || '#eef2f8';
+  }
+
+  function renderChip() {
+    const profile = activeProfile();
+    const nickname = profile?.nickname || EDLang.t('family.playAs');
+    chip.querySelector('[data-player-name]').textContent = nickname;
+    chip.querySelector('.player-avatar').textContent = avatar(profile);
+    chip.style.setProperty('--player-avatar-bg', avatarColor(profile));
+    chip.setAttribute('aria-label', profile ? EDLang.t('family.playAs') + ': ' + nickname : nickname);
+  }
+
+  function gameLabel(last, key) {
+    if (!last) return EDLang.t('family.notPlayedYet');
+    return EDLang.t(key) + ': ' + EDLang.pick(last.title);
+  }
+
+  function renderRows() {
+    const active = EDAuth.activeProfile();
+    rows.innerHTML = (profiles || []).map((profile) => {
+      const finished = (profile.finished || []).slice()
+        .sort((a, b) => (b.passedAt || '').localeCompare(a.passedAt || ''))
+        .find(({ gameId }) => gameById(gameId));
+      const last = finished && gameById(finished.gameId);
+      const detail = last ? gameLabel(last, 'family.lastFinished') : EDLang.t('auth.busy');
+      return `
+        <button type="button" class="player-row" data-profile="${esc(profile.id)}" aria-pressed="${profile.id === active}">
+          <span class="player-avatar" style="--player-avatar-bg:${avatarColor(profile)}" aria-hidden="true">${avatar(profile)}</span>
+          <span class="player-row-text"><bdi>${esc(profile.nickname)}</bdi><span class="player-last">${esc(detail)}</span></span>
+        </button>`;
+    }).join('');
+    if (!profiles) {
+      if (pending) rows.textContent = EDLang.t('auth.busy');
+      else rows.innerHTML = `<button type="button" class="player-action" data-player-retry>${EDLang.t('family.retry')}</button>`;
+    }
+    add.hidden = !profiles || profiles.length >= 5;
+  }
+
+  function loadLastGames() {
+    (profiles || []).forEach(async (profile, index) => {
+      const detail = rows.children[index].querySelector('.player-last');
+      try {
+        const progress = await EDAuth.profileProgress(profile.id);
+        const latest = progress.slice().sort((a, b) => (b.lastPlayedAt || '').localeCompare(a.lastPlayedAt || ''))
+          .find(({ gameId }) => gameById(gameId));
+        detail.textContent = gameLabel(latest && gameById(latest.gameId), 'family.lastGame');
+      } catch {
+        if (!isFamilyPlan()) window.EDApp?.refreshAuth();
+        if (detail.textContent === EDLang.t('auth.busy')) detail.textContent = EDLang.t('family.historyUnavailable');
+      }
+    });
+  }
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    chip.setAttribute('aria-expanded', String(open));
+    if (open) {
+      renderRows();
+      loadLastGames();
+    }
+  }
+
+  function refresh() {
+    const latest = ++request;
+    picker.hidden = !isFamilyPlan();
+    if (picker.hidden) {
+      profiles = null;
+      pending = null;
+      setOpen(false);
+      syncProfileTheme();
+      return;
+    }
+    renderChip();
+    pending = (async () => {
+      let next;
+      try {
+        ({ profiles: next } = await EDAuth.familyProgress());
+      } catch {
+        if (isFamilyPlan()) {
+          try { next = await EDAuth.profiles(); } catch { /* let the family retry from the chip */ }
+        }
+      }
+      if (latest !== request) return;
+      pending = null;
+      if (!isFamilyPlan()) {
+        window.EDApp?.refreshAuth();
+        return;
+      }
+      profiles = next || null;
+      if (profiles && !activeProfile()) EDAuth.selectProfile(profiles[0]?.id);
+      syncProfileTheme();
+      renderChip();
+      if (!panel.hidden) setOpen(true);
+    })();
+  }
+
+  chip.addEventListener('click', () => setOpen(panel.hidden));
+  rows.addEventListener('click', (event) => {
+    if (event.target.closest('[data-player-retry]')) {
+      refresh();
+      setOpen(false);
+      chip.focus();
+      return;
+    }
+    const row = event.target.closest('[data-profile]');
+    if (!row) return;
+    EDAuth.selectProfile(row.dataset.profile);
+    syncProfileTheme();
+    renderChip();
+    setOpen(false);
+    chip.focus();
+  });
+  document.addEventListener('click', (event) => {
+    if (!picker.contains(event.target) && !panel.hidden) setOpen(false);
+  });
+  picker.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
+  });
+  picker.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || panel.hidden) return;
+    setOpen(false);
+    chip.focus();
+  });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) refresh(); });
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'edgames-user' || event.key === 'edgames-session' || event.key === null) {
+      profiles = null;
+      setOpen(false);
+      syncProfileTheme();
+      window.EDApp?.refreshAuth();
+    } else if (event.key === 'edgames-active-profile' || event.key === themeKey(appliedProfile)) {
+      syncProfileTheme();
+      renderChip();
+      if (!panel.hidden) setOpen(true);
+    } else if (event.key === 'edgames-kid-theme') {
+      accountTheme = event.newValue || 'default';
+      if (appliedProfile) syncProfileTheme();
+    }
+  });
+
+  return { refresh, setTheme, get pending() { return pending; } };
+})();
+
 
 /* ---- Locked games & Account chip ---- */
 
@@ -274,60 +408,6 @@ function drawAccountChip() {
     const lq = EDLang.stamp(new URLSearchParams({ home: '1' })).toString();
     logoLink.href = `index.html?${lq}`;
   }
-}
-
-function initProfileSwitcher() {
-  const switcher = document.getElementById('profile-switcher');
-  const select = document.getElementById('active-profile');
-  let request = 0;
-
-  function showSelection() {
-    select.value = EDAuth.activeProfile() || '';
-    if (select.selectedIndex < 0) select.value = '';
-  }
-
-  async function loadProfiles() {
-    const latest = ++request;
-    switcher.hidden = true;
-    select.replaceChildren();
-    if (!EDAuth.user() || EDAuth.plan() === 'guest') return;
-    try {
-      const profiles = await EDAuth.profiles();
-      if (latest !== request) return;
-      const active = EDAuth.activeProfile();
-      if (active && !profiles.some(({ id }) => id === active)) EDAuth.selectProfile(null);
-      if (!profiles.length) return;
-      select.add(new Option(EDLang.t('family.noProfile'), ''));
-      profiles.forEach(({ id, avatar, nickname }) => {
-        select.add(new Option(`${EDAuth.profileAvatars[avatar]} ${nickname}`, id));
-      });
-      showSelection();
-      switcher.hidden = false;
-    } catch {
-      if (!EDAuth.user()) {
-        drawAccountChip();
-        buildControls();
-        render();
-      }
-    }
-  }
-
-  select.addEventListener('change', () => EDAuth.selectProfile(select.value));
-  window.addEventListener('pageshow', (event) => { if (event.persisted) loadProfiles(); });
-  /* A sign-out or plan change in another tab writes both edgames-user and
-     edgames-session (in that order — see EDAuth.save); either one landing
-     here means this tab's idea of the account is stale. */
-  window.addEventListener('storage', (event) => {
-    if (event.key === 'edgames-session' || event.key === 'edgames-user' || event.key === null) {
-      if (window.EDPlayer) EDPlayer.clearLocked();
-      drawAccountChip();
-      buildControls();
-      render();
-      loadProfiles();
-    }
-    if (event.key === 'edgames-active-profile') showSelection();
-  });
-  loadProfiles();
 }
 
 /* ---- Controls: Age Switcher & Subject Channel Dock ---- */
@@ -514,7 +594,7 @@ function initSettings() {
   });
   document.querySelectorAll('.theme-option[data-theme-choice]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (window.EDTheme) EDTheme.set(btn.dataset.themeChoice, true);
+      playerPicker.setTheme(btn.dataset.themeChoice);
       syncThemeOptions();
     });
   });
@@ -634,17 +714,16 @@ els.q?.addEventListener('input', () => {
 /* Boot */
 EDLang.applyStatic();
 EDLang.mountToggle();
-document.getElementById('who-parents').href = EDLang.current === 'en' ? 'parents.html?lang=en' : 'parents.html';
 drawAccountChip();
 buildControls();
 readUrl();
 initSettings();
 render();
-initProfileSwitcher();
-void initWhoGate();
+playerPicker.refresh();
 
 /* The game layer refreshes the spotlight when a game is put away. */
 window.EDApp = {
+  get playerReady() { return playerPicker.pending; },
   refreshContinue() {
     const last = EDRecent.game();
     if (last) state.selectedId = last.id;
@@ -654,16 +733,15 @@ window.EDApp = {
      tab's idea of the account is stale too — repaint it the same way a
      storage event from another tab does. */
   refreshAuth() {
+    window.EDPlayer?.clearLocked();
     drawAccountChip();
     buildControls();
     render();
+    playerPicker.refresh();
   },
 };
 
 EDAuth.markEntered();
 EDAuth.refresh().then((changed) => {
-  if (!changed) return;
-  drawAccountChip();
-  buildControls();
-  render();
+  if (changed) EDApp.refreshAuth();
 });

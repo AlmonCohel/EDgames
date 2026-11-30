@@ -86,7 +86,7 @@ Worker secrets: `MAIL_RELAY_URL`, `MAIL_RELAY_SECRET`. These point at Tally's ma
 
 ## How it works
 
-- **Accounts belong to the grown-up.** Email and password only for sign-in. The paid-prep family view (`account.html?view=family`) lets a grown-up add up to five profiles with a nickname, fixed avatar and age band. The choice on the play page stores only the selected profile ID in that browser for the current session. The privacy wording for this feature is marked as a draft for review in `privacy.html`.
+- **Accounts belong to the grown-up.** Email and password only for sign-in. The paid-prep family view (`account.html?view=family`) lets a grown-up add up to five profiles with a nickname, fixed avatar and age band. The player chip on the console lets Basic and Pro accounts switch between those profiles. It remembers the active profile for the current sign-in and saves each child's console theme in that browser. The privacy wording for this feature is marked as a draft for review in `privacy.html`.
 - **Passwords:** PBKDF2-SHA256, 100,000 rounds (the most Workers allows), the count stored with each hash. 30 logins in 3 bursts of 10 on the live Worker: none failed, about 0.8s each, mostly network and D1.
 - **Sessions:** a random token in localStorage, sent as `Authorization: Bearer`, SHA-256 in D1, 90 days. A bearer token because the site and the API are on different domains and browsers block third-party cookies. CORS allows only `ALLOWED_ORIGINS`.
 - **Limits:** 8 wrong passwords per email per 15 minutes, 40 per address; 10 sign-ups per address per hour; 3 reset mails per email per hour. Stored hashed, cleared after a day.

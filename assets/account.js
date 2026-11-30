@@ -387,6 +387,7 @@
           profiles = await EDAuth.profiles();
           renderProfiles();
           status.textContent = '';
+          if (location.hash === '#family-add') panel.querySelector('#family-add')?.scrollIntoView();
         } catch (err) {
           status.textContent = '';
           if (err.code !== 'signed_out') {
