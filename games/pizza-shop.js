@@ -156,7 +156,7 @@
         if (extra) {
           hint.textContent = text.notOrdered(TOPPINGS[extra].e);
           EDKit.nope(e.target);
-          EDVoice.say('pizza-less', lang);
+          EDVoice.say('pizza-extra', lang);
           return;
         }
         if (wrongLine) {

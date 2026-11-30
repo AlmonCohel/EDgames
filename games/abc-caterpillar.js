@@ -84,7 +84,7 @@
           </div>
         </div>
         <div class="ac-leaves"></div>`;
-      EDKit.voice(wrap, 'cat-ask', lang);
+      EDKit.voice(wrap, gapAt.length > 1 ? 'cat-ask-first' : 'cat-ask', lang);
 
       function leaves() {
         const opts = EDKit.shuffle([want(), ...decoys()]);
@@ -103,6 +103,14 @@
             if (nextGap) nextGap.classList.add('now');
             const headEl = wrap.querySelector('.kit-head h2');
             if (headEl) headEl.textContent = gapAt.length - filled > 1 ? text.askFirst : text.ask;
+            const sayBtn = wrap.querySelector('.kit-say');
+            if (sayBtn) {
+              const nextKey = gapAt.length - filled > 1 ? 'cat-ask-first' : 'cat-ask';
+              sayBtn.onclick = () => {
+                sayBtn.classList.remove('nudge');
+                return EDVoice.say(nextKey, lang).then((heard) => { if (!heard) sayBtn.classList.add('nudge'); return heard; });
+              };
+            }
             leaves();
             return;
           }

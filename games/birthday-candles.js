@@ -169,13 +169,13 @@
       wrap.querySelector('.bc-cake').addEventListener('click', add);
       readyBtn.addEventListener('click', () => {
         if (phase !== 'build') return;
-        if (count < want) { hint.textContent = want === 1 ? text.moreOne : text.more; EDKit.nope(readyBtn); EDVoice.say('candles-more', lang); return; }
+        if (count < want) { hint.textContent = want === 1 ? text.moreOne : text.more; EDKit.nope(readyBtn); EDVoice.say(want === 1 ? 'candles-more-1' : 'candles-more', lang); return; }
         if (count > want) { hint.textContent = text.less; EDKit.nope(readyBtn); EDVoice.say('candles-less', lang); return; }
         phase = 'blow';
         readyBtn.hidden = true;
         row.querySelectorAll('.bc-candle').forEach((c) => c.insertAdjacentHTML('beforeend', '<span class="bc-flame"></span>'));
         hint.textContent = want === 1 ? text.blowOne : text.blow;
-        EDVoice.say('candles-blow', lang);
+        EDVoice.say(want === 1 ? 'candles-blow-1' : 'candles-blow', lang);
       });
     }
 
