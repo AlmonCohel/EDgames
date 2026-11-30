@@ -41,6 +41,12 @@ const wrangler = [...npxArgs, '--yes', 'wrangler@4'];
 const cli = { cwd: workerDir, env: { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false' } };
 const expiredPlanToken = 'a'.repeat(64);
 const expiredSessionToken = 'b'.repeat(64);
+const expiredProfileId = '00000000-0000-4000-8000-000000000001';
+const unknownProfileId = '00000000-0000-4000-8000-000000000002';
+const PROFILES = '/me/profiles';
+const PROGRESS = '/me/progress';
+const FAMILY_PROGRESS = '/family/progress';
+const cub = { nickname: 'Moon Cub', avatar: 'bear', ageBand: '6-8' };
 let dev, relay;
 const mail = [];
 
@@ -84,6 +90,8 @@ before(async () => {
     INSERT INTO sessions (token_hash, user_id, created_at, expires_at)
     VALUES ('${hash(expiredPlanToken)}', 'expired-plan', '2000-01-01', '9999-01-01'),
            ('${hash(expiredSessionToken)}', 'expired-session', '2000-01-01', '2000-01-02');
+    INSERT INTO child_profiles (id, user_id, nickname, avatar, age_band)
+    VALUES ('${expiredProfileId}', 'expired-session', 'Moon Cub', 'bear', '6-8');
   `);
   execFileSync(npx, [...wrangler, 'd1', 'execute', 'edgames', '--local', '--persist-to', persist, '--file', expiryFixtures], cli);
   dev = spawn(npx, [...wrangler, 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--ip', '127.0.0.1',
@@ -109,6 +117,23 @@ after(() => {
   rmSync(persist, { recursive: true, force: true, maxRetries: 5 });
 });
 
+// Run before the first signup, which purges expired sessions from D1.
+test('profile and progress routes require a current account session', async () => {
+  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
+    for (const [method, path, body] of [
+      ['GET', PROFILES, undefined], ['POST', PROFILES, cub],
+      ['POST', `${PROFILES}/rename`, { id: expiredProfileId, nickname: 'Sun Cub' }],
+      ['DELETE', PROFILES, { id: expiredProfileId }],
+      ['GET', `${PROGRESS}?profileId=${expiredProfileId}`, undefined],
+      ['POST', PROGRESS, { entries: [{ profileId: expiredProfileId, gameId: 'first-letter', stars: 3 }] }],
+      ['GET', FAMILY_PROGRESS, undefined],
+    ]) {
+      const { status, error } = await call(method, path, body, token);
+      assert.deepEqual([status, error], [401, 'signed_out'], `${method} ${path}`);
+    }
+  }
+});
+
 test('paid game delivery follows the catalog, the session and the current plan', async () => {
   const root = join(workerDir, '..');
   const catalog = readFileSync(join(root, 'assets', 'catalog.js'), 'utf8');
@@ -126,7 +151,6 @@ test('paid game delivery follows the catalog, the session and the current plan',
   const free = await signup('game-free@example.test', 'free', '10.0.10.1');
   const basic = await signup('game-basic@example.test', 'basic', '10.0.10.1');
   const pro = await signup('game-pro@example.test', 'pro', '10.0.10.1');
-  assert.equal((await call('GET', sample, undefined, free.token)).status, 403);
 
   const preflight = await fetch(API + sample, {
     method: 'OPTIONS',
@@ -139,6 +163,8 @@ test('paid game delivery follows the catalog, the session and the current plan',
   for (const [, id, tier] of paid) {
     const file = `${id}.js`;
     assert.equal(existsSync(join(root, 'games', file)), false);
+    const locked = await call('GET', `/games/${file}`, undefined, free.token);
+    assert.deepEqual([locked.status, locked.error], [403, 'needs_plan'], id);
     const source = readFileSync(join(workerDir, 'paid-games', file), 'utf8');
     for (const [session, plan] of [[basic.token, 'basic'], [pro.token, 'pro']]) {
       const result = await fetch(`${API}/games/${file}`, { headers: { Authorization: `Bearer ${session}`, Origin: ORIGIN } });
@@ -215,20 +241,6 @@ test('/me refuses no token and a made-up token', async () => {
   assert.equal((await call('GET', '/me', undefined, 'f'.repeat(64))).status, 401);
 });
 
-const PROFILES = '/me/profiles';
-const cub = { nickname: 'Moon Cub', avatar: 'bear', ageBand: '6-8' };
-
-test('profile routes require a current account session', async () => {
-  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
-    for (const [method, path, body] of [
-      ['GET', PROFILES, undefined], ['POST', PROFILES, cub],
-      ['POST', `${PROFILES}/rename`, {}], ['DELETE', PROFILES, {}],
-    ]) {
-      assert.equal((await call(method, path, body, token)).status, 401);
-    }
-  }
-});
-
 test('a grown-up can list, add, rename and remove only their own profiles', async () => {
   const { token } = await signup('family-a@example.test', 'free', '10.0.20.1');
   const other = await signup('family-b@example.test', 'basic', '10.0.20.2');
@@ -243,8 +255,13 @@ test('a grown-up can list, add, rename and remove only their own profiles', asyn
   assert.deepEqual(list.profiles, [add.profile]);
   assert.equal(list.headers.get('cache-control'), 'no-store');
   assert.deepEqual((await call('GET', PROFILES, undefined, other.token)).profiles, []);
-  assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: 'Sun Cub' }, other.token)).status, 404);
-  assert.equal((await call('DELETE', PROFILES, { id }, other.token)).status, 404);
+  for (const target of [id, unknownProfileId]) {
+    const rename = await call('POST', `${PROFILES}/rename`, { id: target, nickname: 'Sun Cub' }, other.token);
+    const remove = await call('DELETE', PROFILES, { id: target }, other.token);
+    assert.deepEqual([rename.status, rename.error], [404, 'profile_missing']);
+    assert.deepEqual([remove.status, remove.error], [404, 'profile_missing']);
+  }
+  assert.deepEqual((await call('GET', PROFILES, undefined, token)).profiles, [add.profile]);
   assert.equal((await call('DELETE', PROFILES, { id: 'invalid' }, token)).status, 404);
   const renamed = await call('POST', `${PROFILES}/rename`, { id, nickname: 'גור ירח' }, token);
   assert.deepEqual(renamed.profile, { ...add.profile, nickname: 'גור ירח' });
@@ -272,7 +289,11 @@ test('profiles validate nicknames, avatars and age bands and enforce a five-prof
   const { id } = profiles[0];
   assert.equal((await call('POST', `${PROFILES}/rename`, { id, nickname: '' }, token)).error, 'bad_nickname');
   assert.equal((await call('DELETE', PROFILES, { id }, token)).status, 200);
-  assert.equal((await call('POST', PROFILES, cub, token)).status, 200);
+  const replacement = await call('POST', PROFILES, cub, token);
+  assert.equal(replacement.status, 200);
+  assert.notEqual(replacement.profile.id, id);
+  const refilled = await call('POST', PROFILES, cub, token);
+  assert.deepEqual([refilled.status, refilled.error], [409, 'profile_limit']);
 });
 
 test('profile nicknames accept a curly apostrophe, Hebrew geresh and maqaf', async () => {
@@ -284,9 +305,6 @@ test('profile nicknames accept a curly apostrophe, Hebrew geresh and maqaf', asy
     assert.equal((await call('DELETE', PROFILES, { id: added.profile.id }, token)).status, 200);
   }
 });
-
-const PROGRESS = '/me/progress';
-const FAMILY_PROGRESS = '/family/progress';
 
 test('progress calendar uses Monday UTC and includes 14 days across a year boundary', () => {
   const dates = progressDates('2026-01-05T07:00:00.000Z');
@@ -315,14 +333,6 @@ test('progress calendar uses Monday UTC and includes 14 days across a year bound
     { date: '2026-01-04', gameIds: ['today', 'yesterday'] },
     { date: '2026-01-05', gameIds: ['another', 'today'] },
   ]);
-});
-
-test('progress routes require a current account session', async () => {
-  for (const token of [undefined, 'f'.repeat(64), expiredSessionToken]) {
-    assert.equal((await call('GET', `${PROGRESS}?profileId=${'a'.repeat(36)}`, undefined, token)).status, 401);
-    assert.equal((await call('POST', PROGRESS, { entries: [] }, token)).status, 401);
-    assert.equal((await call('GET', FAMILY_PROGRESS, undefined, token)).status, 401);
-  }
 });
 
 test('a batch lands per profile and game: level/stars/score are the latest report, minutes and words accumulate', async () => {
@@ -363,18 +373,36 @@ test('a batch lands per profile and game: level/stars/score are the latest repor
   assert.deepEqual(fl.wordsMastered.sort(), ['Ball', 'Cat']);
 });
 
-test('progress refuses a profile from another account rather than filing it, and never serves one it does not own', async () => {
+test('progress isolates families and drops reports for guessed or deleted profile IDs', async () => {
   const { token } = await signup('progress-b@example.test', 'free', '10.0.30.2');
   const other = await signup('progress-c@example.test', 'free', '10.0.30.3');
   const { profile } = await call('POST', PROFILES, cub, other.token);
+  const own = (await call('POST', PROFILES, cub, token)).profile;
+  const report = { profileId: profile.id, gameId: 'first-letter', stars: 3, minutesPlayed: 1 };
+  const get = (id, session = token) => call('GET', `${PROGRESS}?profileId=${id}`, undefined, session);
+  const save = (entries, session = token) => call('POST', PROGRESS, { entries }, session);
 
-  const res = await call('POST', PROGRESS, {
-    entries: [{ profileId: profile.id, gameId: 'first-letter', stars: 3, score: 5 }],
-  }, token);
-  assert.equal(res.status, 200);
-  assert.deepEqual((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, other.token)).progress, []);
-  assert.equal((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)).status, 404);
-  assert.equal((await call('GET', `${PROGRESS}?profileId=invalid`, undefined, token)).status, 404);
+  assert.equal((await save([report], other.token)).status, 200);
+  const original = (await get(profile.id, other.token)).progress;
+  assert.equal(original.length, 1);
+  assert.equal((await save([
+    { ...report, profileId: own.id },
+    { ...report, stars: 1 },
+    { ...report, profileId: unknownProfileId },
+  ])).status, 200);
+  assert.equal((await get(own.id)).progress[0].minutesPlayed, 1);
+  assert.deepEqual((await get(profile.id, other.token)).progress, original);
+  for (const id of [profile.id, unknownProfileId, 'invalid']) {
+    const { status, error } = await get(id);
+    assert.deepEqual([status, error], [404, 'profile_missing']);
+  }
+
+  assert.equal((await call('DELETE', PROFILES, { id: own.id }, token)).status, 200);
+  const replacement = (await call('POST', PROFILES, cub, token)).profile;
+  assert.notEqual(replacement.id, own.id);
+  assert.equal((await save([{ ...report, profileId: own.id }])).status, 200);
+  assert.equal((await get(own.id)).status, 404);
+  assert.deepEqual((await get(replacement.id)).progress, []);
 });
 
 test('progress refuses an empty batch but skips malformed reports within a batch', async () => {
@@ -386,33 +414,47 @@ test('progress refuses an empty batch but skips malformed reports within a batch
     assert.equal(refused.error, 'bad_progress');
   }
   const report = { profileId: profile.id, gameId: 'first-letter', minutesPlayed: 1 };
+  const malformed = await fetch(API + PROGRESS, {
+    method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: '{"entries": [',
+  });
+  assert.equal(malformed.status, 400);
+  assert.equal((await malformed.json()).error, 'bad_request');
   assert.equal((await call('POST', PROGRESS, {
     entries: [
-      report, null, [], 'invalid',
+      { ...report, stars: 3, score: 5 }, null, [], 'invalid',
       { ...report, gameId: 'Not Valid!' },
       { ...report, profileId: 'invalid' },
       { ...report, eventId: 'invalid', playedAt: new Date().toISOString() },
-      { ...report, minutesPlayed: 2 },
+      { ...report, minutesPlayed: 2, stars: null, score: ' ' },
+      { ...report, minutesPlayed: 0, stars: false, score: true },
     ],
   }, token)).status, 200);
   const { progress } = await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token);
-  assert.deepEqual(progress.map(({ gameId, minutesPlayed }) => [gameId, minutesPlayed]), [['first-letter', 3]]);
+  assert.deepEqual(progress.map(({ gameId, minutesPlayed, stars, score }) =>
+    [gameId, minutesPlayed, stars, score]), [['first-letter', 3, 3, 5]]);
+  assert.equal((await call('POST', PROGRESS, { entries: [{ ...report, stars: 0, score: 0 }] }, token)).status, 200);
+  const [zero] = (await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)).progress;
+  assert.deepEqual([zero.stars, zero.score], [0, 0]);
 });
 
-test('successive progress batches save the first twenty reports and then the remainder', async () => {
+test('oversized progress batches are refused in full and can be retried in smaller batches', async () => {
   const { token } = await signup('progress-batches@example.test', 'free', '10.0.30.7');
   const { profile } = await call('POST', PROFILES, cub, token);
   const entries = Array.from({ length: 25 }, () => ({
     profileId: profile.id, gameId: 'first-letter', minutesPlayed: 1,
   }));
   const save = (batch) => call('POST', PROGRESS, { entries: batch }, token);
-  const minutes = async () => (
-    await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)
-  ).progress[0].minutesPlayed;
+  const read = async () => (await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)).progress;
+  const tooLarge = await save([entries[0], { ...entries[0], wordsMet: ['x'.repeat(10000)] }]);
+  assert.deepEqual([tooLarge.status, tooLarge.error], [413, 'bad_request']);
+  const tooMany = await save(entries);
+  assert.deepEqual([tooMany.status, tooMany.error], [413, 'bad_progress']);
+  assert.deepEqual(await read(), []);
   assert.equal((await save(entries.slice(0, 20))).status, 200);
-  assert.equal(await minutes(), 20);
+  assert.equal((await read())[0].minutesPlayed, 20);
   assert.equal((await save(entries.slice(20))).status, 200);
-  assert.equal(await minutes(), 25);
+  assert.equal((await read())[0].minutesPlayed, 25);
 });
 
 test('family progress summarizes each owned profile and replays dated reports safely', async () => {

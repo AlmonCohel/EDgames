@@ -465,7 +465,7 @@ function progressLevel(value) {
 }
 
 function progressCount(value, max) {
-  if (value !== null && typeof value === 'object') return null;
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const n = Math.trunc(Number(value));
   return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 }
@@ -496,8 +496,9 @@ function mergedWords(column) {
 
 async function saveProgress(env, request, body) {
   const user = await currentUser(env, request);
-  const entries = Array.isArray(body.entries) ? body.entries.slice(0, PROGRESS_BATCH_LIMIT) : [];
-  if (!entries.length) throw new Refused('bad_progress');
+  const { entries } = body;
+  if (!Array.isArray(entries) || !entries.length) throw new Refused('bad_progress');
+  if (entries.length > PROGRESS_BATCH_LIMIT) throw new Refused('bad_progress', 413);
 
   const { results: profiles } = await env.DB.prepare('SELECT id FROM child_profiles WHERE user_id = ?').bind(user.id).all();
   const ownedIds = new Set(profiles.map(({ id }) => id));
