@@ -23,8 +23,10 @@
       tapCake: 'לוחצים על העוגה כדי להוסיף נר, ועל נר כדי להוריד אותו',
       ready: 'מוכן! 🎂',
       more: 'צריך עוד נרות!',
+      moreOne: 'צריך לשים נר!',
       less: 'יותר מדי נרות — לוחצים על נר כדי להוריד',
-      blow: 'מכבים את הנרות — לוחצים על כל להבה',
+      blow: 'מכבים את הנרות — לוחצים על כל נר',
+      blowOne: 'מכבים את הנר — לוחצים על הנר',
       cake: 'העוגה',
     },
     en: {
@@ -33,8 +35,10 @@
       tapCake: 'Tap the cake to add a candle, tap a candle to take it off',
       ready: 'Done! 🎂',
       more: 'We need more candles!',
+      moreOne: 'Put a candle on the cake!',
       less: 'Too many candles — tap one to take it off',
-      blow: 'Blow out the candles — tap every flame',
+      blow: 'Blow out the candles — tap each candle',
+      blowOne: 'Blow out the candle — tap the candle',
       cake: 'the cake',
     },
   };
@@ -151,12 +155,12 @@
       wrap.querySelector('.bc-cake').addEventListener('click', add);
       readyBtn.addEventListener('click', () => {
         if (phase !== 'build') return;
-        if (count < want) { hint.textContent = text.more; EDKit.nope(readyBtn); EDVoice.say('candles-more', lang); return; }
+        if (count < want) { hint.textContent = want === 1 ? text.moreOne : text.more; EDKit.nope(readyBtn); EDVoice.say('candles-more', lang); return; }
         if (count > want) { hint.textContent = text.less; EDKit.nope(readyBtn); EDVoice.say('candles-less', lang); return; }
         phase = 'blow';
         readyBtn.hidden = true;
         row.querySelectorAll('.bc-candle').forEach((c) => c.insertAdjacentHTML('beforeend', '<span class="bc-flame"></span>'));
-        hint.textContent = text.blow;
+        hint.textContent = want === 1 ? text.blowOne : text.blow;
         EDVoice.say('candles-blow', lang);
       });
     }

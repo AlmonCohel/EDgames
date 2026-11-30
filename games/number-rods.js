@@ -28,7 +28,7 @@
       hintBuild: 'לוחצים או גוררים קובייה למגדל. לחיצה על המגדל מורידה קובייה',
       hintFit: 'בוחרים או גוררים את החלק שיתאים בדיוק עד הקו של הכוכב',
       hintTake: 'לוחצים על הקובייה העליונה או על הכפתור כדי להוריד קובייה',
-      takeBtn: 'מורידים קובייה 1−',
+      takeBtn: 'מורידים קובייה',
       addOne: '+1 קובייה',
       addTwo: '+2 קוביות',
       piece: (n) => `חלק של ${n}`,
@@ -40,7 +40,7 @@
       hintBuild: 'Tap or drag a block onto the tower. Tap the tower to take one off',
       hintFit: 'Tap or drag the piece that reaches the star line',
       hintTake: 'Tap the top block or the button to take a block off',
-      takeBtn: 'Take 1 off −1',
+      takeBtn: 'Take 1 off',
       addOne: '+1 block',
       addTwo: '+2 blocks',
       piece: (n) => `piece of ${n}`,
@@ -209,7 +209,7 @@
       const eqEl = wrap.querySelector('.nr-eq');
       const trayEl = wrap.querySelector('.nr-tray');
 
-      EDKit.voice(wrap, [voiceKey, EDVoiceLines.num(p.goal)], lang);
+      EDKit.voice(wrap, voiceKey, lang);
 
       function renderTower() {
         const h = sumPieces();

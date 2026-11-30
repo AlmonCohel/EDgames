@@ -28,12 +28,16 @@
 
   const TEXT = {
     he: {
-      ask: 'בכל שורה, עמודה ותיבה - כל תמונה פעם אחת', hint: 'רמז', clash: 'התמונה הזאת כבר נמצאת באותה שורה, עמודה או תיבה',
-      notHere: 'התמונה מתאימה לחוקים, אבל לא למקום הזה. חפשו משבצת שיש בה רק אפשרות אחת', hintMsg: 'במשבצת המסומנת יש רק אפשרות אחת', pick: 'בחרו תמונה ואז משבצת',
+      ask: 'בכל שורה, עמודה ותיבה - כל תמונה פעם אחת', askNoBox: 'בכל שורה ועמודה - כל תמונה פעם אחת',
+      hint: 'רמז', clash: 'התמונה הזאת כבר נמצאת באותה שורה, עמודה או תיבה', clashNoBox: 'התמונה הזאת כבר נמצאת באותה שורה או עמודה',
+      notHere: 'התמונה מתאימה לחוקים, אבל לא למקום הזה. חפשו משבצת שיש בה רק אפשרות אחת', hintMsg: 'במשבצת המסומנת יש רק אפשרות אחת',
+      hintHidden: 'תמונה אחת מתאימה רק למשבצת המסומנת', pick: 'בחרו תמונה ואז משבצת',
     },
     en: {
-      ask: 'In every row, column and box - each picture once', hint: 'Hint', clash: 'That picture is already in the same row, column or box',
-      notHere: 'It follows the rules, but not for this square. Look for a square with only one choice', hintMsg: 'The marked square has only one choice', pick: 'Pick a picture, then a square',
+      ask: 'In every row, column and box - each picture once', askNoBox: 'In every row and column - each picture once',
+      hint: 'Hint', clash: 'That picture is already in the same row, column or box', clashNoBox: 'That picture is already in the same row or column',
+      notHere: 'It follows the rules, but not for this square. Look for a square with only one choice', hintMsg: 'The marked square has only one choice',
+      hintHidden: 'One picture can only go in the marked square', pick: 'Pick a picture, then a square',
     },
   };
 
@@ -203,7 +207,7 @@
 
       wrap.innerHTML = `
         ${EDKit.dots(ROUNDS, round)}
-        ${EDKit.head(text.ask, lang)}
+        ${EDKit.head(set.box ? text.ask : text.askNoBox, lang)}
         <div class="sd-board" style="--sd-n:${n};grid-template-columns:repeat(${n}, auto)" role="grid">
           ${grid.map((_, i) => {
     const r = Math.floor(i / n);
@@ -251,7 +255,7 @@
           cells[twin].classList.add('blink');
           clock.later(() => cells[twin].classList.remove('blink'), 1600);
           EDSound.note(170, { seconds: 0.22, wave: 'triangle', gain: 0.2 });
-          say(text.clash);
+          say(set.box ? text.clash : text.clashNoBox);
           EDVoice.say('sudoku-clash', lang);
           return;
         }
@@ -310,6 +314,7 @@
       wrap.querySelector('[data-hint]').addEventListener('click', () => {
         if (finished) return;
         let spot = -1;
+        let hidden = false;
         for (let i = 0; i < grid.length && spot < 0; i += 1) if (!grid[i] && candidates(grid, i, n, P).length === 1) spot = i;
         if (spot < 0) {
           /* No square has a single choice; a picture with one place in its group. */
@@ -317,14 +322,14 @@
             for (let v = 1; v <= n; v += 1) {
               if (g.some((i) => grid[i] === v)) continue;
               const spots = g.filter((i) => !grid[i] && candidates(grid, i, n, P).includes(v));
-              if (spots.length === 1) { spot = spots[0]; break outer; }
+              if (spots.length === 1) { spot = spots[0]; hidden = true; break outer; }
             }
           }
         }
         if (spot < 0) return;
         cells.forEach((c) => c.classList.remove('hint'));
         cells[spot].classList.add('hint');
-        say(text.hintMsg);
+        say(hidden ? text.hintHidden : text.hintMsg);
         EDVoice.say('sudoku-hint', lang);
       });
       return undefined;

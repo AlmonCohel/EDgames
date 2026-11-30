@@ -44,13 +44,13 @@
     { id: 'pour',  emoji: '🧪', label: { he: 'מוזגים',       en: 'Pour'       }, mode: 'pour'  },
     { id: 'cut',   emoji: '🍋', label: { he: 'חותכים',       en: 'Cut'        }, mode: 'cut'   },
     { id: 'exact', emoji: '⚖️', label: { he: 'בדיוק עד הקו', en: 'Just Right' }, mode: 'exact' },
-    { id: 'feed',  emoji: '✨', label: { he: 'מוקו רעב',     en: 'Feed Moko'  }, mode: 'feed'  },
+    { id: 'feed',  emoji: '✨', label: { he: 'מוקו צמא',     en: 'Moko is Thirsty' }, mode: 'feed'  },
   ];
 
   const TEXT = {
     he: {
       askPour:  (n) => `ממלאים שיקוי עד הקו של ${n}!`,
-      askCut:   (n) => `חותכים פירות עד ${n} חתיכות!`,
+      askCut:   (n) => (n <= 4 ? `חותכים את הפרי ל-${n} חתיכות!` : `חותכים פירות ל-${n} חתיכות!`),
       askExact: (n) => `מגיעים בדיוק עד הקו של ${n}!`,
       tipPour:  'לוחצים או גוררים בקבוק מהמדף אל הקדרה כדי למזוג עד הקו הזהוב.',
       tipCut:   'לוחצים או מחליקים על הפרי שעל הקרש כדי לחתוך לחצאים או רבעים.',
@@ -58,7 +58,7 @@
       tipFeed:  'כשהשיקוי מוכן, לוחצים על הספל הזהוב או על מוקו כדי לתת לו לשתות!',
       infoLabel: 'הוראות להורים',
       hearAgain: 'לשמוע שוב',
-      done: 'כל הכבוד! מוקו שמח ומלא קסם!',
+      done: 'מוקו שמח ומלא קסם!',
       playAgain: 'שוב',
       bottleAria: (n) => `בקבוק שיקוי של ${n}`,
       fruitAria: (n) => `לחתוך פרי ל-${n} חתיכות`,
@@ -76,7 +76,7 @@
       tipFeed:  'When the potion is ready, tap the golden mug or Moko to give him a drink!',
       infoLabel: 'Parent note',
       hearAgain: 'Hear again',
-      done: 'Well done! Moko is full of magic!',
+      done: 'Moko is full of magic!',
       playAgain: 'Play again',
       bottleAria: (n) => `Potion bottle of ${n}`,
       fruitAria: (n) => `Cut fruit into ${n} pieces`,
@@ -1750,6 +1750,7 @@
     function enterReadyToFeed() {
       phase = 'ready';
       stageEl.classList.add('is-ready');
+      tipEl.textContent = t.tipFeed;
       tapBtn.classList.remove('is-nudged');
       mugBtn.hidden = false;
       setMokoPose('happy', 'is-bouncing is-glowing');
