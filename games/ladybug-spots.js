@@ -80,6 +80,9 @@
     .lb-spot { cursor: pointer; transition: transform .15s, fill .15s; transform-box: fill-box; transform-origin: center; }
     .lb-spot.pop { animation: kit-pop .32s ease; }
     .lb-spot.lit { fill: #ffd23f; stroke: #fff; stroke-width: 3; transform: scale(1.22); }
+    /* Bigger finger target (30 Nov 2026): a see-through ring around each spot
+       takes taps too, so a 25 px spot on a phone answers a ~33 px tap. */
+    .lb-spot:not(.lit) { stroke: transparent; stroke-width: 10; }
     .lb-eq { min-height: 1.5rem; font: 700 1.5rem/1.2 Fredoka, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
     .lb-controls { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 62px; }
     .lb-dot-btn { border: 2px solid var(--border); background: var(--surface); border-radius: 20px; padding: 10px 20px; min-height: 58px;

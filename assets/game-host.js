@@ -202,7 +202,19 @@ function markSet(index) {
   const chips = setChips.querySelectorAll('.chip');
   chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === index)));
   if (chips[index]) setsCurrent.innerHTML = chips[index].innerHTML;
+  chips[index]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  markChipsMore();
 }
+
+/* On a narrow phone the full-screen games' step chips sit on one sliding row
+   (styles.css). While chips are hidden past its end, the row fades out at that
+   end, so a parent can see there is more to slide to (30 Nov 2026). */
+function markChipsMore() {
+  const hidden = setChips.scrollWidth - setChips.clientWidth - Math.abs(setChips.scrollLeft);
+  setChips.classList.toggle('has-more', hidden > 2);
+}
+setChips.addEventListener('scroll', markChipsMore, { passive: true });
+window.addEventListener('resize', markChipsMore);
 
 function loadModule(game) {
   return new Promise((resolve, reject) => {
@@ -312,7 +324,7 @@ const SIDEWAYS = window.matchMedia('(max-height: 520px) and (orientation: landsc
 /* Short wide screens too (30 Nov 2026): a laptop with the browser bars showing
    (about 1460x640) left too little height for the stage's 440 px floor, so
    every game page scrolled 20-100 px. Same fit, same rule. */
-const SHORT_WIDE = window.matchMedia('(min-width: 641px) and (max-height: 760px)');
+const SHORT_WIDE = window.matchMedia('(min-width: 641px) and (max-height: 900px)');
 /* And phones held upright: on small phones (iPhone SE, 375x667) about 15
    games ran 10-170 px below the screen. */
 const UPRIGHT = window.matchMedia('(max-width: 640px) and (orientation: portrait)');

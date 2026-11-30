@@ -2482,3 +2482,13 @@ body.game-deck.game-fullscreen .stage {
   }
   body.game-deck.game-fullscreen .game-sets-chips .chip:not(#_) { flex: none; }
 }
+@media (pointer: coarse) and (max-width: 640px) {
+  body.game-deck.game-fullscreen .game-sets-chips.has-more {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px);
+    mask-image: linear-gradient(to left, transparent 0, #000 44px);
+  }
+  [dir="rtl"] body.game-deck.game-fullscreen .game-sets-chips.has-more {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px);
+    mask-image: linear-gradient(to right, transparent 0, #000 44px);
+  }
+}

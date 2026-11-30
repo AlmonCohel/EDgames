@@ -1261,6 +1261,10 @@
       }
 
       const rowGapY = geom.isShort ? 6 : 12;
+      /* Sideways phone (30 Nov 2026): two rows of 64 px blocks did not fit under
+         the bridge, so the second row fell off the bottom of the screen. When
+         two rows cannot fit, keep one row and let the scale below shrink it. */
+      if (!geom.isPortrait && rows.length > 1 && 2 * blockHitH + rowGapY > availH) rows = [benchBlocks];
 
       /* Compute ONE uniform unit scale across ALL rows so a 6-block is always genuinely
          wider than a 5-block (consistent proportions, Section 8 #5) */
@@ -1274,6 +1278,8 @@
       const hitH = Math.max(64, scaledUnit + 16);
       const totalH = rows.length * hitH + (rows.length - 1) * rowGapY;
       let curY = geom.benchTop + Math.max(4, Math.round((availH - totalH) / 2));
+      /* Keep the number badges under the blocks on screen too. */
+      curY = Math.max(geom.benchTop, Math.min(curY, geom.vh - totalH - 12));
 
       rows.forEach((row) => {
         const effW = row.reduce((s, b) => s + Math.max(64, b.value * scaledUnit + 8), 0) + Math.max(0, row.length - 1) * effPad;

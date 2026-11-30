@@ -74,6 +74,9 @@
     .nr-col { display: flex; flex-direction: column; align-items: center; position: relative; width: 78px; }
     .nr-stack { display: flex; flex-direction: column-reverse; align-items: center; width: 76px; position: relative; z-index: 3; }
     .nr-stack.mine { cursor: pointer; min-height: 48px; }
+    /* The whole tower already takes off its top block; a see-through strip
+       above it catches a tap aimed at the top that lands a little high. */
+    .nr-stack.mine::before { content: ''; position: absolute; inset: -18px -4px 0; }
     .nr-unit { width: 74px; height: var(--nr-u); border-radius: 8px; background: var(--c, #2f80ed);
       border: 2.5px solid rgba(255,255,255,.78); box-shadow: inset 0 -4px 0 rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.12);
       display: grid; place-items: center; color: #fff; font: 700 1.05rem/1 Fredoka, sans-serif;
