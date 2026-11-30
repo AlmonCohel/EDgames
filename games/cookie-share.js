@@ -132,17 +132,34 @@
     .cs-spot.equal .cs-badge { background: var(--pos); box-shadow: 0 3px 0 #0f5a37; }
     .cs-spot.extra .cs-badge { background: #e8621c; box-shadow: 0 3px 0 #a33f0c; }
     .cs-tray-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 82px; justify-content: center; }
-    .cs-tray { min-height: 72px; width: min(100%, 480px); border-radius: 20px; padding: 8px 14px;
+    .cs-tray { min-height: 72px; width: min(100%, 520px); border-radius: 20px; padding: 8px 12px;
       background: linear-gradient(180deg, #8b99ad, #6c7a8e); border: 3px solid #aebbd0; box-shadow: inset 0 3px 6px rgba(0,0,0,.22), 0 4px 0 #4f5b6b;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
-    .cs-cookie { width: clamp(40px, 10.5vw, 48px); height: clamp(40px, 10.5vw, 48px); padding: 0; border: none; background: none;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .cs-cookie { width: 48px; height: 48px; padding: 2px; border: none; background: none;
       cursor: pointer; flex: none; transition: transform .12s; animation: kit-pop .25s ease; }
-    .cs-plate .cs-cookie { width: clamp(32px, 8.2vw, 38px); height: clamp(32px, 8.2vw, 38px); }
+    .cs-plate .cs-cookie { width: 48px; height: 48px; padding: 5px; }
     .cs-cookie:hover { transform: scale(1.08); }
     .cs-cookie:active { transform: scale(.94); }
     .cs-cookie svg { width: 100%; height: 100%; display: block; }
     .cs-eq { min-height: 2.1rem; font: 700 1.65rem/1.2 Fredoka, Heebo, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
     .cs-opts .kit-opt { min-width: 72px; min-height: 72px; font-size: 2.2rem; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .cs:has(.cs-table) { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr); gap: 6px 14px; align-items: center; justify-items: center; padding: 2px 6px; }
+      .cs .kit-dots, .cs .kit-head, .cs-eq, .cs .kit-hint { grid-column: 1; }
+      .cs .kit-head h2 { font-size: 1.05rem; }
+      .cs .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .cs-eq { min-height: 1.4rem; font-size: 1.25rem; }
+      .cs .kit-hint { font-size: 0.85rem; margin: 0; line-height: 1.25; }
+      .cs-table { grid-column: 2; grid-row: 1 / span 4; width: 100%; padding: 8px 10px 10px; gap: 8px; }
+      .cs-friends { gap: 8px; }
+      .cs-spot { padding: 4px 4px 6px; gap: 2px; }
+      .cs-pet { width: 44px; height: 40px; }
+      .cs-plate { min-height: 58px; padding: 6px 8px; }
+      .cs-tray-wrap { min-height: 64px; }
+      .cs-tray { min-height: 60px; padding: 6px 8px; gap: 4px; width: 100%; }
+      .cs-opts .kit-opt { min-width: 60px; min-height: 60px; font-size: 1.8rem; }
+      .cs .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();

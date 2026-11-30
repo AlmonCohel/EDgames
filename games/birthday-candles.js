@@ -47,8 +47,9 @@
   const COLOURS = ['#ff5d8f', '#2f9bff', '#ffc531', '#7c4ced', '#1cc47a', '#ff8a1f'];
 
   const CSS = `
-    .bc-big { font-size: 56px; font-weight: 700; line-height: 1; color: var(--sub-solid); min-height: 64px; }
-    .bc-stage { position: relative; width: min(100%, 460px, max(280px, calc((100vh - 566px) * 1.53))); aspect-ratio: 46 / 30; }
+    .bc { gap: 8px; padding: 4px 0 8px; }
+    .bc-big { font-size: 46px; font-weight: 700; line-height: 1; color: var(--sub-solid); min-height: 50px; }
+    .bc-stage { position: relative; width: min(100%, 420px, max(240px, calc((100vh - 595px) * 1.53))); aspect-ratio: 46 / 30; }
     .bc-cake { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
     .bc-candles { position: absolute; left: 13%; right: 13%; top: 8%; height: 38%; display: flex; justify-content: center; align-items: flex-end; gap: 2%; pointer-events: none; }
     .bc-candle { pointer-events: auto; position: relative; width: 6.5%; max-width: 26px; height: 78%; border: none; padding: 0; cursor: pointer; border-radius: 6px 6px 3px 3px;
@@ -61,7 +62,20 @@
     .bc-candle.out .bc-flame { display: none; }
     .bc-candle.out::after { content: '〰'; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); color: #aab; font-size: 14px; animation: bc-smoke 1s forwards; }
     @keyframes bc-smoke { to { top: -60px; opacity: 0; } }
-    .bc-count { font-size: 1.1rem; font-weight: 700; color: var(--text-soft); min-height: 1.6em; }
+    .bc-count { font-size: 1.1rem; font-weight: 700; color: var(--text-soft); min-height: 1.3em; }
+    .bc [data-ready] { min-height: 48px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .bc:has(.bc-stage) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 4px 18px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .bc-stage { grid-column: 1; grid-row: 1 / span 6; width: clamp(230px, calc((100dvh - 104px) * 1.53), 330px); }
+      .bc .kit-dots, .bc .kit-head, .bc-big, .bc-count, .bc .kit-hint, .bc [data-ready] { grid-column: 2; }
+      .bc .kit-head h2 { font-size: 1.1rem; }
+      .bc .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .bc-big { font-size: 34px; min-height: 36px; }
+      .bc-count { font-size: 0.95rem; min-height: 1.2em; }
+      .bc .kit-hint { font-size: 0.85rem; margin: 0; max-width: 340px; line-height: 1.25; }
+      .bc [data-ready] { min-height: 48px; padding: 10px 22px; }
+      .bc .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const CAKE_SVG = `
@@ -89,7 +103,7 @@
     let round = 0;
 
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit bc';
     root.append(wrap);
 
     function next() {

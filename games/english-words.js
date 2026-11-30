@@ -39,6 +39,18 @@
     .ew-word { min-height: 3.2rem; display: flex; gap: 12px; justify-content: center; align-items: baseline; font-weight: 700; }
     .ew-word b { font-size: 2.2rem; color: var(--sub-solid); font-weight: 700; }
     .ew-word span { font-size: 1.3rem; color: var(--text-soft); }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .ew:has(.ew-grid) { display: grid; grid-template-columns: minmax(220px, 310px) auto; gap: 8px 24px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .ew .kit-dots, .ew .kit-head, .ew-word { grid-column: 1; }
+      .ew .kit-head h2 { font-size: 1.15rem; }
+      .ew .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .ew-word { min-height: 2.6rem; }
+      .ew-word b { font-size: 1.7rem; }
+      .ew-word span { font-size: 1.1rem; }
+      .ew-grid { grid-column: 2; grid-row: 1 / span 3; grid-template-columns: repeat(2, 112px); gap: 10px; }
+      .ew-grid .kit-opt { width: 112px; height: 112px; font-size: 3.4rem; }
+      .ew .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -53,7 +65,7 @@
     let round = 0;
     let busy = false;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit ew';
     root.append(wrap);
 
     const wordKey = (w) => ({ key: `word-${w}`, lang: 'en' });

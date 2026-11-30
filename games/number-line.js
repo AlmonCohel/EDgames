@@ -67,6 +67,24 @@
     .nl-btn.glow, .nl-opts .kit-opt.glow { animation: nl-glow .9s ease-in-out infinite; }
     @keyframes nl-glow { 50% { box-shadow: 0 0 0 7px #ffd23f; } }
     .nl-opts .kit-opt { min-width: 74px; min-height: 74px; font-size: 2.2rem; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .nl { gap: 5px; padding: 2px 8px; }
+      .nl .kit-head h2 { font-size: 1.15rem; }
+      .nl .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .nl-view { height: 122px; max-width: 720px; border-radius: 20px; }
+      .nl-line { bottom: 32px; }
+      .nl-tick { bottom: 10px; font-size: 0.9rem; }
+      .nl-tick.big { font-size: 1.1rem; }
+      .nl-arcs { bottom: 40px; }
+      .nl-frog { bottom: 40px; width: 44px; margin-left: -22px; }
+      .nl-flag { bottom: 44px; font-size: 1.6rem; }
+      .nl-ring { bottom: 30px; width: 38px; height: 38px; margin-left: -19px; }
+      .nl-pill { min-height: 1.5rem; padding: 2px 12px; font-size: 0.9rem; }
+      .nl-btns { gap: 10px; }
+      .nl-btn { min-height: 50px; padding: 10px 20px; font-size: 1.2rem; border-radius: 18px; }
+      .nl-btn.go { padding: 10px 26px; font-size: 1.35rem; }
+      .nl-opts .kit-opt { min-width: 60px; min-height: 56px; font-size: 1.8rem; }
+    }
     @media (prefers-reduced-motion: reduce) { .nl-arc { animation: none; stroke-dashoffset: 0; } .nl-ring, .nl-btn.glow, .nl-opts .kit-opt.glow { animation: none; } .nl-track, .nl-frog { transition: none; } }
   `;
 
