@@ -451,19 +451,13 @@ async function removeProfile(env, request, body) {
    lands here from the offline queue in assets/progress.js, which can carry
    several games and, after time away, several sessions of the same game — so
    minutes accumulate and word lists merge rather than overwrite. Level, stars
-   and score are the most recent report, not the best one. A profile the
-   signed-in account does not own is skipped rather than failing the batch, so
-   one stale entry from a removed profile does not lose the rest. */
+   and score are the most recent report, not the best one. Invalid reports and
+   reports for profiles the signed-in account does not own are skipped. */
 
 const PROGRESS_BATCH_LIMIT = 20;
 const PROGRESS_WORDS_LIMIT = 300;
 const PROGRESS_MINUTES_LIMIT = 180;
 const GAME_SUBJECTS = new Map(catalog.GAMES.map(({ id, subject }) => [id, subject]));
-
-function progressGameId(value) {
-  if (typeof value !== 'string' || !/^[a-z0-9-]{1,40}$/.test(value)) throw new Refused('bad_progress');
-  return value;
-}
 
 function progressLevel(value) {
   if (typeof value !== 'string') return null;
@@ -471,11 +465,13 @@ function progressLevel(value) {
 }
 
 function progressCount(value, max) {
+  if (value !== null && typeof value === 'object') return null;
   const n = Math.trunc(Number(value));
   return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 }
 
 function progressMinutes(value) {
+  if (typeof value === 'object') return 0;
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.min(n, PROGRESS_MINUTES_LIMIT) : 0;
 }
@@ -501,18 +497,18 @@ function mergedWords(column) {
 async function saveProgress(env, request, body) {
   const user = await currentUser(env, request);
   const entries = Array.isArray(body.entries) ? body.entries.slice(0, PROGRESS_BATCH_LIMIT) : [];
-  if (!entries.length || entries.some((entry) => !entry || typeof entry !== 'object')) throw new Refused('bad_progress');
+  if (!entries.length) throw new Refused('bad_progress');
 
-  const ids = entries.map((entry) => profileId(entry.profileId));
   const { results: profiles } = await env.DB.prepare('SELECT id FROM child_profiles WHERE user_id = ?').bind(user.id).all();
   const ownedIds = new Set(profiles.map(({ id }) => id));
   const owns = 'EXISTS (SELECT 1 FROM child_profiles WHERE id = ? AND user_id = ?)';
   const at = now();
   const statements = [];
-  for (const [index, raw] of entries.entries()) {
-    const pid = ids[index];
+  for (const raw of entries) {
+    const pid = raw?.profileId;
     if (!ownedIds.has(pid)) continue;
-    const gameId = progressGameId(raw.gameId);
+    const { gameId } = raw;
+    if (typeof gameId !== 'string' || !/^[a-z0-9-]{1,40}$/.test(gameId)) continue;
     const level = progressLevel(raw.level);
     const stars = progressCount(raw.stars, 3);
     const score = progressCount(raw.score, 1000000);
@@ -529,7 +525,7 @@ async function saveProgress(env, request, body) {
           !Number.isFinite(stamp) || new Date(stamp).toISOString() !== raw.playedAt ||
           ![null, 'retry', 'pass'].includes(outcome) ||
           (outcome && raw.level != null && (typeof raw.level !== 'string' || !/^[a-z0-9-]{1,40}$/.test(raw.level))) ||
-          (!outcome && !minutes)) throw new Refused('bad_progress');
+          (!outcome && !minutes)) continue;
       /* Reports from an older catalog can still drain from the offline queue. */
       playedAt = raw.playedAt;
       const activityAt = outcome ? playedAt : playedAt.slice(0, 10) + 'T00:00:00.000Z';

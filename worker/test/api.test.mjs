@@ -370,14 +370,42 @@ test('progress refuses a profile from another account rather than filing it, and
   assert.equal((await call('GET', `${PROGRESS}?profileId=invalid`, undefined, token)).status, 404);
 });
 
-test('progress batches refuse an empty list and a bad game id', async () => {
+test('progress refuses an empty batch but skips malformed reports within a batch', async () => {
   const { token } = await signup('progress-d@example.test', 'free', '10.0.30.4');
   const { profile } = await call('POST', PROFILES, cub, token);
-  assert.equal((await call('POST', PROGRESS, { entries: [] }, token)).error, 'bad_progress');
-  assert.equal((await call('POST', PROGRESS, {}, token)).error, 'bad_progress');
+  for (const body of [{ entries: [] }, {}, { entries: {} }]) {
+    const refused = await call('POST', PROGRESS, body, token);
+    assert.equal(refused.status, 400);
+    assert.equal(refused.error, 'bad_progress');
+  }
+  const report = { profileId: profile.id, gameId: 'first-letter', minutesPlayed: 1 };
   assert.equal((await call('POST', PROGRESS, {
-    entries: [{ profileId: profile.id, gameId: 'Not Valid!' }],
-  }, token)).error, 'bad_progress');
+    entries: [
+      report, null, [], 'invalid',
+      { ...report, gameId: 'Not Valid!' },
+      { ...report, profileId: 'invalid' },
+      { ...report, eventId: 'invalid', playedAt: new Date().toISOString() },
+      { ...report, minutesPlayed: 2 },
+    ],
+  }, token)).status, 200);
+  const { progress } = await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token);
+  assert.deepEqual(progress.map(({ gameId, minutesPlayed }) => [gameId, minutesPlayed]), [['first-letter', 3]]);
+});
+
+test('successive progress batches save the first twenty reports and then the remainder', async () => {
+  const { token } = await signup('progress-batches@example.test', 'free', '10.0.30.7');
+  const { profile } = await call('POST', PROFILES, cub, token);
+  const entries = Array.from({ length: 25 }, () => ({
+    profileId: profile.id, gameId: 'first-letter', minutesPlayed: 1,
+  }));
+  const save = (batch) => call('POST', PROGRESS, { entries: batch }, token);
+  const minutes = async () => (
+    await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token)
+  ).progress[0].minutesPlayed;
+  assert.equal((await save(entries.slice(0, 20))).status, 200);
+  assert.equal(await minutes(), 20);
+  assert.equal((await save(entries.slice(20))).status, 200);
+  assert.equal(await minutes(), 25);
 });
 
 test('family progress summarizes each owned profile and replays dated reports safely', async () => {
@@ -414,9 +442,11 @@ test('family progress summarizes each owned profile and replays dated reports sa
   const save = (batch, session = token) => call('POST', PROGRESS, { entries: batch }, session);
   const outcomes = await Promise.all([save(entries), save([play, pass])]);
   assert.deepEqual(outcomes.map((res) => res.status), [200, 200]);
-  assert.equal((await save([event('make-ten', at(7), { level: 'one', outcome: 'unknown' })])).error, 'bad_progress');
-  assert.equal((await save([event('make-ten', 'yesterday', { minutesPlayed: 2 })])).error, 'bad_progress');
-  assert.equal((await save([event('make-ten', at(7), { level: '<script>', outcome: 'pass' })])).error, 'bad_progress');
+  assert.equal((await save([
+    event('make-ten', at(7), { level: 'one', outcome: 'unknown', minutesPlayed: 2 }),
+    event('make-ten', 'yesterday', { minutesPlayed: 2 }),
+    event('make-ten', at(7), { level: '<script>', outcome: 'pass', minutesPlayed: 2 }),
+  ])).status, 200);
   assert.equal((await call('GET', `${PROGRESS}?profileId=${profile.id}`, undefined, token))
     .progress.find(({ gameId }) => gameId === 'make-ten').minutesPlayed, 2.25);
 

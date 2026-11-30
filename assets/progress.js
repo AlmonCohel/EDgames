@@ -3,6 +3,8 @@
 const EDProgress = window.EDProgress = (() => {
   const LEGACY_KEY = 'edgames-progress-queue';
   const PREFIX = 'edgames-progress-event:';
+  const BATCH_LIMIT = 20;
+  const BODY_LIMIT = 10000;
   const FLUSH_MS = 2 * 60 * 1000;
   const MINUTE_MS = 60000;
   const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -38,6 +40,30 @@ const EDProgress = window.EDProgress = (() => {
     void flush();
   }
 
+  function parse(value) {
+    try { return JSON.parse(value); } catch { return null; }
+  }
+
+  function batchSize(pending, sizeOf) {
+    let length = '{"entries":[]}'.length;
+    let count = 0;
+    for (const item of pending.slice(0, BATCH_LIMIT)) {
+      length += sizeOf(item) + (count ? 1 : 0);
+      if (length > BODY_LIMIT) break;
+      count++;
+    }
+    // An entry that cannot fit by itself must not block the reports behind it.
+    return Math.max(1, count);
+  }
+
+  async function sendBatch(entries) {
+    try {
+      await EDAuth.saveProgress(entries);
+    } catch (err) {
+      if (err.status !== 400 && !(err.status === 413 && entries.length === 1)) throw err;
+    }
+  }
+
   async function flush() {
     if (flushing || !navigator.onLine || !EDAuth.user()) return;
     flushing = true;
@@ -45,27 +71,27 @@ const EDProgress = window.EDProgress = (() => {
     try {
       let legacy = localStorage.getItem(LEGACY_KEY);
       while (legacy) {
-        const pending = JSON.parse(legacy);
-        if (pending.length) await EDAuth.saveProgress(pending.splice(0, 20));
+        const entries = parse(legacy);
+        const pending = Array.isArray(entries) ? entries : [];
+        if (pending.length) {
+          await sendBatch(pending.splice(0, batchSize(pending, (entry) => JSON.stringify(entry).length)));
+        }
         if (localStorage.getItem(LEGACY_KEY) !== legacy) break;
         legacy = pending.length ? JSON.stringify(pending) : null;
         if (legacy) localStorage.setItem(LEGACY_KEY, legacy);
         else localStorage.removeItem(LEGACY_KEY);
       }
       const pending = Object.keys(localStorage).filter((key) => key.startsWith(PREFIX))
-        .map((key) => [key, localStorage.getItem(key)]).filter(([, value]) => value)
-        .sort((a, b) => JSON.parse(a[1]).playedAt.localeCompare(JSON.parse(b[1]).playedAt));
+        .map((key) => ({ key, value: localStorage.getItem(key) })).filter(({ value }) => value)
+        .map((item) => ({ ...item, entry: parse(item.value) }));
+      const playedAt = ({ entry }) => typeof entry?.playedAt === 'string' ? entry.playedAt : '';
+      pending.sort((a, b) => playedAt(a).localeCompare(playedAt(b)));
       while (pending.length) {
-        const batch = [];
-        let length = 20;
-        while (pending.length && batch.length < 20 && length + pending[0][1].length + 1 <= 10000) {
-          const item = pending.shift();
-          batch.push(item);
-          length += item[1].length + 1;
+        const batch = pending.splice(0, batchSize(pending, ({ entry }) => JSON.stringify(entry).length));
+        await sendBatch(batch.map(({ entry }) => entry));
+        for (const { key, value } of batch) {
+          if (localStorage.getItem(key) === value) localStorage.removeItem(key);
         }
-        if (!batch.length) break;
-        await EDAuth.saveProgress(batch.map(([, value]) => JSON.parse(value)));
-        for (const [key] of batch) localStorage.removeItem(key);
       }
     } catch { queuedDuringFlush = false; /* still queued; the next flush tries again */ }
     flushing = false;

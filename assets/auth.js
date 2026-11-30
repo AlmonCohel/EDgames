@@ -51,7 +51,7 @@ const EDAuth = window.EDAuth = (() => {
   const markEntered = () => write(ENTERED_KEY, '1');
   const hasEntered = () => read(ENTERED_KEY) === '1';
 
-  /* Rejects with an Error whose .code is the API's, or 'network'. */
+  /* Rejects with the API error code and HTTP status, or a 'network' error. */
   async function call(method, path, body) {
     let res;
     try {
@@ -67,7 +67,9 @@ const EDAuth = window.EDAuth = (() => {
       throw Object.assign(new Error('network'), { code: 'network' });
     }
     const out = await res.json().catch(() => ({ ok: false, error: 'server' }));
-    if (!out.ok) throw Object.assign(new Error(out.error), { code: out.error });
+    if (!res.ok || !out?.ok) {
+      throw Object.assign(new Error(out?.error), { code: out?.error, status: res.status });
+    }
     return out;
   }
 
@@ -136,14 +138,16 @@ const EDAuth = window.EDAuth = (() => {
   async function familyCall(method, path, body) {
     const session = token();
     if (!session) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
+    let out;
     try {
-      const out = await call(method, path, body);
-      if (session !== token()) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
-      return out;
+      out = await call(method, path, body);
     } catch (err) {
-      if (err.code === 'signed_out' && session === token()) forget();
+      if (session !== token()) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
+      if (err.code === 'signed_out') forget();
       throw err;
     }
+    if (session !== token()) throw Object.assign(new Error('signed_out'), { code: 'signed_out' });
+    return out;
   }
 
   const profiles = async () => (await familyCall('GET', '/me/profiles')).profiles;
