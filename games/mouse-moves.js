@@ -18,36 +18,40 @@
      loose — which is why these are still one line per language. */
   const TEXT = {
     he: {
-      step:      (n, of) => `שלב ${n} מתוך ${of}`,
-      point:     (name) => `מזיזים את העכבר ומניחים את החץ על ה${name}`,
-      click:     (name) => `לוחצים פעם אחת על ה${name}`,
-      double:    (name) => `לוחצים פעמיים מהר על ה${name}`,
-      drag:      (name) => `גוררים את ה${name} אל הסל`,
-      pointHint: 'לא ללחוץ — רק להניח את החץ ולהישאר',
-      clickHint: 'לחיצה אחת קצרה',
-      doubleHint: 'כמעט! שתי לחיצות מהר אחת אחרי השנייה',
-      dragHint:  (name) => `לוחצים על ה${name}, מחזיקים, וגוררים אל הסל`,
-      basket:    'סל',
-      wellDone:  'כל הכבוד!',
-      allDone:   'אתם כבר יודעים להשתמש בעכבר!',
-      again:     'עוד פעם 🖱️',
-      exit:      'למשחק אחר',
+      step:           (n, of) => `שלב ${n} מתוך ${of}`,
+      point:          (name) => `מזיזים את העכבר ומניחים את החץ על ה${name}`,
+      pointTouch:     (name) => `מניחים את האצבע על ה${name} ומחזיקים`,
+      click:          (name) => `לוחצים פעם אחת על ה${name}`,
+      double:         (name) => `לוחצים פעמיים מהר על ה${name}`,
+      drag:           (name) => `גוררים את ה${name} אל הסל`,
+      pointHint:      'לא ללחוץ — רק להניח את החץ ולהישאר',
+      pointTouchHint: 'ממשיכים להחזיק את האצבע עד שהפס מתמלא',
+      clickHint:      'לחיצה אחת קצרה',
+      doubleHint:     'כמעט! שתי לחיצות מהר אחת אחרי השנייה',
+      dragHint:       (name) => `לוחצים על ה${name}, מחזיקים, וגוררים אל הסל`,
+      basket:         'סל',
+      wellDone:       'כל הכבוד!',
+      allDone:        'אתם כבר יודעים להשתמש בעכבר!',
+      again:          'עוד פעם 🖱️',
+      exit:           'למשחק אחר',
     },
     en: {
-      step:      (n, of) => `Step ${n} of ${of}`,
-      point:     (name) => `Move the mouse and rest the arrow on the ${name}`,
-      click:     (name) => `Click the ${name} once`,
-      double:    (name) => `Double-click the ${name}, quickly`,
-      drag:      (name) => `Drag the ${name} into the basket`,
-      pointHint: 'No clicking — just rest the arrow there and wait',
-      clickHint: 'One short click',
-      doubleHint: 'Almost! Two clicks, quickly one after the other',
-      dragHint:  (name) => `Press on the ${name}, hold, and drag it to the basket`,
-      basket:    'basket',
-      wellDone:  'Well done!',
-      allDone:   'You know how to use a mouse now!',
-      again:     'Again 🖱️',
-      exit:      'Another game',
+      step:           (n, of) => `Step ${n} of ${of}`,
+      point:          (name) => `Move the mouse and rest the arrow on the ${name}`,
+      pointTouch:     (name) => `Touch and hold the ${name}`,
+      click:          (name) => `Click the ${name} once`,
+      double:         (name) => `Double-click the ${name}, quickly`,
+      drag:           (name) => `Drag the ${name} into the basket`,
+      pointHint:      'No clicking — just rest the arrow there and wait',
+      pointTouchHint: 'Keep holding your finger there until the bar fills',
+      clickHint:      'One short click',
+      doubleHint:     'Almost! Two clicks, quickly one after the other',
+      dragHint:       (name) => `Press on the ${name}, hold, and drag it to the basket`,
+      basket:         'basket',
+      wellDone:       'Well done!',
+      allDone:        'You know how to use a mouse now!',
+      again:          'Again 🖱️',
+      exit:           'Another game',
     },
   };
 
@@ -111,9 +115,11 @@
       position: absolute; font-size: 62px; line-height: 1;
       background: none; border: none; padding: 6px; margin: 0;
       cursor: pointer; user-select: none;
+      -webkit-user-select: none; -webkit-touch-callout: none;
+      touch-action: none;
       transition: transform 0.12s ease;
     }
-    .mm-sprite:hover { transform: scale(1.08); }
+    .mm-sprite:hover, .mm-sprite.holding { transform: scale(1.08); }
     .mm-sprite.grab { cursor: grab; touch-action: none; }
     .mm-sprite.grabbing { cursor: grabbing; transform: scale(1.12); transition: none; }
     .mm-sprite.wobble { animation: mm-wobble 0.4s ease; }
@@ -136,11 +142,19 @@
     .mm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     @media (max-width: 560px) {
       .mm-field { height: 300px; }
-      .mm-sprite { font-size: 52px; }
+      .mm-sprite { font-size: 52px; min-width: 64px; min-height: 64px; display: inline-flex; align-items: center; justify-content: center; }
       .mm-basket { font-size: 60px; }
     }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .mm { gap: 8px; padding: 2px 0 6px; }
+      .mm-ask h2 { font-size: 1.15rem; margin-bottom: 2px; }
+      .mm-hint { font-size: 0.85rem; min-height: 1.2em; }
+      .mm-field { height: 220px; }
+      .mm-sprite { font-size: 54px; min-width: 64px; min-height: 64px; display: inline-flex; align-items: center; justify-content: center; }
+      .mm-basket { font-size: 56px; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .mm-sprite:hover, .mm-sprite.grabbing { transform: none; }
+      .mm-sprite:hover, .mm-sprite.holding, .mm-sprite.grabbing { transform: none; }
       .mm-sprite.wobble, .mm-basket.open { animation: none; }
       .mm-sprite.gone { opacity: 0; animation: none; }
     }
@@ -200,13 +214,20 @@
       return el;
     }
 
+    const isTouchPrimary = () => Boolean(window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches);
+
+    function promptFor(kind) {
+      if (kind === 'point' && isTouchPrimary()) return text.pointTouch(nameOf(kind));
+      return text[kind](nameOf(kind));
+    }
+
     function shell() {
       wrap.innerHTML = `
         <div class="mm-progress" role="img" aria-label="${text.step(round + 1, ROUNDS.length)}">
           ${Array.from({ length: ROUNDS.length }, (_, i) => `<span class="mm-dot ${i < round ? 'done' : ''}"></span>`).join('')}
         </div>
         <div class="mm-ask">
-          <h2 aria-live="polite">${text[ROUNDS[round]](nameOf(ROUNDS[round]))}</h2>
+          <h2 aria-live="polite">${promptFor(ROUNDS[round])}</h2>
           <p class="mm-hint"></p>
         </div>
         <div class="mm-field"></div>`;
@@ -243,16 +264,70 @@
       ring.style.left = bug.style.left;
       ring.style.top = `${parseFloat(bug.style.top) + bug.offsetHeight + 6}px`;
 
-      bug.addEventListener('pointerenter', () => {
-        if (locked) return;
+      let touchHoldId = null;
+
+      function cancelTouchHold(showHint) {
+        if (touchHoldId === null) return;
+        touchHoldId = null;
+        clearTimeout(hoverTimer);
+        bug.classList.remove('holding');
+        ring.classList.remove('filling');
+        if (showHint && !locked) hint(text.pointTouchHint);
+      }
+
+      bug.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch' || locked) return;
         ring.classList.add('filling');
         hoverTimer = later(() => { ring.remove(); win(bug); }, HOVER_MS);
       });
-      bug.addEventListener('pointerleave', () => {
+      bug.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'touch') return;
         clearTimeout(hoverTimer);
         ring.classList.remove('filling');
       });
-      bug.addEventListener('pointerdown', () => hint(text.pointHint));
+      bug.addEventListener('pointerdown', (e) => {
+        if (locked) return;
+        if (e.pointerType !== 'touch') {
+          hint(text.pointHint);
+          return;
+        }
+        /* On a touchscreen there is no hover without touching, so pressing and
+           holding the target fills the bar instead of showing "don't click". */
+        if (touchHoldId !== null) return;
+        e.preventDefault();
+        touchHoldId = e.pointerId;
+        try { bug.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
+        bug.classList.add('holding');
+        hint('');
+        clearTimeout(hoverTimer);
+        ring.classList.remove('filling');
+        void ring.offsetWidth;
+        ring.classList.add('filling');
+        hoverTimer = later(() => {
+          touchHoldId = null;
+          bug.classList.remove('holding');
+          ring.remove();
+          win(bug);
+        }, HOVER_MS);
+      });
+      bug.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch' || e.pointerId !== touchHoldId) return;
+        const r = bug.getBoundingClientRect();
+        const pad = 24;
+        if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) {
+          cancelTouchHold(true);
+        }
+      });
+      bug.addEventListener('pointerup', (e) => {
+        if (e.pointerId === touchHoldId) cancelTouchHold(true);
+      });
+      bug.addEventListener('pointercancel', (e) => {
+        if (e.pointerId === touchHoldId) cancelTouchHold(true);
+      });
+      bug.addEventListener('lostpointercapture', (e) => {
+        if (e.pointerId === touchHoldId) cancelTouchHold(true);
+      });
+      bug.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
     function roundClick(field) {
@@ -267,8 +342,20 @@
       field.append(egg);
       place(egg, field);
 
-      egg.addEventListener('click', () => {
+      let lastPointerType = '';
+      let lastTouchTap = 0;
+      egg.addEventListener('pointerdown', (e) => { lastPointerType = e.pointerType; });
+      egg.addEventListener('click', (e) => {
         if (locked) return;
+        if ((e.pointerType || lastPointerType) === 'touch') {
+          const now = Date.now();
+          if (now - lastTouchTap <= 500) {
+            lastTouchTap = 0;
+            win(egg);
+            return;
+          }
+          lastTouchTap = now;
+        }
         /* A single click is not wrong, it is half the answer — say so. */
         egg.classList.remove('wobble');
         void egg.offsetWidth;
@@ -294,17 +381,17 @@
       let grab = null;
 
       apple.addEventListener('pointerdown', (e) => {
-        if (locked) return;
+        if (locked || grab) return;
         const rect = apple.getBoundingClientRect();
-        grab = { dx: e.clientX - rect.left, dy: e.clientY - rect.top };
-        apple.setPointerCapture(e.pointerId);
+        grab = { id: e.pointerId, dx: e.clientX - rect.left, dy: e.clientY - rect.top };
+        try { apple.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
         apple.classList.add('grabbing');
         hint(text.dragHint(nameOf('drag')));
         e.preventDefault();
       });
 
       apple.addEventListener('pointermove', (e) => {
-        if (!grab) return;
+        if (!grab || e.pointerId !== grab.id) return;
         const field_ = field.getBoundingClientRect();
         /* Screen pixels to the field's own pixels (the game is shrunk on a phone
            held sideways), so the apple stays under the finger. */
@@ -315,8 +402,8 @@
         apple.style.top = `${top}px`;
       });
 
-      const drop = () => {
-        if (!grab) return;
+      const drop = (e) => {
+        if (!grab || (e && e.pointerId !== grab.id)) return;
         grab = null;
         apple.classList.remove('grabbing');
 
