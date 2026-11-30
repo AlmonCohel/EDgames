@@ -634,6 +634,7 @@ els.q?.addEventListener('input', () => {
 /* Boot */
 EDLang.applyStatic();
 EDLang.mountToggle();
+document.getElementById('who-parents').href = EDLang.current === 'en' ? 'parents.html?lang=en' : 'parents.html';
 drawAccountChip();
 buildControls();
 readUrl();

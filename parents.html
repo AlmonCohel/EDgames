@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20242e">
+<title data-i18n="parents.area">אזור הורים</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="assets/i18n.js"></script>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/parents.css">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<script src="assets/glyphs.js" defer></script>
+<script src="assets/catalog.js" defer></script>
+<script src="assets/auth.js" defer></script>
+<script src="assets/parents.js" defer></script>
+</head>
+<body class="app parents-page">
+<div class="console-chassis">
+  <header class="console-top">
+    <div class="brand-cluster">
+      <span class="console-logo"><img src="favicon.svg" alt="" width="26" height="26"></span>
+      <div class="brand-titles">
+        <span class="brand-kicker"><span class="led-dot"></span><span data-i18n="parents.kicker">ED-DECK · אזור הורים</span></span>
+        <span class="brand-name" data-i18n="brand.name">הגנון של עלמון</span>
+      </div>
+    </div>
+    <div class="console-controls">
+      <a class="hw-btn" id="parents-back" href="play.html" data-i18n="game.back">חזרה למשחקים</a>
+      <button type="button" class="hw-btn lang-toggle" id="lang-toggle"></button>
+    </div>
+  </header>
+
+  <main class="console-screen">
+    <div class="bay-header">
+      <h1 class="bay-title">
+        <span data-i18n="parents.week">השבוע של הילדים</span>
+        <bdi class="bay-count" id="parents-dates" hidden></bdi>
+      </h1>
+      <div class="age-segmented parents-children" id="parents-children" role="group" data-i18n-label="family.heading" hidden></div>
+    </div>
+    <section class="parents-card" id="parents-state">
+      <p id="parents-status" role="status" data-i18n="auth.busy">רגע אחד…</p>
+      <button type="button" class="age-btn parents-action" id="parents-retry" data-i18n="parents.retry" hidden>טעינה מחדש</button>
+      <a class="age-btn parents-action" id="parents-login" href="account.html?view=login" data-i18n="auth.login.heading" hidden>נכנסים לחשבון</a>
+      <a class="age-btn parents-action" id="parents-add" href="account.html?view=family" data-i18n="family.add" hidden>הוספת פרופיל</a>
+    </section>
+    <div class="parents-grid" id="parents-report" hidden>
+      <section class="parents-card">
+        <h2 id="parents-summary-title"></h2>
+        <div class="parents-summary" id="parents-summary" aria-live="polite"></div>
+      </section>
+      <section class="parents-card">
+        <h2 data-i18n="parents.minutes">דקות משחק ביום · 14 ימים</h2>
+        <div id="parents-minutes"></div>
+      </section>
+      <section class="parents-card">
+        <h2 data-i18n="parents.skills">התקדמות לפי תחום</h2>
+        <p class="parents-caption" data-i18n="parents.skillsCaption">משחקים שהושלמו מתוך המשחקים ששוחקו בכל תחום</p>
+        <ul class="parents-skills" id="parents-skills"></ul>
+      </section>
+      <section class="parents-card">
+        <h2 data-i18n="parents.words">מילים שנלמדו באנגלית השבוע</h2>
+        <p data-i18n="parents.wordsUnavailable">אין כרגע נתונים שבועיים על מילים שנלמדו.</p>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

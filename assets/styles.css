@@ -1708,6 +1708,11 @@ a.who-card {
   color: var(--console-muted);
   font-size: 0.8rem;
   font-weight: 700;
+  min-height: 44px;
+  width: fit-content;
+  margin-inline: auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Settings & Kid Theme Picker Dialog */
