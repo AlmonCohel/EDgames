@@ -136,6 +136,81 @@ function coverGraphic(game) {
   return `${EDGlyphs.mark(game.subject, 'mark ghost')}${EDScenes.picture(game)}`;
 }
 
+/* ---- "Who's playing?" gate (player cartridges) ----
+
+   Shown once per sign-in on a family (basic/pro) account, before the deck
+   layout and channel dock open, so the child picked stores the active
+   profile and progress saves to the right one. Free and guest visitors, and
+   anyone who already has an active profile, skip straight to the console. */
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const WHO_AVATAR_BG = { fox: '#ffd9a0', owl: '#ffe9b8', frog: '#c6efd4', cat: '#d8e6ff', bear: '#e3cab0', rabbit: '#ffc9e2' };
+
+const isFamilyPlan = () => Boolean(EDAuth.user()) && ['basic', 'pro'].includes(EDAuth.plan());
+
+function setWhoGateOpen(open) {
+  document.body.classList.toggle('who-gate-open', open);
+  document.getElementById('who-gate').hidden = !open;
+}
+
+/* There is no stored "last game" per child yet (no new data fields for this
+   screen) — the most recently passed level stands in for it, falling back to
+   any game played this week when nothing has been passed yet. */
+function whoLastGame(profile) {
+  const finished = (profile.finished || []).slice()
+    .sort((a, b) => (b.passedAt || '').localeCompare(a.passedAt || ''));
+  const gameId = finished[0]?.gameId || (profile.gamesPlayedThisWeek || [])[0];
+  return gameId ? gameById(gameId) : null;
+}
+
+function renderWhoGate(profiles) {
+  const grid = document.getElementById('who-grid');
+  document.getElementById('who-count').textContent = EDLang.t('family.players').replace('{count}', profiles.length);
+  const cards = profiles.map((profile, i) => {
+    const last = whoLastGame(profile);
+    const lastLine = last
+      ? `<span class="who-last-label">▶ ${esc(EDLang.pick(last.title))}</span><span class="who-cover">${coverGraphic(last)}</span>`
+      : `<span class="who-last-label who-last-empty">${EDLang.t('family.notPlayedYet')}</span>`;
+    return `
+      <button type="button" class="cartridge who-card" data-profile="${esc(profile.id)}">
+        <div class="cart-art who-avatar" style="--who-bg:${WHO_AVATAR_BG[profile.avatar] || '#eef2f8'}">
+          <span class="cart-num">P${i + 1}</span>
+          <span class="who-emoji" aria-hidden="true">${EDAuth.profileAvatars[profile.avatar] || '🙂'}</span>
+        </div>
+        <span class="cart-title"><bdi>${esc(profile.nickname)}</bdi></span>
+        <span class="cart-meta who-last">${lastLine}</span>
+      </button>`;
+  }).join('');
+  const addHref = `account.html?${EDLang.stamp(new URLSearchParams({ view: 'family' }))}`;
+  const addCard = profiles.length >= 5 ? '' : `
+    <a class="cartridge who-card who-add" href="${addHref}">
+      <span class="who-plus" aria-hidden="true">+</span>
+      <span class="cart-title">${EDLang.t('family.addChild')}</span>
+    </a>`;
+  grid.innerHTML = cards + addCard;
+  grid.addEventListener('click', (e) => {
+    const card = e.target.closest('.who-card[data-profile]');
+    if (!card) return;
+    EDAuth.selectProfile(card.dataset.profile);
+    location.reload();
+  });
+}
+
+async function initWhoGate() {
+  if (!document.getElementById('who-gate') || !isFamilyPlan() || EDAuth.activeProfile()) return;
+  setWhoGateOpen(true);
+  let profiles;
+  try {
+    ({ profiles } = await EDAuth.familyProgress());
+  } catch {
+    setWhoGateOpen(false);
+    return;
+  }
+  if (EDAuth.activeProfile()) { setWhoGateOpen(false); return; }
+  renderWhoGate(profiles || []);
+}
+
 /* ---- Locked games & Account chip ---- */
 
 /* Chatty: English lessons on their own site, with their own look. A paid plan
@@ -565,6 +640,7 @@ readUrl();
 initSettings();
 render();
 initProfileSwitcher();
+void initWhoGate();
 
 /* The game layer refreshes the spotlight when a game is put away. */
 window.EDApp = {

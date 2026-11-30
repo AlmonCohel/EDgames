@@ -1622,6 +1622,94 @@ body[data-kid-theme="spiderman"] .cartridge[aria-selected="true"] {
   opacity: 0.6;
 }
 
+/* "Who's playing?" gate — shown once per sign-in on a family account,
+   before the console (deck layout + channel dock) opens. */
+.who-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+.who-gate[hidden] {
+  display: none;
+}
+body.who-gate-open .deck-layout,
+body.who-gate-open .channel-dock,
+body.who-gate-open .profile-switcher {
+  display: none;
+}
+
+.who-card {
+  cursor: pointer;
+}
+a.who-card {
+  text-decoration: none;
+}
+.who-avatar {
+  background: var(--who-bg, #eef2f8);
+  font-size: 2.4rem;
+}
+.who-emoji {
+  line-height: 1;
+}
+.who-last {
+  justify-content: flex-start;
+}
+.who-last-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who-last-empty {
+  color: var(--console-muted);
+}
+.who-cover {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--sub-tint, #eef2f8);
+}
+.who-cover svg {
+  width: 100%;
+  height: 100%;
+}
+.who-add {
+  border-style: dashed;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: var(--console-muted);
+  font-weight: 800;
+  min-height: 100%;
+}
+.who-add::before {
+  display: none;
+}
+.who-plus {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px dashed rgba(21, 24, 33, 0.22);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  margin-bottom: 4px;
+}
+.who-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--console-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 /* Settings & Kid Theme Picker Dialog */
 .settings-dialog {
   width: min(94vw, 560px);
