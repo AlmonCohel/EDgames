@@ -818,14 +818,14 @@
       pointer-events: auto;
     }
     .smv-info-btn {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(255, 224, 150, 0.35);
       background: rgba(6, 22, 30, 0.78);
       backdrop-filter: blur(6px);
       color: #fef3c7;
-      font: 700 18px Fredoka, sans-serif;
+      font: 700 19px Fredoka, sans-serif;
       cursor: pointer;
       display: grid;
       place-items: center;

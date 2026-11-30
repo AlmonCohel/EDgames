@@ -44,7 +44,7 @@ const AGE_GROUPS = [
 const GAMES = [
   {
     id: 'whispering-woods',
-    title: { he: 'פנס היער הלוחץ', en: 'The Lantern in the Whispering Woods' },
+    title: { he: 'פנס היער הלוחש', en: 'The Lantern in the Whispering Woods' },
     emoji: '🏮',
     subject: 'nature',
     ageMin: 3, ageMax: 4,

@@ -58,47 +58,58 @@
 
   const ROUNDS = 5;
   const MAX_H = 6;
-  const UNIT_PX = 34;
   const PENTA = [262, 294, 330, 392, 440, 523, 587];
 
   const CSS = `
-    .nr { gap: 10px; }
-    .nr-stage { position: relative; width: min(100%, 540px); height: 288px; border-radius: 26px; overflow: hidden;
+    .nr { gap: 6px; padding: 2px 0 8px; --nr-u: 28px; }
+    .nr-stage { position: relative; width: min(100%, 540px); height: calc(${MAX_H} * var(--nr-u) + 74px); border-radius: 24px; overflow: hidden;
       background: linear-gradient(180deg, #cbeaff 0%, #eef9ff 80%, #8fd468 80.5%, #5fb84a 100%);
       border: 3px solid #fff; box-shadow: 0 6px 0 var(--edge); direction: ltr; }
-    .nr-lines { position: absolute; left: 0; right: 0; bottom: 42px; height: ${MAX_H * UNIT_PX}px; pointer-events: none; }
+    .nr-lines { position: absolute; left: 0; right: 0; bottom: 38px; height: calc(${MAX_H} * var(--nr-u)); pointer-events: none; }
     .nr-line { position: absolute; left: 12px; right: 12px; height: 0; border-top: 1.5px dashed rgba(30, 50, 80, .14); }
     .nr-line.goal-line { border-top: 3px dashed #ffb000; z-index: 2; }
     .nr-goal-tag { position: absolute; left: 8px; transform: translateY(-50%); background: #ffb000; color: #4a3000;
       font: 700 .9rem/1.25 Fredoka, sans-serif; padding: 2px 7px; border-radius: 9px; box-shadow: 0 2px 0 rgba(0,0,0,.15); z-index: 5; }
-    .nr-towers { position: absolute; left: 0; right: 0; bottom: 42px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(28px, 9vw, 68px); }
+    .nr-towers { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; justify-content: center; align-items: flex-end; gap: clamp(28px, 9vw, 68px); }
     .nr-col { display: flex; flex-direction: column; align-items: center; position: relative; width: 78px; }
     .nr-stack { display: flex; flex-direction: column-reverse; align-items: center; width: 76px; position: relative; z-index: 3; }
-    .nr-stack.mine { cursor: pointer; }
-    .nr-unit { width: 74px; height: ${UNIT_PX}px; border-radius: 9px; background: var(--c, #2f80ed);
+    .nr-stack.mine { cursor: pointer; min-height: 48px; }
+    .nr-unit { width: 74px; height: var(--nr-u); border-radius: 8px; background: var(--c, #2f80ed);
       border: 2.5px solid rgba(255,255,255,.78); box-shadow: inset 0 -4px 0 rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.12);
-      display: grid; place-items: center; color: #fff; font: 700 1.15rem/1 Fredoka, sans-serif;
+      display: grid; place-items: center; color: #fff; font: 700 1.05rem/1 Fredoka, sans-serif;
       text-shadow: 0 1px 2px rgba(0,0,0,.28); animation: nr-drop .24s cubic-bezier(.3,1.5,.5,1); user-select: none; }
     .nr-unit.extra-shake { animation: nr-wobble 1.2s ease-in-out infinite; border-color: #ffe082; }
     @keyframes nr-drop { from { transform: translateY(-22px) scale(.88); opacity: 0; } }
     @keyframes nr-wobble { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-    .nr-ghost { width: 74px; border-radius: 9px; border: 3px dashed rgba(47, 106, 232, .55); background: rgba(255,255,255,.38);
-      display: grid; place-items: center; font: 700 1.35rem/1 Fredoka, sans-serif; color: #2f6ae8; pointer-events: none; }
-    .nr-star { font-size: 1.9rem; line-height: 1; margin-bottom: 2px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.18)); z-index: 4; }
+    .nr-ghost { width: 74px; border-radius: 8px; border: 3px dashed rgba(47, 106, 232, .55); background: rgba(255,255,255,.38);
+      display: grid; place-items: center; font: 700 1.25rem/1 Fredoka, sans-serif; color: #2f6ae8; pointer-events: none; }
+    .nr-star { font-size: 1.7rem; line-height: 1; margin-bottom: 2px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.18)); z-index: 4; }
     .nr-bridge { position: absolute; left: 50%; transform: translateX(-50%); height: 10px; width: 0;
       background: linear-gradient(90deg, #ffd23f, #ff9a1f); border-radius: 5px; box-shadow: 0 3px 0 #c77800;
       transition: width .35s ease; z-index: 3; pointer-events: none; }
     .nr-stage.level .nr-bridge { width: clamp(114px, 24vw, 154px); }
-    .nr-foot { position: absolute; bottom: 10px; font: 700 1.25rem/1.2 Fredoka, sans-serif; color: #fff;
-      background: rgba(20, 50, 20, .38); padding: 3px 14px; border-radius: 12px; }
-    .nr-eq { min-height: 2.1rem; font: 700 1.7rem/1.2 Fredoka, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
-    .nr-tray { display: flex; gap: 12px; justify-content: center; align-items: flex-end; flex-wrap: wrap; min-height: 76px; }
-    .nr-rod-btn { border: 2px solid var(--border); background: var(--surface); border-radius: 18px; padding: 8px 14px;
-      cursor: pointer; box-shadow: 0 5px 0 var(--edge); display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font: 700 1.1rem/1 Fredoka, Heebo, sans-serif; color: var(--text); transition: transform .1s; }
+    .nr-foot { position: absolute; bottom: -32px; font: 700 1.1rem/1.2 Fredoka, sans-serif; color: #fff;
+      background: rgba(20, 50, 20, .38); padding: 2px 13px; border-radius: 12px; }
+    .nr-eq { min-height: 1.4rem; font: 700 1.35rem/1.2 Fredoka, sans-serif; color: var(--sub-ink); direction: ltr; text-align: center; }
+    .nr-tray { display: flex; gap: 10px; justify-content: center; align-items: flex-end; flex-wrap: wrap; min-height: 58px; }
+    .nr-rod-btn { min-width: 64px; min-height: 54px; border: 2px solid var(--border); background: var(--surface); border-radius: 16px; padding: 6px 12px;
+      cursor: pointer; box-shadow: 0 5px 0 var(--edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font: 700 1.05rem/1 Fredoka, Heebo, sans-serif; color: var(--text); transition: transform .1s; }
     .nr-rod-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge); }
     .nr-mini-stack { display: flex; flex-direction: column-reverse; gap: 1px; pointer-events: none; }
-    .nr-mini-unit { width: 46px; height: 18px; border-radius: 5px; background: var(--c); border: 1.5px solid rgba(255,255,255,.8); }
+    .nr-mini-unit { width: 38px; height: 12px; border-radius: 4px; background: var(--c); border: 1.5px solid rgba(255,255,255,.8); }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .nr { --nr-u: 30px; display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 4px 16px; align-items: center; justify-content: center; padding: 2px 8px; }
+      .nr-stage { grid-column: 1; grid-row: 1 / span 5; width: 340px; height: calc(${MAX_H} * var(--nr-u) + 70px); }
+      .nr .kit-dots, .nr .kit-head, .nr-eq, .nr-tray, .nr .kit-hint { grid-column: 2; justify-self: center; }
+      .nr .kit-head h2 { font-size: 1.05rem; }
+      .nr .kit-say { width: 48px; height: 48px; font-size: 22px; }
+      .nr-eq { min-height: 1.1rem; font-size: 1.15rem; }
+      .nr-rod-btn { min-width: 58px; min-height: 50px; padding: 5px 10px; font-size: 0.95rem; }
+      .nr-mini-unit { width: 32px; height: 10px; }
+      .nr .kit-hint { margin: 0; font-size: 0.85rem; min-height: 0; }
+      .nr .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -161,7 +172,7 @@
       const linesHtml = Array.from({ length: MAX_H }, (_, i) => {
         const h = i + 1;
         const isGoal = h === p.goal;
-        return `<div class="nr-line ${isGoal ? 'goal-line' : ''}" style="bottom:${h * UNIT_PX}px">
+        return `<div class="nr-line ${isGoal ? 'goal-line' : ''}" style="bottom:calc(${h} * var(--nr-u))">
           ${isGoal ? `<span class="nr-goal-tag">${p.goal} ⭐</span>` : ''}
         </div>`;
       }).join('');
@@ -171,7 +182,7 @@
         ${EDKit.head(titleLine, lang)}
         <div class="nr-stage">
           <div class="nr-lines">${linesHtml}</div>
-          <div class="nr-bridge" style="bottom:${42 + p.goal * UNIT_PX - 5}px"></div>
+          <div class="nr-bridge" style="bottom:calc(38px + ${p.goal} * var(--nr-u) - 5px)"></div>
           <div class="nr-towers">
             <div class="nr-col">
               <div class="nr-star" aria-hidden="true">⭐</div>
@@ -215,7 +226,7 @@
         }).join('');
 
         const ghostHtml = set.mode === 'fit' && pieces.length === 1
-          ? `<div class="nr-ghost" style="height:${(p.goal - p.base) * UNIT_PX}px">?</div>`
+          ? `<div class="nr-ghost" style="height:calc(${p.goal - p.base} * var(--nr-u))">?</div>`
           : '';
 
         mineStack.innerHTML = unitsHtml + ghostHtml;

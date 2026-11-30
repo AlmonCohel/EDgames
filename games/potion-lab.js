@@ -437,7 +437,7 @@
       align-items: center;
       gap: 3px;
       font-weight: 700;
-      font-size: clamp(9px, 1.1vw, 13px);
+      font-size: clamp(12px, 1.2vw, 13px);
       color: rgba(255, 232, 186, 0.62);
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       line-height: 1;
@@ -1045,14 +1045,14 @@
       pointer-events: auto;
     }
     .pl-info-btn {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 1.5px solid rgba(255, 224, 150, 0.35);
       background: rgba(16, 10, 5, 0.80);
       backdrop-filter: blur(6px);
       color: #fef3c7;
-      font: 700 18px Fredoka, sans-serif;
+      font: 700 19px Fredoka, sans-serif;
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -1108,8 +1108,8 @@
       .pl-say-btn { width: 52px; height: 52px; font-size: 24px; }
     }
     @media (max-height: 400px) and (orientation: landscape) {
-      .pl-say-btn { width: 44px; height: 44px; font-size: 20px; }
-      .pl-info-btn { width: 34px; height: 34px; font-size: 16px; }
+      .pl-say-btn { width: 48px; height: 48px; font-size: 22px; }
+      .pl-info-btn { width: 48px; height: 48px; font-size: 18px; }
       .pl-hud-top { top: 6px; left: 8px; right: 8px; }
       .pl-end-overlay .kit-end { padding: 14px 20px; }
       .pl-end-overlay .kit-end .kit-stars { font-size: 32px; }
