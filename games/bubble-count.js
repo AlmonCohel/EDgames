@@ -31,6 +31,14 @@
     .bc-bubble:nth-child(3n+1) { animation-delay: -2.1s; }
     .bc-bubble.popped { transform: scale(1.5); opacity: 0; pointer-events: none; animation: none; }
     @keyframes bc-float { 50% { translate: 0 -7px; } }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .bct { gap: 6px; padding: 2px 8px; }
+      .bct .kit-head h2 { font-size: 1.15rem; }
+      .bct .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .bct .kit-hint { margin: 0; font-size: 0.9rem; min-height: 1.2em; }
+      .bct .bc-sea { max-width: 460px; padding: 10px 14px; gap: 8px 14px; }
+      .bct .bc-bubble { width: 68px; height: 68px; font-size: 1.7rem; }
+    }
     @media (prefers-reduced-motion: reduce) { .bc-bubble { animation: none; } }
   `;
 
@@ -48,7 +56,7 @@
 
     let round = 0;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit bct';
     root.append(wrap);
 
     function next() {

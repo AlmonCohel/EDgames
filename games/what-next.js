@@ -48,6 +48,17 @@
     .wn-board { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
     .wn-opts { gap: 8px; }
     .wn-opts .kit-opt { min-width: 70px; min-height: 70px; width: 70px; height: 70px; padding: 8px; font-size: 1.8rem; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .wn { gap: 10px; padding: 2px 10px; }
+      .wn .kit-head h2 { font-size: 1.15rem; }
+      .wn .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .wn:has(.wn-board) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 8px 24px; align-items: center; justify-items: center; justify-content: center; }
+      .wn:has(.wn-board) .wn-board { grid-column: 1; grid-row: 1 / span 3; }
+      .wn:has(.wn-board) .kit-dots, .wn:has(.wn-board) .kit-head, .wn:has(.wn-board) .wn-opts { grid-column: 2; }
+      .wn-board .wn-cell { width: 62px; }
+      .wn-opts .kit-opt { min-width: 64px; min-height: 64px; width: 64px; height: 64px; }
+      .wn .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -124,7 +135,7 @@
     let round = 0;
     let busy = false;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit wn';
     root.append(wrap);
 
     const ask = { pattern: patternQuestion, jump: jumpQuestion, board: boardQuestion }[set.mode];

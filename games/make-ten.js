@@ -30,6 +30,17 @@
     .mt-sum { min-height: 2.6rem; font-size: 1.9rem; font-weight: 700; color: var(--sub-ink); }
     .mt-opts { gap: 10px; }
     .mt-opts .kit-opt { min-width: 66px; min-height: 66px; font-size: 2.1rem; padding: 6px; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .mt:has(.mt-holder) { display: grid; grid-template-columns: auto minmax(260px, 1fr); gap: 8px 22px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .mt-holder { grid-column: 1; grid-row: 1 / span 2; }
+      .mt-sum { grid-column: 1; grid-row: 3; min-height: 2rem; font-size: 1.5rem; }
+      .mt .kit-dots, .mt .kit-head, .mt-opts { grid-column: 2; }
+      .mt .kit-head h2 { font-size: 1.15rem; }
+      .mt .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .mt-cell { width: 56px; }
+      .mt-opts .kit-opt { min-width: 62px; min-height: 62px; font-size: 1.9rem; }
+      .mt .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -44,7 +55,7 @@
     let last = '';
     let busy = false;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit mt';
     root.append(wrap);
 
     const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));

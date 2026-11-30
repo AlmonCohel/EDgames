@@ -38,6 +38,16 @@
     .bs-kid .chick { font-size: 46px; line-height: 1; }
     .bs-kid .bs-card { min-width: 64px; height: 64px; font-size: 2.6rem; }
     .bs-kid.home { transform: translateY(-110px) scale(.8); opacity: .0; transition: transform .8s ease, opacity .8s .5s; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .abs { gap: 6px; padding: 2px 8px; }
+      .abs .kit-head h2 { font-size: 1.15rem; }
+      .abs .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .abs .bs-pond { padding: 10px 14px 12px; gap: 8px; }
+      .abs .bs-mom .duck { font-size: 54px; }
+      .abs .bs-card { min-width: 60px; height: 60px; font-size: 2.5rem; }
+      .abs .bs-kid .bs-card { min-width: 56px; height: 56px; font-size: 2.2rem; }
+      .abs .bs-kid .chick { font-size: 36px; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -51,7 +61,7 @@
     let round = 0;
     let last = null;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit abs';
     root.append(wrap);
 
     function choose() {

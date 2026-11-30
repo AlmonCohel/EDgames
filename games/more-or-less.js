@@ -38,6 +38,16 @@
     .ml-basket.kit-nope svg, .ml-basket.kit-yes svg { }
     .ml-basket.kit-yes { background: none !important; }
     .ml-basket.kit-yes .ml-rim { stroke: var(--pos); stroke-width: 8; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .ml { gap: 6px; padding: 2px 8px; }
+      .ml .kit-head h2 { font-size: 1.15rem; }
+      .ml .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .ml-num { font-size: 42px; }
+      .ml-row { gap: 16px; }
+      .ml-basket { width: 166px; }
+      .ml-row.three .ml-basket { width: 142px; }
+      .ml-fruit { font-size: 26px; }
+    }
   `;
 
   const BASKET = `<svg viewBox="0 0 100 100" aria-hidden="true">
@@ -62,7 +72,7 @@
     let round = 0;
     let busy = false;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit ml';
     root.append(wrap);
 
     function amounts() {

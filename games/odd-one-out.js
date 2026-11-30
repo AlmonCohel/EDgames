@@ -38,6 +38,17 @@
   const CSS = `
     .oo-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 480px; }
     .oo-grid .kit-opt { width: 112px; height: 112px; font-size: 3.4rem; }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .oo:has(.oo-grid) { display: grid; grid-template-columns: minmax(200px, 280px) auto; gap: 8px 24px; align-items: center; justify-items: center; justify-content: center; padding: 2px 10px; }
+      .oo .kit-dots, .oo .kit-head, .oo .kit-hint { grid-column: 1; }
+      .oo .kit-head h2 { font-size: 1.15rem; }
+      .oo .kit-say { width: 50px; height: 50px; font-size: 24px; }
+      .oo .kit-hint { margin: 0; font-size: 0.9rem; }
+      .oo-grid { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-columns: repeat(2, 96px); max-width: none; gap: 10px; }
+      .oo-grid:has(.kit-opt:nth-child(5)) { grid-template-columns: repeat(3, 96px); }
+      .oo-grid .kit-opt { width: 96px; height: 96px; min-width: 96px; min-height: 96px; font-size: 2.9rem; }
+      .oo .kit-end { grid-column: 1 / -1; }
+    }
   `;
 
   const clock = EDKit.timers();
@@ -52,7 +63,7 @@
     let round = 0;
     let busy = false;
     const wrap = document.createElement('div');
-    wrap.className = 'kit';
+    wrap.className = 'kit oo';
     root.append(wrap);
 
     function next() {

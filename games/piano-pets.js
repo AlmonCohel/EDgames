@@ -133,6 +133,7 @@
     @keyframes pp-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
     .pp-listen { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .pp-listen .btn { min-height: 48px; }
 
     .pp-end { text-align: center; margin: auto; }
     .pp-end .pp-stars { font-size: 46px; letter-spacing: 4px; }
@@ -157,6 +158,16 @@
       .pp-key .pp-face { font-size: 30px; }
       .pp-key .pp-name { font-size: 0.72rem; }
       .pp-listen .btn, .pp-actions .btn { min-width: 64px; min-height: 64px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .pp { gap: 6px; padding: 2px 0; }
+      .pp-ask h2 { font-size: 1.1rem; margin-bottom: 2px; }
+      .pp-hint { font-size: 0.85rem; min-height: 1.2em; }
+      .pp-board { flex: none; padding: 8px; gap: 6px; }
+      .pp-key { min-height: 112px; padding: 6px 2px 10px; gap: 2px; }
+      .pp-key .pp-face { font-size: 36px; }
+      .pp-key .pp-name { font-size: 0.8rem; }
+      .pp-listen .btn { min-height: 48px; padding: 10px 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .pp-key { transition: background 0.15s ease; }
