@@ -2441,3 +2441,44 @@ body.game-deck.game-fullscreen .stage {
     overflow: auto;
   }
 }
+
+/* Bigger top buttons on touch screens (Almon, 30 Nov 2026). The games check
+   measured Back, Sound, Language, Full screen, Reset and the step chips at
+   28-40 px on phones; small fingers miss them. On any touch screen they are now
+   at least 44 px (the usual phone minimum), and the thin sideways rows grow to
+   hold them. Looks stay the same, only the size changes. :not(#_) lets this
+   beat the per-size rules above without !important. */
+@media (pointer: coarse) {
+  body.game-deck .console-top .hw-btn:not(#_),
+  body.game-deck .game-sets-toggle:not([hidden]):not(#_),
+  body.game-deck .hw-reset-btn:not(#_) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  body.game-deck .game-sets-chips .chip:not(#_) { min-height: 44px; }
+}
+@media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+  body.game-deck:not(.game-fullscreen) .console-top:not(#_),
+  body.game-deck:not(.game-fullscreen) .game-deck-bar:not(#_) { height: 52px; }
+  body.game-deck:not(.game-fullscreen) .stage:not(#_) { height: calc(100dvh - 72px); }
+  body.game-deck.game-fullscreen .console-top:not(#_),
+  body.game-deck.game-fullscreen .game-deck-bar:not(#_) { height: 50px; padding-block: 3px; }
+  body.game-deck.game-fullscreen .stage:not(#_) { height: calc(100dvh - 50px); }
+}
+/* The taller buttons add ~8 px to the phone header; win it back from the
+   frame's padding so the tightest games (Keyboard Keys) still fit unscrolled. */
+@media (pointer: coarse) and (max-width: 640px) and (orientation: portrait) {
+  body.game-deck:not(.game-fullscreen) .console-chassis--game:not(#_) { padding-top: 6px; padding-bottom: 6px; }
+  body.game-deck:not(.game-fullscreen) .game-console-screen:not(#_) { padding-top: 6px; padding-bottom: 6px; }
+}
+/* Full-screen games on an upright phone: at 44 px the step chips wrapped to a
+   second row and pushed the game down; they stay on one row that slides. */
+@media (pointer: coarse) and (max-width: 640px) {
+  body.game-deck.game-fullscreen .game-sets-chips:not(#_) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 2px;
+  }
+  body.game-deck.game-fullscreen .game-sets-chips .chip:not(#_) { flex: none; }
+}

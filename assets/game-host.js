@@ -309,20 +309,31 @@ async function start() {
    It re-checks when the screen turns and when the game changes what it shows
    (a new round, the end screen). */
 const SIDEWAYS = window.matchMedia('(max-height: 520px) and (orientation: landscape)');
+/* Short wide screens too (30 Nov 2026): a laptop with the browser bars showing
+   (about 1460x640) left too little height for the stage's 440 px floor, so
+   every game page scrolled 20-100 px. Same fit, same rule. */
+const SHORT_WIDE = window.matchMedia('(min-width: 641px) and (max-height: 760px)');
+/* And phones held upright: on small phones (iPhone SE, 375x667) about 15
+   games ran 10-170 px below the screen. */
+const UPRIGHT = window.matchMedia('(max-width: 640px) and (orientation: portrait)');
 let fitTimer = 0;
 let fitting = false;
 function fitStage() {
   fitTimer = 0;
   if (fitting) return;
   const st = stage.style;
-  if (!SIDEWAYS.matches || document.body.classList.contains('game-fullscreen')) {
-    st.zoom = ''; st.height = '';
+  if (!(SIDEWAYS.matches || SHORT_WIDE.matches || UPRIGHT.matches) || document.body.classList.contains('game-fullscreen')) {
+    st.zoom = ''; st.height = ''; st.minHeight = '';
     return;
   }
   fitting = true;
   try {
+    st.minHeight = '0';
     const top = stage.getBoundingClientRect().top;
-    const avail = Math.max(120, window.innerHeight - top - 8);
+    /* Below the stage: 8 px on a sideways phone; on a laptop the screen's
+       bottom padding and the console's. */
+    const below = SIDEWAYS.matches ? 8 : UPRIGHT.matches ? 14 : 40;
+    const avail = Math.max(120, window.innerHeight - top - below);
     /* The game at its own height, at the width it would get at this size.
        Shrinking makes it a little wider, and wider can mean shorter. */
     let zoom = 1;
@@ -346,6 +357,8 @@ function fitSoon(ms = 120) {
   fitTimer = setTimeout(fitStage, ms);
 }
 SIDEWAYS.addEventListener?.('change', () => fitSoon(0));
+SHORT_WIDE.addEventListener?.('change', () => fitSoon(0));
+UPRIGHT.addEventListener?.('change', () => fitSoon(0));
 window.addEventListener('resize', () => fitSoon());
 new MutationObserver(() => fitSoon(60)).observe(stage, { childList: true, subtree: true });
 stage.addEventListener('load', () => fitSoon(), true);
