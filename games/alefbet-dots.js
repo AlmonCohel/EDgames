@@ -167,7 +167,7 @@
         clock.later(() => {
           wrap.querySelector('.ad-shape').classList.add('on');
           wrap.querySelector('.kit-head h2').textContent = `${text.wow[name]}! 🎉`;
-          EDVoice.say(['dots-wow', `pic-${name}`], lang);
+          EDVoice.say([lang === 'he' && name === 'boat' ? 'dots-wow-f' : 'dots-wow', `pic-${name}`], lang);
           EDKit.confetti(30);
           round += 1;
           clock.later(next, 2800);

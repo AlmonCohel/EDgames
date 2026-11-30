@@ -242,7 +242,9 @@
         picks.forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === picked));
       }
       paint();
-      EDKit.voice(wrap, round === 0 ? 'sudoku-ask' : 'sudoku-again', lang);
+      EDKit.voice(wrap, set.box
+        ? (round === 0 ? 'sudoku-ask' : 'sudoku-again')
+        : (round === 0 ? 'sudoku-ask-nobox' : 'sudoku-again-nobox'), lang);
 
       function put(i, v) {
         if (finished || given[i]) return;
@@ -256,7 +258,7 @@
           clock.later(() => cells[twin].classList.remove('blink'), 1600);
           EDSound.note(170, { seconds: 0.22, wave: 'triangle', gain: 0.2 });
           say(set.box ? text.clash : text.clashNoBox);
-          EDVoice.say('sudoku-clash', lang);
+          EDVoice.say(set.box ? 'sudoku-clash' : 'sudoku-clash-nobox', lang);
           return;
         }
         if (v !== solution[i]) {
@@ -330,7 +332,7 @@
         cells.forEach((c) => c.classList.remove('hint'));
         cells[spot].classList.add('hint');
         say(hidden ? text.hintHidden : text.hintMsg);
-        EDVoice.say('sudoku-hint', lang);
+        EDVoice.say(hidden ? 'sudoku-hint-hidden' : 'sudoku-hint', lang);
       });
       return undefined;
     }
