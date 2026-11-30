@@ -62,22 +62,22 @@
   const SETS = [
     { id: 'join',  emoji: '🧱', label: { he: 'מחברים',    en: 'Join'              }, mode: 'join'  },
     { id: 'ten',   emoji: '🔟', label: { he: 'עד עשר',    en: 'Make Ten'          }, mode: 'ten'   },
-    { id: 'split', emoji: '✂️', label: { he: 'חוצים',     en: 'Split'             }, mode: 'split' },
+    { id: 'split', emoji: '✂️', label: { he: 'חותכים',    en: 'Split'             }, mode: 'split' },
     { id: 'all',   emoji: '🌟', label: { he: 'כל המפעל',  en: 'The Whole Factory' }, mode: 'all'   },
   ];
 
   const TEXT = {
     he: {
-      askBuild: (n) => (n === 10 ? 'השלימו את הגשר עד 10!' : `בנו גשר באורך ${n}!`),
-      askSplit: (n) => `חצו את הקובייה כדי לבנות גשר באורך ${n}!`,
+      askBuild: (n) => `בנו גשר באורך ${n}!`,
+      askSplit: (n) => `חתכו את הקובייה כדי לבנות גשר באורך ${n}!`,
       tipJoin: 'גררו או לחצו על קוביות כדי למלא את הגשר. אפשר גם לגרור שתי קוביות זו אל זו כדי לחבר אותן.',
       tipTen: 'בחרו קוביות שמשלימות יחד לגשר באורך 10 בשביל כדור הכוכב של לומי.',
-      tipSplit: 'לחצו על סימן החיתוך ✂️ שבין הכוכבים בקובייה כדי לחצות אותה לשתי קוביות, ואז הניחו את החלק המתאים בגשר.',
-      tipAll: 'בכל סיבוב משימה אחת: מחברים, משלימים ל-10 או חוצים קובייה כדי לעזור ללומי.',
+      tipSplit: 'לחצו על סימן החיתוך ✂️ שבין הכוכבים בקובייה כדי לחתוך אותה לשתי קוביות, ואז הניחו את החלק המתאים בגשר.',
+      tipAll: 'בכל סיבוב משימה אחת: מחברים, בונים גשר באורך 10 או חותכים קובייה כדי לעזור ללומי.',
       infoLabel: 'הוראות להורים',
       hearAgain: 'לשמוע שוב',
       resetLabel: 'החזרת קוביות',
-      done: 'כל הכבוד! הכוכבים הגיעו ללומי!',
+      done: 'הכוכבים הגיעו ללומי!',
       playAgain: 'שוב',
       blockAria: (n) => `קובייה באורך ${n}`,
       placedAria: (n) => `החזרת קובייה ${n} לשולחן`,
@@ -95,7 +95,7 @@
       infoLabel: 'Parent note',
       hearAgain: 'Hear again',
       resetLabel: 'Reset blocks',
-      done: 'Well done! The stars rolled all the way to Lumi!',
+      done: 'The stars rolled all the way to Lumi!',
       playAgain: 'Play again',
       blockAria: (n) => `Block of length ${n}`,
       placedAria: (n) => `Return block ${n} to workbench`,

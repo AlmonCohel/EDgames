@@ -28,8 +28,8 @@
   ];
 
   const TEXT = {
-    he: { ask: 'שומעים ומאייתים את המילה', done: 'כתבתם את המילה!' },
-    en: { ask: 'Listen and spell the word', done: 'You spelled it!' },
+    he: { ask: 'שומעים וכותבים את המילה אות אחרי אות', done: 'כתבתם את כל המילים!' },
+    en: { ask: 'Listen and spell the word', done: 'You spelled all the words!' },
   };
 
   const ROUNDS = 5;
@@ -151,7 +151,7 @@
         clock.later(() => {
           slots.forEach((s, i) => { s.style.setProperty('--i', i); s.classList.remove('in'); s.classList.add('wave'); });
           EDKit.confetti(24);
-          wrap.querySelector('.sp-gloss').innerHTML = `<b dir="ltr">${word}</b><span>${he}</span>`;
+          wrap.querySelector('.sp-gloss').innerHTML = `<b dir="ltr">${word}</b>${lang === 'he' ? `<span>${he}</span>` : ''}`;
           EDVoice.say([wordKey(word)], lang).then(() => EDKit.praise(lang));
         }, 250);
         round += 1;

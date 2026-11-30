@@ -119,7 +119,7 @@ const GAMES = [
     subject: 'numbers',
     ageMin: 4, ageMax: 8,
     blurb: {
-      he: 'מחברים וחוצים קוביות מספרים כדי לבנות גשר באורך הנכון — ורואים את כדור הכוכב מתגלגל אל לומי הרובוט!',
+      he: 'מחברים וחותכים קוביות מספרים כדי לבנות גשר באורך הנכון — ורואים את כדור הכוכב מתגלגל אל לומי הרובוט!',
       en: 'Join and split number blocks to build a bridge of the right length — then watch the star roll across to Lumi the robot!',
     },
     sound: true,
@@ -670,7 +670,7 @@ const GAMES = [
     subject: 'english',
     ageMin: 5, ageMax: 8,
     blurb: {
-      he: 'שומעים מילה באנגלית ומאיתים אותה: גוררים אותיות למקום, אות אחרי אות, ושומעים את שמה של כל אות.',
+      he: 'שומעים מילה באנגלית ומאייתים אותה: גוררים אותיות למקום, אות אחרי אות, ושומעים את שמה של כל אות.',
       en: 'Hear an English word and spell it: drag the letters into place one by one, and hear every letter\'s name.',
     },
     sound: true,
@@ -725,7 +725,7 @@ const GAMES = [
     subject: 'logic',
     ageMin: 5, ageMax: 8,
     blurb: {
-      he: 'תמונה אחת בכל שורה, עמודה ותיבה. חידה חדשה בכל פעם, תמיד אפשר לפתור אותה בהיגיון, בלי לנחש.',
+      he: 'כל תמונה פעם אחת בכל שורה, עמודה ותיבה. חידה חדשה בכל פעם, תמיד אפשר לפתור אותה בהיגיון, בלי לנחש.',
       en: 'One of each picture in every row, column and box. A new puzzle every time, always solvable by thinking, never by guessing.',
     },
     status: 'ready',
