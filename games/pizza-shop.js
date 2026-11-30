@@ -28,11 +28,11 @@
 
   const TEXT = {
     he: {
-      order: 'ההזמנה', serve: 'מגישים!', more: (e) => `חסר עוד ${e}`, less: (e) => `יש יותר מדי ${e}`,
+      order: 'ההזמנה', serve: 'מגישים!', more: (e) => `צריך עוד ${e}`, less: (e) => `יש יותר מדי ${e}`, notOrdered: (e) => `לא הזמינו ${e}`,
       thanks: 'תודה! איזו פיצה טעימה!', add: (n) => `להוסיף ${n}`, remove: (n) => `להוריד ${n}`,
     },
     en: {
-      order: 'The order', serve: 'Serve it!', more: (e) => `More ${e} needed`, less: (e) => `Too many ${e}`,
+      order: 'The order', serve: 'Serve it!', more: (e) => `More ${e} needed`, less: (e) => `Too many ${e}`, notOrdered: (e) => `No ${e} on this order`,
       thanks: 'Thank you! What a tasty pizza!', add: (n) => `add ${n}`, remove: (n) => `take off ${n}`,
     },
   };
@@ -154,7 +154,7 @@
         const extra = placed.find((k) => !order[k]);
         const wrongLine = Object.keys(order).find((k) => have(k) !== order[k]);
         if (extra) {
-          hint.textContent = text.less(TOPPINGS[extra].e);
+          hint.textContent = text.notOrdered(TOPPINGS[extra].e);
           EDKit.nope(e.target);
           EDVoice.say('pizza-less', lang);
           return;

@@ -19,7 +19,7 @@
   const DAYS = [
     {
       id: 'sun', emoji: '☀️',
-      he: 'יום שמשי', en: 'a sunny day',
+      he: 'יום שמשי', en: 'a sunny day', caption: { he: 'יום שמשי', en: 'Sunny day' },
       wear: [
         { emoji: '👕', he: 'חולצה קצרה', en: 't-shirt' },
         { emoji: '🕶️', he: 'משקפי שמש', en: 'sunglasses' },
@@ -28,7 +28,7 @@
     },
     {
       id: 'rain', emoji: '🌧️',
-      he: 'יום גשום', en: 'a rainy day',
+      he: 'יום גשום', en: 'a rainy day', caption: { he: 'יום גשום', en: 'Rainy day' },
       wear: [
         { emoji: '☂️', he: 'מטרייה', en: 'umbrella' },
         { emoji: '👢', he: 'מגפי גשם', en: 'rain boots' },
@@ -37,11 +37,11 @@
     },
     {
       id: 'snow', emoji: '❄️',
-      he: 'יום מושלג', en: 'a snowy day',
+      he: 'יום מושלג', en: 'a snowy day', caption: { he: 'יום מושלג', en: 'Snowy day' },
       wear: [
         { emoji: '🧣', he: 'צעיף', en: 'scarf' },
         { emoji: '🧤', he: 'כפפות', en: 'gloves' },
-        { emoji: '🧦', he: 'גרביים חמות', en: 'warm socks' },
+        { emoji: '🧦', he: 'גרביים חמים', en: 'warm socks' },
       ],
     },
   ];
@@ -61,7 +61,7 @@
     },
     {
       id: 'all', emoji: '🌈',
-      label: { he: 'מתלבשים לגמרי', en: 'Dressed for it' },
+      label: { he: 'מתלבשים לכל יום', en: 'Dressed for it' },
       days: ['sun', 'rain', 'snow'], need: 3, rack: 7, rounds: 6,
     },
   ];
@@ -229,7 +229,7 @@
         </div>
         <div class="wd-window">
           <span class="wd-sky" aria-hidden="true">${day.emoji}</span>
-          <span class="wd-day">${day[lang] || day.he}</span>
+          <span class="wd-day">${day.caption[lang] || day.caption.he}</span>
         </div>
         <div class="wd-rack"></div>`;
 

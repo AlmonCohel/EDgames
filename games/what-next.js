@@ -14,7 +14,7 @@
   const SETS = [
     { id: 'patterns', emoji: '🔺', label: { he: 'סדרות של צורות', en: 'Shape patterns' }, mode: 'pattern' },
     { id: 'jumps', emoji: '🔢', label: { he: 'קפיצות של מספרים', en: 'Number jumps' }, mode: 'jump' },
-    { id: 'board', emoji: '💡', label: { he: 'הלוח החסר', en: 'The missing square' }, mode: 'board' },
+    { id: 'board', emoji: '💡', label: { he: 'המשבצת החסרה', en: 'The missing square' }, mode: 'board' },
   ];
 
   const TEXT = {
@@ -24,6 +24,10 @@
 
   const COLOURS = ['#e53935', '#1e88e5', '#43a047', '#f5a623', '#8e24aa'];
   const SHAPES = ['circle', 'square', 'triangle', 'star', 'diamond'];
+  const SHAPE_NAMES = {
+    he: { circle: 'עיגול', square: 'ריבוע', triangle: 'משולש', star: 'כוכב', diamond: 'מעוין' },
+    en: { circle: 'circle', square: 'square', triangle: 'triangle', star: 'star', diamond: 'diamond' },
+  };
 
   function piece({ shape, colour }) {
     const body = {
@@ -149,7 +153,7 @@
         ${EDKit.head(TEXT[lang][set.mode], lang)}
         ${q.html}
         <div class="kit-opts wn-opts" dir="ltr">
-          ${q.options.map((o, i) => `<button type="button" class="kit-opt" data-i="${i}" aria-label="${o.label}">${o.html}</button>`).join('')}
+          ${q.options.map((o, i) => `<button type="button" class="kit-opt" data-i="${i}" aria-label="${SHAPE_NAMES[lang][o.label] || o.label}">${o.html}</button>`).join('')}
         </div>`;
       EDKit.voice(wrap, q.voice, lang);
       wrap.querySelectorAll('.kit-opt').forEach((b) => b.addEventListener('click', () => {

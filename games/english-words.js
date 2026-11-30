@@ -27,8 +27,8 @@
   ];
 
   const TEXT = {
-    he: { ask: 'מקשיבים ומוצאים את התמונה', hear: 'לשמוע שוב' },
-    en: { ask: 'Listen and find the picture', hear: 'Hear it again' },
+    he: { ask: 'מקשיבים ומוצאים את התמונה', askQuiet: 'קוראים ומוצאים את התמונה', hear: 'לשמוע שוב' },
+    en: { ask: 'Listen and find the picture', askQuiet: 'Read and find the picture', hear: 'Hear it again' },
   };
 
   const ROUNDS = 6;
@@ -78,7 +78,7 @@
       const options = EDKit.shuffle([rounds[round], ...others]);
       wrap.innerHTML = `
         ${EDKit.dots(rounds.length, round)}
-        ${EDKit.head(TEXT[lang].ask, lang)}
+        ${EDKit.head(quiet ? TEXT[lang].askQuiet : TEXT[lang].ask, lang)}
         <div class="ew-word" dir="ltr" aria-live="polite">${quiet ? `<b>${word}</b>` : ''}</div>
         <div class="ew-grid">
           ${options.map(([w, p, h]) => `<button type="button" class="kit-opt" data-w="${w}" aria-label="${lang === 'he' ? h : w}">${p}</button>`).join('')}

@@ -24,6 +24,7 @@
       sprite: '🐞',
       one:  { he: 'חיפושית', en: 'ladybird' },
       many: { he: 'חיפושיות', en: 'ladybirds' },
+      fem: true,
       counts: [1, 1, 1, 2, 2], speed: 34, size: 66,
     },
     {
@@ -40,6 +41,7 @@
       sprite: '🫧',
       one:  { he: 'בועה', en: 'bubble' },
       many: { he: 'בועות', en: 'bubbles' },
+      fem: true,
       counts: [2, 3, 3, 4, 4], speed: 92, size: 46,
     },
   ];
@@ -54,7 +56,7 @@
       aim:       (name) => `מכוונים את החץ אל ה${name} ולוחצים`,
       slower:    'מאיטים קצת',
       wellDone:  'כל הכבוד!',
-      caughtAll: 'תפסתם את כולם!',
+      caughtAll: (fem) => (fem ? 'תפסתם את כולן!' : 'תפסתם את כולם!'),
       again:     'עוד פעם 🐞',
       exit:      'למשחק אחר',
     },
@@ -63,9 +65,9 @@
       one:       (name) => `Catch the ${name} with a click`,
       many:      (name) => `Catch all the ${name} with a click`,
       aim:       (name) => `Move the arrow onto the ${name} and click`,
-      slower:    'Slowing them down a little',
+      slower:    'Slowing down a little',
       wellDone:  'Well done!',
-      caughtAll: 'You caught every one!',
+      caughtAll: () => 'You caught every one!',
       again:     'Again 🐞',
       exit:      'Another game',
     },
@@ -310,7 +312,7 @@
         const box = field.getBoundingClientRect();
         const k = field.offsetWidth ? box.width / field.offsetWidth : 1; // shrunk on a phone held sideways
         splash((e.clientX - box.left) / k, (e.clientY - box.top) / k);
-        hint(text.aim(count === 1 ? oneName : manyName));
+        hint(text.aim(things.length === 1 ? oneName : manyName));
       });
 
       startMotion();
@@ -333,7 +335,7 @@
         <div class="cc-end">
           <div class="cc-stars" aria-hidden="true">⭐⭐⭐</div>
           <h2>${text.wellDone}</h2>
-          <p>${text.caughtAll}</p>
+          <p>${text.caughtAll(Boolean(set.fem))}</p>
           <div class="cc-actions">
             <button type="button" class="btn" data-again>${text.again}</button>
             <button type="button" class="btn btn--ghost" data-exit>${text.exit}</button>

@@ -81,6 +81,7 @@
       model:    'ככה התמונה צריכה להיראות',
       lead:     'בוחרים חתיכה ולוחצים על המקום הריק שלה',
       notHere:  'החתיכה הזאת לא שייכת לשם. מנסים מקום אחר',
+      lookSoon: 'תסתכלו טוב — עוד רגע התמונה מתכסה',
       covered:  'התמונה מכוסה. זוכרים איפה כל חתיכה?',
       tray:     'החתיכות שנפלו',
       peek:     'לראות שוב 👀',
@@ -96,6 +97,7 @@
       model:    'This is how the picture should look',
       lead:     'Pick a piece and tap the empty place it belongs in',
       notHere:  'That piece does not go there. Try another place',
+      lookSoon: 'Look closely — the picture is about to hide',
       covered:  'The picture is covered. Do you remember where each piece goes?',
       tray:     'The pieces that fell out',
       peek:     'Look again 👀',
@@ -278,7 +280,7 @@
   const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
 
   let timers = [];
-  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 
   function mount(root, ctx) {
     const lang = TEXT[ctx.lang] ? ctx.lang : 'he';
@@ -316,16 +318,25 @@
       pieces.forEach((p, n) => p.chip.setAttribute('aria-pressed', String(n === i)));
     }
 
+    let peekTimer = null;
+
     function peek() {
       const cover = wrap.querySelector('.pk-cover');
       if (!cover) return;
+      clearTimeout(peekTimer);
       cover.classList.add('lifted');
-      later(() => cover.classList.remove('lifted'), PEEK_MS);
+      hint(text.lookSoon);
+      peekTimer = later(() => {
+        if (!cover.isConnected || locked) return;
+        cover.classList.remove('lifted');
+        hint(text.covered);
+      }, PEEK_MS);
     }
 
     function nextPicture() {
       if (picture >= pictures.length) return finish();
 
+      clearTimeout(peekTimer);
       locked = false;
       const pic = pictures[picture];
       const holes = shuffle(pic.cells.map((_, i) => i)).slice(0, Math.min(set.holes, pic.cells.length));
@@ -338,7 +349,7 @@
           </div>
           <div class="pk-ask">
             <h2>${text.ask(pic[lang] || pic.he)}</h2>
-            <p class="pk-hint" aria-live="polite">${set.remember ? text.covered : text.lead}</p>
+            <p class="pk-hint" aria-live="polite">${set.remember ? text.lookSoon : text.lead}</p>
           </div>
           <div class="pk-model">
             <div class="pk-grid" style="--pk-cols:${pic.columns}" aria-hidden="true">

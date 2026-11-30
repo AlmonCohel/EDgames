@@ -32,7 +32,7 @@
 
   const TEXT = {
     he: { ask: 'מי לא שייך?', all: (name) => `כל השאר: ${name}` },
-    en: { ask: 'Who does not belong?', all: (name) => `All the others: ${name}` },
+    en: { ask: 'Which one does not belong?', all: (name) => `All the others: ${name}` },
   };
 
   const CSS = `
