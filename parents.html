@@ -12,6 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="assets/glyphs.js" defer></script>
 <script src="assets/catalog.js" defer></script>
+<script src="assets/covers.js" defer></script>
+<script src="assets/scenes.js" defer></script>
 <script src="assets/auth.js" defer></script>
 <script src="assets/parents.js" defer></script>
 </head>
@@ -21,7 +23,7 @@
     <div class="brand-cluster">
       <span class="console-logo"><img src="favicon.svg" alt="" width="26" height="26"></span>
       <div class="brand-titles">
-        <span class="brand-kicker"><span class="led-dot"></span><span data-i18n="parents.kicker">ED-DECK · אזור הורים</span></span>
+        <span class="brand-kicker"><span class="led-dot"></span><span data-i18n="parents.kicker">ED-DECK · אזור הורים</span> <span aria-hidden="true">🔒</span></span>
         <span class="brand-name" data-i18n="brand.name">הגנון של עלמון</span>
       </div>
     </div>
@@ -33,10 +35,11 @@
 
   <main class="console-screen">
     <div class="bay-header">
-      <h1 class="bay-title">
-        <span data-i18n="parents.week">השבוע של הילדים</span>
+      <div class="parents-heading">
+        <h1 class="bay-title" id="parents-title" aria-live="polite" data-i18n="parents.week">השבוע של הילדים</h1>
         <bdi class="bay-count" id="parents-dates" hidden></bdi>
-      </h1>
+        <bdi class="bay-count parents-total" id="parents-total" hidden></bdi>
+      </div>
       <div class="age-segmented parents-children" id="parents-children" role="group" data-i18n-label="family.heading" hidden></div>
     </div>
     <section class="parents-card" id="parents-state">
@@ -45,24 +48,13 @@
       <a class="age-btn parents-action" id="parents-login" href="account.html?view=login" data-i18n="auth.login.heading" hidden>נכנסים לחשבון</a>
       <a class="age-btn parents-action" id="parents-add" href="account.html?view=family" data-i18n="family.add" hidden>הוספת פרופיל</a>
     </section>
-    <div class="parents-grid" id="parents-report" hidden>
-      <section class="parents-card">
-        <h2 id="parents-summary-title"></h2>
-        <div class="parents-summary" id="parents-summary" aria-live="polite"></div>
+    <div id="parents-report" hidden>
+      <ol class="parents-week" id="parents-week" role="list" aria-labelledby="parents-title"></ol>
+      <section class="parents-card parents-week-games" id="parents-week-games" hidden>
+        <h2 data-i18n="parents.gamesWithoutDates">משחקים נוספים · היום לא ידוע</h2>
+        <ul class="parents-game-list" id="parents-games" role="list"></ul>
       </section>
-      <section class="parents-card">
-        <h2 data-i18n="parents.minutes">דקות משחק ביום · 14 ימים</h2>
-        <div id="parents-minutes"></div>
-      </section>
-      <section class="parents-card">
-        <h2 data-i18n="parents.skills">התקדמות לפי תחום</h2>
-        <p class="parents-caption" data-i18n="parents.skillsCaption">משחקים שהושלמו מתוך המשחקים ששוחקו בכל תחום</p>
-        <ul class="parents-skills" id="parents-skills"></ul>
-      </section>
-      <section class="parents-card">
-        <h2 data-i18n="parents.words">מילים שנלמדו באנגלית השבוע</h2>
-        <p data-i18n="parents.wordsUnavailable">אין כרגע נתונים שבועיים על מילים שנלמדו.</p>
-      </section>
+      <dl class="parents-summary" id="parents-summary"></dl>
     </div>
   </main>
 </div>

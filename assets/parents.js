@@ -7,12 +7,12 @@
   const dateFormat = new Intl.DateTimeFormat(EDLang.current === 'he' ? 'he' : 'en-GB', {
     day: 'numeric', month: 'short', timeZone: 'UTC',
   });
-  const dateText = (day) => dateFormat.format(new Date(day));
-  const units = Object.fromEntries(['day', 'hour', 'minute'].map((unit) => [
-    unit, new Intl.NumberFormat(EDLang.current, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 2 }),
-  ]));
-  const timeFormat = new Intl.ListFormat(EDLang.current);
-  const gameName = (id) => EDLang.pick(gameById(id)?.title);
+  const weekdays = new Intl.DateTimeFormat(EDLang.current, { weekday: 'long', timeZone: 'UTC' });
+  const minutesFormat = new Intl.NumberFormat(EDLang.current, {
+    style: 'unit', unit: 'minute', unitDisplay: 'short', maximumFractionDigits: 2,
+  });
+  const dayMs = 86400000;
+  const gameName = (game) => EDLang.pick(game.title);
 
   // These are the step IDs sent by the games that report completion.
   const steps = {
@@ -23,72 +23,96 @@
     'plus-minus': ['plus', 'minus', 'numbers'],
   };
 
-  function duration(total) {
-    const hours = Math.floor(total / 60);
-    const minutes = Math.round((total - hours * 60) * 100) / 100;
-    if (!hours) return units.minute.format(minutes);
-    return timeFormat.format(minutes ? [units.hour.format(hours), units.minute.format(minutes)] : [units.hour.format(hours)]);
+  function levelText(pass) {
+    const number = (steps[pass.gameId]?.indexOf(pass.level) ?? -1) + 1;
+    return number ? fill('levelPassed', { number }) : t('levelPassedUnknown');
   }
 
-  function renderSummary(child, weekStart) {
-    const week = child.minutesPerDay.filter(({ date }) => date >= weekStart);
-    const weekPasses = child.finished.filter(({ passedAt }) => passedAt.slice(0, 10) >= weekStart);
-    const days = new Set([
-      ...week.filter(({ minutes }) => minutes > 0).map(({ date }) => date),
-      ...weekPasses.map(({ passedAt }) => passedAt.slice(0, 10)),
-    ]);
-    const total = week.reduce((sum, { minutes }) => sum + minutes, 0);
-    const games = child.gamesPlayedThisWeek;
-    const onlyGame = games.length === 1 && gameName(games[0]);
-    const latest = weekPasses.reduce((last, pass) => !last || pass.passedAt > last.passedAt ? pass : last, null);
-    const activity = days.size || games.length
-      ? fill('activity', { days: strong(units.day.format(days.size)), time: strong(duration(total)) })
-      : t('noActivity');
-    const favourite = onlyGame ? fill('onlyGame', { game: strong(onlyGame) }) : t('favouriteUnavailable');
-    const title = latest && gameName(latest.gameId);
-    const step = latest && (steps[latest.gameId]?.indexOf(latest.level) ?? -1) + 1;
-    const level = step ? fill('level', { number: step }) : latest?.level;
-    const newest = title && level ? fill('newest', { level: strong(level), game: strong(title) }) : t('noLevel');
-
-    byId('summary-title').innerHTML = fill('summary', { child: `<bdi>${esc(child.nickname)}</bdi>` });
-    byId('summary').innerHTML = `<p>${activity}</p>${games.length ? `<p>${favourite}</p>` : ''}<p>${newest}</p>`;
+  function gameChip(game) {
+    const art = EDCovers.has(game.id)
+      ? EDCovers.art(game.id).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')
+      : EDScenes.picture(game);
+    return `<li class="parents-game"><span class="parents-cover" aria-hidden="true">${art}</span><bdi>${esc(gameName(game))}</bdi></li>`;
   }
 
-  function renderMinutes(days, weekStart) {
-    const peak = Math.max(1, ...days.map(({ minutes }) => minutes));
-    const bars = days.map(({ date, minutes }, i) => {
-      const current = i === days.length - 1 ? ' aria-current="date"' : '';
-      const earlier = date < weekStart ? ' data-earlier' : '';
-      const zero = minutes === 0 ? ' data-zero' : '';
-      const height = minutes ? Math.max(3, minutes / peak * 100) : 0;
-      return `<li${current}${earlier}${zero} style="--bar-height:${height}%"></li>`;
+  function renderDay(date, today, minutes, games, passes) {
+    const future = date > today;
+    const played = minutes > 0 || games.length > 0 || passes.length > 0;
+    const status = future ? t('upcoming') : played ? minutesFormat.format(minutes) : t('noPlay');
+    const current = date === today ? ' aria-current="date"' : '';
+    const highlights = passes.map(pass => {
+      const game = gameById(pass.gameId);
+      const text = game ? fill('gameLevelPassed', {
+        game: `<bdi>${esc(gameName(game))}</bdi>`,
+        level: esc(levelText(pass)),
+      }) : esc(levelText(pass));
+      return `<li>${text}</li>`;
     }).join('');
-    const list = days.map(({ date, minutes }) =>
-      `<li><time datetime="${esc(date)}">${dateText(date)}</time><span>${units.minute.format(minutes)}</span></li>`).join('');
-    const firstDate = days[0] ? dateText(days[0].date) : '';
-    const lastDate = days.at(-1) ? dateText(days.at(-1).date) : '';
-    byId('minutes').innerHTML = `
-      <ul class="parents-bars" aria-hidden="true">${bars}</ul>
-      <div class="parents-chart-labels" aria-hidden="true">
-        <span>${firstDate}</span><span>${t('today')} · ${lastDate}</span>
+    return `<li class="parents-day${played ? '' : ' parents-day-empty'}"${current}>
+      <div class="parents-day-header">
+        <time datetime="${date}"><strong>${weekdays.format(new Date(date))}</strong> ${dateFormat.format(new Date(date))}</time>
+        <span class="parents-day-time">${status}</span>
       </div>
-      <details>
-        <summary class="parents-detail-toggle">${t('dailyDetails')}</summary>
-        <ul class="parents-daily-list">${list}</ul>
-      </details>`;
+      ${games.length ? `<ul class="parents-game-list" role="list">${games.map(gameChip).join('')}</ul>` : ''}
+      ${highlights ? `<ul class="parents-highlights" role="list">${highlights}</ul>` : ''}
+    </li>`;
   }
 
-  function renderSkills(skills) {
-    byId('skills').innerHTML = ['maths', 'english', 'logic'].map((area) => {
-      const { played, finished } = skills[area];
-      const filled = played ? Math.round(6 * finished / played) : 0;
-      const cells = Array.from({ length: 6 }, (_, i) => i < filled ? '<i class="filled"></i>' : '<i></i>').join('');
-      return `<li class="${area}">
-        <span>${EDLang.t(`progress.${area}`)}</span>
-        <span class="parents-cells" aria-hidden="true">${cells}</span>
-        <span>${fill('completed', { finished, played })}</span>
-      </li>`;
+  function renderSummary(onlyGame, latest) {
+    const favourite = onlyGame ? fill('onlyGame', { game: strong(gameName(onlyGame)) }) : t('favouriteUnavailable');
+    const game = latest && gameById(latest.gameId);
+    const level = game
+      ? fill('gameLevelPassed', { game: strong(gameName(game)), level: esc(levelText(latest)) })
+      : latest ? esc(levelText(latest)) : t('noLevel');
+    const subject = (game || onlyGame)?.subject;
+    const idea = ({
+      numbers: 'togetherCount', math: 'togetherCount', english: 'togetherEnglish', logic: 'togetherMemory',
+    })[subject] || 'togetherDefault';
+
+    byId('summary').innerHTML = `
+      <div class="parents-card"><dt>${t('favourite')}</dt><dd>${favourite}</dd></div>
+      <div class="parents-card"><dt>${t('newThisWeek')}</dt><dd>${level}<small>${t('wordsUnavailable')}</small></dd></div>
+      <div class="parents-card"><dt>${t('together')}</dt><dd>${t(idea)}</dd></div>`;
+  }
+
+  function renderWeek(child, weekStartsOn) {
+    // The API dates and pass timestamps are UTC. Display Sunday–Saturday;
+    // the API's distinct game list covers Monday through its latest UTC date.
+    const today = child.minutesPerDay.at(-1).date;
+    const end = new Date(today);
+    const sunday = end.getTime() - end.getUTCDay() * dayMs;
+    const dates = Array.from({ length: 7 }, (_, i) => new Date(sunday + i * dayMs).toISOString().slice(0, 10));
+    const minutes = new Map(child.minutesPerDay.map(day => [day.date, day.minutes]));
+    const passes = child.finished.filter(({ passedAt }) => {
+      const date = passedAt.slice(0, 10);
+      return date >= dates[0] && date <= today;
+    }).sort((a, b) => b.passedAt.localeCompare(a.passedAt));
+    const weeklyIds = weekStartsOn >= dates[0] ? child.gamesPlayedThisWeek : [];
+    const knownIds = new Set([...weeklyIds, ...passes.map(pass => pass.gameId)]);
+    const games = [...knownIds].map(gameById).filter(Boolean);
+    const dated = new Set();
+
+    byId('week').innerHTML = dates.map(date => {
+      const dayPasses = passes.filter(pass => pass.passedAt.startsWith(date));
+      const ids = new Set(dayPasses.map(pass => pass.gameId));
+      const total = minutes.get(date) ?? 0;
+      // A single game in the API's week makes its daily minutes attributable.
+      if (total > 0 && date >= weekStartsOn && weeklyIds.length === 1) ids.add(weeklyIds[0]);
+      ids.forEach(id => dated.add(id));
+      return renderDay(date, today, total, [...ids].map(gameById).filter(Boolean), dayPasses);
     }).join('');
+    const undated = games.filter(game => !dated.has(game.id));
+    byId('games').innerHTML = undated.map(gameChip).join('');
+    byId('week-games').hidden = undated.length === 0;
+    byId('title').innerHTML = fill('childWeek', { child: `<bdi>${esc(child.nickname)}</bdi>` });
+    byId('dates').textContent = dateFormat.formatRange(new Date(dates[0]), new Date(dates[6]));
+    byId('dates').hidden = false;
+    byId('total').textContent = minutesFormat.format(dates.reduce((sum, date) => sum + (minutes.get(date) ?? 0), 0));
+    byId('total').hidden = false;
+    // Sunday minutes are outside the API list for the displayed week. Even
+    // with a dated pass, other Sunday games may have contributed minutes.
+    const onlyGame = knownIds.size === 1 && !minutes.get(dates[0]) ? games[0] : null;
+    renderSummary(onlyGame, passes[0]);
   }
 
   function renderReport({ profiles, weekStartsOn }) {
@@ -105,12 +129,7 @@
     function select(index) {
       const child = profiles[index];
       buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-      const end = child.minutesPerDay.at(-1)?.date;
-      byId('dates').textContent = end ? dateFormat.formatRange(new Date(weekStartsOn), new Date(end)) : '';
-      byId('dates').hidden = !end;
-      renderSummary(child, weekStartsOn);
-      renderMinutes(child.minutesPerDay, weekStartsOn);
-      renderSkills(child.skills);
+      renderWeek(child, weekStartsOn);
     }
 
     children.replaceChildren(...buttons);
@@ -143,6 +162,8 @@
 
   EDLang.applyStatic();
   EDGlyphs.inject();
+  EDCovers.inject();
+  EDScenes.inject();
   EDLang.mountToggle();
   for (const id of ['back', 'login', 'add']) {
     const link = byId(id);
