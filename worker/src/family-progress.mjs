@@ -10,7 +10,7 @@ export function progressDates(at) {
 }
 
 export function summarizeProgress({ days, weekStart }, daily, games, levels, subjects) {
-  const minutes = new Map(days.map((day) => [day, 0]));
+  const activity = new Map(days.map((day) => [day, { minutes: 0, gameIds: new Set() }]));
   const thisWeek = new Set();
   const skills = { english: { played: 0, finished: 0 }, maths: { played: 0, finished: 0 }, logic: { played: 0, finished: 0 } };
   const finished = [];
@@ -25,8 +25,10 @@ export function summarizeProgress({ days, weekStart }, daily, games, levels, sub
     if (retries >= 3) stuck.push({ gameId, level, retries });
   }
   for (const { gameId, day, minutesPlayed } of daily) {
-    if (!minutes.has(day)) continue;
-    minutes.set(day, minutes.get(day) + minutesPlayed);
+    const entry = activity.get(day);
+    if (!entry) continue;
+    entry.minutes += minutesPlayed;
+    entry.gameIds.add(gameId);
     if (day >= weekStart) thisWeek.add(gameId);
   }
   for (const { gameId } of games) {
@@ -38,7 +40,8 @@ export function summarizeProgress({ days, weekStart }, daily, games, levels, sub
 
   return {
     gamesPlayedThisWeek: [...thisWeek].sort(),
-    minutesPerDay: [...minutes].map(([date, total]) => ({ date, minutes: Math.round(total * 100) / 100 })),
+    minutesPerDay: [...activity].map(([date, { minutes }]) => ({ date, minutes: Math.round(minutes * 100) / 100 })),
+    gamesPerDay: [...activity].map(([date, { gameIds }]) => ({ date, gameIds: [...gameIds].sort() })),
     skills,
     finished,
     stuck,

@@ -83,25 +83,21 @@
     const sunday = end.getTime() - end.getUTCDay() * dayMs;
     const dates = Array.from({ length: 7 }, (_, i) => new Date(sunday + i * dayMs).toISOString().slice(0, 10));
     const minutes = new Map(child.minutesPerDay.map(day => [day.date, day.minutes]));
+    const activity = new Map((child.gamesPerDay ?? []).map(({ date, gameIds }) => [date, gameIds]));
     const passes = child.finished.filter(({ passedAt }) => {
       const date = passedAt.slice(0, 10);
       return date >= dates[0] && date <= today;
     }).sort((a, b) => b.passedAt.localeCompare(a.passedAt));
     const weeklyIds = weekStartsOn >= dates[0] ? child.gamesPlayedThisWeek : [];
-    const knownIds = new Set([...weeklyIds, ...passes.map(pass => pass.gameId)]);
-    const games = [...knownIds].map(gameById).filter(Boolean);
     const dated = new Set();
 
     byId('week').innerHTML = dates.map(date => {
       const dayPasses = passes.filter(pass => pass.passedAt.startsWith(date));
-      const ids = new Set(dayPasses.map(pass => pass.gameId));
-      const total = minutes.get(date) ?? 0;
-      // A single game in the API's week makes its daily minutes attributable.
-      if (total > 0 && date >= weekStartsOn && weeklyIds.length === 1) ids.add(weeklyIds[0]);
+      const ids = new Set([...(activity.get(date) ?? []), ...dayPasses.map(pass => pass.gameId)]);
       ids.forEach(id => dated.add(id));
-      return renderDay(date, today, total, [...ids].map(gameById).filter(Boolean), dayPasses);
+      return renderDay(date, today, minutes.get(date) ?? 0, [...ids].map(gameById).filter(Boolean), dayPasses);
     }).join('');
-    const undated = games.filter(game => !dated.has(game.id));
+    const undated = weeklyIds.filter(id => !dated.has(id)).map(gameById).filter(Boolean);
     byId('games').innerHTML = undated.map(gameChip).join('');
     byId('week-games').hidden = undated.length === 0;
     byId('title').innerHTML = fill('childWeek', { child: `<bdi>${esc(child.nickname)}</bdi>` });
@@ -109,9 +105,10 @@
     byId('dates').hidden = false;
     byId('total').textContent = minutesFormat.format(dates.reduce((sum, date) => sum + (minutes.get(date) ?? 0), 0));
     byId('total').hidden = false;
-    // Sunday minutes are outside the API list for the displayed week. Even
-    // with a dated pass, other Sunday games may have contributed minutes.
-    const onlyGame = knownIds.size === 1 && !minutes.get(dates[0]) ? games[0] : null;
+    // Older reports' Monday-based list cannot account for Sunday minutes.
+    const unknownSunday = minutes.get(dates[0]) > 0 && !activity.get(dates[0])?.length;
+    const knownIds = new Set([...weeklyIds, ...dated]);
+    const onlyGame = knownIds.size === 1 && !unknownSunday ? gameById([...knownIds][0]) : null;
     renderSummary(onlyGame, passes[0]);
   }
 

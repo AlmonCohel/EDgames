@@ -300,6 +300,8 @@ test('progress calendar uses Monday UTC and includes 14 days across a year bound
     { day: '2026-01-04', gameId: 'yesterday', minutesPlayed: 2 },
     { day: '2026-01-05', gameId: 'today', minutesPlayed: 1.125 },
     { day: '2026-01-05', gameId: 'another', minutesPlayed: 2.002 },
+    { day: '2026-01-04', gameId: 'today', minutesPlayed: 0 },
+    { day: '2026-01-05', gameId: 'today', minutesPlayed: 0 },
     { day: '2026-01-06', gameId: 'future', minutesPlayed: 10 },
   ], [], [], new Map());
   assert.deepEqual(summary.gamesPlayedThisWeek, ['another', 'today']);
@@ -308,6 +310,11 @@ test('progress calendar uses Monday UTC and includes 14 days across a year bound
     { date: '2026-01-05', minutes: 3.13 },
   ]);
   assert.equal(summary.minutesPerDay[0].minutes, 0);
+  assert.deepEqual(summary.gamesPerDay, [
+    ...dates.days.slice(0, -2).map(date => ({ date, gameIds: [] })),
+    { date: '2026-01-04', gameIds: ['today', 'yesterday'] },
+    { date: '2026-01-05', gameIds: ['another', 'today'] },
+  ]);
 });
 
 test('progress routes require a current account session', async () => {
@@ -433,6 +440,7 @@ test('family progress summarizes each owned profile and replays dated reports sa
     play,
     event('english-words', `${yesterday}T23:59:00.000Z`, { minutesPlayed: 1 }),
     event('what-next', at(1), { minutesPlayed: 2 }),
+    event('shape-match', at(2), { level: 'one', outcome: 'pass' }),
     event('color-pop', at(1), { profileId: foreign.id, minutesPlayed: 7 }),
     event('color-pop', at(1), { profileId: sibling.id, minutesPlayed: 1 }),
     ...[1, 2, 4, 5, 6].map((n) => event('make-ten', at(n), { level: 'one', outcome: 'retry' })),
@@ -455,15 +463,24 @@ test('family progress summarizes each owned profile and replays dated reports sa
   assert.equal(family.weekStartsOn, weekStart);
   assert.deepEqual(family.profiles.map(({ id }) => id), [profile.id, sibling.id]);
   const [first, second] = family.profiles;
-  assert.deepEqual(first.gamesPlayedThisWeek, [...(yesterday >= weekStart ? ['english-words'] : []), 'make-ten', 'what-next']);
+  assert.deepEqual(first.gamesPlayedThisWeek, [...(yesterday >= weekStart ? ['english-words'] : []), 'make-ten', 'shape-match', 'what-next']);
   assert.deepEqual(first.minutesPerDay.slice(-2), [{ date: yesterday, minutes: 1 }, { date: today, minutes: 4.25 }]);
+  assert.deepEqual(first.gamesPerDay.slice(-2), [
+    { date: yesterday, gameIds: ['english-words'] },
+    { date: today, gameIds: ['make-ten', 'shape-match', 'what-next'] },
+  ]);
   assert.deepEqual(first.skills, { english: { played: 1, finished: 0 }, maths: { played: 1, finished: 1 }, logic: { played: 1, finished: 0 } });
-  assert.deepEqual(first.finished, [{ gameId: 'make-ten', level: 'one', passedAt: at(3) }]);
+  assert.deepEqual(first.finished, [
+    { gameId: 'make-ten', level: 'one', passedAt: at(3) },
+    { gameId: 'shape-match', level: 'one', passedAt: at(2) },
+  ]);
   assert.deepEqual(first.stuck, [{ gameId: 'make-ten', level: 'one', retries: 3 }]);
   assert.deepEqual(second.gamesPlayedThisWeek, ['color-pop']);
+  assert.deepEqual(second.gamesPerDay.filter(({ gameIds }) => gameIds.length), [{ date: today, gameIds: ['color-pop'] }]);
   assert.deepEqual(second.stuck, []);
   const otherFamily = await call('GET', FAMILY_PROGRESS, undefined, other.token);
   assert.deepEqual(otherFamily.profiles.map(({ id, gamesPlayedThisWeek }) => [id, gamesPlayedThisWeek]), [[foreign.id, []]]);
+  assert.ok(otherFamily.profiles[0].gamesPerDay.every(({ gameIds }) => gameIds.length === 0));
 
   assert.equal((await save([event('make-ten', at(7), { level: 'one', outcome: 'pass' })])).status, 200);
   assert.deepEqual((await call('GET', FAMILY_PROGRESS, undefined, token)).profiles[0].stuck, []);
