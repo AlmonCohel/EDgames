@@ -1281,9 +1281,11 @@
       const hitH = Math.max(64, scaledUnit + 16);
       const totalH = rows.length * hitH + (rows.length - 1) * rowGapY;
       let curY = geom.benchTop + Math.max(4, Math.round((availH - totalH) / 2));
-      /* Keep the number badges under the blocks (including split-seam badges at -14px) on screen too. */
+      /* Keep the number badges and any staggered lower split seams fully inside the frame. */
       const hasSeams = benchBlocks.some((b) => showSeamsForBlock(b));
-      const bottomMargin = hasSeams ? 18 : 12;
+      const allowStagger = !geom.isShort && rows.length === 1 && (geom.vh - geom.benchTop) >= hitH + 56;
+      const hasStaggeredSeams = allowStagger && benchBlocks.some((b) => showSeamsForBlock(b) && b.value >= 5);
+      const bottomMargin = hasStaggeredSeams ? 52 : (hasSeams ? 18 : 12);
       curY = Math.max(geom.benchTop, Math.min(curY, geom.vh - totalH - bottomMargin));
 
       rows.forEach((row) => {
@@ -1311,6 +1313,10 @@
             if (body) {
               body.style.width = `${visW}px`;
               body.style.height = `${visH}px`;
+              const useStagger = allowStagger && b.value >= 5;
+              body.querySelectorAll('.sf-seam-btn').forEach((seam) => {
+                seam.classList.toggle('is-below', useStagger && Number(seam.dataset.seamCut) % 2 === 0);
+              });
             }
           }
           curX += hitW + effPad;
