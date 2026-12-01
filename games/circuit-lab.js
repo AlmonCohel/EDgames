@@ -410,8 +410,10 @@
       transform: translate(-50%, -100%);
       pointer-events: none;
     }
+    button.cl-prop,
     .cl-prop.is-interactive {
       appearance: none;
+      -webkit-appearance: none;
       border: 0;
       padding: 0;
       background: transparent;
@@ -420,6 +422,8 @@
       touch-action: manipulation;
       min-width: 64px;
       min-height: 64px;
+    }
+    .cl-prop.is-interactive {
       transition: transform 0.14s ease;
     }
     .cl-prop.is-interactive:active {
