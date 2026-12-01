@@ -98,9 +98,17 @@ export async function checkCircuitLab(page) {
       const targetBox = await targetRing.boundingBox();
       const sx = startBox.x + startBox.width / 2;
       const sy = startBox.y + startBox.height / 2;
+      const tx = targetBox.x + targetBox.width / 2;
+      const ty = targetBox.y + targetBox.height / 2;
+      const [offX, offY] = [
+        [Math.max(40, sx - 140), Math.min(viewport.height - 30, sy + 20)],
+        [Math.min(viewport.width - 40, sx + 140), Math.min(viewport.height - 30, sy + 20)],
+        [Math.max(40, sx - 140), Math.max(80, sy - 60)],
+        [Math.min(viewport.width - 40, sx + 140), Math.max(80, sy - 60)],
+      ].sort((a, b) => Math.hypot(b[0] - tx, b[1] - ty) - Math.hypot(a[0] - tx, a[1] - ty))[0];
       await page.mouse.move(sx, sy);
       await page.mouse.down();
-      await page.mouse.move(Math.max(30, Math.min(viewport.width - 30, sx + (targetBox.x > sx ? -80 : 80))), Math.max(80, sy - 60), { steps: 4 });
+      await page.mouse.move(offX, offY, { steps: 4 });
       await page.mouse.up();
       assert.equal((await readState()).wireConnected, false, 'Off-post drag should not connect the wire');
 

@@ -86,6 +86,10 @@
     .fn-end h2 { margin: 10px 0 6px; font-size: 1.7rem; }
     .fn-end p { color: var(--text-soft); margin: 0 0 22px; }
     .fn-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 420px) {
+      .fn-word { gap: 6px; max-width: 100%; }
+      .fn-slot, button.fn-slot { width: clamp(48px, 14vw, 64px); height: clamp(62px, 17vw, 76px); font-size: clamp(2rem, 7.5vw, 2.6rem); }
+    }
   `;
 
   const shuffle = (arr) => arr.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);

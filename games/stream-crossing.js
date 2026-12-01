@@ -298,6 +298,18 @@
     @media (max-width: 600px) {
       .sc-say-btn { width: 52px; height: 52px; font-size: 24px; }
     }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .sc-hud-top { top: 6px; left: 8px; right: 8px; }
+      .sc-say-btn { width: 48px; height: 48px; font-size: 22px; }
+      .sc-dots-pill {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        padding: 6px 11px;
+      }
+      .sc-dots-pill .kit-dot { width: 10px; height: 10px; }
+    }
   `;
 
   /* ---- Gentle tactile WebAudio effects ---- */

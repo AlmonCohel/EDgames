@@ -363,6 +363,24 @@
       mask-composite: intersect;
     }
 
+    .smv-wide-backdrop {
+      display: none;
+      position: absolute;
+      inset: -16px;
+      background-image: url('assets/worlds/sun-mirror-valley/bg.jpg');
+      background-size: cover;
+      background-position: center 36%;
+      filter: blur(14px) brightness(0.76) saturate(0.95);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .smv-stage.is-ultrawide .smv-wide-backdrop { display: block; }
+    .smv-stage.is-ultrawide .smv-world { transition: none; }
+    .smv-stage.is-ultrawide .smv-bg {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+
     /* Proportional 2560x1429 world camera */
     .smv-world {
       position: absolute;
@@ -900,6 +918,10 @@
     @media (max-width: 600px) {
       .smv-say-btn { width: 52px; height: 52px; font-size: 24px; }
     }
+    @media (max-height: 430px) and (orientation: landscape) {
+      .smv-hud-top { top: 6px; left: 8px; right: 8px; }
+      .smv-say-btn { width: 48px; height: 48px; font-size: 22px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .smv-hiker[data-pose="cheering"] .img-cheering,
       .smv-hit.is-active .smv-hit-ring,
@@ -931,6 +953,7 @@
       <div class="smv-stage" id="smv-stage">
         <div class="smv-phone-sky" aria-hidden="true"></div>
         <div class="smv-phone-meadow" aria-hidden="true"></div>
+        <div class="smv-wide-backdrop" aria-hidden="true"></div>
 
         <div class="smv-world" id="smv-world">
           <img class="smv-bg" id="smv-bg" src="${ART.bg}" alt="" draggable="false">
@@ -1232,10 +1255,12 @@
     function applyCamera() {
       const sRect = stageEl.getBoundingClientRect();
       const vw = Math.max(300, sRect.width);
-      const vh = Math.max(300, sRect.height);
+      const vh = Math.max(180, sRect.height);
       const aspect = vw / vh;
       isPortraitMode = aspect < 0.92;
+      const isUltrawide = !isPortraitMode && aspect > 2.75;
       stageEl.classList.toggle('is-portrait', isPortraitMode);
+      stageEl.classList.toggle('is-ultrawide', isUltrawide);
 
       if (isPortraitMode) {
         /* Portrait phone (360x780, 390x844, 430x932):
@@ -1263,14 +1288,21 @@
         portraitTowerEl.style.left = `${(towerStageLeft - left).toFixed(1)}px`;
         portraitTowerEl.style.top = `${(towerStageTop - top).toFixed(1)}px`;
       } else {
-        /* Tablet (1024x768), Laptop (1280x800), Wide (1460x640):
-           cover viewport cleanly with zero scrolling and keep tower, mirror, crystal,
-           greenhouse, watermill, hiker, and flowers comfortably in frame. */
-        const scale = Math.max(vw / WORLD_W, vh / WORLD_H);
+        /* Tablet (1024x768), Laptop (1280x800), Wide (1460x640), Sideways phones (844x390, 800x310):
+           keep tower lantern, mirror, crystal, greenhouse, full watermill wheel, hiker,
+           and wildflowers comfortably in frame with zero scrolling. */
+        let scale, panX, panY;
+        if (isUltrawide) {
+          scale = (vh * 1.18) / WORLD_H;
+          panX = 0.50;
+          panY = 0.24;
+        } else {
+          scale = Math.max(vw / WORLD_W, vh / WORLD_H);
+          panX = aspect < 1.65 ? 0.56 : 0.50;
+          panY = aspect > 1.95 ? 0.36 : 0.50;
+        }
         const drawW = WORLD_W * scale;
         const drawH = WORLD_H * scale;
-        const panX = aspect < 1.65 ? 0.56 : 0.50;
-        const panY = aspect > 1.95 ? 0.36 : 0.50;
         const left = (vw - drawW) * panX;
         const top = (vh - drawH) * panY;
         worldEl.style.width = `${drawW.toFixed(1)}px`;

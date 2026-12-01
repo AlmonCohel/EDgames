@@ -1033,11 +1033,12 @@
         const paintedLeftEnd = bgOffX + bgDrawW * 0.210;
         const paintedRightStart = bgOffX + bgDrawW * 0.790;
 
-        trackY = Math.round(Math.max(isShort ? vh * 0.42 : vh * 0.45, Math.min(vh * 0.54, paintedTrackY)));
+        const maxTrackY = vh <= 300 ? vh * 0.42 : vh * 0.54;
+        trackY = Math.round(Math.max(isShort ? vh * 0.36 : vh * 0.45, Math.min(maxTrackY, paintedTrackY)));
 
         const sideReserve = Math.round(Math.max(isShort ? 92 : 140, vw * 0.17));
         const maxGapW = vw - sideReserve * 2;
-        const idealUnit = isShort ? Math.min(46, Math.floor(vh * 0.145)) : Math.min(72, Math.floor(vh * 0.105));
+        const idealUnit = isShort ? Math.min(vh <= 300 ? 36 : 46, Math.floor(vh * 0.145)) : Math.min(72, Math.floor(vh * 0.105));
         gapUnit = Math.max(28, Math.min(idealUnit, Math.floor(maxGapW / target)));
         gapW = gapUnit * target;
         gapX = Math.round((vw - gapW) / 2);
@@ -1045,12 +1046,14 @@
         orbSize = Math.round(Math.max(44, Math.min(72, gapUnit * 1.12)));
         orbHomeX = Math.max(orbSize * 0.62, Math.round(gapX - orbSize * 0.66));
 
-        lumiH = Math.round(Math.max(isShort ? 88 : 124, Math.min(196, vh * 0.29)));
+        lumiH = Math.round(Math.max(vh <= 300 ? 74 : (isShort ? 88 : 124), Math.min(196, vh * 0.29)));
         lumiW = Math.round(lumiH * (440 / 480));
         lumiX = Math.min(vw - Math.round(lumiW * 0.54), Math.round(gapX + gapW + Math.max(lumiW * 0.46, 52)));
 
-        benchTop = Math.round(Math.max(trackY + gapUnit + (isShort ? 10 : 18), paintedBenchRailY + (isShort ? 6 : 12)));
-        benchBottom = Math.round(vh - (isShort ? 8 : 14));
+        const minBenchTop = trackY + gapUnit + (isShort ? 8 : 18);
+        const idealBenchTop = Math.max(minBenchTop, paintedBenchRailY + (isShort ? 6 : 12));
+        benchTop = Math.round(isShort ? Math.max(minBenchTop, Math.min(idealBenchTop, vh - 86)) : idealBenchTop);
+        benchBottom = Math.round(vh - (isShort ? 12 : 14));
 
         /* Extend sculpted ledges seamlessly from painted cliff ends to exact gap edges */
         const ledgeH = Math.round(Math.max(gapUnit + 6, bgDrawH * 0.145));
@@ -1278,8 +1281,12 @@
       const hitH = Math.max(64, scaledUnit + 16);
       const totalH = rows.length * hitH + (rows.length - 1) * rowGapY;
       let curY = geom.benchTop + Math.max(4, Math.round((availH - totalH) / 2));
-      /* Keep the number badges under the blocks on screen too. */
-      curY = Math.max(geom.benchTop, Math.min(curY, geom.vh - totalH - 12));
+      /* Keep the number badges and any staggered lower split seams fully inside the frame. */
+      const hasSeams = benchBlocks.some((b) => showSeamsForBlock(b));
+      const allowStagger = !geom.isShort && rows.length === 1 && (geom.vh - geom.benchTop) >= hitH + 56;
+      const hasStaggeredSeams = allowStagger && benchBlocks.some((b) => showSeamsForBlock(b) && b.value >= 5);
+      const bottomMargin = hasStaggeredSeams ? 52 : (hasSeams ? 18 : 12);
+      curY = Math.max(geom.benchTop, Math.min(curY, geom.vh - totalH - bottomMargin));
 
       rows.forEach((row) => {
         const effW = row.reduce((s, b) => s + Math.max(64, b.value * scaledUnit + 8), 0) + Math.max(0, row.length - 1) * effPad;
@@ -1306,6 +1313,10 @@
             if (body) {
               body.style.width = `${visW}px`;
               body.style.height = `${visH}px`;
+              const useStagger = allowStagger && b.value >= 5;
+              body.querySelectorAll('.sf-seam-btn').forEach((seam) => {
+                seam.classList.toggle('is-below', useStagger && Number(seam.dataset.seamCut) % 2 === 0);
+              });
             }
           }
           curX += hitW + effPad;
