@@ -2487,8 +2487,21 @@ body.game-deck.game-fullscreen .stage {
     -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px);
     mask-image: linear-gradient(to left, transparent 0, #000 44px);
   }
+  body.game-deck.game-fullscreen .game-sets-chips.has-prev {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px);
+    mask-image: linear-gradient(to right, transparent 0, #000 44px);
+  }
   [dir="rtl"] body.game-deck.game-fullscreen .game-sets-chips.has-more {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px);
     mask-image: linear-gradient(to right, transparent 0, #000 44px);
+  }
+  [dir="rtl"] body.game-deck.game-fullscreen .game-sets-chips.has-prev {
+    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px);
+    mask-image: linear-gradient(to left, transparent 0, #000 44px);
+  }
+  body.game-deck.game-fullscreen .game-sets-chips.has-prev.has-more,
+  [dir="rtl"] body.game-deck.game-fullscreen .game-sets-chips.has-prev.has-more {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
   }
 }

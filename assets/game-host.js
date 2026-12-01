@@ -207,14 +207,17 @@ function markSet(index) {
 }
 
 /* On a narrow phone the full-screen games' step chips sit on one sliding row
-   (styles.css). While chips are hidden past its end, the row fades out at that
-   end, so a parent can see there is more to slide to (30 Nov 2026). */
+   (styles.css). Fade whichever end still has chips hidden past it, so a parent
+   can see they can slide forward or back (30 Nov 2026; both ends 1 Dec 2026). */
 function markChipsMore() {
-  const hidden = setChips.scrollWidth - setChips.clientWidth - Math.abs(setChips.scrollLeft);
-  setChips.classList.toggle('has-more', hidden > 2);
+  const before = Math.abs(setChips.scrollLeft);
+  const after = setChips.scrollWidth - setChips.clientWidth - before;
+  setChips.classList.toggle('has-prev', before > 2);
+  setChips.classList.toggle('has-more', after > 2);
 }
 setChips.addEventListener('scroll', markChipsMore, { passive: true });
 window.addEventListener('resize', markChipsMore);
+document.fonts?.ready?.then(markChipsMore);
 
 function loadModule(game) {
   return new Promise((resolve, reject) => {
