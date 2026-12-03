@@ -42,6 +42,18 @@ const EDPlayer = window.EDPlayer = (() => {
     try { return entry.frame.contentWindow.EDPause || null; } catch { return null; }
   };
 
+  /* The layer covers the home screen, but covering it is only paint: the
+     cartridges behind stayed in the tab order, so Enter on one opened a second
+     game behind the game being played — and then "back" came out into that
+     other game instead of the home screen. While a game is on screen the home
+     screen is out of reach. The dialogs sit outside the chassis, so the plan
+     dialog a denied game opens still works. */
+  function reachable(on) {
+    const chassis = document.querySelector('.console-chassis');
+    if (!chassis) return;
+    if (on) chassis.removeAttribute('inert'); else chassis.setAttribute('inert', '');
+  }
+
   function evict() {
     while (frames.size >= MAX) {
       let oldest = null;
@@ -62,7 +74,7 @@ const EDPlayer = window.EDPlayer = (() => {
       const wasOpen = current === id;
       entry.frame.remove();
       frames.delete(id);
-      if (wasOpen) { hide(); close(); }
+      if (wasOpen) dismiss();
     });
   }
 
@@ -70,7 +82,7 @@ const EDPlayer = window.EDPlayer = (() => {
     const profile = EDAuth.activeProfile();
     frames.forEach((entry, id) => {
       if (entry.profile === profile) return;
-      if (current === id) { hide(); close(); }
+      if (current === id) dismiss();
       entry.frame.remove();
       frames.delete(id);
     });
@@ -119,6 +131,7 @@ const EDPlayer = window.EDPlayer = (() => {
     current = id;
     layer.hidden = false;
     document.body.classList.add('playing');
+    reachable(false);
     const c = ctl(entry);
     if (c) c.resume();
     /* Keys (the arrow and keyboard games) go to the game, not the page under it. */
@@ -133,6 +146,7 @@ const EDPlayer = window.EDPlayer = (() => {
     if (entry) { const c = ctl(entry); if (c) c.pause(); }
     layer.hidden = true;
     document.body.classList.remove('playing');
+    reachable(true);
     current = null;
     if (window.EDMusic) EDMusic.want(true);
     /* The game just left is now the one the "carry on" card offers. */
@@ -146,7 +160,10 @@ const EDPlayer = window.EDPlayer = (() => {
     const game = id && gameById(id);
     if (!game) return false;
     if (!EDAuth.canPlay(game)) { openLock(game); return false; }
-    if (push) {
+    /* The game already on screen has an entry of its own — a second one for the
+       same game means the first "back" only lands on it and opens it again, so
+       the child presses back and stays where they were. */
+    if (push && current !== id) {
       try { history.pushState({ edPlay: id, href }, '', `${base()}#play=${encodeURIComponent(id)}`); }
       catch { /* file:// — the layer still works, the browser's back just leaves */ }
     }
@@ -159,6 +176,18 @@ const EDPlayer = window.EDPlayer = (() => {
     else hide();
   }
 
+  /* Taking the layer away because this device changed under the child — the
+     plan dropped, another child was chosen, the Worker refused a paid game —
+     is not the child pressing back. Stepping back there can land on an earlier
+     game's entry, which brings that game up instead of the home screen, so
+     this one's entry is dropped rather than walked out of. */
+  function dismiss() {
+    hide();
+    if (history.state && history.state.edPlay) {
+      try { history.replaceState(null, '', base()); } catch { /* file:// */ }
+    }
+  }
+
   function deny(id, child) {
     const entry = frames.get(id);
     if (!entry || entry.frame.contentWindow !== child) return false;
@@ -168,8 +197,7 @@ const EDPlayer = window.EDPlayer = (() => {
     if (window.EDApp && EDApp.refreshAuth) EDApp.refreshAuth();
     clearLocked();
     if (wasOpen) {
-      hide();
-      close();
+      dismiss();
       openLock(gameById(id));
     }
     return true;
