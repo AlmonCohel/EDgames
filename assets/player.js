@@ -41,6 +41,13 @@ const EDPlayer = window.EDPlayer = (() => {
     try { return entry.frame.contentWindow.EDPause || null; } catch { return null; }
   };
 
+  /* Keep keyboard focus out of the home screen while a game covers it. */
+  function reachable(on) {
+    const chassis = document.querySelector('.console-chassis');
+    if (!chassis) return;
+    if (on) chassis.removeAttribute('inert'); else chassis.setAttribute('inert', '');
+  }
+
   function evict() {
     while (frames.size >= MAX) {
       let oldest = null;
@@ -81,6 +88,7 @@ const EDPlayer = window.EDPlayer = (() => {
     current = id;
     layer.hidden = false;
     document.body.classList.add('playing');
+    reachable(false);
     const c = ctl(entry);
     if (c) c.resume();
     /* Keys (the arrow and keyboard games) go to the game, not the page under it. */
@@ -95,6 +103,7 @@ const EDPlayer = window.EDPlayer = (() => {
     if (entry) { const c = ctl(entry); if (c) c.pause(); }
     layer.hidden = true;
     document.body.classList.remove('playing');
+    reachable(true);
     current = null;
     if (window.EDMusic) EDMusic.want(true);
     /* The game just left is now the one the "carry on" card offers. */
@@ -107,7 +116,8 @@ const EDPlayer = window.EDPlayer = (() => {
     const id = idOf(href);
     const game = id && gameById(id);
     if (!game) return false;
-    if (push) {
+    // A second entry for the same open game would swallow the first Back.
+    if (push && current !== id) {
       try { history.pushState({ edPlay: id, href }, '', `${base()}#play=${encodeURIComponent(id)}`); }
       catch { /* file:// — the layer still works, the browser's back just leaves */ }
     }
@@ -122,8 +132,18 @@ const EDPlayer = window.EDPlayer = (() => {
 
   window.addEventListener('popstate', (e) => {
     const s = e.state;
-    if (s && s.edPlay) show(s.edPlay, s.href);
-    else hide();
+    if (!s || !s.edPlay) {
+      hide();
+      return;
+    }
+    if (gameById(s.edPlay)) {
+      show(s.edPlay, s.href);
+      return;
+    }
+    // A removed game can still be in history. Go home in place so an older
+    // game doesn't take over and Forward can still reach the game we left.
+    hide();
+    try { history.replaceState(null, '', base()); } catch { /* file:// */ }
   });
 
   /* Every link to a game on the home screen — tiles, the carry-on card, the
