@@ -44,7 +44,7 @@ Put everything in `assets/worlds/sun-mirror-valley/` with a `style.md`.
 - **Mock-up page** `mockups/sun-mirror-valley/index.html`: all the art, plus one
   mock screen per step at laptop and phone-upright size, Hebrew first, one line
   under each screen with what the child hears. Commit, push, and wait for
-  Almon's OK on `https://almoncohel.github.io/EDgames/mockups/sun-mirror-valley/`.
+  Almon's OK on `https://marbleplay.kids/mockups/sun-mirror-valley/`.
 
 ## Hand-over 2 — the game
 

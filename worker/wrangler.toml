@@ -14,9 +14,9 @@ database_id = "0662ec5a-8f6d-482b-a03b-d1a4648fc223"
 migrations_dir = "migrations"
 
 [vars]
-ALLOWED_ORIGINS = "https://almoncohel.github.io"
-APP_URL = "https://almoncohel.github.io/EDgames/account.html"
-CHATTY_URL = "https://chatty-b6b.pages.dev"
+ALLOWED_ORIGINS = "https://marbleplay.kids,https://www.marbleplay.kids,https://almoncohel.github.io"
+APP_URL = "https://marbleplay.kids/account.html"
+CHATTY_URL = "https://marblewords.kids"
 PULSE_PROJECT_ID = "d4c4f260-4360-4c05-8722-5e3d29e341b9"
 
 [observability]

@@ -179,7 +179,7 @@ with something he can open from any device:
 
 - **Hand-over 1 (art) includes a mock-up page:** `mockups/<game-id>/index.html`,
   committed and pushed, so it opens at
-  `https://almoncohel.github.io/EDgames/mockups/<game-id>/`. Hebrew first, with
+  `https://marbleplay.kids/mockups/<game-id>/`. Hebrew first, with
   an English toggle, like `mockups/illustrative-worlds/`. It shows:
   - every art piece (background, each character pose, each object state),
   - **one mock screen per step** built by layering the real art files (HTML
@@ -189,7 +189,7 @@ with something he can open from any device:
   - the cover at card size.
   Wait for Almon's OK on the mock-up before writing game code.
 - **Hand-over 2 (game):** the game is pushed so Almon can play it live, and the
-  note gives the link `https://almoncohel.github.io/EDgames/game.html?id=<game-id>`.
+  note gives the link `https://marbleplay.kids/game.html?id=<game-id>`.
 - **Always commit and push** what you hand over. Files only on the Mac can't
   be seen by Almon.
 

@@ -353,7 +353,7 @@ async function chattyHandoff(env, request) {
     env.DB.prepare('INSERT INTO handoffs (code_hash, user_id, expires_at) VALUES (?, ?, ?)')
       .bind(await sha256(code), user.id, later(HANDOFF_SECONDS * 1000)),
   ]);
-  return { url: `${env.CHATTY_URL || 'https://chatty-b6b.pages.dev'}/?edg=${code}` };
+  return { url: `${env.CHATTY_URL || 'https://marblewords.kids'}/?edg=${code}` };
 }
 
 async function chattyRedeem(env, request, body) {

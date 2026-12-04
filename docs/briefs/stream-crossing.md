@@ -58,7 +58,7 @@ same clay-diorama style and light as `assets/worlds/stream-crossing.jpg`.
   shore, the stones offered, the glowing target outline, and the bear on the
   stone after a right answer. One line under each screen says what the child
   hears. Commit and push it so Almon can open
-  `https://almoncohel.github.io/EDgames/mockups/stream-crossing/`.
+  `https://marbleplay.kids/mockups/stream-crossing/`.
 
 Run `node scripts/shoot-game.mjs stream-crossing`, check the art section, and
 wait for Almon's OK on the mock-up before writing game code.
