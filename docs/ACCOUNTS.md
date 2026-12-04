@@ -1,5 +1,7 @@
 # Accounts and plans
 
+The site is called **Marble Play** since 2026-12-04 (was EDgames); Chatty is **Marble Words**. Code ids below keep the old names.
+
 The ground work for selling EDgames. Built 2026-10-30. **No payment provider is connected and nothing is charged.**
 
 ## The plans
