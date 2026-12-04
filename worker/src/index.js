@@ -1,6 +1,6 @@
 import { withPulse } from './pulse.js';
 
-/* EDgames accounts API. The games themselves are static files on GitHub Pages
+/* Marble Play accounts API. The games themselves are static files on GitHub Pages
    and play with this Worker switched off; it only answers who is signed in and
    which plan they are on.
 
@@ -187,13 +187,13 @@ async function currentUser(env, request) {
 function resetMail(lang, link) {
   if (lang === 'en') {
     return {
-      subject: 'Reset your EDgames password',
-      body: `We received a request to reset the password of your EDgames account.\n\nTo choose a new password, open this link (it works for one hour):\n${link}\n\nIf this was not you, ignore this email and your password stays the same.`,
+      subject: 'Reset your Marble Play password',
+      body: `We received a request to reset the password of your Marble Play account.\n\nTo choose a new password, open this link (it works for one hour):\n${link}\n\nIf this was not you, ignore this email and your password stays the same.`,
     };
   }
   return {
-    subject: 'איפוס סיסמה — הגנון של עלמון',
-    body: `קיבלנו בקשה לאיפוס הסיסמה של החשבון שלכם בהגנון של עלמון.\n\nלבחירת סיסמה חדשה, פתחו את הקישור הזה (הוא עובד במשך שעה):\n${link}\n\nאם זה לא הייתם אתם, אפשר להתעלם מהמייל והסיסמה תישאר כפי שהיא.`,
+    subject: 'איפוס סיסמה — Marble Play',
+    body: `קיבלנו בקשה לאיפוס הסיסמה של החשבון שלכם ב-Marble Play.\n\nלבחירת סיסמה חדשה, פתחו את הקישור הזה (הוא עובד במשך שעה):\n${link}\n\nאם זה לא הייתם אתם, אפשר להתעלם מהמייל והסיסמה תישאר כפי שהיא.`,
   };
 }
 
@@ -205,7 +205,7 @@ async function sendResetMail(env, user, token) {
     const res = await fetch(env.MAIL_RELAY_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ secret: env.MAIL_RELAY_SECRET, to: user.email, name: user.lang === 'en' ? 'EDgames' : 'הגנון של עלמון', ...mail }),
+      body: JSON.stringify({ secret: env.MAIL_RELAY_SECRET, to: user.email, name: 'Marble Play', ...mail }),
     });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error || 'relay refused');
@@ -340,7 +340,7 @@ async function deleteAccount(env, request, body) {
 /* ---- Chatty ----
 
    Chatty lives on its own site, so its localStorage cannot see this site's
-   session. EDgames asks for a one-time code here and opens Chatty with it;
+   session. Marble Play asks for a one-time code here and opens Chatty with it;
    Chatty's server trades the code for a session of its own (redeem), kept in a
    cookie, and checks the plan with /me before it serves a lesson video or sheet. */
 

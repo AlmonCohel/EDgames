@@ -136,7 +136,7 @@ test('forgot: the link in the email resets the password once, and signs out ever
   assert.equal((await call('POST', '/auth/forgot', { email: 'reset@example.com' })).status, 200);
   assert.equal(mail.length, 1);
   assert.equal(mail[0].to, 'reset@example.com');
-  assert.equal(mail[0].subject, 'Reset your EDgames password');
+  assert.equal(mail[0].subject, 'Reset your Marble Play password');
   const token = mail[0].body.match(/token=([0-9a-f]+)/)[1];
 
   assert.equal((await call('POST', '/auth/reset', { token, password: 'short' })).error, 'weak_password');
