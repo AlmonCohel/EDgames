@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בריכה בצנצנת — מסירה 1: אמנות ומסכי הדגמה | Pond in a Jar Art &amp; Step Mock-ups</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #17120c;
+    --panel: #241b12;
+    --panel-deep: #1b140d;
+    --border: rgba(246, 198, 102, 0.28);
+    --gold: #f6c666;
+    --leaf: #7bc67e;
+    --text: #fbf6ec;
+    --muted: #cbbba3;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, sans-serif;
+    line-height: 1.48;
+    overflow-x: hidden;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  /* Top sticky header */
+  .bar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(23, 18, 12, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: linear-gradient(135deg, #f6c666, #d98824);
+    color: #1a1004;
+    font: 700 12px/1 'Fredoka', 'Heebo', sans-serif;
+    padding: 5px 11px; border-radius: 99px;
+  }
+  .bar h1 {
+    margin: 0;
+    font: 700 clamp(1rem, 2.2vw, 1.24rem)/1.2 'Fredoka', 'Heebo', sans-serif;
+  }
+  .lang-btn {
+    background: rgba(246, 198, 102, 0.14);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font: 700 13px 'Fredoka', 'Heebo', sans-serif;
+    padding: 6px 14px; border-radius: 99px; cursor: pointer;
+  }
+
+  .wrap {
+    max-width: 1340px;
+    margin: 0 auto;
+    padding: 18px 14px 56px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  .intro {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .intro strong { color: var(--gold); }
+
+  .card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 15px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .card-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-head h2 {
+    margin: 0;
+    font: 700 clamp(1.08rem, 2.2vw, 1.36rem)/1.2 'Fredoka', 'Heebo', sans-serif;
+    color: #fff;
+  }
+  .badge {
+    font-size: 12px; font-weight: 700; color: var(--gold);
+    background: rgba(246, 198, 102, 0.12);
+    border: 1px solid rgba(246, 198, 102, 0.34);
+    padding: 3px 10px; border-radius: 99px;
+  }
+
+  .switch {
+    display: inline-flex;
+    background: rgba(12, 8, 4, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 99px;
+    padding: 3px; gap: 4px;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 12.5px 'Fredoka', 'Heebo', sans-serif;
+    padding: 6px 13px; border-radius: 99px; cursor: pointer;
+  }
+  .switch button.active {
+    background: linear-gradient(135deg, #f6c666, #d98824);
+    color: #1a1004;
+    box-shadow: 0 2px 10px rgba(246, 198, 102, 0.35);
+  }
+
+  /* Cover + Clean Background */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; justify-items: center; }
+  }
+  .cover-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cover-card {
+    width: 224px; height: 224px;
+    border-radius: 22px; overflow: hidden;
+    border: 2.5px solid rgba(246, 198, 102, 0.55);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  }
+  .cover-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bg-box { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .bg-frame {
+    width: 100%; border-radius: 16px; overflow: hidden;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+  }
+  .bg-frame img { width: 100%; height: auto; display: block; }
+  .caption { font-size: 12.5px; color: var(--muted); }
+
+  /* Devices layout (Laptop + Upright Phone) */
+  .devices-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 312px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .devices-grid { grid-template-columns: 1fr; justify-items: center; }
+    .dev-laptop { width: 100%; }
+    .dev-phone { width: min(358px, 100%); }
+  }
+  .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .dev-label {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 12.5px; font-weight: 700; color: var(--gold);
+  }
+  .dev-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+
+  /* ==================== LAYERED SCENE FRAMES ==================== */
+  .scene {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 2px solid rgba(246, 198, 102, 0.34);
+    background: #3d2817;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    user-select: none;
+    direction: ltr; /* World coordinates are always LTR */
+  }
+  .scene--laptop { aspect-ratio: 16 / 10; }
+  .scene--phone  {
+    aspect-ratio: 390 / 844;
+    background: linear-gradient(180deg, #b8986f 0%, #6d4623 68%, #472a12 100%);
+  }
+
+  /* Camera world (holds bg.jpg + curtains + jar interior) */
+  .world {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  /* On laptop 16:10, bg.jpg (16:9) fills edge to edge cleanly via cover centered slightly left
+     so the jar sits around x=41% and leaves generous sunlit wooden sill on the right for the tray! */
+  .scene--laptop .world {
+    left: -13%;
+    width: 113%;
+    height: 100%;
+  }
+  /* On upright phone 390x844, the tall jar & window fill the top ~72% cleanly,
+     and the wooden windowsill continues down behind the bottom tray! */
+  .scene--phone .world {
+    inset: auto;
+    top: 0;
+    left: -115%;
+    width: 330%;
+    aspect-ratio: 2560 / 1429;
+    height: auto;
+  }
+  /* Zoom-in variant for the 3-second "The tadpole grew legs!" opening moment */
+  .scene--laptop.is-zoom .world {
+    left: -34%;
+    top: -18%;
+    width: 168%;
+    height: 168%;
+  }
+  .scene--phone.is-zoom .world {
+    top: -4%;
+    left: -175%;
+    width: 450%;
+  }
+
+  .scene-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Seamless wooden sill bottom continuation for upright phone under the jar (pure left bare wood grain, zero jar blob) */
+  .phone-sill-ext {
+    display: none;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 33%;
+    z-index: 2;
+    background-image: url('../../assets/worlds/pond-in-a-jar/bg.jpg');
+    background-size: 460% 580%;
+    background-position: 2% 97%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.88) 18%, #000 32%, #000 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.88) 18%, #000 32%, #000 100%);
+  }
+  .scene--phone .phone-sill-ext { display: block; }
+
+  /* Window curtains — aligned exactly to bg.jpg's painted curtain rod (x=22.4%..77.6%, y=4.5%) */
+  .curtain-layer {
+    position: absolute;
+    left: 22.4%;
+    top: 4.5%;
+    width: 55.2%;
+    height: auto;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 8px rgba(42, 24, 10, 0.24));
+  }
+  /* Closed curtain sits BEHIND the glass jar using an exact jar-silhouette SVG mask
+     so 100% of the sunlit window above, left, and right of the jar is covered by the closed drapery! */
+  .curtain-closed-behind {
+    position: absolute;
+    left: 22.4%;
+    top: 4.5%;
+    width: 55.2%;
+    height: auto;
+    z-index: 3;
+    pointer-events: none;
+    -webkit-mask: url(#jar-cutout-mask);
+    mask: url(#jar-cutout-mask);
+    filter: brightness(0.84) drop-shadow(0 6px 10px rgba(24, 14, 6, 0.35));
+  }
+  /* Warm dim shade overlay when the curtain is closed */
+  .room-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 56%, rgba(28, 36, 44, 0.28) 0%, rgba(16, 22, 28, 0.48) 100%);
+  }
+
+  /* Jar interior container matching bg.jpg's painted glass jar (x=39.2%..60.8%, y=30.2%..83.6%) */
+  .jar-box {
+    position: absolute;
+    left: 39.2%;
+    top: 30.2%;
+    width: 21.6%;
+    height: 53.4%;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Water tint + subtle glass sheen strictly inside the straight cylinder water section */
+  .water-tint {
+    position: absolute;
+    left: 1.5%; right: 1.5%;
+    top: 35.8%; bottom: 5%;
+    border-radius: 3% 3% 24% 24% / 3% 3% 16% 16%;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .water-tint--clear {
+    background:
+      linear-gradient(90deg, rgba(255,252,235,0.20) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.22) 100%),
+      linear-gradient(180deg, rgba(168, 226, 214, 0.08) 0%, rgba(136, 198, 188, 0.09) 100%);
+  }
+  .water-tint--murky {
+    background:
+      linear-gradient(90deg, rgba(255,252,235,0.16) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.16) 100%),
+      linear-gradient(180deg, rgba(124, 152, 98, 0.26) 0%, rgba(92, 118, 68, 0.34) 100%);
+  }
+  .water-tint--dark {
+    background:
+      linear-gradient(180deg, rgba(38, 60, 62, 0.24) 0%, rgba(24, 40, 44, 0.32) 100%);
+  }
+
+  /* Green algae film clinging inside the glass walls */
+  .jar-green-film {
+    position: absolute;
+    left: 2%; top: 36%; width: 96%; height: 55%;
+    object-fit: fill;
+    z-index: 7;
+    opacity: 0.72;
+  }
+
+  /* Pieces inside the jar */
+  .jar-piece {
+    position: absolute;
+    display: block;
+    height: auto;
+    pointer-events: none;
+  }
+  .contact-shadow {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(38, 24, 8, 0.56) 0%, rgba(38, 24, 8, 0.20) 58%, transparent 78%);
+    pointer-events: none;
+  }
+  .water-ripple {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.8px solid rgba(255, 250, 228, 0.62);
+    pointer-events: none;
+  }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.92) 0%, rgba(205,246,255,0.44) 58%, rgba(255,255,255,0.10) 100%);
+    border: 1px solid rgba(255,255,255,0.72);
+    z-index: 8;
+  }
+  .sparkle {
+    position: absolute;
+    width: 14px; height: 14px;
+    background: radial-gradient(circle, #fffbe0 0%, #fbbf24 45%, transparent 72%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+    z-index: 9;
+  }
+  /* Soft sunlit zoom spotlight for the daily frog-growth moment */
+  .growth-glow {
+    position: absolute;
+    left: 18%; top: 44%; width: 64%; height: 42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 244, 178, 0.42) 0%, rgba(255, 224, 120, 0.14) 52%, transparent 74%);
+    z-index: 3;
+  }
+
+  /* ==================== WOODEN CHOICE TRAY (LAPTOP SIDE / PHONE BOTTOM) ==================== */
+  .tray-dock {
+    position: absolute;
+    z-index: 12;
+    pointer-events: none;
+  }
+  /* Laptop: tray sits solidly on the right half of the wooden windowsill */
+  .scene--laptop .tray-dock {
+    right: 2.5%;
+    bottom: 5.5%;
+    width: 39%;
+  }
+  /* Phone upright: tray sits cleanly across the bottom ~26% */
+  .scene--phone .tray-dock {
+    left: 3.5%;
+    right: 3.5%;
+    bottom: 3.2%;
+    width: 93%;
+  }
+  .tray-shadow {
+    position: absolute;
+    left: 5%; right: 5%; bottom: -6%;
+    height: 22%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(24, 12, 4, 0.68) 0%, transparent 75%);
+    z-index: 0;
+  }
+  .tray-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 8px 10px rgba(20, 10, 4, 0.42));
+  }
+  .tray-items {
+    position: absolute;
+    left: 7%; right: 7%;
+    bottom: 24%;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 4px;
+  }
+  .tray-item {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    /* Touch targets >= 64px on 390px phone! */
+    min-width: 64px;
+    min-height: 64px;
+    flex: 1 1 0;
+  }
+  .scene--laptop .tray-item {
+    min-width: 58px;
+    min-height: 58px;
+  }
+  .tray-item::before {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 16%; right: 16%;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(36, 20, 6, 0.48) 0%, transparent 75%);
+  }
+  .tray-item img {
+    position: relative;
+    max-width: 88%;
+    max-height: 76px;
+    width: auto; height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 5px rgba(28, 16, 6, 0.35));
+  }
+  .scene--phone .tray-item img {
+    max-height: 70px;
+  }
+  .tray-item.is-four img {
+    max-height: 58px;
+  }
+
+  /* Step 4 Picture Guess Cards (real layered cut-outs inside cozy wooden frames — zero text!) */
+  .guess-cards {
+    position: absolute;
+    z-index: 13;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+  }
+  .scene--laptop .guess-cards {
+    right: 3%;
+    top: 22%;
+    width: 38%;
+    flex-direction: column;
+  }
+  .scene--phone .guess-cards {
+    left: 3.5%;
+    right: 3.5%;
+    bottom: 18%;
+    flex-direction: row;
+  }
+  .guess-card {
+    position: relative;
+    background: linear-gradient(180deg, #faf3e2 0%, #eddcb8 100%);
+    border: 3px solid #b67d3c;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(18, 10, 4, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    padding: 5px;
+  }
+  .scene--laptop .guess-card { width: 132px; height: 74px; }
+  .scene--phone .guess-card  { flex: 1 1 0; height: 82px; min-width: 72px; }
+  .guess-card.is-right {
+    border-color: #f6c666;
+    box-shadow: 0 0 0 2px rgba(246, 198, 102, 0.6), 0 10px 20px rgba(18, 10, 4, 0.5);
+  }
+  .guess-card img {
+    max-height: 88%;
+    max-width: 48%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 3px 3px rgba(24, 16, 6, 0.25));
+  }
+
+  /* Step 3 Life-cycle sequence slots along a soft floating reed card */
+  .cycle-strip {
+    position: absolute;
+    z-index: 13;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: rgba(34, 24, 14, 0.72);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(246, 198, 102, 0.45);
+  }
+  .scene--laptop .cycle-strip { left: 2.5%; top: 13%; }
+  .scene--phone  .cycle-strip { left: 50%; transform: translateX(-50%); top: 10.5%; }
+  .cycle-slot {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    background: rgba(255, 248, 228, 0.14);
+    border: 1.5px dashed rgba(246, 198, 102, 0.55);
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px;
+  }
+  .cycle-slot.filled {
+    border-style: solid;
+    background: rgba(255, 248, 228, 0.24);
+  }
+  .cycle-slot img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .cycle-arrow { color: var(--gold); font-weight: 800; font-size: 14px; }
+
+  /* Thin fullscreen HUD bar + corner Diary button */
+  .hud-bar {
+    position: absolute;
+    top: 8px; left: 10px; right: 10px;
+    z-index: 16;
+    display: flex; align-items: center; justify-content: space-between;
+    pointer-events: none;
+    direction: rtl;
+  }
+  html[dir="ltr"] .hud-bar { direction: ltr; }
+  .hud-left { display: flex; align-items: center; gap: 6px; }
+  .hud-pill {
+    background: rgba(23, 17, 11, 0.76);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(246, 198, 102, 0.42);
+    color: #fef3c7;
+    font: 700 11.5px 'Fredoka', 'Heebo', sans-serif;
+    padding: 4px 10px; border-radius: 99px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hud-say {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, #f6c666, #d98824);
+    border: 2px solid #fff8e1;
+    color: #1c1004;
+    display: grid; place-items: center; font-size: 14px;
+  }
+  .hud-dots { display: inline-flex; gap: 4px; }
+  .hud-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.28);
+    border: 1px solid rgba(255,255,255,0.45);
+  }
+  .hud-dot.done {
+    background: #fbbf24; border-color: #fef08a;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.85);
+  }
+  /* Closed Diary corner button */
+  .diary-corner {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    width: 48px;
+    z-index: 15;
+    filter: drop-shadow(0 5px 8px rgba(15, 8, 2, 0.55));
+  }
+  .scene--phone .diary-corner {
+    left: auto;
+    right: 10px;
+    top: 48px;
+    bottom: auto;
+    width: 44px;
+  }
+
+  .voice-line {
+    margin: 0;
+    font-size: 0.94rem;
+    color: #fef0c7;
+    background: rgba(246, 198, 102, 0.11);
+    border: 1px solid rgba(246, 198, 102, 0.30);
+    border-radius: 12px;
+    padding: 9px 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .voice-line strong { color: var(--gold); }
+
+  /* ==================== POND DIARY SPREAD MOCK-UP ==================== */
+  .diary-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 18px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .diary-layout { grid-template-columns: 1fr; justify-items: center; }
+  }
+  .diary-stage {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    aspect-ratio: 1086 / 742;
+    direction: ltr;
+  }
+  .diary-bg {
+    width: 100%; height: 100%;
+    display: block; object-fit: contain;
+    filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.52));
+  }
+  .diary-page-grid {
+    position: absolute;
+    top: 10.5%; bottom: 13%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .diary-page-left  { left: 8%; right: 52.5%; }
+  .diary-page-right { left: 52.5%; right: 8%; }
+  .sticker-spot {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 3px;
+    gap: 2px;
+    text-align: center;
+    position: relative;
+  }
+  .sticker-spot.found {
+    background: rgba(255, 251, 236, 0.78);
+    border: 1.5px solid rgba(123, 166, 98, 0.55);
+    box-shadow: 0 3px 8px rgba(56, 42, 18, 0.14);
+  }
+  .sticker-spot.locked {
+    background: rgba(168, 148, 114, 0.14);
+    border: 1.5px dashed rgba(132, 114, 86, 0.45);
+  }
+  .sticker-art {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+  }
+  .sticker-art img {
+    max-height: 100%; max-width: 44%;
+    width: auto; height: auto;
+    object-fit: contain; display: block;
+  }
+  .sticker-spot.locked .sticker-art img {
+    filter: brightness(0) opacity(0.18);
+  }
+  .sticker-label {
+    font-size: clamp(8.5px, 1vw, 10.5px);
+    line-height: 1.12;
+    font-weight: 700;
+    color: #362818;
+    direction: rtl;
+    max-width: 100%;
+  }
+  html[dir="ltr"] .sticker-label { direction: ltr; }
+  .sticker-spot.locked .sticker-label { color: rgba(90, 74, 52, 0.52); }
+  @media (max-width: 600px) {
+    .diary-page-grid { gap: 3px; }
+    .sticker-spot { border-radius: 6px; padding: 2px; }
+    .sticker-label { display: none; }
+  }
+
+  .diary-side {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    text-align: center; color: var(--muted); font-size: 13px;
+  }
+  .diary-side img {
+    width: 118px; height: auto; display: block;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48));
+  }
+
+  /* ==================== SPECIMEN GALLERY (ALL 34 CUT-OUTS) ==================== */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 12px;
+  }
+  .spec-tile {
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--panel-deep);
+    display: flex; flex-direction: column;
+  }
+  .spec-stage {
+    height: 144px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px;
+    background: linear-gradient(90deg, #172a2e 0%, #172a2e 50%, #e5dac6 50%, #e5dac6 100%);
+  }
+  .spec-stage img {
+    max-width: 90%;
+    max-height: 120px;
+    width: auto; height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  }
+  .spec-meta {
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex; flex-direction: column; gap: 2px;
+    background: rgba(16, 11, 6, 0.84);
+  }
+  .spec-meta code {
+    color: var(--gold);
+    font-size: 11px;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+</style>
+</head>
+<body>
+
+<!-- Shared SVG mask shaped precisely to the glass jar outline so closed curtains sit physically BEHIND the jar -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+  <defs>
+    <mask id="jar-cutout-mask" maskContentUnits="objectBoundingBox">
+      <rect x="0" y="0" width="1" height="1" fill="white"/>
+      <!-- Narrow upper glass rim/neck -->
+      <rect x="0.345" y="0.365" width="0.310" height="0.14" rx="0.03" fill="black"/>
+      <!-- Rounded shoulder + cylindrical jar body (semi-dark grey lets subtle curtain warmth pass behind clear water) -->
+      <rect x="0.305" y="0.445" width="0.390" height="0.57" rx="0.085" fill="#181818"/>
+    </mask>
+  </defs>
+</svg>
+
+<header class="bar">
+  <div class="bar-brand">
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכים" data-en="Hand-over 1 — Art &amp; Screens">מסירה 1 — אמנות ומסכים</span>
+    <h1 data-he="בריכה בצנצנת — רקע נקי (2560px), 34 חיתוכים, עטיפה, 4 שלבים ויומן"
+        data-en="Pond in a Jar — Clean 2560px Background, 34 Cut-outs, Cover, 4 Steps &amp; Diary">
+      בריכה בצנצנת — רקע נקי (<bdi dir="ltr">2560px</bdi>), 34 חיתוכים, עטיפה, 4 שלבים ויומן
+    </h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <div class="intro"
+       data-he="<strong>מסירה 1 (לפני כתיבת קוד המשחק):</strong> הרקע הנקי (<bdi dir='ltr'>bg.jpg</bdi>, <bdi dir='ltr'>2560×1429</bdi>, 360 KB) מצויר בסגנון דיורמת החימר והעץ באור שמש צהריים זהוב מהחלון — ללא שום יצור חי, צמח, וילון או מגש מצוירים עליו. כל 34 חלקי האמנות הם קבצי PNG שקופים ב-2× ומתחת ל-150 KB. בכל שלב אפשר לעבור בין <strong>תחילת סיבוב</strong> לבין <strong>תשובה נכונה</strong> במחשב נייד ובטלפון עומד."
+       data-en="<strong>Hand-over 1 (before writing game code):</strong> The clean background (bg.jpg, 2560×1429, 360 KB) is painted in the house clay-and-wood diorama style with warm golden afternoon window sunlight — zero living things, plants, curtains, or tray painted in. All 34 playable pieces are 2× transparent PNGs under 150 KB. Toggle every step between Start of Round and Right Answer on Laptop and Upright Phone.">
+    <strong>מסירה 1 (לפני כתיבת קוד המשחק):</strong> הרקע הנקי (<bdi dir="ltr">bg.jpg</bdi>, <bdi dir="ltr">2560×1429</bdi>, 360 KB) מצויר בסגנון דיורמת החימר והעץ באור שמש צהריים זהוב מהחלון — ללא שום יצור חי, צמח, וילון או מגש מצוירים עליו. כל 34 חלקי האמנות הם קבצי PNG שקופים ב-2× ומתחת ל-150 KB. בכל שלב אפשר לעבור בין <strong>תחילת סיבוב</strong> לבין <strong>תשובה נכונה</strong> במחשב נייד ובטלפון עומד.
+  </div>
+
+  <!-- 1. COVER AT CARD SIZE + CLEAN BACKGROUND -->
+  <section class="card" id="cover-and-bg">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="עטיפת המשחק והרקע הנקי" data-en="Cover Card &amp; Clean Background">עטיפת המשחק והרקע הנקי</h2>
+        <span class="badge" data-he="ללא שום יצור חי ברקע · עטיפה 800×800 ללא טקסט" data-en="Zero living things in bg.jpg · Text-free 800×800 cover">ללא שום יצור חי ברקע · עטיפה 800×800 ללא טקסט</span>
+      </div>
+    </div>
+    <div class="hero-grid">
+      <div class="cover-box">
+        <div class="cover-card">
+          <img src="../../assets/worlds/pond-in-a-jar/cover.jpg" alt="Pond in a Jar cover">
+        </div>
+        <span class="caption" data-he="cover.jpg בגודל כרטיס (800×800, 94 KB)" data-en="cover.jpg at card size (800×800, 94 KB)">cover.jpg בגודל כרטיס (800×800, 94 KB)</span>
+      </div>
+      <div class="bg-box">
+        <div class="bg-frame">
+          <img src="../../assets/worlds/pond-in-a-jar/bg.jpg" alt="Clean windowsill jar background">
+        </div>
+        <span class="caption" data-he="bg.jpg (2560×1429, 360 KB) — צנצנת מים צלולים, חול ואבנים בלבד; מוט וילון ריק ואדן חלון נקי למגש." data-en="bg.jpg (2560×1429, 360 KB) — clear water, golden sand and pebbles only; bare curtain rod and clear windowsill for the tray.">bg.jpg (2560×1429, 360 KB) — צנצנת מים צלולים, חול ואבנים בלבד; מוט וילון ריק ואדן חלון נקי למגש.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE 4 STEPS (RENDERED BY JS WITH REAL LAYERED ART) -->
+  <div id="steps-root" style="display:flex;flex-direction:column;gap:24px"></div>
+
+  <!-- 3. DAILY RETURN OPENING MOMENT: "THE TADPOLE GREW LEGS!" -->
+  <section class="card" id="growth-moment">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="רגע פתיחה בין ימים — הראשן גדל!" data-en="Daily Return Moment — The Tadpole Grew Legs!">רגע פתיחה בין ימים — הראשן גדל!</h2>
+        <span class="badge" data-he="שלב אחד בכל יום אמיתי · זום חם ל-3 שניות" data-en="One stage per real day · 3-second warm zoom">שלב אחד בכל יום אמיתי · זום חם ל-3 שניות</span>
+      </div>
+    </div>
+    <div id="growth-root"></div>
+    <p class="voice-line">
+      <span>🔊</span>
+      <strong data-he="הילד שומע:" data-en="Child hears:">הילד שומע:</strong>
+      <span data-he="״תראו! לראשן צמחו רגליים!״" data-en="&quot;Look! The tadpole grew legs!&quot;">״תראו! לראשן צמחו רגליים!״</span>
+    </p>
+  </section>
+
+  <!-- 4. THE POND DIARY (12 STICKER SPOTS: 7 FOUND + 5 OUTLINES) -->
+  <section class="card" id="pond-diary">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="יומן הבריכה — 12 מדבקות גילוי" data-en="The Pond Diary — 12 Discovery Stickers">יומן הבריכה — 12 מדבקות גילוי</h2>
+        <span class="badge" data-he="7 נמצאו (לחיצה משמיעה שוב) · 5 ממתינות כצללית" data-en="7 found (tap to hear again) · 5 soft outlines">7 נמצאו (לחיצה משמיעה שוב) · 5 ממתינות כצללית</span>
+      </div>
+    </div>
+    <div class="diary-layout">
+      <div class="diary-stage">
+        <img class="diary-bg" src="../../assets/worlds/pond-in-a-jar/diary-open.png" alt="Open Pond Diary spread">
+        <div class="diary-page-grid diary-page-left" id="diary-left"></div>
+        <div class="diary-page-grid diary-page-right" id="diary-right"></div>
+      </div>
+      <div class="diary-side">
+        <img src="../../assets/worlds/pond-in-a-jar/diary-closed.png" alt="Closed Pond Diary corner button">
+        <p style="margin:0"
+           data-he="כפתור היומן הסגור בפינת המסך פותח את הספר הפתוח. כל עובדה שהילד מגלה בצנצנת הופכת למדבקה צבעונית מהאמנות האמיתית."
+           data-en="The closed book button in the corner opens this spread. Every fact discovered in the jar lights up as a real cut-out sticker.">
+          כפתור היומן הסגור בפינת המסך פותח את הספר הפתוח. כל עובדה שהילד מגלה בצנצנת הופכת למדבקה צבעונית מהאמנות האמיתית.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. EVERY ART PIECE IN EVERY STATE (34 CUT-OUTS) -->
+  <section class="card" id="gallery">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="כל 34 חלקי האמנות בכל מצב (רקע כהה + בהיר לבדיקת שוליים)" data-en="All 34 Art Pieces in Every State (Dark + Light Split Backing)">כל 34 חלקי האמנות בכל מצב (רקע כהה + בהיר לבדיקת שוליים)</h2>
+        <span class="badge" data-he="כל קובץ ב-2× ומתחת ל-150 KB" data-en="Every file 2× and under 150 KB">כל קובץ ב-2× ומתחת ל-150 KB</span>
+      </div>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </section>
+</main>
+
+<script>
+const ART = '../../assets/worlds/pond-in-a-jar/';
+
+const ASSETS = [
+  ['fish-swimming.png', 'דג — שוחה', 'Fish — swimming', '440×361 · 26 KB'],
+  ['fish-gasping.png', 'דג — שואף אוויר', 'Fish — gasping', '427×440 · 32 KB'],
+  ['fish-hungry.png', 'דג — רעב', 'Fish — hungry', '440×392 · 31 KB'],
+  ['fish-happy.png', 'דג — שבע ושמח', 'Fish — happy', '440×372 · 27 KB'],
+  ['fish-sleeping.png', 'דג — ישן', 'Fish — sleeping', '440×331 · 139 KB'],
+  ['snail-crawling.png', 'חילזון — זוחל', 'Snail — crawling', '400×266 · 128 KB'],
+  ['snail-eating.png', 'חילזון — אוכל על הזכוכית', 'Snail — eating', '212×400 · 86 KB'],
+  ['snail-tucked.png', 'חילזון — מכונס בקונכייה', 'Snail — tucked in', '380×343 · 26 KB'],
+  ['frog-sitting.png', 'צפרדע — יושבת', 'Frog — sitting', '436×460 · 41 KB'],
+  ['frog-hungry.png', 'צפרדע — רעבה (מביטה למעלה)', 'Frog — hungry', '436×460 · 40 KB'],
+  ['frog-catching.png', 'צפרדע — תופסת בלשון', 'Frog — catching', '480×462 · 43 KB'],
+  ['frog-happy.png', 'צפרדע — שמחה', 'Frog — happy', '460×411 · 34 KB'],
+  ['frog-eggs.png', 'ביצי צפרדע על עלה', 'Frog eggs on leaf', '420×364 · 29 KB'],
+  ['tadpole.png', 'ראשן', 'Tadpole', '400×231 · 95 KB'],
+  ['tadpole-legs.png', 'ראשן עם רגליים', 'Tadpole with legs', '420×295 · 119 KB'],
+  ['frog-small.png', 'צפרדע קטנה (עם זנבון)', 'Small frog (tail stub)', '420×358 · 28 KB'],
+  ['plant-drooping.png', 'צמח מים — נבול', 'Water plant — drooping', '520×485 · 49 KB'],
+  ['plant-healthy.png', 'צמח מים — בריא ורענן', 'Water plant — healthy', '367×560 · 47 KB'],
+  ['lily-pad.png', 'עלה שושנת מים', 'Lily pad', '520×254 · 25 KB'],
+  ['stone-small.png', 'אבן קטנה', 'Stone — small', '420×288 · 134 KB'],
+  ['stone-large.png', 'אבן טיפוס גדולה', 'Stone — large climb', '480×413 · 29 KB'],
+  ['fly-1.png', 'זבוב — כנפיים למעלה', 'Fly — wings up', '232×248 · 24 KB'],
+  ['fly-2.png', 'זבוב — כנפיים למטה', 'Fly — wings down', '232×248 · 20 KB'],
+  ['food-pot-closed.png', 'קופסת אוכל לדגים — סגורה', 'Fish food pot — closed', '256×325 · 42 KB'],
+  ['food-pot-tipped.png', 'קופסת אוכל — שופכת', 'Fish food pot — tipped', '293×286 · 40 KB'],
+  ['food-flake.png', 'פתית אוכל לדגים', 'Single food flake', '339×170 · 24 KB'],
+  ['rainwater-standing.png', 'מזלף מי גשם — עומד', 'Rainwater can — standing', '421×315 · 59 KB'],
+  ['rainwater-pouring.png', 'מזלף מי גשם — משקה', 'Rainwater can — pouring', '422×406 · 70 KB'],
+  ['curtain-open.png', 'וילון — פתוח', 'Curtain — open', '1692×1209 · 56 KB'],
+  ['curtain-closed.png', 'וילון — סגור', 'Curtain — closed', '1692×1209 · 73 KB'],
+  ['green-film.png', 'שכבה ירוקה על הזכוכית', 'Green glass film', '572×575 · 136 KB'],
+  ['tray.png', 'מגש עץ לבחירות', 'Wooden choice tray', '780×233 · 105 KB'],
+  ['diary-closed.png', 'יומן הבריכה — סגור', 'Pond Diary — closed', '337×402 · 68 KB'],
+  ['diary-open.png', 'יומן הבריכה — עמוד פתוח', 'Pond Diary — open spread', '1636×1117 · 37 KB'],
+];
+
+const DIARY_FACTS = [
+  { found: true,  art: ['plant-healthy.png', 'fish-happy.png'], he: 'צמחים עושים אוויר לדגים.', en: 'Plants make air for fish.' },
+  { found: true,  art: ['snail-eating.png'], he: 'חלזונות אוכלים את הירוק שעל הזכוכית.', en: 'Snails eat the green off the glass.' },
+  { found: true,  art: ['curtain-open.png', 'plant-healthy.png'], he: 'צמחים צריכים שמש כדי לגדול.', en: 'Plants need sun to grow.' },
+  { found: true,  art: ['rainwater-pouring.png'], he: 'דגים צריכים מים נקיים.', en: 'Fish need clean water.' },
+  { found: true,  art: ['food-pot-tipped.png', 'food-flake.png'], he: 'דגים צריכים אוכל.', en: 'Fish need food.' },
+  { found: true,  art: ['frog-catching.png', 'fly-1.png'], he: 'צפרדעים אוכלות זבובים.', en: 'Frogs eat flies.' },
+  { found: true,  art: ['tadpole.png', 'plant-healthy.png'], he: 'ראשנים אוכלים צמחים ירוקים ורכים.', en: 'Tadpoles eat soft green plants.' },
+  { found: false, art: ['frog-eggs.png'], he: 'צפרדע מתחילה כביצה קטנה.', en: 'A frog starts as a tiny egg.' },
+  { found: false, art: ['tadpole-legs.png'], he: 'לראשן צומחות רגליים.', en: 'A tadpole grows legs.' },
+  { found: false, art: ['frog-small.png', 'stone-large.png'], he: 'צפרדע קטנה צריכה אבן כדי לצאת מהמים.', en: 'A small frog needs a stone to climb out.' },
+  { found: false, art: ['fish-gasping.png'], he: 'כשיש יותר מדי דגים, אין מספיק אוויר.', en: 'Too many fish means not enough air.' },
+  { found: false, art: ['food-pot-tipped.png'], he: 'יותר מדי אוכל מלכלך את המים.', en: 'Too much food makes the water dirty.' },
+];
+
+function bubblesHtml(pts) {
+  return pts.map(([l, t, sz]) => `<span class="bubble" style="left:${l}%;top:${t}%;width:${sz}px;height:${sz}px"></span>`).join('');
+}
+function sparklesHtml(pts) {
+  return pts.map(([l, t]) => `<span class="sparkle" style="left:${l}%;top:${t}%"></span>`).join('');
+}
+
+const STEPS = [
+  {
+    id: 'step1',
+    num: 1,
+    titleHe: 'שלב 1 — מה חסר? (גיל 3+)',
+    titleEn: 'Step 1 — What’s missing? (Ages 3+)',
+    badgeHe: 'רעיון אחד: מה יצורים חיים צריכים',
+    badgeEn: 'One idea: what living things need',
+    startSayHe: '״הדג צריך עזרה! מה חסר בצנצנת?״',
+    startSayEn: '"The fish needs help! What’s missing in the jar?"',
+    winSayHe: '״צמחים עושים אוויר לדגים!״',
+    winSayEn: '"Plants make air for fish!"',
+    trayItems(win) {
+      return win
+        ? ['snail-crawling.png', 'food-pot-closed.png', 'stone-small.png']
+        : ['plant-healthy.png', 'snail-crawling.png', 'food-pot-closed.png'];
+    },
+    jarHtml(win) {
+      if (!win) {
+        return `
+          <div class="water-tint water-tint--clear"></div>
+          <img class="jar-piece" src="${ART}fish-gasping.png" style="left:32%;top:36%;width:38%;z-index:4;filter:drop-shadow(0 10px 8px rgba(20,30,22,0.28))">
+          <div class="water-ripple" style="left:28%;top:34.5%;width:44%;height:4.5%;z-index:5"></div>
+        `;
+      }
+      return `
+        <div class="water-tint water-tint--clear"></div>
+        <div class="contact-shadow" style="left:16%;bottom:10%;width:36%;height:4.5%;z-index:1"></div>
+        <img class="jar-piece" src="${ART}plant-healthy.png" style="left:12%;bottom:10.5%;width:43%;z-index:3;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+        <img class="jar-piece" src="${ART}fish-happy.png" style="left:45%;top:50%;width:40%;z-index:4;transform:rotate(-5deg);filter:drop-shadow(0 10px 8px rgba(20,30,22,0.28))">
+        ${bubblesHtml([[28,58,8],[33,51,6],[24,45,9],[36,41,6],[21,64,6]])}
+        ${sparklesHtml([[48,40],[78,44],[26,37]])}
+      `;
+    }
+  },
+  {
+    id: 'step2',
+    num: 2,
+    titleHe: 'שלב 2 — מי אוכל מה? (גיל 5+)',
+    titleEn: 'Step 2 — Who eats what? (Ages 5+)',
+    badgeHe: 'רעיון אחד: שרשרת מזון',
+    badgeEn: 'One idea: who eats what',
+    startSayHe: '״הצפרדע רעבה! מה צפרדע אוכלת?״',
+    startSayEn: '"The frog is hungry! What does a frog eat?"',
+    winSayHe: '״צפרדעים אוכלות זבובים!״',
+    winSayEn: '"Frogs eat flies!"',
+    trayItems(win) {
+      return win
+        ? ['food-pot-closed.png', 'plant-drooping.png', 'stone-small.png']
+        : ['fly-1.png', 'food-pot-closed.png', 'plant-drooping.png'];
+    },
+    jarHtml(win) {
+      return `
+        <div class="water-tint water-tint--clear"></div>
+        <div class="contact-shadow" style="left:14%;bottom:10%;width:34%;height:4.2%;z-index:1"></div>
+        <img class="jar-piece" src="${ART}plant-healthy.png" style="left:10%;bottom:10.5%;width:41%;z-index:2;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+        <img class="jar-piece" src="${ART}fish-swimming.png" style="left:46%;top:58%;width:35%;z-index:3;filter:drop-shadow(0 10px 8px rgba(20,30,22,0.26))">
+        <div class="contact-shadow" style="right:14%;bottom:10.5%;width:21%;height:3.6%;z-index:2"></div>
+        <img class="jar-piece" src="${ART}snail-crawling.png" style="right:12%;bottom:11%;width:22%;z-index:3;transform:scaleX(-1);filter:drop-shadow(0 3px 4px rgba(24,18,8,0.4))">
+        <div class="water-ripple" style="left:19%;top:35.5%;width:66%;height:5%;z-index:4"></div>
+        <img class="jar-piece" src="${ART}lily-pad.png" style="left:23%;top:31.8%;width:57%;z-index:5;filter:drop-shadow(0 5px 5px rgba(18,36,24,0.4))">
+        <div class="contact-shadow" style="left:35%;top:35.2%;width:28%;height:4.2%;z-index:5"></div>
+        ${win
+          ? `<img class="jar-piece" src="${ART}frog-catching.png" style="left:25%;top:11.5%;width:46%;z-index:7;filter:drop-shadow(0 5px 5px rgba(18,34,14,0.4))">
+             <img class="jar-piece" src="${ART}fly-1.png" style="left:66%;top:7.5%;width:16%;z-index:8;transform:scaleX(-1);filter:drop-shadow(0 4px 4px rgba(16,12,8,0.3))">
+             ${sparklesHtml([[72,15],[30,10]])}`
+          : `<img class="jar-piece" src="${ART}frog-hungry.png" style="left:31%;top:11.2%;width:39%;z-index:7;filter:drop-shadow(0 5px 5px rgba(18,34,14,0.4))">`
+        }
+      `;
+    }
+  },
+  {
+    id: 'step3',
+    num: 3,
+    titleHe: 'שלב 3 — גדלים (גיל 5+)',
+    titleEn: 'Step 3 — Growing up (Ages 5+)',
+    badgeHe: 'רעיון אחד: איך צפרדע גדלה',
+    badgeEn: 'One idea: how a frog grows',
+    startSayHe: '״מה בא אחר כך אחרי הראשן?״',
+    startSayEn: '"What comes next after the tadpole?"',
+    winSayHe: '״לראשן צומחות רגליים!״',
+    winSayEn: '"A tadpole grows legs!"',
+    trayItems(win) {
+      return ['tadpole-legs.png', 'frog-small.png', 'frog-sitting.png'];
+    },
+    extraOverlay(win) {
+      return `
+        <div class="cycle-strip">
+          <div class="cycle-slot filled"><img src="${ART}frog-eggs.png" alt=""></div>
+          <span class="cycle-arrow">→</span>
+          <div class="cycle-slot filled"><img src="${ART}tadpole.png" alt=""></div>
+          <span class="cycle-arrow">→</span>
+          <div class="cycle-slot ${win ? 'filled' : ''}">${win ? `<img src="${ART}tadpole-legs.png" alt="">` : '<span style="color:#f6c666;font-weight:800;font-size:18px">?</span>'}</div>
+        </div>
+      `;
+    },
+    jarHtml(win) {
+      return `
+        <div class="water-tint water-tint--clear"></div>
+        <div class="contact-shadow" style="left:12%;bottom:10.5%;width:32%;height:4.2%;z-index:1"></div>
+        <img class="jar-piece" src="${ART}plant-healthy.png" style="left:8%;bottom:11%;width:39%;z-index:2;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+        <div class="contact-shadow" style="right:11%;bottom:9.5%;width:36%;height:5%;z-index:2"></div>
+        <img class="jar-piece" src="${ART}stone-large.png" style="right:8%;bottom:10%;width:38%;z-index:3;filter:drop-shadow(0 4px 5px rgba(26,20,12,0.42))">
+        <img class="jar-piece" src="${ART}frog-eggs.png" style="left:16%;top:32.5%;width:24%;z-index:5;filter:drop-shadow(0 4px 4px rgba(18,32,20,0.38))">
+        ${win
+          ? `<div class="growth-glow"></div>
+             <img class="jar-piece" src="${ART}tadpole-legs.png" style="left:36%;top:49%;width:36%;z-index:6;filter:drop-shadow(0 8px 8px rgba(18,32,18,0.32))">
+             ${bubblesHtml([[44,44,7],[62,46,6]])}
+             ${sparklesHtml([[40,42],[70,48],[54,64]])}`
+          : `<img class="jar-piece" src="${ART}tadpole.png" style="left:38%;top:51%;width:32%;z-index:6;filter:drop-shadow(0 8px 8px rgba(18,32,18,0.30))">`
+        }
+      `;
+    }
+  },
+  {
+    id: 'step4',
+    num: 4,
+    titleHe: 'שלב 4 — מה יקרה? (גיל 7–8)',
+    titleEn: 'Step 4 — What will happen? (Ages 7–8)',
+    badgeHe: 'רעיון אחד: מנחשים קודם, ואז בודקים ומתקנים',
+    badgeEn: 'One idea: guess first, then watch & fix',
+    startSayHe: '״מה יקרה אם הווילון יישאר סגור הרבה ימים? ננחש!״',
+    startSayEn: '"What if the curtain stays closed for many days? Guess!"',
+    winSayHe: '״ניחשתם נכון! פותחים את הווילון — צמחים צריכים שמש כדי לגדול!״',
+    winSayEn: '"You guessed it! Open the curtain — plants need sun to grow!"',
+    curtainClosedOnStart: true,
+    trayItems(win) {
+      return ['curtain-open.png', 'rainwater-standing.png', 'snail-crawling.png', 'food-pot-closed.png'];
+    },
+    extraOverlay(win) {
+      if (win) return '';
+      /* 3 picture guess cards built from real layered cut-outs — zero text! */
+      return `
+        <div class="guess-cards">
+          <div class="guess-card is-right" title="Plant droops + fish gasps">
+            <img src="${ART}plant-drooping.png" alt="">
+            <img src="${ART}fish-gasping.png" alt="">
+          </div>
+          <div class="guess-card" title="Green glass">
+            <img src="${ART}green-film.png" alt="">
+            <img src="${ART}snail-eating.png" alt="">
+          </div>
+          <div class="guess-card" title="Everyone happy">
+            <img src="${ART}fish-happy.png" alt="">
+            <img src="${ART}frog-happy.png" alt="">
+          </div>
+        </div>
+      `;
+    },
+    jarHtml(win) {
+      if (!win) {
+        return `
+          <div class="water-tint water-tint--dark"></div>
+          <img class="jar-green-film" src="${ART}green-film.png" alt="" style="opacity:0.42">
+          <div class="contact-shadow" style="left:16%;bottom:10%;width:38%;height:4.5%;z-index:1"></div>
+          <img class="jar-piece" src="${ART}plant-drooping.png" style="left:11%;bottom:10.5%;width:48%;z-index:3;filter:brightness(0.86) drop-shadow(0 4px 5px rgba(18,22,10,0.45))">
+          <img class="jar-piece" src="${ART}fish-gasping.png" style="left:48%;top:36.5%;width:36%;z-index:4;filter:brightness(0.88) drop-shadow(0 8px 6px rgba(16,24,20,0.34))">
+          <img class="jar-piece" src="${ART}snail-eating.png" style="right:4%;top:56%;width:15%;z-index:8;filter:brightness(0.88)">
+        `;
+      }
+      return `
+        <div class="water-tint water-tint--clear"></div>
+        <div class="contact-shadow" style="left:14%;bottom:10%;width:36%;height:4.5%;z-index:1"></div>
+        <img class="jar-piece" src="${ART}plant-healthy.png" style="left:11%;bottom:10.5%;width:43%;z-index:3;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+        <img class="jar-piece" src="${ART}fish-happy.png" style="left:45%;top:51%;width:39%;z-index:4;filter:drop-shadow(0 10px 8px rgba(20,30,22,0.28))">
+        <div class="contact-shadow" style="right:12%;bottom:10.5%;width:21%;height:3.6%;z-index:2"></div>
+        <img class="jar-piece" src="${ART}snail-crawling.png" style="right:10%;bottom:11%;width:22%;z-index:3;transform:scaleX(-1)">
+        ${bubblesHtml([[26,56,8],[32,48,6],[24,42,9]])}
+        ${sparklesHtml([[46,38],[76,46],[28,36]])}
+      `;
+    }
+  }
+];
+
+let lang = 'he';
+const modeByStep = { step1: 'start', step2: 'start', step3: 'start', step4: 'start' };
+
+function renderScene(st, win, phone) {
+  const closedCurtain = st.curtainClosedOnStart && !win;
+  const items = st.trayItems(win);
+  const showTray = !(st.id === 'step4' && !win && phone); // on phone Step 4 start, picture guess cards occupy bottom above tray, or keep tray cleanly tucked on laptop
+  const dots = Array.from({ length: 4 }, (_, i) => `<i class="hud-dot ${i < (win ? 2 : 1) ? 'done' : ''}"></i>`).join('');
+  return `
+    <div class="scene ${phone ? 'scene--phone' : 'scene--laptop'}">
+      <div class="world">
+        <img class="scene-bg" src="${ART}bg.jpg" alt="">
+        ${closedCurtain
+          ? `<img class="curtain-closed-behind" src="${ART}curtain-closed.png" alt="">`
+          : `<img class="curtain-layer" src="${ART}curtain-open.png" alt="">`
+        }
+        <div class="jar-box">${st.jarHtml(win)}</div>
+        ${closedCurtain ? '<div class="room-dim"></div>' : ''}
+      </div>
+      <div class="phone-sill-ext"></div>
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="hud-say">🔊</span>
+          <span class="hud-pill">${st.num} · ${lang === 'he' ? st.titleHe.split('—')[1].split('(')[0].trim() : st.titleEn.split('—')[1].split('(')[0].trim()}</span>
+        </div>
+        <span class="hud-pill"><span class="hud-dots">${dots}</span></span>
+      </div>
+      <img class="diary-corner" src="${ART}diary-closed.png" alt="Pond Diary">
+      ${st.extraOverlay ? st.extraOverlay(win) : ''}
+      ${showTray ? `
+        <div class="tray-dock">
+          <div class="tray-shadow"></div>
+          <img class="tray-img" src="${ART}tray.png" alt="">
+          <div class="tray-items">
+            ${items.map((f) => `<div class="tray-item ${items.length === 4 ? 'is-four' : ''}"><img src="${ART}${f}" alt=""></div>`).join('')}
+          </div>
+        </div>` : ''}
+    </div>
+  `;
+}
+
+function renderSteps() {
+  const root = document.getElementById('steps-root');
+  root.innerHTML = STEPS.map((st) => {
+    const win = modeByStep[st.id] === 'win';
+    return `
+      <section class="card" id="${st.id}">
+        <div class="card-head">
+          <div class="card-titles">
+            <h2>${lang === 'he' ? st.titleHe : st.titleEn}</h2>
+            <span class="badge">${lang === 'he' ? st.badgeHe : st.badgeEn}</span>
+          </div>
+          <div class="switch">
+            <button type="button" class="${!win ? 'active' : ''}" data-step="${st.id}" data-mode="start">${lang === 'he' ? 'תחילת סיבוב' : 'Round start'}</button>
+            <button type="button" class="${win ? 'active' : ''}" data-step="${st.id}" data-mode="win">${lang === 'he' ? 'תשובה נכונה ★' : 'Right answer ★'}</button>
+          </div>
+        </div>
+        <div class="devices-grid">
+          <div class="dev-col dev-laptop">
+            <div class="dev-label">
+              <span>${lang === 'he' ? 'מחשב נייד (1280×800)' : 'Laptop (1280×800)'}</span>
+              <span class="dev-sub">${lang === 'he' ? 'צנצנת במרכז · מגש לצידה על אדן החלון' : 'Jar centered · tray beside it on sill'}</span>
+            </div>
+            ${renderScene(st, win, false)}
+          </div>
+          <div class="dev-col dev-phone">
+            <div class="dev-label">
+              <span>${lang === 'he' ? 'טלפון עומד (390×844)' : 'Upright phone (390×844)'}</span>
+              <span class="dev-sub">${lang === 'he' ? 'צנצנת 70% למעלה · מגש למטה (≥64px)' : 'Jar top ~70% · bottom row (≥64px)'}</span>
+            </div>
+            ${renderScene(st, win, true)}
+          </div>
+        </div>
+        <p class="voice-line">
+          <span>🔊</span>
+          <strong>${lang === 'he' ? 'הילד שומע:' : 'Child hears:'}</strong>
+          <span>${lang === 'he' ? (win ? st.winSayHe : st.startSayHe) : (win ? st.winSayEn : st.startSayEn)}</span>
+        </p>
+      </section>
+    `;
+  }).join('');
+
+  root.querySelectorAll('[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      modeByStep[btn.dataset.step] = btn.dataset.mode;
+      renderSteps();
+    });
+  });
+}
+
+function renderGrowthMoment() {
+  const jar = `
+    <div class="water-tint water-tint--clear"></div>
+    <div class="growth-glow"></div>
+    <div class="contact-shadow" style="left:12%;bottom:10%;width:34%;height:4.5%;z-index:1"></div>
+    <img class="jar-piece" src="${ART}plant-healthy.png" style="left:8%;bottom:10.5%;width:42%;z-index:2;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+    <img class="jar-piece" src="${ART}fish-swimming.png" style="left:58%;top:64%;width:30%;z-index:3;transform:scaleX(-1);opacity:0.92">
+    <div class="contact-shadow" style="right:12%;bottom:10.5%;width:20%;height:3.5%;z-index:2"></div>
+    <img class="jar-piece" src="${ART}snail-crawling.png" style="right:10%;bottom:11%;width:21%;z-index:3;transform:scaleX(-1)">
+    <img class="jar-piece" src="${ART}tadpole-legs.png" style="left:28%;top:45%;width:44%;z-index:7;filter:drop-shadow(0 8px 10px rgba(20,34,16,0.36))">
+    ${bubblesHtml([[35,41,8],[66,43,7],[48,38,6]])}
+    ${sparklesHtml([[26,44],[74,47],[50,36],[64,62]])}
+  `;
+  const mk = (phone) => `
+    <div class="scene ${phone ? 'scene--phone' : 'scene--laptop'} is-zoom">
+      <div class="world">
+        <img class="scene-bg" src="${ART}bg.jpg" alt="">
+        <img class="curtain-layer" src="${ART}curtain-open.png" alt="">
+        <div class="jar-box">${jar}</div>
+      </div>
+      <div class="hud-bar">
+        <span class="hud-pill">✨ ${lang === 'he' ? 'יום חדש בצנצנת!' : 'A new day in the jar!'}</span>
+        <span class="hud-say">🔊</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('growth-root').innerHTML = `
+    <div class="devices-grid">
+      <div class="dev-col dev-laptop">
+        <div class="dev-label"><span>${lang === 'he' ? 'מחשב נייד (1280×800) — זום חגיגי' : 'Laptop (1280×800) — Celebration zoom'}</span></div>
+        ${mk(false)}
+      </div>
+      <div class="dev-col dev-phone">
+        <div class="dev-label"><span>${lang === 'he' ? 'טלפון עומד (390×844)' : 'Upright phone (390×844)'}</span></div>
+        ${mk(true)}
+      </div>
+    </div>
+  `;
+}
+
+function renderDiary() {
+  const mkSpot = (f) => `
+    <div class="sticker-spot ${f.found ? 'found' : 'locked'}">
+      <div class="sticker-art">
+        ${f.art.map((a) => `<img src="${ART}${a}" alt="">`).join('')}
+      </div>
+      <div class="sticker-label">${f.found ? (lang === 'he' ? f.he : f.en) : (lang === 'he' ? 'עוד נגלה…' : 'Not found yet…')}</div>
+    </div>
+  `;
+  document.getElementById('diary-left').innerHTML = DIARY_FACTS.slice(0, 6).map(mkSpot).join('');
+  document.getElementById('diary-right').innerHTML = DIARY_FACTS.slice(6, 12).map(mkSpot).join('');
+}
+
+function renderGallery() {
+  document.getElementById('gallery-grid').innerHTML = ASSETS.map(([file, he, en, meta]) => `
+    <div class="spec-tile">
+      <div class="spec-stage"><img src="${ART}${file}" alt="${lang === 'he' ? he : en}"></div>
+      <div class="spec-meta">
+        <span>${lang === 'he' ? he : en}</span>
+        <code>${file} · ${meta}</code>
+      </div>
+    </div>
+  `).join('');
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    el.innerHTML = el.dataset[lang];
+  });
+  renderSteps();
+  renderGrowthMoment();
+  renderDiary();
+  renderGallery();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+});
+
+applyLang();
+</script>
+</body>
+</html>
