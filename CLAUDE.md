@@ -9,6 +9,8 @@ Read this before touching `EDgames`. Alongside `README.md` and `docs/ACCOUNTS.md
 > **Live address (since 2026-12-04): https://marbleplay.kids** (GitHub Pages custom domain, `CNAME` file in the repo; the old https://almoncohel.github.io/EDgames/ redirects). Chatty is at https://marblewords.kids. Domains are at Dynadot, DNS on Cloudflare: marbleplay.kids records must stay **DNS only** (grey cloud) or GitHub cannot renew its certificate. Do not delete `CNAME`. Accounts check: `node scripts/check-accounts-e2e.mjs`.
 >
 > **Bigger-pass status (2026-12-04):** Almon approved Sun-Mirror Valley; Potion Lab, Star Factory and Circuit Lab are live too.
+>
+> **New game (2026-12-06): Pond in a Jar (`pond-in-a-jar`)**, brief `docs/briefs/pond-in-a-jar.md`. Gemini builds on branch `gemini/pond-in-a-jar`: art + mock-up first, wait for Almon's OK, then the game. The jar is saved in `localStorage` `edgames-pond-v1` and the frog grows one stage per real day.
 
 ## 1. Current Design & Architecture (31 October 2026)
 
