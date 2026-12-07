@@ -269,3 +269,36 @@ after Claude merges it). **Do not write game code yet.**
   every step to the end at phone and laptop size, and write the section 8
   pass/fail list with a screenshot name for each item.
 - Push the branch and hand over with the 5-line note.
+
+---
+
+## 8. Almon's notes on the mock-up (7 December 2026), to fix before the game
+
+He said "overall looks good", so the game is built right after these fixes,
+with no separate review round in between.
+
+1. **The window shows through the jar when the curtain is closed.** The
+   window cross is painted into `bg.jpg`, so it stays visible through the
+   glass while the closed curtain hides the window. Make a second background,
+   **`bg-curtain-closed.jpg`**, from the same painting with the curtain closed
+   (same camera, jar, sill and sand): the window is hidden, the room is dimmer,
+   and only soft cloth light shows through the jar, with no window cross and no
+   garden. The game cross-fades `bg-curtain-closed.jpg` → `bg.jpg` (~1 s) when
+   the child opens the curtain. Remove the vertical pole that shows in the
+   middle of the closed curtain. In every "curtain closed" screen, nothing seen
+   through the jar may belong to the window.
+2. **The tray looks cheap.** It was code-rendered and looks like flat beige
+   plastic pasted on top. Redraw it with image generation as real art: a
+   carved wooden tray in the **same wood and light as the windowsill**, with
+   a soft contact shadow, sitting **on** the sill (not hanging over its front
+   edge). On a laptop it rests on the sill next to the jar.
+3. **Redraw the other code-rendered props as real art** too, now that the image
+   quota has reset: curtain open/closed, rainwater can, food pot and flake,
+   flies, diary, green film. Use the same style reference as the creatures.
+4. **Step 4:** the tray items are too small (the two curtain icons are tiny),
+   so make every tray item about the same size as the snail. Make the
+   "green glass" guess card readable at a glance (a small jar with green glass
+   and the snail away, not a pale blur).
+
+Update `mockups/pond-in-a-jar/index.html` with the new art and show the
+closed-curtain screen and the moment the curtain opens.
