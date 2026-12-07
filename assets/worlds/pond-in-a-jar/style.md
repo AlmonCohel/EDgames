@@ -9,7 +9,9 @@
 
 ## Asset Inventory (`assets/worlds/pond-in-a-jar/`)
 
-- **Background (`bg.jpg`):** 2560×1429 JPEG (360 KB, under 800 KB). Cozy cream-plaster cottage wall, bare carved wooden curtain rod above a centered honey-oak wooden window frame with blurred sunlit garden bokeh outside, wide bare honey-oak windowsill, and one tall centered wide-mouthed blown-glass jar filled ~60% with crystal-clear water over golden sand and 5 bare smooth pebbles — with **zero living things, plants, animals, lily pad, eggs, curtains, or wooden tray painted in**.
+- **Backgrounds (`bg.jpg` & `bg-curtain-closed.jpg`):**
+  - `bg.jpg` — 2560×1429 JPEG (360 KB, under 800 KB). Cozy cream-plaster cottage wall, bare carved wooden curtain rod above a centered honey-oak wooden window frame with blurred sunlit garden bokeh outside, wide bare honey-oak windowsill, and one tall centered wide-mouthed blown-glass jar filled ~60% with crystal-clear water over golden sand and 5 bare smooth pebbles — with **zero living things, plants, animals, lily pad, eggs, curtains, or wooden tray painted in**.
+  - `bg-curtain-closed.jpg` — 2560×1429 JPEG (445 KB, under 800 KB). Pixel-aligned closed-curtain companion edited directly from `bg.jpg` (same camera, jar, water line, sand, 5 pebbles, and sill): warm cream-linen curtains drawn smoothly closed on carved wooden rings down to the sill with **no center pole**, room dimmed, and **zero window cross or garden** visible behind or through the clear glass jar. Cross-fades (`~1 s`) into `bg.jpg` when the curtain opens.
 - **Fish (5 states, transparent RGBA PNGs, 427–440 px wide, 26–139 KB):** Chunky golden-orange sculpted clay pond goldfish with cream belly, soft peach fins, and glossy bead eyes:
   - `fish-swimming.png` — cheerful normal swim facing right.
   - `fish-gasping.png` — tilted steeply upward with open round O-mouth and worried brows (no air).
@@ -37,24 +39,24 @@
 - **Climbing Stones (2 sizes, transparent RGBA PNGs, 420–480 px wide, 29–134 KB):**
   - `stone-small.png` — smooth rounded warm-taupe clay river stone.
   - `stone-large.png` — taller broad flat-topped mossy river stepping stone for the small frog to climb out on.
-- **Pond Fly (2 wing frames, identical 232×248 bbox, 20–24 KB):**
-  - `fly-1.png` — miniature sculpted clay pond fly with pearly wings raised UP.
+- **Pond Fly (2 wing frames, identical 320×302 bbox, 21–94 KB):**
+  - `fly-1.png` — miniature sculpted polymer-clay pond fly with glossy dark bead eyes and pearly wings raised UP.
   - `fly-2.png` — same fly with wings swept DOWN for hovering flap animation.
-- **Fish Food (3 pieces, transparent RGBA PNGs, 24–42 KB):**
-  - `food-pot-closed.png` (256×325) — cream-and-terracotta clay pot with cork lid and embossed golden fish icon (no text).
-  - `food-pot-tipped.png` (293×286) — open lidless pot tilted left with golden flakes peeking inside.
-  - `food-flake.png` (339×170) — single golden-ochre sculpted clay wafer flake for counted drops.
-- **Rainwater Can (2 states, transparent RGBA PNGs, 421–422 px wide, 59–70 KB):**
-  - `rainwater-standing.png` — matte sky-blue clay and antique-brass watering can with embossed cloud and golden raindrop (no text).
-  - `rainwater-pouring.png` — same watering can tilted down-left with glistening water droplets emerging from the brass rose.
-- **Window Curtains (2 states, identical 1692×1209 bbox, 56–73 KB):**
-  - `curtain-open.png` — warm cream-linen sculpted cottage curtains with carved honey-oak rings along the top rod and terracotta tie-backs parting them wide around the window.
-  - `curtain-closed.png` — exact same cream-linen curtains and wooden rings drawn fully closed across the window behind the jar.
-- **Green Glass Film (`green-film.png`):** 572×575 transparent RGBA PNG (136 KB) of organic mossy-green algae spots clinging to the inside of the glass walls, faded in and out by code.
-- **Wooden Choice Tray (`tray.png`):** 780×233 transparent RGBA PNG (105 KB) carved honey-oak shallow wooden tray matching the windowsill wood grain, sized to hold 3–4 choice items.
-- **Pond Diary (2 pieces, transparent RGBA PNGs, 37–68 KB):**
-  - `diary-closed.png` (337×402) — sage-green clay-leather nature diary with stitched tan spine, brass clasps, golden ribbon, and embossed lily-pad/frog cover emblem (no text).
-  - `diary-open.png` (1636×1117) — clean open double-page cream parchment spread framed by sage leather and brass corners, ready for 12 sticker spots.
+- **Fish Food (3 pieces, transparent RGBA PNGs, 31–67 KB):**
+  - `food-pot-closed.png` (341×420, 31 KB) — cream-and-terracotta sculpted clay pot with natural cork stopper and raised golden-orange clay fish emblem (no text).
+  - `food-pot-tipped.png` (440×409, 32 KB) — open lidless pot tilted left with sculpted golden flakes peeking inside and tumbling out.
+  - `food-flake.png` (310×159, 67 KB) — single golden-ochre sculpted clay wafer flake for counted drops.
+- **Rainwater Can (2 states, transparent RGBA PNGs, 460–467 px wide, 33–41 KB):**
+  - `rainwater-standing.png` — matte sky-blue sculpted clay and antique brushed-brass watering can with embossed white clay cloud and glossy amber raindrop (no text).
+  - `rainwater-pouring.png` — same watering can tilted down-left with glistening water droplets arcing from the brass rose.
+- **Window Curtains (2 states, identical 960×704 bbox, 130–134 KB):**
+  - `curtain-open.png` — warm cream woven-linen cottage curtains with carved honey-oak rings and terracotta tie-backs parting them wide around the window.
+  - `curtain-closed.png` — matching cream woven-linen curtains and wooden rings drawn smoothly closed with no center pole.
+- **Green Glass Film (`green-film.png`):** 580×580 transparent RGBA PNG (55 KB) of organic painterly mossy-green algae film and dappled clumps clinging to the inside of the glass walls, faded in and out by code.
+- **Wooden Choice Tray (`tray.png`):** 820×238 transparent RGBA PNG (44 KB) carved honey-oak shallow wooden tray matching the exact windowsill wood grain and warm upper-left sunlight, resting directly on the sill with a soft contact shadow.
+- **Pond Diary (2 pieces, transparent RGBA PNGs, 51–134 KB):**
+  - `diary-closed.png` (350×460, 51 KB) — sage-green pebbled clay-leather nature diary with stitched caramel spine, antique brass corner brackets, golden ribbon bookmark, and sculpted frog-on-lily-pad cover emblem (no text).
+  - `diary-open.png` (1440×998, 134 KB) — clean open double-page textured cream parchment spread framed by matching pebbled sage leather, riveted antique brass corners, and golden ribbon, ready for 12 sticker spots.
 - **Cover (`cover.jpg`):** 800×800 JPEG under 150 KB, no text — composed directly from `bg.jpg`, `curtain-open.png`, `plant-healthy.png`, `fish-happy.png`, `snail-crawling.png`, `lily-pad.png`, and `frog-happy.png` in warm afternoon window light with bubbles and glass sheen.
 
 ## Code Effects Only

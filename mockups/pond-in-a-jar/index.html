@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>בריכה בצנצנת — מסירה 1: אמנות ומסכי הדגמה | Pond in a Jar Art &amp; Step Mock-ups</title>
+<title>בריכה בצנצנת — מסירה 1 (מעודכנת): אמנות ומסכי הדגמה | Pond in a Jar Art &amp; Step Mock-ups</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,12 +101,16 @@
     padding: 3px 10px; border-radius: 99px;
   }
 
+  .controls-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
   .switch {
     display: inline-flex;
     background: rgba(12, 8, 4, 0.78);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 99px;
     padding: 3px; gap: 4px;
+    flex-wrap: wrap;
   }
   .switch button {
     border: 0; background: transparent; color: var(--muted);
@@ -118,20 +122,28 @@
     color: #1a1004;
     box-shadow: 0 2px 10px rgba(246, 198, 102, 0.35);
   }
+  .play-fade-btn {
+    background: rgba(123, 198, 126, 0.16);
+    border: 1.5px solid var(--leaf);
+    color: #c8f5ca;
+    font: 700 12.5px 'Fredoka', 'Heebo', sans-serif;
+    padding: 6px 14px; border-radius: 99px; cursor: pointer;
+  }
+  .play-fade-btn:hover { background: rgba(123, 198, 126, 0.28); }
 
-  /* Cover + Clean Background */
+  /* Cover + Both Clean Backgrounds (Open + Closed Curtain) */
   .hero-grid {
     display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    gap: 18px;
+    grid-template-columns: 228px minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
     align-items: start;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 920px) {
     .hero-grid { grid-template-columns: 1fr; justify-items: center; }
   }
   .cover-box { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .cover-card {
-    width: 224px; height: 224px;
+    width: 214px; height: 214px;
     border-radius: 22px; overflow: hidden;
     border: 2.5px solid rgba(246, 198, 102, 0.55);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
@@ -175,6 +187,7 @@
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
     user-select: none;
     direction: ltr; /* World coordinates are always LTR */
+    container-type: inline-size;
   }
   .scene--laptop { aspect-ratio: 16 / 10; }
   .scene--phone  {
@@ -182,7 +195,7 @@
     background: linear-gradient(180deg, #b8986f 0%, #6d4623 68%, #472a12 100%);
   }
 
-  /* Camera world (holds bg.jpg + curtains + jar interior) */
+  /* Camera world (holds bg.jpg + bg-curtain-closed.jpg + open curtains + jar interior) */
   .world {
     position: absolute;
     inset: 0;
@@ -190,15 +203,15 @@
     height: 100%;
     z-index: 1;
   }
-  /* On laptop 16:10, bg.jpg (16:9) fills edge to edge cleanly via cover centered slightly left
-     so the jar sits around x=41% and leaves generous sunlit wooden sill on the right for the tray! */
+  /* On laptop 16:10, bg.jpg (16:9) fills edge to edge shifted left so jar sits at x~43%
+     leaving generous sunlit honey-oak sill on the right for the carved wooden tray */
   .scene--laptop .world {
     left: -13%;
     width: 113%;
     height: 100%;
   }
-  /* On upright phone 390x844, the tall jar & window fill the top ~72% cleanly,
-     and the wooden windowsill continues down behind the bottom tray! */
+  /* On upright phone 390x844, the tall jar & window fill the top ~72%,
+     and the wooden windowsill continues seamlessly down behind the bottom tray */
   .scene--phone .world {
     inset: auto;
     top: 0;
@@ -229,8 +242,13 @@
     display: block;
     pointer-events: none;
   }
+  /* Closed-curtain painted background sits pixel-aligned over bg.jpg and cross-fades out over ~1s when opened */
+  .scene-bg--closed {
+    z-index: 2;
+    transition: opacity 1s ease-in-out;
+  }
 
-  /* Seamless wooden sill bottom continuation for upright phone under the jar (pure left bare wood grain, zero jar blob) */
+  /* Seamless wooden sill bottom continuation for upright phone under the jar */
   .phone-sill-ext {
     display: none;
     position: absolute;
@@ -242,44 +260,39 @@
     background-position: 2% 97%;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.88) 18%, #000 32%, #000 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.88) 18%, #000 32%, #000 100%);
+    transition: filter 1s ease-in-out;
   }
   .scene--phone .phone-sill-ext { display: block; }
+  .scene--phone.is-curtain-closed .phone-sill-ext {
+    background-image: url('../../assets/worlds/pond-in-a-jar/bg-curtain-closed.jpg');
+  }
+  .scene--phone.is-curtain-opening .phone-sill-ext {
+    filter: brightness(0.84) saturate(0.92);
+  }
 
-  /* Window curtains — aligned exactly to bg.jpg's painted curtain rod (x=22.4%..77.6%, y=4.5%) */
+  /* Open linen curtains — aligned to bg.jpg's painted curtain rod (x=23.4%..76.6%, y=4.6%) */
   .curtain-layer {
     position: absolute;
-    left: 22.4%;
-    top: 4.5%;
-    width: 55.2%;
+    left: 23.4%;
+    top: 4.6%;
+    width: 53.2%;
     height: auto;
     z-index: 3;
     pointer-events: none;
     filter: drop-shadow(0 6px 8px rgba(42, 24, 10, 0.24));
-  }
-  /* Closed curtain sits BEHIND the glass jar using an exact jar-silhouette SVG mask
-     so 100% of the sunlit window above, left, and right of the jar is covered by the closed drapery! */
-  .curtain-closed-behind {
-    position: absolute;
-    left: 22.4%;
-    top: 4.5%;
-    width: 55.2%;
-    height: auto;
-    z-index: 3;
-    pointer-events: none;
-    -webkit-mask: url(#jar-cutout-mask);
-    mask: url(#jar-cutout-mask);
-    filter: brightness(0.84) drop-shadow(0 6px 10px rgba(24, 14, 6, 0.35));
-  }
-  /* Warm dim shade overlay when the curtain is closed */
-  .room-dim {
-    position: absolute;
-    inset: 0;
-    z-index: 9;
-    pointer-events: none;
-    background: radial-gradient(ellipse at 50% 56%, rgba(28, 36, 44, 0.28) 0%, rgba(16, 22, 28, 0.48) 100%);
+    transition: opacity 1s ease-in-out, transform 1s ease-in-out;
   }
 
-  /* Jar interior container matching bg.jpg's painted glass jar (x=39.2%..60.8%, y=30.2%..83.6%) */
+  /* Warm golden sunbeam wash during the curtain-opening cross-fade moment */
+  .sunbeam-wash {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(128deg, rgba(255, 240, 178, 0.34) 16%, rgba(255, 224, 130, 0.12) 48%, transparent 72%);
+  }
+
+  /* Jar interior container matching bg.jpg & bg-curtain-closed.jpg glass jar (x=39.2%..60.8%, y=30.2%..83.6%) */
   .jar-box {
     position: absolute;
     left: 39.2%;
@@ -301,26 +314,26 @@
   }
   .water-tint--clear {
     background:
-      linear-gradient(90deg, rgba(255,252,235,0.20) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.22) 100%),
+      linear-gradient(90deg, rgba(255,252,235,0.18) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.20) 100%),
       linear-gradient(180deg, rgba(168, 226, 214, 0.08) 0%, rgba(136, 198, 188, 0.09) 100%);
   }
   .water-tint--murky {
     background:
-      linear-gradient(90deg, rgba(255,252,235,0.16) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.16) 100%),
-      linear-gradient(180deg, rgba(124, 152, 98, 0.26) 0%, rgba(92, 118, 68, 0.34) 100%);
+      linear-gradient(90deg, rgba(255,252,235,0.14) 0%, transparent 18%, transparent 84%, rgba(255,248,220,0.14) 100%),
+      linear-gradient(180deg, rgba(124, 152, 98, 0.24) 0%, rgba(92, 118, 68, 0.32) 100%);
   }
   .water-tint--dark {
     background:
-      linear-gradient(180deg, rgba(38, 60, 62, 0.24) 0%, rgba(24, 40, 44, 0.32) 100%);
+      linear-gradient(180deg, rgba(36, 52, 48, 0.20) 0%, rgba(22, 34, 34, 0.28) 100%);
   }
 
-  /* Green algae film clinging inside the glass walls */
+  /* Organic painted green algae film clinging inside the glass walls */
   .jar-green-film {
     position: absolute;
     left: 2%; top: 36%; width: 96%; height: 55%;
     object-fit: fill;
     z-index: 7;
-    opacity: 0.72;
+    opacity: 0.78;
   }
 
   /* Pieces inside the jar */
@@ -365,31 +378,34 @@
     z-index: 3;
   }
 
-  /* ==================== WOODEN CHOICE TRAY (LAPTOP SIDE / PHONE BOTTOM) ==================== */
+  /* ==================== REAL PAINTED WOODEN CHOICE TRAY ON THE SILL ==================== */
   .tray-dock {
     position: absolute;
     z-index: 12;
     pointer-events: none;
   }
-  /* Laptop: tray sits solidly on the right half of the wooden windowsill */
+  /* Laptop: carved honey-oak tray rests solidly ON the flat top surface of the windowsill
+     (sill top spans y=76.5%..87.5%; bottom: 14.2% puts the tray base at y=85.8%, clearly ON the sill,
+     never hanging over the front edge at y=87.5%) with a grounded soft contact shadow on the oak wood */
   .scene--laptop .tray-dock {
-    right: 2.5%;
-    bottom: 5.5%;
-    width: 39%;
+    right: 2.2%;
+    bottom: 14.2%;
+    width: 39.5%;
   }
-  /* Phone upright: tray sits cleanly across the bottom ~26% */
+  /* Phone upright: tray sits solidly across the extended wooden sill in the bottom ~26% */
   .scene--phone .tray-dock {
-    left: 3.5%;
-    right: 3.5%;
-    bottom: 3.2%;
-    width: 93%;
+    left: 3%;
+    right: 3%;
+    bottom: 4.2%;
+    width: 94%;
   }
   .tray-shadow {
     position: absolute;
-    left: 5%; right: 5%; bottom: -6%;
-    height: 22%;
+    left: 2%; right: 2%; bottom: -8%;
+    height: 24%;
     border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(24, 12, 4, 0.68) 0%, transparent 75%);
+    background: radial-gradient(ellipse, rgba(22, 11, 3, 0.72) 0%, rgba(22, 11, 3, 0.34) 54%, transparent 78%);
+    filter: blur(2px);
     z-index: 0;
   }
   .tray-img {
@@ -398,99 +414,249 @@
     width: 100%;
     height: auto;
     display: block;
-    filter: drop-shadow(0 8px 10px rgba(20, 10, 4, 0.42));
+    filter: drop-shadow(0 5px 6px rgba(20, 10, 4, 0.38));
+    transition: filter 1s ease-in-out;
   }
+  .scene.is-curtain-closed .tray-img {
+    filter: brightness(0.76) saturate(0.88) drop-shadow(0 5px 7px rgba(14, 8, 3, 0.46));
+  }
+  .scene.is-curtain-opening .tray-img {
+    filter: brightness(0.88) saturate(0.95) drop-shadow(0 5px 6px rgba(18, 9, 4, 0.42));
+  }
+
   .tray-items {
     position: absolute;
     left: 7%; right: 7%;
-    bottom: 24%;
+    bottom: 26%;
     z-index: 2;
     display: flex;
     align-items: flex-end;
     justify-content: space-around;
-    gap: 4px;
+    gap: 1.5%;
   }
   .tray-item {
     position: relative;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    /* Touch targets >= 64px on 390px phone! */
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .scene--phone .tray-item {
+    /* Touch targets >= 64px on 390px phone */
     min-width: 64px;
     min-height: 64px;
-    flex: 1 1 0;
-  }
-  .scene--laptop .tray-item {
-    min-width: 58px;
-    min-height: 58px;
   }
   .tray-item::before {
     content: '';
     position: absolute;
-    bottom: 2px; left: 16%; right: 16%;
-    height: 11px;
+    bottom: 1px; left: 14%; right: 14%;
+    height: 14%;
     border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(36, 20, 6, 0.48) 0%, transparent 75%);
+    background: radial-gradient(ellipse, rgba(36, 20, 6, 0.50) 0%, transparent 75%);
   }
-  .tray-item img {
+  .scene--laptop .tray-item img {
     position: relative;
-    max-width: 88%;
-    max-height: 76px;
-    width: auto; height: auto;
+    width: 7.4cqw;
+    height: 6.9cqw;
+    max-width: 92%;
     object-fit: contain;
+    object-position: center bottom;
     display: block;
     filter: drop-shadow(0 4px 5px rgba(28, 16, 6, 0.35));
   }
-  .scene--phone .tray-item img {
-    max-height: 70px;
+  /* Equalize all 4 tray items in Step 4 on laptop so every item matches the snail's visual size */
+  .scene--laptop .tray-item.is-four img {
+    width: 6.9cqw;
+    height: 6.5cqw;
   }
-  .tray-item.is-four img {
-    max-height: 58px;
+  .scene--phone .tray-item img {
+    position: relative;
+    width: 21cqw;
+    height: 19.5cqw;
+    max-width: 92%;
+    object-fit: contain;
+    object-position: center bottom;
+    display: block;
+    filter: drop-shadow(0 4px 5px rgba(28, 16, 6, 0.35));
+  }
+  .scene--phone .tray-item.is-four img {
+    width: 19cqw;
+    height: 18cqw;
+  }
+  .scene.is-curtain-closed .tray-item img,
+  .scene.is-curtain-closed .tray-curtain-icon {
+    filter: brightness(0.84) drop-shadow(0 4px 5px rgba(18, 10, 4, 0.42));
   }
 
-  /* Step 4 Picture Guess Cards (real layered cut-outs inside cozy wooden frames — zero text!) */
+  /* Compact full-size "Open the Curtain" tray icon built from bg.jpg sunlit window sky/garden + real curtain-open.png
+     so it fills the exact same footprint as the snail instead of two tiny thin side strips */
+  .tray-curtain-icon {
+    position: relative;
+    width: 7.1cqw;
+    height: 6.4cqw;
+    border-radius: 1.1cqw;
+    overflow: hidden;
+    border: 0.28cqw solid #9d6832;
+    box-shadow: inset 0 0 8px rgba(255, 240, 170, 0.55), 0 4px 6px rgba(24, 14, 5, 0.38);
+    background-image: url('../../assets/worlds/pond-in-a-jar/bg.jpg');
+    background-size: 420% 420%;
+    background-position: 36% 24%;
+    flex-shrink: 0;
+  }
+  .scene--phone .tray-curtain-icon {
+    width: 19cqw;
+    height: 17.2cqw;
+    border-radius: 2.8cqw;
+    border-width: 0.7cqw;
+  }
+  .tray-curtain-icon img {
+    position: absolute;
+    left: -6%;
+    top: -4%;
+    width: 112% !important;
+    height: 108% !important;
+    max-width: none !important;
+    object-fit: cover;
+    filter: none !important;
+  }
+
+  /* ==================== STEP 4 PICTURE GUESS CARDS (REAL LAYERED ART, ZERO TEXT) ==================== */
   .guess-cards {
     position: absolute;
     z-index: 13;
     display: flex;
-    gap: 8px;
     justify-content: center;
     align-items: center;
   }
+  /* Laptop: positioned cleanly ABOVE the windowsill tray on the right half (scales proportionally at all widths) */
   .scene--laptop .guess-cards {
-    right: 3%;
-    top: 22%;
-    width: 38%;
+    right: 2.4%;
+    top: 13.5%;
+    width: 39%;
     flex-direction: column;
+    gap: 0.85cqw;
   }
+  /* Phone upright: spacious row resting cleanly ON the wooden sill BELOW the jar */
   .scene--phone .guess-cards {
-    left: 3.5%;
-    right: 3.5%;
-    bottom: 18%;
+    left: 2.8%;
+    right: 2.8%;
+    bottom: 6.2%;
     flex-direction: row;
+    gap: 1.8cqw;
   }
   .guess-card {
     position: relative;
     background: linear-gradient(180deg, #faf3e2 0%, #eddcb8 100%);
-    border: 3px solid #b67d3c;
-    border-radius: 14px;
-    box-shadow: 0 8px 18px rgba(18, 10, 4, 0.45);
+    border: 0.32cqw solid #b67d3c;
+    border-radius: 1.5cqw;
+    box-shadow: 0 8px 18px rgba(18, 10, 4, 0.48);
     display: flex; align-items: center; justify-content: center;
+    gap: 0.5cqw;
     overflow: hidden;
-    padding: 5px;
+    padding: 0.55cqw 0.9cqw;
   }
-  .scene--laptop .guess-card { width: 132px; height: 74px; }
-  .scene--phone .guess-card  { flex: 1 1 0; height: 82px; min-width: 72px; }
+  .scene--laptop .guess-card { width: 19cqw; height: 7.8cqw; }
+  .scene--phone .guess-card  {
+    flex: 1 1 0;
+    height: 24.5cqw;
+    min-width: 0;
+    border-width: 0.8cqw;
+    border-radius: 3.6cqw;
+    padding: 1.4cqw 1.5cqw;
+    gap: 1cqw;
+  }
   .guess-card.is-right {
     border-color: #f6c666;
-    box-shadow: 0 0 0 2px rgba(246, 198, 102, 0.6), 0 10px 20px rgba(18, 10, 4, 0.5);
+    box-shadow: 0 0 0 2.5px rgba(246, 198, 102, 0.72), 0 10px 20px rgba(18, 10, 4, 0.52);
   }
-  .guess-card img {
-    max-height: 88%;
-    max-width: 48%;
+  .guess-card > img {
+    max-height: 90%;
+    max-width: 47%;
     object-fit: contain;
     display: block;
     filter: drop-shadow(0 3px 3px rgba(24, 16, 6, 0.25));
+  }
+
+  /* Step 4 "Green glass (snail away)" guess card — crystal-clear mini green-coated jar + snail leaving! */
+  .guess-card--green {
+    background: linear-gradient(180deg, #f5eedb 0%, #e4d4b0 100%);
+    justify-content: space-between;
+  }
+  .mini-jar-green {
+    position: relative;
+    width: 5.4cqw;
+    height: 6.3cqw;
+    flex-shrink: 0;
+    border-radius: 1.2cqw 1.2cqw 1.6cqw 1.6cqw;
+    border: 0.22cqw solid rgba(110, 140, 102, 0.9);
+    overflow: hidden;
+    background-image: url('../../assets/worlds/pond-in-a-jar/bg.jpg');
+    background-size: 460% 210%;
+    background-position: 50% 60%;
+    box-shadow: inset 0 0 10px rgba(34, 96, 36, 0.58), 0 3px 6px rgba(18, 28, 14, 0.34);
+  }
+  .scene--phone .mini-jar-green {
+    width: 11.4cqw;
+    height: 15.8cqw;
+    border-radius: 2.6cqw 2.6cqw 3.4cqw 3.4cqw;
+    border-width: 0.55cqw;
+  }
+  .mini-jar-green::before {
+    content: '';
+    position: absolute;
+    left: 10%; right: 10%; top: 0;
+    height: 11%;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.68), rgba(205,228,200,0.28));
+    border-bottom: 1.5px solid rgba(255,255,255,0.6);
+    z-index: 3;
+  }
+  .mini-jar-green::after {
+    content: '';
+    position: absolute;
+    inset: 24% 0 6% 0;
+    background: linear-gradient(180deg, rgba(72, 148, 56, 0.48), rgba(42, 108, 38, 0.66));
+    z-index: 1;
+  }
+  .mini-jar-green img {
+    position: absolute;
+    left: -6%; top: 18%;
+    width: 112%; height: 80%;
+    object-fit: cover;
+    z-index: 2;
+    opacity: 0.96;
+    filter: saturate(1.35) contrast(1.12);
+  }
+  .snail-away-group {
+    display: flex;
+    align-items: center;
+    gap: 0.35cqw;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .away-trail {
+    color: #7c5c34;
+    font-weight: 800;
+    font-size: 1.35cqw;
+    letter-spacing: 0.05cqw;
+    line-height: 1;
+    opacity: 0.82;
+    white-space: nowrap;
+  }
+  .scene--phone .away-trail { font-size: 3.1cqw; letter-spacing: 0; }
+  .snail-away-img {
+    width: 5.0cqw !important;
+    max-width: none !important;
+    max-height: 5.0cqw !important;
+    height: auto;
+    opacity: 0.90;
+    filter: drop-shadow(0 3px 3px rgba(24, 16, 6, 0.28));
+  }
+  .scene--phone .snail-away-img {
+    width: 10.6cqw !important;
+    max-height: 11cqw !important;
   }
 
   /* Step 3 Life-cycle sequence slots along a soft floating reed card */
@@ -564,18 +730,18 @@
   /* Closed Diary corner button */
   .diary-corner {
     position: absolute;
-    left: 10px;
-    bottom: 10px;
-    width: 48px;
+    left: 1.4%;
+    bottom: 2.4%;
+    width: 5.4cqw;
     z-index: 15;
     filter: drop-shadow(0 5px 8px rgba(15, 8, 2, 0.55));
   }
   .scene--phone .diary-corner {
     left: auto;
-    right: 10px;
-    top: 48px;
+    right: 3%;
+    top: 6.5%;
     bottom: auto;
-    width: 44px;
+    width: 12.5cqw;
   }
 
   .voice-line {
@@ -604,7 +770,7 @@
     position: relative;
     width: 100%;
     max-width: 780px;
-    aspect-ratio: 1086 / 742;
+    aspect-ratio: 1440 / 998;
     direction: ltr;
   }
   .diary-bg {
@@ -614,14 +780,14 @@
   }
   .diary-page-grid {
     position: absolute;
-    top: 10.5%; bottom: 13%;
+    top: 9.5%; bottom: 14%;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .diary-page-left  { left: 8%; right: 52.5%; }
-  .diary-page-right { left: 52.5%; right: 8%; }
+  .diary-page-left  { left: 7.5%; right: 52.5%; }
+  .diary-page-right { left: 52.5%; right: 7.5%; }
   .sticker-spot {
     min-width: 0;
     min-height: 0;
@@ -678,7 +844,7 @@
     text-align: center; color: var(--muted); font-size: 13px;
   }
   .diary-side img {
-    width: 118px; height: auto; display: block;
+    width: 122px; height: auto; display: block;
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.48));
   }
 
@@ -727,25 +893,12 @@
 </head>
 <body>
 
-<!-- Shared SVG mask shaped precisely to the glass jar outline so closed curtains sit physically BEHIND the jar -->
-<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
-  <defs>
-    <mask id="jar-cutout-mask" maskContentUnits="objectBoundingBox">
-      <rect x="0" y="0" width="1" height="1" fill="white"/>
-      <!-- Narrow upper glass rim/neck -->
-      <rect x="0.345" y="0.365" width="0.310" height="0.14" rx="0.03" fill="black"/>
-      <!-- Rounded shoulder + cylindrical jar body (semi-dark grey lets subtle curtain warmth pass behind clear water) -->
-      <rect x="0.305" y="0.445" width="0.390" height="0.57" rx="0.085" fill="#181818"/>
-    </mask>
-  </defs>
-</svg>
-
 <header class="bar">
   <div class="bar-brand">
-    <span class="pill" data-he="מסירה 1 — אמנות ומסכים" data-en="Hand-over 1 — Art &amp; Screens">מסירה 1 — אמנות ומסכים</span>
-    <h1 data-he="בריכה בצנצנת — רקע נקי (2560px), 34 חיתוכים, עטיפה, 4 שלבים ויומן"
-        data-en="Pond in a Jar — Clean 2560px Background, 34 Cut-outs, Cover, 4 Steps &amp; Diary">
-      בריכה בצנצנת — רקע נקי (<bdi dir="ltr">2560px</bdi>), 34 חיתוכים, עטיפה, 4 שלבים ויומן
+    <span class="pill" data-he="מסירה 1 — תיקוני סעיף 8" data-en="Hand-over 1 — Section 8 Fixes">מסירה 1 — תיקוני סעיף 8</span>
+    <h1 data-he="בריכה בצנצנת — 2 רקעים (פתוח + וילון סגור), מגש עץ אמיתי, 34 חיתוכים ו-4 שלבים"
+        data-en="Pond in a Jar — 2 Backgrounds (Open + Closed Curtain), Painted Wood Tray, 34 Cut-outs &amp; 4 Steps">
+      בריכה בצנצנת — 2 רקעים (פתוח + וילון סגור), מגש עץ אמיתי, 34 חיתוכים ו-4 שלבים
     </h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
@@ -753,17 +906,17 @@
 
 <main class="wrap">
   <div class="intro"
-       data-he="<strong>מסירה 1 (לפני כתיבת קוד המשחק):</strong> הרקע הנקי (<bdi dir='ltr'>bg.jpg</bdi>, <bdi dir='ltr'>2560×1429</bdi>, 360 KB) מצויר בסגנון דיורמת החימר והעץ באור שמש צהריים זהוב מהחלון — ללא שום יצור חי, צמח, וילון או מגש מצוירים עליו. כל 34 חלקי האמנות הם קבצי PNG שקופים ב-2× ומתחת ל-150 KB. בכל שלב אפשר לעבור בין <strong>תחילת סיבוב</strong> לבין <strong>תשובה נכונה</strong> במחשב נייד ובטלפון עומד."
-       data-en="<strong>Hand-over 1 (before writing game code):</strong> The clean background (bg.jpg, 2560×1429, 360 KB) is painted in the house clay-and-wood diorama style with warm golden afternoon window sunlight — zero living things, plants, curtains, or tray painted in. All 34 playable pieces are 2× transparent PNGs under 150 KB. Toggle every step between Start of Round and Right Answer on Laptop and Upright Phone.">
-    <strong>מסירה 1 (לפני כתיבת קוד המשחק):</strong> הרקע הנקי (<bdi dir="ltr">bg.jpg</bdi>, <bdi dir="ltr">2560×1429</bdi>, 360 KB) מצויר בסגנון דיורמת החימר והעץ באור שמש צהריים זהוב מהחלון — ללא שום יצור חי, צמח, וילון או מגש מצוירים עליו. כל 34 חלקי האמנות הם קבצי PNG שקופים ב-2× ומתחת ל-150 KB. בכל שלב אפשר לעבור בין <strong>תחילת סיבוב</strong> לבין <strong>תשובה נכונה</strong> במחשב נייד ובטלפון עומד.
+       data-he="<strong>תיקוני 7 בדצמבר (סעיף 8):</strong> (1) נוסף רקע שני <bdi dir='ltr'>bg-curtain-closed.jpg</bdi> (<bdi dir='ltr'>2560×1429</bdi>, 445 KB) מיושר פיקסל-לפיקסל ל-<bdi dir='ltr'>bg.jpg</bdi> — ללא שום צלב חלון או גינה דרך הצנצנת וללא מוט באמצע הווילון, עם מעבר רך (~1 שנ׳) בפתיחה. (2) מגש עץ אלון מגולף אמיתי המונח <strong>על</strong> אדן החלון עם צל רך. (3) צוירו מחדש האביזרים כאמנות תלת-ממדית תואמת: וילונות, מזלף, קופסת אוכל, פתית, זבובים, יומן ושכבה ירוקה. (4) בשלב 4 כל הפריטים במגש בגודל אחיד כמו החילזון, וכרטיס הזכוכית הירוקה מציג צנצנת ירוקה ברורה כשהחילזון הלך."
+       data-en="<strong>7 Dec fixes (Section 8):</strong> (1) Added a pixel-aligned second background (bg-curtain-closed.jpg, 2560×1429, 445 KB) — zero window cross or garden through the jar and no center pole, cross-fading (~1 s) to bg.jpg as the curtain opens. (2) Real painted carved honey-oak tray resting ON the windowsill with a soft contact shadow. (3) Redrew all props in matching handcrafted clay/wood art: curtains, rainwater can, food pot &amp; flake, flies, diary, and organic green film. (4) Step 4 tray items are uniform snail-scale size, and the green-glass guess card clearly shows a green jar with the snail away.">
+    <strong>תיקוני 7 בדצמבר (סעיף 8):</strong> (1) נוסף רקע שני <bdi dir="ltr">bg-curtain-closed.jpg</bdi> (<bdi dir="ltr">2560×1429</bdi>, 445 KB) מיושר פיקסל-לפיקסל ל-<bdi dir="ltr">bg.jpg</bdi> — ללא שום צלב חלון או גינה דרך הצנצנת וללא מוט באמצע הווילון, עם מעבר רך (~1 שנ׳) בפתיחה. (2) מגש עץ אלון מגולף אמיתי המונח <strong>על</strong> אדן החלון עם צל רך. (3) צוירו מחדש האביזרים כאמנות תלת-ממדית תואמת: וילונות, מזלף, קופסת אוכל, פתית, זבובים, יומן ושכבה ירוקה. (4) בשלב 4 כל הפריטים במגש בגודל אחיד כמו החילזון, וכרטיס הזכוכית הירוקה מציג צנצנת ירוקה ברורה כשהחילזון הלך.
   </div>
 
-  <!-- 1. COVER AT CARD SIZE + CLEAN BACKGROUND -->
+  <!-- 1. COVER AT CARD SIZE + BOTH CLEAN BACKGROUNDS (OPEN + CLOSED CURTAIN) -->
   <section class="card" id="cover-and-bg">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="עטיפת המשחק והרקע הנקי" data-en="Cover Card &amp; Clean Background">עטיפת המשחק והרקע הנקי</h2>
-        <span class="badge" data-he="ללא שום יצור חי ברקע · עטיפה 800×800 ללא טקסט" data-en="Zero living things in bg.jpg · Text-free 800×800 cover">ללא שום יצור חי ברקע · עטיפה 800×800 ללא טקסט</span>
+        <h2 data-he="עטיפת המשחק ושני הרקעים הנקיים (פתוח + וילון סגור)" data-en="Cover Card &amp; Both Clean Backgrounds (Open + Closed Curtain)">עטיפת המשחק ושני הרקעים הנקיים (פתוח + וילון סגור)</h2>
+        <span class="badge" data-he="מיושרים פיקסל-לפיקסל למעבר רך · 0% צלב חלון דרך הצנצנת" data-en="Pixel-aligned for ~1s cross-fade · Zero window cross through jar">מיושרים פיקסל-לפיקסל למעבר רך · 0% צלב חלון דרך הצנצנת</span>
       </div>
     </div>
     <div class="hero-grid">
@@ -775,17 +928,43 @@
       </div>
       <div class="bg-box">
         <div class="bg-frame">
-          <img src="../../assets/worlds/pond-in-a-jar/bg.jpg" alt="Clean windowsill jar background">
+          <img src="../../assets/worlds/pond-in-a-jar/bg.jpg" alt="Open sunlit windowsill jar background">
         </div>
-        <span class="caption" data-he="bg.jpg (2560×1429, 360 KB) — צנצנת מים צלולים, חול ואבנים בלבד; מוט וילון ריק ואדן חלון נקי למגש." data-en="bg.jpg (2560×1429, 360 KB) — clear water, golden sand and pebbles only; bare curtain rod and clear windowsill for the tray.">bg.jpg (2560×1429, 360 KB) — צנצנת מים צלולים, חול ואבנים בלבד; מוט וילון ריק ואדן חלון נקי למגש.</span>
+        <span class="caption" data-he="bg.jpg (2560×1429, 360 KB) — חלון מואר באור שמש צהריים, צנצנת נקייה ואדן עץ למגש." data-en="bg.jpg (2560×1429, 360 KB) — sunlit window, clean glass jar &amp; bare oak sill for the tray.">bg.jpg (2560×1429, 360 KB) — חלון מואר באור שמש צהריים, צנצנת נקייה ואדן עץ למגש.</span>
+      </div>
+      <div class="bg-box">
+        <div class="bg-frame">
+          <img src="../../assets/worlds/pond-in-a-jar/bg-curtain-closed.jpg" alt="Closed curtain dim windowsill jar background">
+        </div>
+        <span class="caption" data-he="bg-curtain-closed.jpg (2560×1429, 445 KB) — וילון פשתן סגור ללא מוט באמצע; דרך הצנצנת רואים רק בד רך ומוצל, ללא צלב חלון וללא גינה." data-en="bg-curtain-closed.jpg (2560×1429, 445 KB) — closed linen curtain with no center pole; only soft shaded cloth shows through the jar, zero window cross or garden.">bg-curtain-closed.jpg (2560×1429, 445 KB) — וילון פשתן סגור ללא מוט באמצע; דרך הצנצנת רואים רק בד רך ומוצל, ללא צלב חלון וללא גינה.</span>
       </div>
     </div>
   </section>
 
-  <!-- 2. THE 4 STEPS (RENDERED BY JS WITH REAL LAYERED ART) -->
+  <!-- 2. CLOSED-CURTAIN SCREEN & CURTAIN-OPENING MOMENT (~1s CROSS-FADE) -->
+  <section class="card" id="curtain-moment">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="מסך וילון סגור ורגע פתיחת הווילון (~1 שנייה)" data-en="Closed-Curtain Screen &amp; Curtain-Opening Moment (~1 s Cross-fade)">מסך וילון סגור ורגע פתיחת הווילון (~1 שנייה)</h2>
+        <span class="badge" data-he="bg-curtain-closed.jpg ←→ bg.jpg · ללא צלב חלון דרך הצנצנת" data-en="bg-curtain-closed.jpg → bg.jpg · Zero window cross through jar">bg-curtain-closed.jpg ←→ bg.jpg · ללא צלב חלון דרך הצנצנת</span>
+      </div>
+      <div class="controls-row">
+        <div class="switch" id="curtain-switch">
+          <button type="button" class="active" data-cmode="closed" data-he="1. וילון סגור" data-en="1. Curtain closed">1. וילון סגור</button>
+          <button type="button" data-cmode="opening" data-he="2. רגע הפתיחה (~1 שנ׳)" data-en="2. Curtain opening (~1s)">2. רגע הפתיחה (~1 שנ׳)</button>
+          <button type="button" data-cmode="open" data-he="3. פתוח ומואר ★" data-en="3. Open &amp; sunlit ★">3. פתוח ומואר ★</button>
+        </div>
+        <button type="button" class="play-fade-btn" id="play-curtain-fade" data-he="▶ הדגם פתיחה" data-en="▶ Play 1s open">▶ הדגם פתיחה</button>
+      </div>
+    </div>
+    <div id="curtain-moment-root"></div>
+    <p class="voice-line" id="curtain-voice"></p>
+  </section>
+
+  <!-- 3. THE 4 STEPS (RENDERED BY JS WITH REAL LAYERED ART) -->
   <div id="steps-root" style="display:flex;flex-direction:column;gap:24px"></div>
 
-  <!-- 3. DAILY RETURN OPENING MOMENT: "THE TADPOLE GREW LEGS!" -->
+  <!-- 4. DAILY RETURN OPENING MOMENT: "THE TADPOLE GREW LEGS!" -->
   <section class="card" id="growth-moment">
     <div class="card-head">
       <div class="card-titles">
@@ -801,7 +980,7 @@
     </p>
   </section>
 
-  <!-- 4. THE POND DIARY (12 STICKER SPOTS: 7 FOUND + 5 OUTLINES) -->
+  <!-- 5. THE POND DIARY (12 STICKER SPOTS: 7 FOUND + 5 OUTLINES) -->
   <section class="card" id="pond-diary">
     <div class="card-head">
       <div class="card-titles">
@@ -826,7 +1005,7 @@
     </div>
   </section>
 
-  <!-- 5. EVERY ART PIECE IN EVERY STATE (34 CUT-OUTS) -->
+  <!-- 6. EVERY ART PIECE IN EVERY STATE (34 CUT-OUTS) -->
   <section class="card" id="gallery">
     <div class="card-head">
       <div class="card-titles">
@@ -863,19 +1042,19 @@ const ASSETS = [
   ['lily-pad.png', 'עלה שושנת מים', 'Lily pad', '520×254 · 25 KB'],
   ['stone-small.png', 'אבן קטנה', 'Stone — small', '420×288 · 134 KB'],
   ['stone-large.png', 'אבן טיפוס גדולה', 'Stone — large climb', '480×413 · 29 KB'],
-  ['fly-1.png', 'זבוב — כנפיים למעלה', 'Fly — wings up', '232×248 · 24 KB'],
-  ['fly-2.png', 'זבוב — כנפיים למטה', 'Fly — wings down', '232×248 · 20 KB'],
-  ['food-pot-closed.png', 'קופסת אוכל לדגים — סגורה', 'Fish food pot — closed', '256×325 · 42 KB'],
-  ['food-pot-tipped.png', 'קופסת אוכל — שופכת', 'Fish food pot — tipped', '293×286 · 40 KB'],
-  ['food-flake.png', 'פתית אוכל לדגים', 'Single food flake', '339×170 · 24 KB'],
-  ['rainwater-standing.png', 'מזלף מי גשם — עומד', 'Rainwater can — standing', '421×315 · 59 KB'],
-  ['rainwater-pouring.png', 'מזלף מי גשם — משקה', 'Rainwater can — pouring', '422×406 · 70 KB'],
-  ['curtain-open.png', 'וילון — פתוח', 'Curtain — open', '1692×1209 · 56 KB'],
-  ['curtain-closed.png', 'וילון — סגור', 'Curtain — closed', '1692×1209 · 73 KB'],
-  ['green-film.png', 'שכבה ירוקה על הזכוכית', 'Green glass film', '572×575 · 136 KB'],
-  ['tray.png', 'מגש עץ לבחירות', 'Wooden choice tray', '780×233 · 105 KB'],
-  ['diary-closed.png', 'יומן הבריכה — סגור', 'Pond Diary — closed', '337×402 · 68 KB'],
-  ['diary-open.png', 'יומן הבריכה — עמוד פתוח', 'Pond Diary — open spread', '1636×1117 · 37 KB'],
+  ['fly-1.png', 'זבוב — כנפיים למעלה', 'Fly — wings up', '320×302 · 21 KB'],
+  ['fly-2.png', 'זבוב — כנפיים למטה', 'Fly — wings down', '320×302 · 94 KB'],
+  ['food-pot-closed.png', 'קופסת אוכל לדגים — סגורה', 'Fish food pot — closed', '341×420 · 31 KB'],
+  ['food-pot-tipped.png', 'קופסת אוכל — שופכת', 'Fish food pot — tipped', '440×409 · 32 KB'],
+  ['food-flake.png', 'פתית אוכל לדגים', 'Single food flake', '310×159 · 67 KB'],
+  ['rainwater-standing.png', 'מזלף מי גשם — עומד', 'Rainwater can — standing', '460×411 · 33 KB'],
+  ['rainwater-pouring.png', 'מזלף מי גשם — משקה', 'Rainwater can — pouring', '467×480 · 41 KB'],
+  ['curtain-open.png', 'וילון — פתוח', 'Curtain — open', '960×704 · 134 KB'],
+  ['curtain-closed.png', 'וילון — סגור (ללא מוט)', 'Curtain — closed (no pole)', '960×704 · 130 KB'],
+  ['green-film.png', 'שכבה ירוקה על הזכוכית', 'Green glass film', '580×580 · 55 KB'],
+  ['tray.png', 'מגש עץ אלון מגולף', 'Carved honey-oak tray', '820×238 · 44 KB'],
+  ['diary-closed.png', 'יומן הבריכה — סגור', 'Pond Diary — closed', '350×460 · 51 KB'],
+  ['diary-open.png', 'יומן הבריכה — עמוד פתוח', 'Pond Diary — open spread', '1440×998 · 134 KB'],
 ];
 
 const DIARY_FACTS = [
@@ -898,6 +1077,20 @@ function bubblesHtml(pts) {
 }
 function sparklesHtml(pts) {
   return pts.map(([l, t]) => `<span class="sparkle" style="left:${l}%;top:${t}%"></span>`).join('');
+}
+
+function renderTrayItem(file, isFour) {
+  const cls = `tray-item ${isFour ? 'is-four' : ''}`;
+  if (file === 'curtain-open.png') {
+    return `
+      <div class="${cls}">
+        <div class="tray-curtain-icon" title="Open curtain">
+          <img src="${ART}curtain-open.png" alt="Open curtain">
+        </div>
+      </div>
+    `;
+  }
+  return `<div class="${cls}"><img src="${ART}${file}" alt=""></div>`;
 }
 
 const STEPS = [
@@ -1031,16 +1224,22 @@ const STEPS = [
     },
     extraOverlay(win) {
       if (win) return '';
-      /* 3 picture guess cards built from real layered cut-outs — zero text! */
+      /* 3 picture guess cards built from real layered cut-outs — zero text!
+         Middle card clearly shows a small green-coated jar + the snail crawling away. */
       return `
         <div class="guess-cards">
           <div class="guess-card is-right" title="Plant droops + fish gasps">
             <img src="${ART}plant-drooping.png" alt="">
             <img src="${ART}fish-gasping.png" alt="">
           </div>
-          <div class="guess-card" title="Green glass">
-            <img src="${ART}green-film.png" alt="">
-            <img src="${ART}snail-eating.png" alt="">
+          <div class="guess-card guess-card--green" title="Green glass (snail away)">
+            <div class="mini-jar-green">
+              <img src="${ART}green-film.png" alt="">
+            </div>
+            <div class="snail-away-group">
+              <span class="away-trail">···→</span>
+              <img class="snail-away-img" src="${ART}snail-crawling.png" alt="">
+            </div>
           </div>
           <div class="guess-card" title="Everyone happy">
             <img src="${ART}fish-happy.png" alt="">
@@ -1053,11 +1252,10 @@ const STEPS = [
       if (!win) {
         return `
           <div class="water-tint water-tint--dark"></div>
-          <img class="jar-green-film" src="${ART}green-film.png" alt="" style="opacity:0.42">
           <div class="contact-shadow" style="left:16%;bottom:10%;width:38%;height:4.5%;z-index:1"></div>
-          <img class="jar-piece" src="${ART}plant-drooping.png" style="left:11%;bottom:10.5%;width:48%;z-index:3;filter:brightness(0.86) drop-shadow(0 4px 5px rgba(18,22,10,0.45))">
-          <img class="jar-piece" src="${ART}fish-gasping.png" style="left:48%;top:36.5%;width:36%;z-index:4;filter:brightness(0.88) drop-shadow(0 8px 6px rgba(16,24,20,0.34))">
-          <img class="jar-piece" src="${ART}snail-eating.png" style="right:4%;top:56%;width:15%;z-index:8;filter:brightness(0.88)">
+          <img class="jar-piece" src="${ART}plant-drooping.png" style="left:11%;bottom:10.5%;width:48%;z-index:3;filter:brightness(0.84) drop-shadow(0 4px 5px rgba(18,22,10,0.45))">
+          <img class="jar-piece" src="${ART}fish-gasping.png" style="left:48%;top:36.5%;width:36%;z-index:4;filter:brightness(0.86) drop-shadow(0 8px 6px rgba(16,24,20,0.34))">
+          <img class="jar-piece" src="${ART}snail-tucked.png" style="right:10%;bottom:11%;width:20%;z-index:5;filter:brightness(0.84)">
         `;
       }
       return `
@@ -1075,23 +1273,133 @@ const STEPS = [
 ];
 
 let lang = 'he';
+let curtainMode = 'closed'; // 'closed' | 'opening' | 'open'
 const modeByStep = { step1: 'start', step2: 'start', step3: 'start', step4: 'start' };
 
-function renderScene(st, win, phone) {
-  const closedCurtain = st.curtainClosedOnStart && !win;
-  const items = st.trayItems(win);
-  const showTray = !(st.id === 'step4' && !win && phone); // on phone Step 4 start, picture guess cards occupy bottom above tray, or keep tray cleanly tucked on laptop
-  const dots = Array.from({ length: 4 }, (_, i) => `<i class="hud-dot ${i < (win ? 2 : 1) ? 'done' : ''}"></i>`).join('');
-  return `
-    <div class="scene ${phone ? 'scene--phone' : 'scene--laptop'}">
+function renderCurtainMoment() {
+  const closedOpacity = curtainMode === 'closed' ? 1 : (curtainMode === 'opening' ? 0.52 : 0);
+  const openCurtainOpacity = curtainMode === 'closed' ? 0 : (curtainMode === 'opening' ? 0.72 : 1);
+  const openCurtainScaleX = curtainMode === 'opening' ? 0.90 : 1;
+  const sceneCls = curtainMode === 'closed'
+    ? 'is-curtain-closed'
+    : (curtainMode === 'opening' ? 'is-curtain-opening' : '');
+
+  const jarHtml = curtainMode === 'closed'
+    ? `
+      <div class="water-tint water-tint--dark"></div>
+      <div class="contact-shadow" style="left:16%;bottom:10%;width:38%;height:4.5%;z-index:1"></div>
+      <img class="jar-piece" src="${ART}plant-drooping.png" style="left:11%;bottom:10.5%;width:48%;z-index:3;filter:brightness(0.84) drop-shadow(0 4px 5px rgba(18,22,10,0.45))">
+      <img class="jar-piece" src="${ART}fish-sleeping.png" style="left:47%;top:60%;width:36%;z-index:4;filter:brightness(0.86)">
+    `
+    : curtainMode === 'opening'
+    ? `
+      <div class="water-tint water-tint--clear"></div>
+      <div class="contact-shadow" style="left:14%;bottom:10%;width:36%;height:4.5%;z-index:1"></div>
+      <img class="jar-piece" src="${ART}plant-healthy.png" style="left:11%;bottom:10.5%;width:42%;z-index:3;filter:brightness(0.95) drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+      <img class="jar-piece" src="${ART}fish-swimming.png" style="left:45%;top:53%;width:37%;z-index:4;transform:rotate(-8deg)">
+      ${bubblesHtml([[27,54,7],[34,46,6]])}
+      ${sparklesHtml([[26,34],[54,30],[74,40]])}
+    `
+    : `
+      <div class="water-tint water-tint--clear"></div>
+      <div class="contact-shadow" style="left:14%;bottom:10%;width:36%;height:4.5%;z-index:1"></div>
+      <img class="jar-piece" src="${ART}plant-healthy.png" style="left:11%;bottom:10.5%;width:43%;z-index:3;filter:drop-shadow(0 4px 5px rgba(24,28,12,0.4))">
+      <img class="jar-piece" src="${ART}fish-happy.png" style="left:45%;top:50%;width:40%;z-index:4;transform:rotate(-4deg)">
+      ${bubblesHtml([[26,56,8],[33,48,6],[24,42,9],[36,39,6]])}
+      ${sparklesHtml([[46,38],[76,45],[28,35]])}
+    `;
+
+  const trayItems = curtainMode === 'open'
+    ? ['food-pot-closed.png', 'snail-crawling.png', 'stone-small.png']
+    : ['curtain-open.png', 'food-pot-closed.png', 'snail-crawling.png'];
+
+  const mkScene = (phone) => `
+    <div class="scene ${phone ? 'scene--phone' : 'scene--laptop'} ${sceneCls}">
       <div class="world">
         <img class="scene-bg" src="${ART}bg.jpg" alt="">
-        ${closedCurtain
-          ? `<img class="curtain-closed-behind" src="${ART}curtain-closed.png" alt="">`
-          : `<img class="curtain-layer" src="${ART}curtain-open.png" alt="">`
-        }
+        <img class="curtain-layer" src="${ART}curtain-open.png" alt="" style="opacity:${openCurtainOpacity};transform:scaleX(${openCurtainScaleX})">
+        <img class="scene-bg scene-bg--closed" src="${ART}bg-curtain-closed.jpg" alt="" style="opacity:${closedOpacity}">
+        ${curtainMode === 'opening' ? '<div class="sunbeam-wash"></div>' : ''}
+        <div class="jar-box">${jarHtml}</div>
+      </div>
+      <div class="phone-sill-ext"></div>
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="hud-say">🔊</span>
+          <span class="hud-pill">1 · ${lang === 'he' ? 'מה חסר?' : "What's missing?"}</span>
+        </div>
+        <span class="hud-pill"><span class="hud-dots"><i class="hud-dot done"></i><i class="hud-dot ${curtainMode === 'open' ? 'done' : ''}"></i><i class="hud-dot"></i><i class="hud-dot"></i></span></span>
+      </div>
+      <img class="diary-corner" src="${ART}diary-closed.png" alt="Pond Diary">
+      <div class="tray-dock">
+        <div class="tray-shadow"></div>
+        <img class="tray-img" src="${ART}tray.png" alt="">
+        <div class="tray-items">
+          ${trayItems.map((f) => renderTrayItem(f, false)).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('curtain-moment-root').innerHTML = `
+    <div class="devices-grid">
+      <div class="dev-col dev-laptop">
+        <div class="dev-label">
+          <span>${lang === 'he' ? 'מחשב נייד (1280×800)' : 'Laptop (1280×800)'}</span>
+          <span class="dev-sub">${lang === 'he'
+            ? (curtainMode === 'closed' ? 'וילון סגור — 0% צלב חלון דרך הצנצנת · מגש על האדן' : curtainMode === 'opening' ? 'מעבר רך ~1 שנ׳ — אור שמש נכנס לצנצנת' : 'וילון פתוח — שמש מלאה על הצמח והמגש')
+            : (curtainMode === 'closed' ? 'Closed curtain — zero window cross through jar · tray on sill' : curtainMode === 'opening' ? '~1s cross-fade — warm sunbeams enter the jar' : 'Open curtain — full sunlight on plant & oak tray')}</span>
+        </div>
+        ${mkScene(false)}
+      </div>
+      <div class="dev-col dev-phone">
+        <div class="dev-label">
+          <span>${lang === 'he' ? 'טלפון עומד (390×844)' : 'Upright phone (390×844)'}</span>
+          <span class="dev-sub">${lang === 'he' ? 'רקע סגור מלא · מגש עץ למטה' : 'Full closed bg · oak tray below'}</span>
+        </div>
+        ${mkScene(true)}
+      </div>
+    </div>
+  `;
+
+  const voiceCopy = {
+    closed: {
+      he: '״חשוך בצנצנת והצמח נבול! מה חסר?״',
+      en: '"It is dark in the jar and the plant is drooping! What is missing?"'
+    },
+    opening: {
+      he: '״פותחים את הווילון… הנה השמש נכנסת!״ (מעבר רך של ~1 שנייה מ-bg-curtain-closed.jpg ל-bg.jpg)',
+      en: '"Opening the curtain… here comes the sun!" (~1 s cross-fade from bg-curtain-closed.jpg to bg.jpg)'
+    },
+    open: {
+      he: '״צמחים צריכים שמש כדי לגדול!״',
+      en: '"Plants need sun to grow!"'
+    }
+  };
+  document.getElementById('curtain-voice').innerHTML = `
+    <span>🔊</span>
+    <strong>${lang === 'he' ? 'הילד שומע:' : 'Child hears:'}</strong>
+    <span>${voiceCopy[curtainMode][lang]}</span>
+  `;
+
+  document.querySelectorAll('#curtain-switch button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.cmode === curtainMode);
+  });
+}
+
+function renderScene(st, win, phone) {
+  const closedCurtain = Boolean(st.curtainClosedOnStart && !win);
+  const items = st.trayItems(win);
+  const isFour = items.length === 4;
+  const showTray = !(st.id === 'step4' && !win && phone);
+  const dots = Array.from({ length: 4 }, (_, i) => `<i class="hud-dot ${i < (win ? 2 : 1) ? 'done' : ''}"></i>`).join('');
+  return `
+    <div class="scene ${phone ? 'scene--phone' : 'scene--laptop'} ${closedCurtain ? 'is-curtain-closed' : ''}">
+      <div class="world">
+        <img class="scene-bg" src="${ART}bg.jpg" alt="">
+        <img class="curtain-layer" src="${ART}curtain-open.png" alt="" style="opacity:${closedCurtain ? 0 : 1}">
+        ${closedCurtain ? `<img class="scene-bg scene-bg--closed" src="${ART}bg-curtain-closed.jpg" alt="" style="opacity:1">` : ''}
         <div class="jar-box">${st.jarHtml(win)}</div>
-        ${closedCurtain ? '<div class="room-dim"></div>' : ''}
       </div>
       <div class="phone-sill-ext"></div>
       <div class="hud-bar">
@@ -1108,7 +1416,7 @@ function renderScene(st, win, phone) {
           <div class="tray-shadow"></div>
           <img class="tray-img" src="${ART}tray.png" alt="">
           <div class="tray-items">
-            ${items.map((f) => `<div class="tray-item ${items.length === 4 ? 'is-four' : ''}"><img src="${ART}${f}" alt=""></div>`).join('')}
+            ${items.map((f) => renderTrayItem(f, isFour)).join('')}
           </div>
         </div>` : ''}
     </div>
@@ -1135,7 +1443,7 @@ function renderSteps() {
           <div class="dev-col dev-laptop">
             <div class="dev-label">
               <span>${lang === 'he' ? 'מחשב נייד (1280×800)' : 'Laptop (1280×800)'}</span>
-              <span class="dev-sub">${lang === 'he' ? 'צנצנת במרכז · מגש לצידה על אדן החלון' : 'Jar centered · tray beside it on sill'}</span>
+              <span class="dev-sub">${lang === 'he' ? 'צנצנת במרכז · מגש עץ על אדן החלון' : 'Jar centered · oak tray resting on sill'}</span>
             </div>
             ${renderScene(st, win, false)}
           </div>
@@ -1236,11 +1544,36 @@ function applyLang() {
   document.querySelectorAll('[data-he]').forEach((el) => {
     el.innerHTML = el.dataset[lang];
   });
+  renderCurtainMoment();
   renderSteps();
   renderGrowthMoment();
   renderDiary();
   renderGallery();
 }
+
+document.getElementById('curtain-switch').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-cmode]');
+  if (!btn) return;
+  curtainMode = btn.dataset.cmode;
+  renderCurtainMoment();
+});
+
+let fadeTimer = null;
+document.getElementById('play-curtain-fade').addEventListener('click', () => {
+  if (fadeTimer) clearTimeout(fadeTimer);
+  curtainMode = 'closed';
+  renderCurtainMoment();
+  // Trigger live CSS 1s cross-fade on the actual DOM elements
+  requestAnimationFrame(() => {
+    const root = document.getElementById('curtain-moment-root');
+    root.querySelectorAll('.scene-bg--closed').forEach((img) => { img.style.opacity = '0'; });
+    root.querySelectorAll('.curtain-layer').forEach((img) => { img.style.opacity = '1'; img.style.transform = 'scaleX(1)'; });
+    fadeTimer = setTimeout(() => {
+      curtainMode = 'open';
+      renderCurtainMoment();
+    }, 1050);
+  });
+});
 
 document.getElementById('lang-btn').addEventListener('click', () => {
   lang = lang === 'he' ? 'en' : 'he';
