@@ -796,6 +796,10 @@ const EDCovers = (() => {
     /* The Sun-Mirror Valley: cover composed from the game's sculpted valley art. */
     'sun-mirror-valley': () => `
       <image href="assets/worlds/sun-mirror-valley/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
+
+    /* Pond in a Jar: cover composed from the game's sunlit windowsill jar art. */
+    'pond-in-a-jar': () => `
+      <image href="assets/worlds/pond-in-a-jar/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
   };
 
   const has = (id) => Boolean(ART[id]);

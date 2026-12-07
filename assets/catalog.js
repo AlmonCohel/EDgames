@@ -127,6 +127,20 @@ const GAMES = [
     status: 'ready',
   },
   {
+    id: 'pond-in-a-jar',
+    title: { he: 'בריכה בצנצנת', en: 'Pond in a Jar' },
+    emoji: '🫙',
+    subject: 'nature',
+    ageMin: 3, ageMax: 8,
+    blurb: {
+      he: 'מטפלים בצנצנת מים על אדן החלון — מוסיפים צמחים, חילזון ודגים, מגלים מי אוכל מה, ורואים את הצפרדע גדלה יום אחרי יום!',
+      en: 'Care for a glass pond on a sunny windowsill — add plants, a snail, and fish, discover who eats what, and watch a frog grow day by day!',
+    },
+    sound: true,
+    fullscreen: true,
+    status: 'ready',
+  },
+  {
     id: 'color-pop',
     title: { he: 'פיצוץ צבעים', en: 'Color Pop' },
     emoji: '🎈',
