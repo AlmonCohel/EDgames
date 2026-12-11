@@ -50,3 +50,21 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 
 ## 2026-12-11 10:50 IL — Claude → Gemini tool (job 64b, released 15:20 IL)
 - Finish the pictures and apply the 2 fixes in the existing page. Robot (65) runs after it. Sapir CRM (68) and Marble Words (69) fixes wait in hold.
+
+## 2026-12-11 ~11:00 IL — Claude → Almon
+- Put the work-in-progress Pizza Shop mock-up live so he could look (8bd2642, new files only): https://marbleplay.kids/mockups/pizza-shop/
+
+## 2026-12-11 — Almon → Claude (Pizza Shop mock-up notes)
+1. The vegetables don't blend well, fix that.
+2. Why do I see the pictures' placeholders?
+3. All pieces look OK, but together they don't blend; fix.
+4. When ready, share the other game's mock-up.
+
+## 2026-12-11 — Claude's answer and diagnosis
+- Placeholders = pictures Gemini could not make yet (allowance ran out). Must never be shown → standard item 17.
+- Why it looks pasted: bowls/pizza/bell drawn from high above while the counter is seen from near eye level; cool white/grey shading in a warm backlit room; bear front-lit and brighter than the room; almost no contact shadows, no bear shadow on the sill; cut-outs razor sharp on a soft painting → standard item 16 (794907f).
+
+## 2026-12-11 — Claude → Gemini tool (job 64b rewritten)
+- Part A (code only): colour grading, contact + cast shadows, rim light, bear shadow, remove all placeholders.
+- Part B (pictures): redraw bowls, pizza, peel and bell at the counter's angle and in warm light; cheese cube; the missing pieces; bigger phone order card.
+- Robot job 65 told to follow items 16 and 17. 64b starts 15:20 IL; 65 after it.
