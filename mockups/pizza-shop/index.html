@@ -81,10 +81,10 @@
   }
   .switch button.active { background: linear-gradient(135deg, #f6c666, #d98824); color: #1a1004; }
 
-  .devices-grid { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 18px; align-items: start; }
-  @media (max-width: 960px) {
+  .devices-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+  @media (max-width: 1060px) {
     .devices-grid { grid-template-columns: 1fr; justify-items: center; }
-    .dev-col.phone { width: min(330px, 100%); }
+    .dev-col.phone { width: min(390px, 100%); }
   }
   .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
   .dev-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--gold); }
@@ -145,6 +145,13 @@
   .order-row { display: flex; align-items: center; gap: 3cqw; }
   .order-row img { width: 16cqw; height: auto; display: block; filter: drop-shadow(-0.4cqw 0.6cqw 0.5cqw rgba(60, 30, 10, 0.35)); }
   .order--one .order-row img { width: 21cqw; }
+  /* Phone upright: bigger dots (>= 20 px) that still fit 5 in a row. */
+  .scene--phone .order-rows { left: 17%; right: 6%; gap: 2.5cqw; }
+  .scene--phone .order-row { gap: 2.5cqw; }
+  .scene--phone .order-row img { width: 14cqw; }
+  .scene--phone .order--one .order-row img { width: 19cqw; }
+  .scene--phone .dots { gap: 1.5cqw; }
+  .scene--phone .dot { width: 10.5cqw; height: 10.5cqw; }
   .dots { display: flex; gap: 2cqw; }
   .dot {
     width: 9cqw; height: 9cqw; border-radius: 50%;
@@ -219,8 +226,10 @@
   <section class="intro">
     <p data-he="<strong>מה יש כאן:</strong> כל מסך בנוי משכבות של קבצי האמנות האמיתיים בלבד (רקע, לקוח, פיצה, 4 קערות, פעמון, שלט הזמנה, תוספות). הלקוח נשען עם הכפות על אדן חלון ההגשה; הפיצה, הקערות והפעמון עומדים על הדלפק הריק; התוספות מונחות על הפיצה עם צל קטן. הקוד מוסיף רק צללים, אור אש עדין מהתנור ונצנוצים."
        data-en="<strong>What this is:</strong> every screen is layered only from the real art files (background, customer, pizza, 4 bowls, bell, order sign, toppings). The customer leans with paws on the serving hatch sill; the pizza, bowls and bell stand on the bare counter; the toppings lie on the pizza with a small shadow. Code adds only shadows, a soft oven firelight and sparkles."></p>
-    <p data-he="<strong>מה חסר עדיין</strong> (מכסת התמונות נגמרה): אפייה, תנוחות שמח / ״הממ״, הארנבת והעטיפה. במקומן מופיעה <strong>מסגרת מקווקוות עם שם הקובץ החסר</strong> — לא ציור חלופי."
-       data-en="<strong>Still missing</strong> (image quota ran out): baked pizza, happy / &quot;hmm&quot; poses, the bunny and the cover. In their place is a <strong>dashed box with the missing file name</strong> — not a drawn stand-in."></p>
+    <p data-he="<strong>חדש:</strong> הגבינה היא עכשיו <strong>קובייה אחת</strong>, בדיוק כמו הקוביות בקערה. שלט ההזמנה בטלפון גדל לחצי מסך, עם נקודות גדולות לספירה."
+       data-en="<strong>New:</strong> the cheese is now <strong>one cube</strong>, just like the cubes in its bowl. On the phone the order sign is half the screen wide, with big countable dots."></p>
+    <p data-he="<strong>מה חסר עדיין</strong> (מכסת התמונות נגמרה שוב, 11 בדצמבר): אפייה, תנוחות שמח / ״הממ״, הארנבת והעטיפה. במקומן מופיעה <strong>מסגרת מקווקוות עם שם הקובץ החסר</strong> — לא ציור חלופי."
+       data-en="<strong>Still missing</strong> (image quota ran out again, 11 Dec): baked pizza, happy / &quot;hmm&quot; poses, the bunny and the cover. In their place is a <strong>dashed box with the missing file name</strong> — not a drawn stand-in."></p>
     <p data-he="<strong>בטלפון זקוף</strong> הדלפק ממשיך כלפי מטה: זה אותו דלפק מ-<bdi class='file'>bg.jpg</bdi>, מתוח לגובה בלבד (כמו אדן החלון בבריכה בצנצנת), כדי שהלקוח, השלט, הפיצה והקערות ייכנסו כולם למסך."
        data-en="<strong>On an upright phone</strong> the counter continues downwards: it is the same counter from <bdi class='file'>bg.jpg</bdi>, stretched in height only (like the sill in Pond in a Jar), so the customer, the sign, the pizza and the bowls all fit on screen."></p>
   </section>
@@ -262,7 +271,7 @@ const BG = { w: 2560, h: 1440 };
 const IMG = {
   'pizza-raw.png': [680, 472], 'pizza-peel.png': [638, 436], 'serve-bell.png': [400, 386], 'order-card.png': [680, 510],
   'bowl-mushroom.png': [368, 298], 'bowl-tomato.png': [368, 288], 'bowl-olive.png': [368, 300], 'bowl-cheese.png': [368, 303],
-  'topping-mushroom.png': [278, 262], 'topping-tomato.png': [277, 257], 'topping-olive.png': [278, 262], 'topping-cheese.png': [278, 254],
+  'topping-mushroom.png': [278, 262], 'topping-tomato.png': [277, 257], 'topping-olive.png': [278, 262], 'topping-cheese.png': [278, 262],
   'customer-bear-waiting.png': [492, 559], 'customer-fox-waiting.png': [399, 558], 'customer-cat-waiting.png': [412, 559],
 };
 /* Missing customer files take the size of a real waiting pose (bunny: assumed cat-like). */
@@ -284,8 +293,9 @@ const TOPPING_SQUASH = 0.82;     // lie flat on the 42° pizza
 const DEV = {
   laptop: { w: 1280, h: 800, cam: { left: -18.67, top: -10, W: 124.45, H: 112 },
             custCx: 62.5, custH: 27, card: { left: 76.3, top: 35, w: 19 }, glow: true },
+  /* Phone card: about half the screen wide (x 45%–97%), so the dots come out ~21 px. */
   phone:  { w: 390, h: 844, cam: { left: -120.2, top: -2.96, W: 253.1, H: 65.79 },
-            custCx: 58, custH: 27, card: { left: 67.4, top: 25.2, w: 18 }, glow: false },
+            custCx: 58, custH: 27, card: { left: 65.3, top: 23.6, w: 20.55 }, glow: false },
 };
 
 /* Counter layout. Laptop: in painting % on the painted counter. Phone: in screen px on the long counter. */
@@ -318,6 +328,9 @@ const SCREENS = [
   { id: 'step4', titleHe: 'שלב 4 — כל המשמרת', titleEn: 'Step 4 — The whole shift',
     customer: 'bunny', order: [['mushroom', 5], ['tomato', 2]], seed: 41,
     hearsHe: '״חמש פטריות ושתי עגבניות, בבקשה!״ (לקוח, תוספות ומספרים מתחלפים בכל סיבוב)', hearsEn: '"Five mushrooms and two tomatoes, please!" (customer, toppings and counts change every round)' },
+  { id: 'hmm', titleHe: 'לא בדיוק — חסר זית', titleEn: 'Not quite — one olive missing',
+    customer: 'fox', order: [['tomato', 2], ['olive', 3]], placed: [['tomato', 2], ['olive', 2]], seed: 23, pose: 'hmm',
+    hearsHe: '״הממ… ביקשתי שלושה זיתים, אני רואה שניים.״ (בלי זמזם; הילד מוסיף ומגיש שוב)', hearsEn: '"Hmm… I asked for three olives, I see two." (no buzzer; the child adds one and serves again)' },
   { id: 'serve', titleHe: 'רגע ההגשה — הפיצה יוצאת מהתנור', titleEn: 'The serve moment — out of the oven',
     customer: 'bear', order: [['mushroom', 3]], seed: 11, serve: true,
     hearsHe: '״יאמי! בדיוק שלוש פטריות. תודה!״', hearsEn: '"Yum! Exactly three mushrooms. Thank you!"' },
@@ -410,7 +423,7 @@ function renderScene(sc, devKey, state) {
   const custWWorld = custH * (BG.h / BG.w) * aspect;          // % of painting width
   const cb = fromWorld(dev, dev.custCx - custWWorld / 2, SILL_Y - custH, custWWorld);
   cb.height = custH * c.H / 100;
-  const custFile = `customer-${sc.customer}-${sc.serve ? 'happy' : 'waiting'}.png`;
+  const custFile = `customer-${sc.customer}-${sc.serve ? 'happy' : (sc.pose || 'waiting')}.png`;
   if (IMG[custFile]) {
     parts.push(`<div class="shadow" style="${box({ left: cb.left + cb.width * 0.06, top: cb.top + cb.height * 0.955, width: cb.width * 0.86, height: cb.height * 0.06 })}"></div>`);
     parts.push(`<img class="piece customer" src="${ART}${custFile}" alt="" style="${box({ left: cb.left, top: cb.top, width: cb.width })}">`);
@@ -462,7 +475,7 @@ function renderScene(sc, devKey, state) {
     const cx = pizzaBox.left + pizzaBox.width * PIZZA.cx, cy = pizzaBox.top + pizzaBox.height * PIZZA.cy;
     const rx = pizzaBox.width * PIZZA.rx, ry = pizzaBox.height * PIZZA.ry;
     const tw = pizzaBox.width * (PIZZA.solidR - PIZZA.solidL) * TOPPING_OF_PIZZA;
-    scatter(sc.order, sc.seed).forEach((p) => {
+    scatter(sc.placed || sc.order, sc.seed).forEach((p) => {
       parts.push(`<span class="topping-w" style="left:${(cx + p.u * rx).toFixed(3)}%;top:${(cy + p.v * ry).toFixed(3)}%;width:${tw.toFixed(3)}%"><img src="${ART}topping-${p.k}.png" alt="" style="transform:translate(-50%,-50%) scale(1,${TOPPING_SQUASH}) rotate(${p.rot}deg) scale(${(p.s * p.flip).toFixed(3)},${p.s.toFixed(3)})"></span>`);
     });
   }
@@ -486,10 +499,11 @@ function renderScreens() {
   document.getElementById('screens').innerHTML = SCREENS.map((sc) => {
     const st = stateOf[sc.id] || 'ready';
     const orderTxt = sc.order.map(([k, n]) => `${n} ${t(TOPPING_NAME[k][0], TOPPING_NAME[k][1])}`).join(' + ');
-    const sw = sc.serve ? '' : `<div class="switch" role="group">
+    const sw = (sc.serve || sc.pose) ? '' : `<div class="switch" role="group">
         <button type="button" data-step="${sc.id}" data-state="start" class="${st === 'start' ? 'active' : ''}">${t('תחילת סיבוב', 'Start of round')}</button>
         <button type="button" data-step="${sc.id}" data-state="ready" class="${st === 'ready' ? 'active' : ''}">${t('הפיצה מוכנה ★', 'Pizza ready ★')}</button></div>`;
     const missingNote = sc.customer === 'bunny' ? t('הארנבת עוד לא צוירה — מסגרת מקווקוות במקומה.', 'The bunny is not made yet — a dashed box in its place.')
+      : sc.pose === 'hmm' ? t('תנוחת ״הממ״ עוד לא צוירה — מסגרת מקווקוות במקומה.', 'The "hmm" pose is not made yet — a dashed box in its place.')
       : sc.serve ? t('תנוחת ״שמח״ והפיצה האפויה עוד לא צוירו — מסגרות מקווקוות במקומן. התוספות האמיתיות מונחות עליה.', 'The happy pose and the baked pizza are not made yet — dashed boxes in their place. The real toppings sit on it.') : '';
     return `<section class="card" id="${sc.id}">
       <div class="card-head">
@@ -510,7 +524,7 @@ const HAVE = [
   ['bg.jpg', '2560×1440', 481], ['pizza-raw.png', '680×472', 58], ['pizza-peel.png', '638×436', 107], ['serve-bell.png', '400×386', 38],
   ['order-card.png', '680×510', 100], ['customer-bear-waiting.png', '492×559', 75], ['customer-fox-waiting.png', '399×558', 64], ['customer-cat-waiting.png', '412×559', 70],
   ['bowl-mushroom.png', '368×298', 80], ['bowl-tomato.png', '368×288', 82], ['bowl-olive.png', '368×300', 73], ['bowl-cheese.png', '368×303', 143],
-  ['topping-mushroom.png', '278×262', 103], ['topping-tomato.png', '277×257', 119], ['topping-olive.png', '278×262', 99], ['topping-cheese.png', '278×254', 78],
+  ['topping-mushroom.png', '278×262', 103], ['topping-tomato.png', '277×257', 119], ['topping-olive.png', '278×262', 99], ['topping-cheese.png', '278×262', 64],
 ];
 const MISSING = ['pizza-baked.png', 'customer-bear-happy.png', 'customer-bear-hmm.png', 'customer-fox-happy.png', 'customer-fox-hmm.png',
   'customer-cat-happy.png', 'customer-cat-hmm.png', 'customer-bunny-waiting.png', 'customer-bunny-happy.png', 'customer-bunny-hmm.png', 'cover.jpg'];
