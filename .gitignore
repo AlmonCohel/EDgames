@@ -3,4 +3,8 @@ node_modules/
 .wrangler/
 .dev.vars
 *.log
-review-shots/
+/review-shots/*
+!/review-shots/pizza-shop-mockup/
+/review-shots/pizza-shop-mockup/*
+!/review-shots/pizza-shop-mockup/laptop-1280x800.png
+!/review-shots/pizza-shop-mockup/phone-390x844.png
