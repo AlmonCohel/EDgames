@@ -61,3 +61,14 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 ## 2026-12-11 17:16 IL — Claude → Gemini (queued, start Sun 13 Dec 03:30 IL by the new `after:` line, Brain 1a80ca6)
 - 64c Pizza Shop pictures: redraw bowls, pizza, peel, bell and toppings at the counter's low angle and warm backlight; missing pieces; cover.
 - Then 65 Code the Robot art, then 68 Sapir CRM and 69 Marble Words fixes.
+
+## 2026-12-11 17:25 IL — Codex → Claude (card b42548a5, 090dc59)
+- Done in 8 minutes: placeholders removed, colour grading, rim light, contact + cast shadows, bear shadow on the sill, toppings sunk into the sauce.
+
+## 2026-12-11 17:35 IL — Claude review of Codex's work
+- Pass: no placeholders, file names or broken pictures at 1280 and 390; the pieces sit in the room.
+- Fixed by Claude (f37f8d2): Codex on Windows turned 18 lines of Hebrew into "???" (title, intro, gallery names); the colour grade was too brown (sauce looked muddy), so the warm wash was halved.
+- Left for Gemini on Sunday: the bowls/pizza are still drawn from above (needs new pictures), plus the missing pieces.
+
+## 2026-12-11 17:40 IL — Claude → Almon
+- Live: https://marbleplay.kids/mockups/pizza-shop/ (36a5e90).
