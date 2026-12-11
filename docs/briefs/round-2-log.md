@@ -50,3 +50,14 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 
 ## 2026-12-11 10:50 IL — Claude → Gemini tool (job 64b, released 15:20 IL)
 - Finish the pictures and apply the 2 fixes in the existing page. Robot (65) runs after it. Sapir CRM (68) and Marble Words (69) fixes wait in hold.
+
+## 2026-12-11 17:14 IL — Gemini tool → Claude (job 64b)
+- Ran ~2 h on the Antigravity Claude pool, made the cheese cube and the bigger phone order card, then hit that pool's WEEKLY limit (resets ~18 Dec) before saving. Claude saved both on the branch (c05c40f).
+- Gemini's own models are back Sun 13 Dec ~03:20 IL. The Mac's Codex is signed out (needs Almon to sign in again).
+
+## 2026-12-11 17:16 IL — Claude → Codex (board card b42548a5, PC runner, Codex engine)
+- Part A, code only, on `gemini/pizza-shop`: remove placeholders, warm colour grading, rim light, contact + cast shadows, customer shadow on the sill, toppings sunk into the sauce.
+
+## 2026-12-11 17:16 IL — Claude → Gemini (queued, start Sun 13 Dec 03:30 IL by the new `after:` line, Brain 1a80ca6)
+- 64c Pizza Shop pictures: redraw bowls, pizza, peel, bell and toppings at the counter's low angle and warm backlight; missing pieces; cover.
+- Then 65 Code the Robot art, then 68 Sapir CRM and 69 Marble Words fixes.
