@@ -23,7 +23,7 @@ class Storage {
 function startQueue(reply = accepted) {
   const localStorage = Object.assign(new Storage(), {
     'edgames-session': 'synthetic-session',
-    'edgames-user': '{"plan":"free"}',
+    'edgames-user': '{"plan":"basic"}',
     'edgames-active-profile': profileId,
   });
   const navigator = { onLine: false };

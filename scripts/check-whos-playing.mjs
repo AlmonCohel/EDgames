@@ -118,25 +118,50 @@ try {
     await chip.getByText('שמש').waitFor();
     assert.equal(await page.locator('html').getAttribute('data-kid-theme'), 'default');
 
+    await go(page, '/game.html?id=color-pop');
+    await page.locator('.cp-balloons button').first().waitFor();
+    await go(page, '/play.html');
+    await page.locator('.spot-recent-badge').waitFor();
+
     const other = await ctx.newPage();
     await go(other, '/play.html?lang=en');
     await other.locator('#player-chip').getByText('שמש').waitFor();
     await other.locator('#player-chip').click();
-    await other.locator('#player-options').getByRole('button', { name: /ירח/ }).click();
+    const otherOptions = other.locator('#player-options');
+    assert.equal(await otherOptions.getByRole('link', { name: 'Parents area' }).getAttribute('href'), 'parents.html?lang=en');
+    await otherOptions.getByRole('button', { name: /ירח/ }).click();
     await chip.getByText('ירח').waitFor();
     assert.equal(await page.locator('html').getAttribute('data-kid-theme'), 'princess');
+    assert.equal(await page.locator('.spot-recent-badge').count(), 0);
+    assert.equal(await other.locator('.spot-recent-badge').count(), 0);
 
     // A deleted active profile falls back to the next available child.
     profiles = [sun];
     await page.reload({ waitUntil: 'domcontentloaded' });
     await chip.getByText('שמש').waitFor();
     await other.locator('#player-chip').getByText('שמש').waitFor();
+    await page.locator('.spot-recent-badge').waitFor();
+    await other.locator('.spot-recent-badge').waitFor();
+
+    profiles = [sun, moon, ...['Cloud', 'Rain', 'Star'].map((nickname, index) => ({
+      ...moon, id: `20000000-0000-4000-8000-00000000000${index + 3}`, nickname,
+    }))];
+    await go(page, '/play.html');
+    await chip.getByText('שמש').waitFor();
+    await chip.press('Enter');
+    assert.equal(await options.locator('.player-row').count(), 5);
+    assert.equal(await options.locator('#player-add').isVisible(), false);
+    const menuBounds = await options.boundingBox();
+    assert.ok(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 390);
+    await options.locator('.player-row').first().press('Escape');
+    assert.equal(await options.isVisible(), false);
+    assert.equal(await page.locator('#player-chip:focus').count(), 1);
 
     assert.deepEqual(errors, []);
     await ctx.close();
   }
 
-  console.log('Player chip passed: guest/free hidden, empty Basic account, roster fallback, and cross-tab profile changes.');
+  console.log('Player chip passed: guest/free hidden, parents link, five-profile limit, mobile and keyboard controls, roster fallback, cross-tab switching, and separate recent games.');
 
 } finally {
   await browser.close();

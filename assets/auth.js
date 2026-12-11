@@ -161,7 +161,8 @@ const EDAuth = window.EDAuth = (() => {
     if (activeProfile() === id) selectProfile(null);
   }
 
-  const activeProfile = () => token() ? read(PROFILE_KEY) : null;
+  const hasFamily = () => ['basic', 'pro'].includes(plan());
+  const activeProfile = () => hasFamily() ? read(PROFILE_KEY) : null;
   const selectProfile = (id) => { if (token()) write(PROFILE_KEY, id || null); };
 
   /* Corrects the stored copy. Resolves true when the plan on this device changed.
@@ -182,7 +183,7 @@ const EDAuth = window.EDAuth = (() => {
   return {
     user, plan, canPlay, paidGameSource, markEntered, hasEntered, signup, login, logout, forgot, reset,
     setPlan, deleteAccount, refresh, hasChatty, chattyLink,
-    profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile, familyProgress, profileProgress, saveProgress,
+    hasFamily, profiles, addProfile, renameProfile, removeProfile, activeProfile, selectProfile, familyProgress, profileProgress, saveProgress,
     profileAvatars: Object.freeze({ fox: '🦊', owl: '🦉', frog: '🐸', cat: '🐱', bear: '🐻', rabbit: '🐰' }),
     profileAges: Object.freeze(['3-5', '6-8', '9-11']),
   };

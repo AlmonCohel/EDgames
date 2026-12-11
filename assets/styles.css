@@ -1259,6 +1259,7 @@ body[data-kid-theme="spiderman"] .kid-crust--spiderman {
   overflow-wrap: anywhere;
 }
 .player-row-text bdi {
+  justify-self: start;
   font-weight: 800;
 }
 .player-last {

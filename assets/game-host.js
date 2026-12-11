@@ -313,7 +313,7 @@ async function start() {
     /* Remembered for the card at the top of the home screen — on every play,
        not just the first, so "again" and the set picker keep it true to
        whichever set is on screen when the child leaves. */
-    EDRecent.write(game.id, sets ? sets[index].id : null);
+    EDRecent.write(game.id, sets ? sets[index].id : null, gameProfileId);
     const set = sets ? sets[index] : null;
     finished = false;
     module.mount(stage, {

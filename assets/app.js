@@ -147,7 +147,7 @@ const PLAYER_AVATARS = {
   bear: ['#e3cab0', 'default'],
   rabbit: ['#ffc9e2', 'princess'],
 };
-const isFamilyPlan = () => ['basic', 'pro'].includes(EDAuth.plan());
+const isFamilyPlan = EDAuth.hasFamily;
 
 const playerPicker = (() => {
   const picker = document.getElementById('player-picker');
@@ -173,7 +173,8 @@ const playerPicker = (() => {
   function syncProfileTheme() {
     const profile = activeProfile();
     const id = profile?.id || null;
-    if (id !== appliedProfile) {
+    const changed = id !== appliedProfile;
+    if (changed) {
       if (!appliedProfile) accountTheme = EDTheme.current;
       appliedProfile = id;
       window.EDPlayer?.clearOtherProfiles();
@@ -184,6 +185,10 @@ const playerPicker = (() => {
       try { theme = localStorage.getItem(themeKey(id)) || theme; } catch { /* use the avatar's theme */ }
     }
     if (EDTheme.current !== theme) EDTheme.set(theme, false);
+    if (changed) {
+      state.selectedId = EDRecent.game()?.id || '';
+      render();
+    }
   }
 
   function setTheme(theme) {
