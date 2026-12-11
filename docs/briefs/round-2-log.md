@@ -34,3 +34,19 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 ## 2026-12-11 09:00 IL — Claude → Gemini (job 64b, after the quota reset, then 65)
 - 64b: finish the Pizza Shop art + mock-up with the fixes above (prompt in gemini-queue done/64b-*.md once run).
 - Both 64b and 65 are released to the queue automatically at 14:00 IL.
+
+## 2026-12-11 10:16 IL — Gemini quota: week used up
+- Job 64a (mock-up page, no pictures) failed at once: Gemini's weekly allowance is at 0% until **Sun 13 Dec ~03:20 IL**. Jobs 67–69 hit the same wall (67 Wealth had finished before it).
+- Claude moved the jobs to the other pool inside Gemini's tool (Antigravity "Claude and GPT models", separate from Almon's Claude Code allowance). Runner now takes an optional `model:` line (Brain ca8ab8a).
+
+## 2026-12-11 10:29 IL — Antigravity Claude pool → Claude (job 64a)
+- The run wrote the whole mock-up page, then hit that pool's own 5-hour limit after 12 minutes (resets ~15:15 IL) before committing.
+- Claude saved the page on `gemini/pizza-shop` (1cb5196) and put the folder back on main.
+
+## 2026-12-11 10:45 IL — Claude review of the Pizza Shop mock-up
+- Pass: customers sit in the hatch; pizza, 4 bowls and bell on the counter; all 4 steps + serve moment; phone upright shows customer, pizza and all bowls; order cards are correct (3 / 2+3 / 1+4+2 / 5+2). bg.jpg does not clash with the clay animals → keep it.
+- Fix: the phone order card is too small (dots ~10 px) → ~45% of screen width, dots ≥20 px. The cheese piece becomes a cube.
+- Still empty (pictures needed): baked pizza, happy/hmm faces, bunny, cover.
+
+## 2026-12-11 10:50 IL — Claude → Gemini tool (job 64b, released 15:20 IL)
+- Finish the pictures and apply the 2 fixes in the existing page. Robot (65) runs after it. Sapir CRM (68) and Marble Words (69) fixes wait in hold.
