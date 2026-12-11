@@ -142,7 +142,7 @@
   .piece { position: absolute; display: block; pointer-events: none; }
   .piece img {
     display: block; width: 100%; height: 100%;
-    filter: saturate(var(--sat, 0.85)) contrast(var(--contrast, 0.89)) sepia(var(--warm, 0.32)) brightness(var(--exposure, 0.92));
+    filter: saturate(var(--sat, 0.95)) contrast(var(--contrast, 0.93)) sepia(var(--warm, 0.16)) brightness(var(--exposure, 0.95));
   }
   .piece::before, .piece::after {
     content: ''; position: absolute; inset: 0; z-index: 1;
@@ -164,7 +164,7 @@
   }
   .customer {
     z-index: 5;
-    --sat: 0.90; --contrast: 0.95; --warm: 0.26; --exposure: 0.89;
+    --sat: 0.97; --contrast: 0.95; --warm: 0.14; --exposure: 0.91;
     --bounce: #775130; --face-shade: 0.19; --rim: 0.54;
   }
   .order { z-index: 6; container-type: inline-size; }
@@ -192,10 +192,10 @@
     box-shadow: inset 0 -0.5cqw 0.8cqw rgba(0, 0, 0, 0.35);
   }
   .counter-piece { z-index: 8; }
-  .bell { --sat: 0.76; --warm: 0.5; --exposure: 0.88; --rim: 0.38; }
-  .pizza { --sat: 0.94; --warm: 0.29; --exposure: 0.95; --face-shade: 0.20; }
+  .bell { --sat: 0.88; --warm: 0.28; --exposure: 0.92; --rim: 0.38; }
+  .pizza { --sat: 1.05; --warm: 0.12; --exposure: 0.97; --face-shade: 0.20; }
   .topping-w { z-index: 9; pointer-events: none; }
-  .topping-w .piece { position: relative; --sat: 0.83; --warm: 0.25; --exposure: 0.92; --bounce: #752b17; --rim: 0.23; }
+  .topping-w .piece { position: relative; --sat: 0.98; --warm: 0.12; --exposure: 0.95; --bounce: #752b17; --rim: 0.23; }
   .topping-w .piece::after { mask-position: 0 0, -0.5px 0.55px; }
   .topping-w .piece img { filter: saturate(var(--sat)) contrast(0.9) sepia(var(--warm)) brightness(var(--exposure)) drop-shadow(-0.35px 0.9px 0.65px rgb(82 30 13 / 0.65)); }
 
@@ -319,10 +319,10 @@ const COUNTER = {
 };
 /* Bounce and shadow colours follow the oak by each bowl, sampled from the counter. */
 const BOWLS = [
-  { kind: 'mushroom', bounce: '#795030', ink: '66 38 18', warm: 0.43 },
-  { kind: 'tomato', bounce: '#846247', ink: '71 46 28', warm: 0.34 },
-  { kind: 'olive', bounce: '#80624d', ink: '69 46 31', warm: 0.35 },
-  { kind: 'cheese', bounce: '#755035', ink: '61 35 18', warm: 0.38 },
+  { kind: 'mushroom', bounce: '#795030', ink: '66 38 18', warm: 0.22 },
+  { kind: 'tomato', bounce: '#846247', ink: '71 46 28', warm: 0.17 },
+  { kind: 'olive', bounce: '#80624d', ink: '69 46 31', warm: 0.18 },
+  { kind: 'cheese', bounce: '#755035', ink: '61 35 18', warm: 0.19 },
 ];
 
 const SCREENS = [
@@ -503,22 +503,22 @@ function renderScreens() {
 }
 
 const ART_LABELS = {
-  'bg.jpg': ['?????', 'Shop interior'],
-  'pizza-raw.png': ['???? ?? ????', 'Pizza with sauce'],
-  'pizza-peel.png': ['????', 'Pizza peel'],
-  'serve-bell.png': ['????? ????', 'Service bell'],
-  'order-card.png': ['??? ?????', 'Order sign'],
-  'customer-bear-waiting.png': ['???', 'Bear'],
-  'customer-fox-waiting.png': ['????', 'Fox'],
-  'customer-cat-waiting.png': ['????', 'Cat'],
-  'bowl-mushroom.png': ['???? ??????', 'Mushroom bowl'],
-  'bowl-tomato.png': ['???? ???????', 'Tomato bowl'],
-  'bowl-olive.png': ['???? ?????', 'Olive bowl'],
-  'bowl-cheese.png': ['???? ?????', 'Cheese bowl'],
-  'topping-mushroom.png': ['??????', 'Mushroom'],
-  'topping-tomato.png': ['???????', 'Tomato'],
-  'topping-olive.png': ['???', 'Olive'],
-  'topping-cheese.png': ['?????', 'Cheese'],
+  'bg.jpg': ['רקע הפיצרייה', 'Shop interior'],
+  'pizza-raw.png': ['בצק עם רוטב', 'Pizza with sauce'],
+  'pizza-peel.png': ['מרדה', 'Pizza peel'],
+  'serve-bell.png': ['פעמון הגשה', 'Service bell'],
+  'order-card.png': ['שלט הזמנה', 'Order sign'],
+  'customer-bear-waiting.png': ['דוב', 'Bear'],
+  'customer-fox-waiting.png': ['שועל', 'Fox'],
+  'customer-cat-waiting.png': ['חתול', 'Cat'],
+  'bowl-mushroom.png': ['קערת פטריות', 'Mushroom bowl'],
+  'bowl-tomato.png': ['קערת עגבניות', 'Tomato bowl'],
+  'bowl-olive.png': ['קערת זיתים', 'Olive bowl'],
+  'bowl-cheese.png': ['קערת גבינה', 'Cheese bowl'],
+  'topping-mushroom.png': ['פטרייה', 'Mushroom'],
+  'topping-tomato.png': ['עגבנייה', 'Tomato'],
+  'topping-olive.png': ['זית', 'Olive'],
+  'topping-cheese.png': ['גבינה', 'Cheese'],
 };
 
 function renderGallery() {
@@ -532,10 +532,10 @@ document.querySelector('#cover').remove();
 document.querySelector('#gallery-missing').previousElementSibling.remove();
 document.querySelector('#gallery-missing').remove();
 const heading = document.querySelector('.bar h1');
-heading.dataset.he = '???????? ? ????? ?????';
-heading.dataset.en = 'Pizza Shop ? Four steps';
+heading.dataset.he = 'הפיצרייה — ארבעה שלבים';
+heading.dataset.en = 'Pizza Shop — Four steps';
 const intro = document.querySelector('.intro');
-intro.innerHTML = `<p data-he="??? ?????? ???? ?????? ??????? ??????. ???? ????? ?? ??? ?????? ?????? ???????? ?????."
+intro.innerHTML = `<p data-he="שלט ההזמנה מראה תוספות ונקודות לספירה. אפשר לראות כל שלב בתחילת הסיבוב או עם הפיצה מוכנה."
   data-en="The order sign shows toppings and dots to count. Preview each step at the start of the round or with the pizza ready."></p>`;
 intro.classList.add('is-ready');
 
