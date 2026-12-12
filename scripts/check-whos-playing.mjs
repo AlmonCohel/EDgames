@@ -1,8 +1,9 @@
 /* Exercises player chip account states and tab sync with a
    browser-local API mock — no live backend, no real records.
-   Run: node scripts/check-whos-playing.mjs */
+   Run: node scripts/check-whos-playing.mjs [--screenshots <directory>] */
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const origin = 'http://127.0.0.1:18790';
@@ -15,6 +16,15 @@ const types = {
 
 const sun = { id: '20000000-0000-4000-8000-000000000001', nickname: 'שמש', avatar: 'owl', ageBand: '6-8' };
 const moon = { id: '20000000-0000-4000-8000-000000000002', nickname: 'ירח', avatar: 'rabbit', ageBand: '3-5' };
+const screenshotFlag = process.argv.indexOf('--screenshots');
+const screenshotDir = screenshotFlag === -1 ? null : process.argv[screenshotFlag + 1];
+if (screenshotFlag !== -1 && !screenshotDir) throw new Error('--screenshots requires a directory');
+if (screenshotDir) await mkdir(screenshotDir, { recursive: true });
+
+const sunHistory = [
+  { gameId: 'first-letter', lastPlayedAt: '2026-11-28T10:00:00.000Z' },
+  { gameId: 'count-the-ducks', lastPlayedAt: '2026-11-29T10:00:00.000Z' },
+];
 const progressFor = (profiles) => ({
   weekStartsOn: '2026-11-24',
   profiles: profiles.map((p, i) => ({
@@ -54,7 +64,9 @@ async function serveAndMock(context, { plan, getProfiles, reportAvailable = () =
       return reportAvailable() ? answer(progressFor(getProfiles())) : answer({ error: 'server' }, 500);
     }
     if (path === 'GET /me/profiles') return answer({ profiles: getProfiles() });
-    if (path === 'GET /me/progress') return answer({ progress: [] });
+    if (path === 'GET /me/progress') {
+      return answer({ progress: url.searchParams.get('profileId') === sun.id ? sunHistory : [] });
+    }
     return answer({ error: 'not_found' }, 404);
   });
 }
@@ -161,7 +173,35 @@ try {
     await ctx.close();
   }
 
-  console.log('Player chip passed: guest/free hidden, parents link, five-profile limit, mobile and keyboard controls, roster fallback, cross-tab switching, and separate recent games.');
+  // Exercise the open family menu at each review width, using synthetic history
+  // in which the last played game differs from the last completed level.
+  {
+    const ctx = await browser.newContext({ storageState: storage('pro') });
+    await serveAndMock(ctx, { plan: 'pro', getProfiles: () => [
+      { ...sun, nickname: 'Sunny' }, { ...moon, nickname: 'Moon' },
+    ] });
+    const page = await ctx.newPage();
+    for (const [width, height] of [[390, 844], [768, 1024], [1280, 900]]) {
+      await page.setViewportSize({ width, height });
+      await go(page, '/play.html?lang=en');
+      const chip = page.locator('#player-chip');
+      await chip.getByText('Sunny', { exact: true }).waitFor();
+      if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `player-chip-${width}.png`) });
+      await chip.click();
+      const options = page.locator('#player-options');
+      const active = options.getByRole('button', { pressed: true });
+      await active.getByText('Last game: Counting Ducks', { exact: true }).waitFor();
+      await options.getByRole('button', { name: /Moon/, pressed: false }).getByText("Hasn't played yet").waitFor();
+      assert.equal(await options.getByRole('link', { name: 'Add a child' }).getAttribute('href'),
+        'account.html?view=family&lang=en#family-add');
+      const bounds = await options.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, `Player menu overflows at ${width}px`);
+      if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `player-menu-${width}.png`) });
+    }
+    await ctx.close();
+  }
+
+  console.log('Player chip passed: guest/free hidden, parents link, five-profile limit, keyboard controls, roster fallback, cross-tab switching, separate recent games, and last-game labels at 390, 768 and 1280px.');
 
 } finally {
   await browser.close();
