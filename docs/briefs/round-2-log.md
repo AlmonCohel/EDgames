@@ -68,3 +68,25 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 - Part A (code only): colour grading, contact + cast shadows, rim light, bear shadow, remove all placeholders.
 - Part B (pictures): redraw bowls, pizza, peel and bell at the counter's angle and in warm light; cheese cube; the missing pieces; bigger phone order card.
 - Robot job 65 told to follow items 16 and 17. 64b starts 15:20 IL; 65 after it.
+
+## 2026-12-11 17:14 IL — Gemini tool → Claude (job 64b)
+- Ran ~2 h on the Antigravity Claude pool, made the cheese cube and the bigger phone order card, then hit that pool's WEEKLY limit (resets ~18 Dec) before saving. Claude saved both on the branch (c05c40f).
+- Gemini's own models are back Sun 13 Dec ~03:20 IL. The Mac's Codex is signed out (needs Almon to sign in again).
+
+## 2026-12-11 17:16 IL — Claude → Codex (board card b42548a5, PC runner, Codex engine)
+- Part A, code only, on `gemini/pizza-shop`: remove placeholders, warm colour grading, rim light, contact + cast shadows, customer shadow on the sill, toppings sunk into the sauce.
+
+## 2026-12-11 17:16 IL — Claude → Gemini (queued, start Sun 13 Dec 03:30 IL by the new `after:` line, Brain 1a80ca6)
+- 64c Pizza Shop pictures: redraw bowls, pizza, peel, bell and toppings at the counter's low angle and warm backlight; missing pieces; cover.
+- Then 65 Code the Robot art, then 68 Sapir CRM and 69 Marble Words fixes.
+
+## 2026-12-11 17:25 IL — Codex → Claude (card b42548a5, 090dc59)
+- Done in 8 minutes: placeholders removed, colour grading, rim light, contact + cast shadows, bear shadow on the sill, toppings sunk into the sauce.
+
+## 2026-12-11 17:35 IL — Claude review of Codex's work
+- Pass: no placeholders, file names or broken pictures at 1280 and 390; the pieces sit in the room.
+- Fixed by Claude (f37f8d2): Codex on Windows turned 18 lines of Hebrew into "???" (title, intro, gallery names); the colour grade was too brown (sauce looked muddy), so the warm wash was halved.
+- Left for Gemini on Sunday: the bowls/pizza are still drawn from above (needs new pictures), plus the missing pieces.
+
+## 2026-12-11 17:40 IL — Claude → Almon
+- Live: https://marbleplay.kids/mockups/pizza-shop/ (36a5e90).
