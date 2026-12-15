@@ -142,7 +142,7 @@
   .piece { position: absolute; display: block; pointer-events: none; }
   .piece img {
     display: block; width: 100%; height: 100%;
-    filter: saturate(var(--sat, 0.95)) contrast(var(--contrast, 0.93)) sepia(var(--warm, 0.16)) brightness(var(--exposure, 0.95));
+    filter: saturate(var(--sat, 0.96)) contrast(var(--contrast, 0.95)) sepia(var(--warm, 0.07)) brightness(var(--exposure, 0.96));
   }
   .piece::before, .piece::after {
     content: ''; position: absolute; inset: 0; z-index: 1;
@@ -151,21 +151,21 @@
     mask-repeat: no-repeat;
   }
   .piece::before {
-    background: linear-gradient(160deg, transparent 20%, var(--bounce, #613815) 100%);
-    opacity: var(--face-shade, 0.25);
+    background: linear-gradient(160deg, transparent 25%, var(--bounce, #613815) 100%);
+    opacity: var(--face-shade, 0.12);
   }
   .piece::after {
     /* Subtract a copy nudged towards the camera to leave a thin, directional rim. */
-    background: linear-gradient(200deg, #ffe4ad, rgb(255 196 119 / 0.18) 62%, transparent 80%);
+    background: linear-gradient(200deg, #ffe4ad, rgb(255 196 119 / 0.16) 60%, transparent 78%);
     mask-image: var(--art), var(--art);
-    mask-position: 0 0, clamp(-1.8px, -0.27cqw, -0.9px) clamp(1px, 0.3cqw, 2.1px);
+    mask-position: 0 0, clamp(-1.8px, -0.25cqw, -0.9px) clamp(1px, 0.28cqw, 2px);
     mask-composite: subtract;
-    opacity: var(--rim, 0.44);
+    opacity: var(--rim, 0.28);
   }
   .customer {
     z-index: 5;
-    --sat: 0.97; --contrast: 0.95; --warm: 0.14; --exposure: 0.91;
-    --bounce: #775130; --face-shade: 0.19; --rim: 0.54;
+    --sat: 0.95; --contrast: 0.94; --warm: 0.15; --exposure: 0.87;
+    --bounce: #6e4727; --face-shade: 0.24; --rim: 0.62;
   }
   .order { z-index: 6; container-type: inline-size; }
   .order > .piece { position: relative; }
@@ -192,12 +192,13 @@
     box-shadow: inset 0 -0.5cqw 0.8cqw rgba(0, 0, 0, 0.35);
   }
   .counter-piece { z-index: 8; }
-  .bell { --sat: 0.88; --warm: 0.28; --exposure: 0.92; --rim: 0.38; }
-  .pizza { --sat: 1.05; --warm: 0.12; --exposure: 0.97; --face-shade: 0.20; }
+  .bell { --sat: 0.94; --warm: 0.08; --exposure: 0.95; --face-shade: 0.10; --rim: 0.24; }
+  .pizza { --sat: 1.02; --warm: 0.05; --exposure: 0.97; --face-shade: 0.09; --rim: 0.22; }
   .topping-w { z-index: 9; pointer-events: none; }
-  .topping-w .piece { position: relative; --sat: 0.98; --warm: 0.12; --exposure: 0.95; --bounce: #752b17; --rim: 0.23; }
+  .topping-w .piece { position: relative; --sat: 0.98; --warm: 0.10; --exposure: 0.95; --bounce: #752b17; --face-shade: 0.14; --rim: 0.22; }
+  .topping-w .piece.is-low { --warm: 0.05; --exposure: 0.97; --face-shade: 0.07; --rim: 0.18; }
   .topping-w .piece::after { mask-position: 0 0, -0.5px 0.55px; }
-  .topping-w .piece img { filter: saturate(var(--sat)) contrast(0.9) sepia(var(--warm)) brightness(var(--exposure)) drop-shadow(-0.35px 0.9px 0.65px rgb(82 30 13 / 0.65)); }
+  .topping-w .piece img { filter: saturate(var(--sat)) contrast(0.92) sepia(var(--warm)) brightness(var(--exposure)) drop-shadow(-0.4px 1.1px 0.75px rgb(82 30 13 / 0.68)); }
 
   /* Solo mode: one scene at true device size, for screenshots. */
   body.solo { background: #000; }
@@ -259,7 +260,7 @@
 
   <section class="card" id="gallery">
     <div class="card-head"><div class="card-titles">
-      <h2 data-he="כל 15 חלקי האמנות שקיימים" data-en="All 15 art pieces that exist">כל 15 חלקי האמנות שקיימים</h2>
+      <h2 data-he="כל 16 חלקי האמנות שקיימים" data-en="All 16 art pieces that exist">כל 16 חלקי האמנות שקיימים</h2>
       <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
     </div></div>
     <div class="gallery" id="gallery-have"></div>
@@ -278,8 +279,8 @@ const BG = { w: 2560, h: 1440 };
 
 /* Natural pixel sizes for cut-outs whose boxes are placed by hand. */
 const IMG = {
-  'pizza-raw.png': [680, 472], 'serve-bell.png': [400, 386],
-  'bowl-mushroom.png': [368, 298], 'bowl-tomato.png': [368, 288], 'bowl-olive.png': [368, 300], 'bowl-cheese.png': [368, 303],
+  'pizza-raw.png': [680, 256], 'pizza-peel.png': [660, 264], 'serve-bell.png': [400, 342],
+  'bowl-mushroom.png': [380, 279], 'bowl-tomato.png': [380, 260], 'bowl-olive.png': [380, 251], 'bowl-cheese.png': [380, 258],
   'customer-bear-waiting.png': [492, 559], 'customer-fox-waiting.png': [399, 558], 'customer-cat-waiting.png': [412, 559],
 };
 
@@ -289,11 +290,14 @@ const IMG = {
    oven mouth x 14–28 / y 37–57, shelf bracket x 87–89.5 / y 20–34. */
 const SILL_Y = 57.2;
 
-/* The pizza art: solid dough from x 14.1% to 99.6%, y 0.6% to 79.4%;
-   the sauce is an ellipse centred (56.9%, 37.1%), radii 34.9% × 29% of the file. */
-const PIZZA = { solidL: 0.141, solidR: 0.996, cx: 0.569, cy: 0.371, rx: 0.349, ry: 0.29 };
-const TOPPING_OF_PIZZA = 0.17;   // a topping is 17% as wide as the pizza dough
-const TOPPING_SQUASH = 0.82;     // lie flat on the 42° pizza
+/* The new low-angle pizza art (680x256): solid dough x 0.5%..99.5%,
+   sauce ellipse centred (49.2%, 42.2%), radii 38.0% x 30.5% of the file. */
+const PIZZA = { solidL: 0.005, solidR: 0.995, cx: 0.492, cy: 0.422, rx: 0.380, ry: 0.305 };
+const TOPPING_OF_PIZZA = 0.165;  // base topping width relative to pizza dough
+const TOPPING_SCALE = { mushroom: 0.94, tomato: 0.94, olive: 0.84, cheese: 0.74 };
+/* olive is already drawn at low ~22° angle; mushroom/tomato await low-angle redraw so squash more; cheese is a 3D cube. */
+const TOPPING_SQUASH = { olive: 1.0, cheese: 0.90, mushroom: 0.60, tomato: 0.58 };
+const LOW_ANGLE_TOPPINGS = new Set(['olive']);
 
 /* Two cameras on the same painting. W/H/left/top = the painting's box in % of the screen. */
 const DEV = {
@@ -307,22 +311,22 @@ const DEV = {
 /* Counter layout. Laptop: in painting % on the painted counter. Phone: in screen px on the long counter. */
 const COUNTER = {
   laptop: {
-    pizza: { left: 19, top: 68.3, w: 22.4 },
-    bowls: [ { left: 44.5, bottom: 88.5 }, { left: 53.5, bottom: 87.8 }, { left: 62.5, bottom: 88.8 }, { left: 71.5, bottom: 88.2 } ], bowlW: 8,
-    bell:  { left: 81.5, bottom: 87, w: 6.5 },
+    pizza: { left: 19.5, bottom: 88.8, w: 22.8 },
+    bowls: [ { left: 44.2, bottom: 88.4 }, { left: 53.3, bottom: 87.7 }, { left: 62.4, bottom: 88.6 }, { left: 71.5, bottom: 88.0 } ], bowlW: 8.5,
+    bell:  { left: 81.4, bottom: 87.0, w: 6.8 },
   },
   phone: {
-    pizza: { left: 15.5, top: 476.7, w: 315.8 },
-    bowls: [ { left: 39, bottom: 452 }, { left: 119, bottom: 449 }, { left: 199, bottom: 454 }, { left: 279, bottom: 450 } ], bowlW: 72,
-    bell:  { left: 279, bottom: 758, w: 72 },
+    pizza: { left: 43, bottom: 688, w: 304 },
+    bowls: [ { left: 26, bottom: 454 }, { left: 112, bottom: 450 }, { left: 198, bottom: 455 }, { left: 284, bottom: 451 } ], bowlW: 78,
+    bell:  { left: 292, bottom: 808, w: 76 },
   },
 };
 /* Bounce and shadow colours follow the oak by each bowl, sampled from the counter. */
 const BOWLS = [
-  { kind: 'mushroom', bounce: '#795030', ink: '66 38 18', warm: 0.22 },
-  { kind: 'tomato', bounce: '#846247', ink: '71 46 28', warm: 0.17 },
-  { kind: 'olive', bounce: '#80624d', ink: '69 46 31', warm: 0.18 },
-  { kind: 'cheese', bounce: '#755035', ink: '61 35 18', warm: 0.19 },
+  { kind: 'mushroom', bounce: '#795030', ink: '66 38 18', warm: 0.06 },
+  { kind: 'tomato', bounce: '#846247', ink: '71 46 28', warm: 0.05 },
+  { kind: 'olive', bounce: '#80624d', ink: '69 46 31', warm: 0.05 },
+  { kind: 'cheese', bounce: '#755035', ink: '61 35 18', warm: 0.06 },
 ];
 
 const SCREENS = [
@@ -379,8 +383,8 @@ function shadow(b, centerX, centerY, width, height, ink, cast = false) {
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function scatter(order, seed) {
   const kinds = []; order.forEach(([k, n]) => { for (let i = 0; i < n; i++) kinds.push(k); });
-  // Distances in units of the pizza file width. Sauce semi-axes: 0.349 × (0.29 × 472/680).
-  const RX = PIZZA.rx, RY = PIZZA.ry * 472 / 680, MAXR = 0.72, DX = 0.15, DY = 0.118;
+  // Distances in units of the pizza file width. Sauce semi-axes: 0.380 x (0.305 * 256/680).
+  const RX = PIZZA.rx, RY = PIZZA.ry * 256 / 680, MAXR = 0.65, DX = 0.132, DY = 0.072;
   for (let attempt = 0; attempt < 400; attempt++) {
     const r = rng(seed * 977 + attempt), pts = [];
     let ok = true;
@@ -390,7 +394,8 @@ function scatter(order, seed) {
         const ang = r() * Math.PI * 2, rad = Math.sqrt(r()) * MAXR;
         const u = Math.cos(ang) * rad, v = Math.sin(ang) * rad;
         if (pts.every((p) => ((p.u - u) * RX / DX) ** 2 + ((p.v - v) * RY / DY) ** 2 >= 1)) {
-          pts.push({ k, u, v, rot: Math.round((r() - 0.5) * 70), s: 0.88 + r() * 0.24, flip: r() < 0.5 ? -1 : 1 });
+          const maxRot = (k === 'olive' || k === 'cheese') ? 16 : 64;
+          pts.push({ k, u, v, rot: Math.round((r() - 0.5) * maxRot), s: 0.88 + r() * 0.22, flip: r() < 0.5 ? -1 : 1 });
           placed = true;
         }
       }
@@ -441,36 +446,39 @@ function renderScene(sc, devKey, state) {
 
   BOWLS.forEach(({ kind, bounce, ink, warm }, i) => {
     const file = `bowl-${kind}.png`;
-    const b = counterBox(devKey, L.bowls[i], L.bowlW, file, 0.81);
+    const b = counterBox(devKey, L.bowls[i], L.bowlW, file, 1.0);
     parts.push(`<div class="grounded">
-      ${shadow(b, 0.45, 1.057, 1.11, 0.45, ink, true)}
-      ${shadow(b, 0.50, 0.98, 0.69, 0.27, ink)}
+      ${shadow(b, 0.44, 1.01, 1.06, 0.40, ink, true)}
+      ${shadow(b, 0.50, 0.96, 0.64, 0.23, ink)}
       ${piece(file, 'counter-piece', box(b, `--bounce:${bounce};--warm:${warm};`))}
     </div>`);
   });
 
-  const bell = counterBox(devKey, L.bell, L.bell.w, 'serve-bell.png', 0.91);
+  const bell = counterBox(devKey, L.bell, L.bell.w, 'serve-bell.png', 1.0);
   parts.push(`<div class="grounded">
-    ${shadow(bell, 0.43, 1.026, 1.2, 0.43, '60 33 15', true)}
-    ${shadow(bell, 0.50, 0.951, 0.94, 0.21, '60 33 15')}
+    ${shadow(bell, 0.43, 0.99, 1.14, 0.36, '60 33 15', true)}
+    ${shadow(bell, 0.50, 0.94, 0.95, 0.21, '60 33 15')}
     ${piece('serve-bell.png', 'counter-piece bell', box(bell))}
   </div>`);
 
-  const pizzaBox = counterBox(devKey, L.pizza, L.pizza.w, 'pizza-raw.png', 0.78);
+  const pizzaBox = counterBox(devKey, L.pizza, L.pizza.w, 'pizza-raw.png', 1.0);
   parts.push(`<div class="grounded">
-    ${shadow(pizzaBox, 0.55, 0.75, 0.96, 0.42, '91 48 20', true)}
-    ${shadow(pizzaBox, 0.571, 0.735, 0.86, 0.24, '76 38 16')}
+    ${shadow(pizzaBox, 0.46, 0.94, 1.04, 0.44, '91 48 20', true)}
+    ${shadow(pizzaBox, 0.50, 0.91, 0.92, 0.26, '76 38 16')}
     ${piece('pizza-raw.png', 'counter-piece pizza', box(pizzaBox, '--bounce:#8c5025;'), true)}
   </div>`);
 
-  /* Flatten and lower the toppings a little so the contact shadow sits on the sauce. */
+  /* Place toppings inside the low-angle sauce ellipse, grounded with a soft shadow. */
   if (state !== 'start') {
-    const cx = pizzaBox.left + pizzaBox.width * PIZZA.cx, cy = pizzaBox.top + pizzaBox.height * (PIZZA.cy + 0.018);
+    const cx = pizzaBox.left + pizzaBox.width * PIZZA.cx, cy = pizzaBox.top + pizzaBox.height * (PIZZA.cy - 0.01);
     const rx = pizzaBox.width * PIZZA.rx, ry = pizzaBox.height * PIZZA.ry;
-    const tw = pizzaBox.width * (PIZZA.solidR - PIZZA.solidL) * TOPPING_OF_PIZZA;
+    const baseTw = pizzaBox.width * (PIZZA.solidR - PIZZA.solidL) * TOPPING_OF_PIZZA;
     scatter(sc.order, sc.seed).forEach((p) => {
-      const transform = `transform:translate(-50%,-50%) scaleY(${TOPPING_SQUASH}) rotate(${p.rot}deg) scale(${(p.s * p.flip).toFixed(3)},${p.s.toFixed(3)});`;
-      parts.push(`<span class="topping-w" style="${box({left: cx + p.u * rx, top: cy + p.v * ry, width: tw})}">${piece(`topping-${p.k}.png`, '', transform)}</span>`);
+      const sq = TOPPING_SQUASH[p.k] || 0.72;
+      const tw = baseTw * (TOPPING_SCALE[p.k] || 1);
+      const cls = LOW_ANGLE_TOPPINGS.has(p.k) ? 'is-low' : '';
+      const transform = `transform:translate(-50%,-50%) scaleY(${sq}) rotate(${p.rot}deg) scale(${(p.s * p.flip).toFixed(3)},${p.s.toFixed(3)});`;
+      parts.push(`<span class="topping-w" style="${box({left: cx + p.u * rx, top: cy + p.v * ry, width: tw})}">${piece(`topping-${p.k}.png`, cls, transform)}</span>`);
     });
   }
 

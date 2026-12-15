@@ -172,6 +172,18 @@ These were added after the Stream Crossing round (21 Nov 2026):
     same frame the move ends, and watch each move slowly (record the screen,
     or set the animation speed low) before handing over.
 
+16. **Pieces that look pasted on (Pizza Shop, 11 Dec).** Each piece can look
+    fine alone and still not belong in the room. Match four things to bg.jpg:
+    the **camera angle** (a low counter needs low, flat bowls, not a view deep
+    into them), the **light** (warm backlight means a warm rim and a slightly
+    darker front, never cool grey shading), **shadows** (a dark contact shadow
+    under every object and a softer cast shadow away from the light; characters
+    cast one on what they lean on), and **contrast/sharpness** (as soft and as
+    saturated as the painting). Test: would a stranger think it was painted in?
+17. **Placeholders Almon can see.** Never show a dashed box, a file name or a
+    "missing" label on any page he looks at. Hide the piece or leave the screen
+    out until the real picture exists.
+
 ## 9. Almon sees the design at every stage
 
 Almon reviews the design himself, not only Claude. So every hand-over comes
