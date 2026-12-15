@@ -57,8 +57,6 @@
   .intro strong { color: var(--gold); }
   .intro p { margin: 0 0 6px; }
   .intro p:last-child { margin: 0; }
-  .intro, #cover, #gallery-missing, #gallery > .card-head:nth-of-type(3) { display: none; }
-  .intro.is-ready { display: block; }
 
   .card {
     background: var(--panel); border: 1.5px solid var(--border); border-radius: 22px;
@@ -124,7 +122,7 @@
             mask-image: linear-gradient(to bottom, transparent 0, #000 5%);
   }
 
-  /* The window lights the rear edges. The facing surfaces pick up the wood's warm bounce. */
+  /* Code effects only: warm firelight, contact + cast shadows, oven steam, sparkles. */
   .oven-glow {
     z-index: 3; border-radius: 50%; pointer-events: none;
     background: radial-gradient(ellipse, rgba(255, 168, 70, 0.30) 0%, rgba(255, 140, 40, 0.10) 50%, transparent 72%);
@@ -138,6 +136,10 @@
   }
   .shadow--cast {
     background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink) / 0.33), rgb(var(--shadow-ink) / 0.15) 58%, transparent);
+  }
+  .shadow--on-peel {
+    z-index: 8;
+    background: radial-gradient(ellipse closest-side, rgb(58 29 10 / 0.62), rgb(58 29 10 / 0.32) 60%, transparent);
   }
   .piece { position: absolute; display: block; pointer-events: none; }
   .piece img {
@@ -167,6 +169,11 @@
     --sat: 0.95; --contrast: 0.94; --warm: 0.15; --exposure: 0.87;
     --bounce: #6e4727; --face-shade: 0.24; --rim: 0.62;
   }
+  /* New backlit poses (happy/hmm & bunny) already carry golden rim light + warm front shade. */
+  .customer--backlit {
+    --sat: 0.96; --contrast: 0.95; --warm: 0.09; --exposure: 0.91;
+    --bounce: #6e4727; --face-shade: 0.15; --rim: 0.36;
+  }
   .order { z-index: 6; container-type: inline-size; }
   .order > .piece { position: relative; }
   .order > .piece img { filter: saturate(0.83) contrast(0.91) sepia(0.17) brightness(0.98) drop-shadow(-0.6cqw 1.2cqw 1.2cqw rgb(69 38 15 / 0.35)); }
@@ -176,15 +183,15 @@
     display: flex; flex-direction: column; justify-content: center; gap: 1.5cqw;
   }
   .order-row { display: flex; align-items: center; gap: 3cqw; }
-  .order-row img { width: 16cqw; height: auto; display: block; filter: saturate(0.86) contrast(0.92) sepia(0.15) drop-shadow(-0.4cqw 0.6cqw 0.5cqw rgb(69 38 15 / 0.35)); }
-  .order--one .order-row img { width: 21cqw; }
+  .order-row img { width: 17cqw; height: auto; display: block; filter: saturate(0.90) contrast(0.93) sepia(0.10) drop-shadow(-0.4cqw 0.6cqw 0.5cqw rgb(69 38 15 / 0.35)); }
+  .order--one .order-row img { width: 22cqw; }
   /* Phone upright: bigger dots (>= 20 px) that still fit 5 in a row. */
-  .scene--phone .order-rows { left: 17%; right: 6%; gap: 2.5cqw; }
-  .scene--phone .order-row { gap: 2.5cqw; }
-  .scene--phone .order-row img { width: 14cqw; }
-  .scene--phone .order--one .order-row img { width: 19cqw; }
-  .scene--phone .dots { gap: 1.5cqw; }
-  .scene--phone .dot { width: 10.5cqw; height: 10.5cqw; }
+  .scene--phone .order-rows { left: 19.5%; right: 6%; gap: 2.5cqw; }
+  .scene--phone .order-row { gap: 2.2cqw; }
+  .scene--phone .order-row img { width: 13.5cqw; }
+  .scene--phone .order--one .order-row img { width: 18.5cqw; }
+  .scene--phone .dots { gap: 1.4cqw; }
+  .scene--phone .dot { width: 10cqw; height: 10cqw; }
   .dots { display: flex; gap: 2cqw; }
   .dot {
     width: 9cqw; height: 9cqw; border-radius: 50%;
@@ -192,13 +199,27 @@
     box-shadow: inset 0 -0.5cqw 0.8cqw rgba(0, 0, 0, 0.35);
   }
   .counter-piece { z-index: 8; }
+  .peel { z-index: 7; --sat: 0.96; --warm: 0.06; --exposure: 0.95; --bounce: #6e4422; --face-shade: 0.10; --rim: 0.22; }
   .bell { --sat: 0.94; --warm: 0.08; --exposure: 0.95; --face-shade: 0.10; --rim: 0.24; }
   .pizza { --sat: 1.02; --warm: 0.05; --exposure: 0.97; --face-shade: 0.09; --rim: 0.22; }
+  .pizza--baked { z-index: 8; --sat: 1.03; --warm: 0.04; --exposure: 0.98; --face-shade: 0.08; --rim: 0.24; }
   .topping-w { z-index: 9; pointer-events: none; }
-  .topping-w .piece { position: relative; --sat: 0.98; --warm: 0.10; --exposure: 0.95; --bounce: #752b17; --face-shade: 0.14; --rim: 0.22; }
+  .topping-w .piece { position: relative; --sat: 0.98; --warm: 0.08; --exposure: 0.96; --bounce: #752b17; --face-shade: 0.11; --rim: 0.20; }
   .topping-w .piece.is-low { --warm: 0.05; --exposure: 0.97; --face-shade: 0.07; --rim: 0.18; }
   .topping-w .piece::after { mask-position: 0 0, -0.5px 0.55px; }
-  .topping-w .piece img { filter: saturate(var(--sat)) contrast(0.92) sepia(var(--warm)) brightness(var(--exposure)) drop-shadow(-0.4px 1.1px 0.75px rgb(82 30 13 / 0.68)); }
+  .topping-w .piece img { filter: saturate(var(--sat)) contrast(0.93) sepia(var(--warm)) brightness(var(--exposure)) drop-shadow(-0.4px 1.1px 0.75px rgb(82 30 13 / 0.68)); }
+
+  .steam {
+    z-index: 10; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(255, 246, 224, 0.32) 0%, rgba(255, 232, 188, 0.12) 48%, transparent 74%);
+    filter: blur(4px);
+  }
+  .sparkle {
+    z-index: 11; width: 2.3cqw; aspect-ratio: 1; pointer-events: none;
+    background: radial-gradient(circle, #fffbe0 0%, #fbbf24 48%, transparent 74%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  }
+  .scene--phone .sparkle { width: 4.8cqw; }
 
   /* Solo mode: one scene at true device size, for screenshots. */
   body.solo { background: #000; }
@@ -206,6 +227,25 @@
   body.solo #solo { display: block; }
   #solo { display: none; position: fixed; inset: 0; }
   #solo .scene { width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+
+  /* Cover preview card */
+  .cover-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .cover-card {
+    width: 214px; height: 214px; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(246, 198, 102, 0.45);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    flex: 0 0 auto;
+  }
+  .cover-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-mini-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+  .cover-mini-row { display: flex; align-items: center; gap: 12px; }
+  .cover-mini {
+    width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid rgba(246, 198, 102, 0.45);
+    flex: 0 0 auto;
+  }
+  .cover-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-note { margin: 0; color: var(--muted); font-size: 0.93rem; }
 
   /* Gallery */
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
@@ -216,32 +256,27 @@
     display: flex; align-items: center; justify-content: center; padding: 8px;
   }
   .g-img img { max-width: 100%; max-height: 100%; display: block; }
-  .g-img.wide { grid-column: span 2; }
   .g-item.bg { grid-column: 1 / -1; }
   .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
   .g-item.bg .g-img img { width: 100%; max-height: none; }
+  .g-item.cover .g-img { background: none; padding: 0; overflow: hidden; }
+  .g-item.cover .g-img img { width: 100%; height: 100%; object-fit: cover; }
   .g-cap { font-size: 12px; color: var(--muted); }
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="bar-brand">
-    <span class="pill" data-he="מסירה 1 — מסכי הדגמה" data-en="Hand-over 1 — Mock screens">מסירה 1 — מסכי הדגמה</span>
-    <h1 data-he="הפיצרייה — 4 שלבים ורגע ההגשה, מ-15 חלקי האמנות שקיימים" data-en="Pizza Shop — 4 steps and the serve moment, from the 15 art pieces that exist">הפיצרייה — 4 שלבים ורגע ההגשה, מ-15 חלקי האמנות שקיימים</h1>
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art & mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
+    <h1 data-he="הפיצרייה — 4 שלבים, הגשה, תיקון עדין ועטיפה (27 חלקי אמנות)" data-en="Pizza Shop — 4 steps, serve, gentle fix & cover (27 art pieces)">הפיצרייה — 4 שלבים, הגשה, תיקון עדין ועטיפה (27 חלקי אמנות)</h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>מה יש כאן:</strong> כל מסך בנוי משכבות של קבצי האמנות האמיתיים בלבד (רקע, לקוח, פיצה, 4 קערות, פעמון, שלט הזמנה, תוספות). הלקוח נשען עם הכפות על אדן חלון ההגשה; הפיצה, הקערות והפעמון עומדים על הדלפק הריק; התוספות מונחות על הפיצה עם צל קטן. הקוד מוסיף רק צללים, אור אש עדין מהתנור ונצנוצים."
-       data-en="<strong>What this is:</strong> every screen is layered only from the real art files (background, customer, pizza, 4 bowls, bell, order sign, toppings). The customer leans with paws on the serving hatch sill; the pizza, bowls and bell stand on the bare counter; the toppings lie on the pizza with a small shadow. Code adds only shadows, a soft oven firelight and sparkles."></p>
-    <p data-he="<strong>חדש:</strong> הגבינה היא עכשיו <strong>קובייה אחת</strong>, בדיוק כמו הקוביות בקערה. שלט ההזמנה בטלפון גדל לחצי מסך, עם נקודות גדולות לספירה."
-       data-en="<strong>New:</strong> the cheese is now <strong>one cube</strong>, just like the cubes in its bowl. On the phone the order sign is half the screen wide, with big countable dots."></p>
-    <p data-he="<strong>מה חסר עדיין</strong> (מכסת התמונות נגמרה שוב, 11 בדצמבר): אפייה, תנוחות שמח / ״הממ״, הארנבת והעטיפה. במקומן מופיעה <strong>מסגרת מקווקוות עם שם הקובץ החסר</strong> — לא ציור חלופי."
-       data-en="<strong>Still missing</strong> (image quota ran out again, 11 Dec): baked pizza, happy / &quot;hmm&quot; poses, the bunny and the cover. In their place is a <strong>dashed box with the missing file name</strong> — not a drawn stand-in."></p>
-    <p data-he="<strong>בטלפון זקוף</strong> הדלפק ממשיך כלפי מטה: זה אותו דלפק מ-<bdi class='file'>bg.jpg</bdi>, מתוח לגובה בלבד (כמו אדן החלון בבריכה בצנצנת), כדי שהלקוח, השלט, הפיצה והקערות ייכנסו כולם למסך."
-       data-en="<strong>On an upright phone</strong> the counter continues downwards: it is the same counter from <bdi class='file'>bg.jpg</bdi>, stretched in height only (like the sill in Pond in a Jar), so the customer, the sign, the pizza and the bowls all fit on screen."></p>
+    <p data-he="<strong>כל חלקי האמנות מוכנים:</strong> רקע החנות, בצק ופיצה אפויה, מרדה, פעמון, שלט הזמנה, 4 קערות ו-4 תוספות בזווית הדלפק הנמוכה, 4 לקוחות (דוב, שועל, חתול וארנבת) ב-3 הבעות כל אחד (ממתין, שמח, ״הממ״), ועטיפה. הקוד מוסיף רק צללים, זוהר תנור, אדים ונצנוצים."
+       data-en="<strong>All art pieces are complete:</strong> shop background, raw & baked pizza, wooden peel, service bell, order sign, 4 bowls and 4 single toppings at the low counter angle, 4 customers (bear, fox, cat & bunny) in 3 poses each (waiting, happy, &quot;hmm&quot;), and the cover. Code adds only shadows, oven glow, steam and sparkles."></p>
   </section>
 
   <div id="screens"></div>
@@ -249,25 +284,27 @@
   <section class="card" id="cover">
     <div class="card-head"><div class="card-titles">
       <h2 data-he="העטיפה בגודל כרטיס" data-en="The cover at card size">העטיפה בגודל כרטיס</h2>
-      <span class="badge" data-he="עוד לא קיימת" data-en="Not made yet">עוד לא קיימת</span>
+      <span class="badge" data-he="800×800 · ללא טקסט" data-en="800×800 · no text">800×800 · ללא טקסט</span>
     </div></div>
     <div class="cover-row">
-      <div class="cover-slot"><div class="missing">cover.jpg</div></div>
-      <p class="note" data-he="תיווצר מהרקע, לקוח שמח בחלון ופיצה אפויה על המרדה — אחרי שהמכסה תתחדש."
-         data-en="Will be composed from the background, a happy customer at the hatch and a baked pizza on the peel — after the quota resets."></p>
+      <div class="cover-card"><img src="../../assets/worlds/pizza-shop/cover.jpg" alt="" data-essential></div>
+      <div class="cover-mini-wrap">
+        <div class="cover-mini-row">
+          <div class="cover-mini"><img src="../../assets/worlds/pizza-shop/cover.jpg" alt="" data-essential></div>
+          <span class="badge" data-he="תצוגת אייקון קטן (52px)" data-en="Small header icon (52px)">תצוגת אייקון קטן (52px)</span>
+        </div>
+        <p class="cover-note" data-he="עטיפה מתוך עולם המשחק: הדוב השמח בחלון ההגשה ופיצה אפויה עם תוספות על המרדה."
+           data-en="Composed from the game world: the happy bear at the serving hatch and a baked pizza with toppings on the wooden peel."></p>
+      </div>
     </div>
   </section>
 
   <section class="card" id="gallery">
     <div class="card-head"><div class="card-titles">
-      <h2 data-he="כל 16 חלקי האמנות שקיימים" data-en="All 16 art pieces that exist">כל 16 חלקי האמנות שקיימים</h2>
+      <h2 data-he="כל 27 חלקי האמנות" data-en="All 27 art pieces">כל 27 חלקי האמנות</h2>
       <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
     </div></div>
     <div class="gallery" id="gallery-have"></div>
-    <div class="card-head"><div class="card-titles">
-      <h2 data-he="עוד 11 קבצים חסרים (אחרי שהמכסה תתחדש)" data-en="11 more files missing (after the quota resets)">עוד 11 קבצים חסרים (אחרי שהמכסה תתחדש)</h2>
-    </div></div>
-    <div class="gallery" id="gallery-missing"></div>
   </section>
 </main>
 
@@ -277,12 +314,25 @@
 const ART = '../../assets/worlds/pizza-shop/';
 const BG = { w: 2560, h: 1440 };
 
-/* Natural pixel sizes for cut-outs whose boxes are placed by hand. */
+/* Natural pixel sizes for all cut-outs. */
 const IMG = {
-  'pizza-raw.png': [680, 256], 'pizza-peel.png': [660, 264], 'serve-bell.png': [400, 342],
+  'pizza-raw.png': [680, 256], 'pizza-baked.png': [680, 256], 'pizza-peel.png': [660, 264], 'serve-bell.png': [400, 342],
   'bowl-mushroom.png': [380, 279], 'bowl-tomato.png': [380, 260], 'bowl-olive.png': [380, 251], 'bowl-cheese.png': [380, 258],
-  'customer-bear-waiting.png': [492, 559], 'customer-fox-waiting.png': [399, 558], 'customer-cat-waiting.png': [412, 559],
+  'customer-bear-waiting.png': [492, 559], 'customer-bear-happy.png': [623, 560], 'customer-bear-hmm.png': [496, 560],
+  'customer-fox-waiting.png': [399, 558], 'customer-fox-happy.png': [449, 560], 'customer-fox-hmm.png': [401, 560],
+  'customer-cat-waiting.png': [412, 559], 'customer-cat-happy.png': [536, 560], 'customer-cat-hmm.png': [412, 560],
+  'customer-bunny-waiting.png': [356, 560], 'customer-bunny-happy.png': [484, 560], 'customer-bunny-hmm.png': [367, 560],
 };
+
+/* Relative height multiplier so Bunny's tall ears keep its face/body matching Bear, Fox & Cat. */
+const CUST_HEIGHT_SCALE = { bear: 1.0, fox: 1.02, cat: 1.0, bunny: 1.18 };
+/* Poses painted with warm golden window backlight already baked in. */
+const BACKLIT_POSES = new Set([
+  'customer-bear-happy.png', 'customer-bear-hmm.png',
+  'customer-fox-happy.png', 'customer-fox-hmm.png',
+  'customer-cat-happy.png', 'customer-cat-hmm.png',
+  'customer-bunny-waiting.png', 'customer-bunny-happy.png', 'customer-bunny-hmm.png',
+]);
 
 /* Where things are painted in bg.jpg (percent of the painting).
    Serving hatch opening x 49.5–75.5, arch top 12, sill top front edge y 57.2,
@@ -290,14 +340,14 @@ const IMG = {
    oven mouth x 14–28 / y 37–57, shelf bracket x 87–89.5 / y 20–34. */
 const SILL_Y = 57.2;
 
-/* The new low-angle pizza art (680x256): solid dough x 0.5%..99.5%,
+/* Low-angle pizza art (680x256): solid dough x 0.5%..99.5%,
    sauce ellipse centred (49.2%, 42.2%), radii 38.0% x 30.5% of the file. */
 const PIZZA = { solidL: 0.005, solidR: 0.995, cx: 0.492, cy: 0.422, rx: 0.380, ry: 0.305 };
 const TOPPING_OF_PIZZA = 0.165;  // base topping width relative to pizza dough
-const TOPPING_SCALE = { mushroom: 0.94, tomato: 0.94, olive: 0.84, cheese: 0.74 };
-/* olive is already drawn at low ~22° angle; mushroom/tomato await low-angle redraw so squash more; cheese is a 3D cube. */
-const TOPPING_SQUASH = { olive: 1.0, cheese: 0.90, mushroom: 0.60, tomato: 0.58 };
-const LOW_ANGLE_TOPPINGS = new Set(['olive']);
+const TOPPING_SCALE = { mushroom: 0.94, tomato: 0.92, olive: 0.84, cheese: 0.74 };
+/* All 3 flat toppings (mushroom, tomato, olive) are drawn at low ~20–25° counter angle; cheese is a 3D cube. */
+const TOPPING_SQUASH = { olive: 1.0, mushroom: 1.0, tomato: 1.0, cheese: 0.90 };
+const LOW_ANGLE_TOPPINGS = new Set(['olive', 'mushroom', 'tomato']);
 
 /* Two cameras on the same painting. W/H/left/top = the painting's box in % of the screen. */
 const DEV = {
@@ -312,11 +362,13 @@ const DEV = {
 const COUNTER = {
   laptop: {
     pizza: { left: 19.5, bottom: 88.8, w: 22.8 },
+    peel:  { left: 16.0, bottom: 90.8, w: 32.2 },
     bowls: [ { left: 44.2, bottom: 88.4 }, { left: 53.3, bottom: 87.7 }, { left: 62.4, bottom: 88.6 }, { left: 71.5, bottom: 88.0 } ], bowlW: 8.5,
     bell:  { left: 81.4, bottom: 87.0, w: 6.8 },
   },
   phone: {
     pizza: { left: 43, bottom: 688, w: 304 },
+    peel:  { left: 8, bottom: 726, w: 368 },
     bowls: [ { left: 26, bottom: 454 }, { left: 112, bottom: 450 }, { left: 198, bottom: 455 }, { left: 284, bottom: 451 } ], bowlW: 78,
     bell:  { left: 292, bottom: 808, w: 76 },
   },
@@ -331,17 +383,23 @@ const BOWLS = [
 
 const SCREENS = [
   { id: 'step1', titleHe: 'שלב 1 — תוספת אחת', titleEn: 'Step 1 — One topping',
-    customer: 'bear', order: [['mushroom', 3]], seed: 11,
+    customer: 'bear', pose: 'waiting', order: [['mushroom', 3]], seed: 11,
     hearsHe: '״שלוש פטריות, בבקשה!״ … ובכל הנחה: ״אחת… שתיים… שלוש!״', hearsEn: '"Three mushrooms, please!" … and on each topping: "one… two… three!"' },
   { id: 'step2', titleHe: 'שלב 2 — שתי תוספות', titleEn: 'Step 2 — Two toppings',
-    customer: 'fox', order: [['tomato', 2], ['olive', 3]], seed: 23,
+    customer: 'fox', pose: 'waiting', order: [['tomato', 2], ['olive', 3]], seed: 23,
     hearsHe: '״שתי עגבניות ושלושה זיתים, בבקשה!״', hearsEn: '"Two tomatoes and three olives, please!"' },
   { id: 'step3', titleHe: 'שלב 3 — שלוש תוספות', titleEn: 'Step 3 — Three toppings',
-    customer: 'cat', order: [['mushroom', 1], ['cheese', 4], ['olive', 2]], seed: 37,
+    customer: 'cat', pose: 'waiting', order: [['mushroom', 1], ['cheese', 4], ['olive', 2]], seed: 37,
     hearsHe: '״פטרייה אחת, ארבע חתיכות גבינה ושני זיתים, בבקשה!״', hearsEn: '"One mushroom, four pieces of cheese and two olives, please!"' },
   { id: 'step4', titleHe: 'שלב 4 — כל המשמרת', titleEn: 'Step 4 — The whole shift',
-    customer: 'bear', order: [['mushroom', 5], ['tomato', 2]], seed: 41,
+    customer: 'bunny', pose: 'waiting', order: [['mushroom', 5], ['tomato', 2]], seed: 41,
     hearsHe: '״חמש פטריות ושתי עגבניות, בבקשה!״ (לקוח, תוספות ומספרים מתחלפים בכל סיבוב)', hearsEn: '"Five mushrooms and two tomatoes, please!" (customer, toppings and counts change every round)' },
+  { id: 'serve', titleHe: 'רגע ההגשה — הפיצה יוצאת מהתנור', titleEn: 'The serve moment — out of the oven',
+    customer: 'bear', pose: 'happy', order: [['mushroom', 3]], seed: 11, serve: true,
+    hearsHe: '״יאמי! בדיוק שלוש פטריות. תודה רבה!״', hearsEn: '"Yum! Exactly three mushrooms. Thank you!"' },
+  { id: 'hmm', titleHe: 'כמעט נכון — תגובה עדינה (ללא איקס אדום)', titleEn: 'Almost right — gentle hint (no red X)',
+    customer: 'fox', pose: 'hmm', order: [['mushroom', 3], ['tomato', 2]], placed: [['mushroom', 2], ['tomato', 2]], seed: 19, hmm: true,
+    hearsHe: '״הממ… ביקשתי שלוש פטריות, אני רואה שתיים. בוא נוסיף עוד אחת!״', hearsEn: '"Hmm… I asked for three mushrooms, I see two. Let\'s add one more!"' },
 ];
 
 let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'he';
@@ -357,14 +415,13 @@ function fromPx(dev, x, y, w) { return { left: x / dev.w * 100, top: y / dev.h *
 function hOf(dev, widthPct, nw, nh) { return widthPct * ratio(dev) * nh / nw; }
 function box(b, extra = '') { return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;${b.height != null ? `height:${b.height.toFixed(3)}%;` : ''}${extra}`; }
 /* Place a piece by its bottom edge (world % for laptop, px for phone). */
-function counterBox(devKey, spec, w, file, squash) {
+function counterBox(devKey, spec, w, file, squash = 1.0) {
   const dev = DEV[devKey];
   const anchor = spec.bottom ?? spec.top;
   const b = devKey === 'laptop' ? fromWorld(dev, spec.left, anchor, w) : fromPx(dev, spec.left, anchor, w);
   const [nw, nh] = IMG[file];
   const naturalHeight = hOf(dev, b.width, nw, nh);
   b.height = naturalHeight * squash;
-  // Hold the painted point of contact in place while lowering the viewing angle.
   b.top += spec.bottom != null ? -b.height : (naturalHeight - b.height) * 0.79;
   return b;
 }
@@ -373,10 +430,10 @@ function piece(file, cls, style = '', essential = false) {
   return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
 }
 
-function shadow(b, centerX, centerY, width, height, ink, cast = false) {
+function shadow(b, centerX, centerY, width, height, ink, cast = false, extraCls = '') {
   const w = b.width * width, h = b.height * height;
   const bounds = { left: b.left + b.width * centerX - w / 2, top: b.top + b.height * centerY - h / 2, width: w, height: h };
-  return `<span class="shadow${cast ? ' shadow--cast' : ''}" style="${box(bounds, `--shadow-ink:${ink}`)}"></span>`;
+  return `<span class="shadow${cast ? ' shadow--cast' : ''}${extraCls ? ' ' + extraCls : ''}" style="${box(bounds, `--shadow-ink:${ink}`)}"></span>`;
 }
 
 /* ---------- seeded scatter of toppings on the sauce (no fixed spots, no stacking) ---------- */
@@ -394,7 +451,8 @@ function scatter(order, seed) {
         const ang = r() * Math.PI * 2, rad = Math.sqrt(r()) * MAXR;
         const u = Math.cos(ang) * rad, v = Math.sin(ang) * rad;
         if (pts.every((p) => ((p.u - u) * RX / DX) ** 2 + ((p.v - v) * RY / DY) ** 2 >= 1)) {
-          const maxRot = (k === 'olive' || k === 'cheese') ? 16 : 64;
+          // Keep 3D low-angle toppings level with the counter horizon; vary flip, size and gentle tilt.
+          const maxRot = 16;
           pts.push({ k, u, v, rot: Math.round((r() - 0.5) * maxRot), s: 0.88 + r() * 0.22, flip: r() < 0.5 ? -1 : 1 });
           placed = true;
         }
@@ -415,7 +473,7 @@ function renderScene(sc, devKey, state) {
 
   if (devKey === 'phone') {
     // Counter continues: show bg rows 70%..95% stretched over the rest of the screen.
-    const topPct = c.top + 70 * c.H / 100, hPct = 100 - topPct;
+    const topPct = c.top + 70 * c.H / 100;
     const sizeY = 100 / 25 * 100;            // the 25% band of the painting fills the strip
     const posX = (-c.left) / (c.W - 100) * 100;
     const posY = (0.70 * sizeY / 100) / (sizeY / 100 - 1) * 100;
@@ -426,17 +484,27 @@ function renderScene(sc, devKey, state) {
     parts.push(`<div class="oven-glow" style="${box(g)}"></div>`);
   }
 
-  /* Customer in the serving hatch, paws on the sill. */
-  const custFile = `customer-${sc.customer}-waiting.png`;
+  /* Customer in the serving hatch, resting solidly on the wooden sill. */
+  const pose = sc.pose || 'waiting';
+  const custFile = `customer-${sc.customer}-${pose}.png`;
   const [custWidth, custHeight] = IMG[custFile];
-  const custWWorld = dev.custH * (BG.h / BG.w) * custWidth / custHeight;
-  const cb = fromWorld(dev, dev.custCx - custWWorld / 2, SILL_Y - dev.custH, custWWorld);
-  cb.height = dev.custH * c.H / 100;
+  const custH = dev.custH * (CUST_HEIGHT_SCALE[sc.customer] || 1);
+  const custWWorld = custH * (BG.h / BG.w) * custWidth / custHeight;
+  const cb = fromWorld(dev, dev.custCx - custWWorld / 2, SILL_Y - custH, custWWorld);
+  cb.height = custH * c.H / 100;
+  const custCls = `customer${BACKLIT_POSES.has(custFile) ? ' customer--backlit' : ''}`;
+  const custShadows = pose === 'happy'
+    ? `${shadow(cb, 0.48, 1.008, 0.78, 0.072, '93 60 30', true)}
+       ${shadow(cb, 0.50, 0.985, 0.56, 0.044, '75 46 25')}`
+    : pose === 'hmm'
+    ? `${shadow(cb, 0.49, 1.008, 0.88, 0.074, '93 60 30', true)}
+       ${shadow(cb, 0.52, 0.984, 0.74, 0.043, '75 46 25')}`
+    : `${shadow(cb, 0.48, 1.01, 0.96, 0.075, '93 60 30', true)}
+       ${shadow(cb, 0.24, 0.981, 0.43, 0.041, '75 46 25')}
+       ${shadow(cb, 0.76, 0.981, 0.43, 0.041, '75 46 25')}`;
   parts.push(`<div class="grounded">
-    ${shadow(cb, 0.48, 1.01, 0.96, 0.075, '93 60 30', true)}
-    ${shadow(cb, 0.24, 0.981, 0.43, 0.041, '75 46 25')}
-    ${shadow(cb, 0.76, 0.981, 0.43, 0.041, '75 46 25')}
-    ${piece(custFile, 'customer', box(cb), true)}
+    ${custShadows}
+    ${piece(custFile, custCls, box(cb), true)}
   </div>`);
 
   /* Order sign with real topping pictures and big countable dots. */
@@ -461,20 +529,54 @@ function renderScene(sc, devKey, state) {
     ${piece('serve-bell.png', 'counter-piece bell', box(bell))}
   </div>`);
 
-  const pizzaBox = counterBox(devKey, L.pizza, L.pizza.w, 'pizza-raw.png', 1.0);
-  parts.push(`<div class="grounded">
-    ${shadow(pizzaBox, 0.46, 0.94, 1.04, 0.44, '91 48 20', true)}
-    ${shadow(pizzaBox, 0.50, 0.91, 0.92, 0.26, '76 38 16')}
-    ${piece('pizza-raw.png', 'counter-piece pizza', box(pizzaBox, '--bounce:#8c5025;'), true)}
-  </div>`);
+  let pizzaBox;
+  if (sc.serve) {
+    /* Serve moment: carved oak pizza peel on the counter cradling the golden baked pizza. */
+    const peelBox = counterBox(devKey, L.peel, L.peel.w, 'pizza-peel.png', 1.0);
+    parts.push(`<div class="grounded">
+      ${shadow(peelBox, 0.48, 0.80, 0.96, 0.48, '76 42 16', true)}
+      ${shadow(peelBox, 0.56, 0.68, 0.78, 0.34, '62 32 12')}
+      ${piece('pizza-peel.png', 'peel', box(peelBox), true)}
+    </div>`);
+
+    const pw = peelBox.width * 0.70;
+    const ph = hOf(dev, pw, IMG['pizza-baked.png'][0], IMG['pizza-baked.png'][1]);
+    pizzaBox = {
+      left: peelBox.left + peelBox.width * 0.61 - pw / 2,
+      top: peelBox.top + peelBox.height * 0.70 - ph,
+      width: pw,
+      height: ph,
+    };
+    parts.push(`<div class="grounded">
+      ${shadow(pizzaBox, 0.48, 0.90, 0.96, 0.28, '62 32 12', false, 'shadow--on-peel')}
+      ${piece('pizza-baked.png', 'counter-piece pizza pizza--baked', box(pizzaBox, '--bounce:#8c5025;'), true)}
+    </div>`);
+    /* Subtle rising warm steam wisps & golden celebration sparkles (code effects only). */
+    const steamSpots = [[0.32, -0.18, 0.22, 0.44], [0.54, -0.26, 0.24, 0.52], [0.70, -0.14, 0.20, 0.38]];
+    steamSpots.forEach(([sx, sy, sw, sh]) => {
+      parts.push(`<span class="steam" style="${box({ left: pizzaBox.left + pizzaBox.width * sx, top: pizzaBox.top + pizzaBox.height * sy, width: pizzaBox.width * sw, height: pizzaBox.height * sh })}"></span>`);
+    });
+    const sparkleSpots = [[cb.left - cb.width * 0.04, cb.top - cb.height * 0.04], [cb.left + cb.width * 0.96, cb.top - cb.height * 0.02], [cb.left + cb.width * 0.46, cb.top - cb.height * 0.14]];
+    sparkleSpots.forEach(([sx, sy]) => {
+      parts.push(`<span class="sparkle" style="left:${sx.toFixed(2)}%;top:${sy.toFixed(2)}%"></span>`);
+    });
+  } else {
+    pizzaBox = counterBox(devKey, L.pizza, L.pizza.w, 'pizza-raw.png', 1.0);
+    parts.push(`<div class="grounded">
+      ${shadow(pizzaBox, 0.46, 0.94, 1.04, 0.44, '91 48 20', true)}
+      ${shadow(pizzaBox, 0.50, 0.91, 0.92, 0.26, '76 38 16')}
+      ${piece('pizza-raw.png', 'counter-piece pizza', box(pizzaBox, '--bounce:#8c5025;'), true)}
+    </div>`);
+  }
 
   /* Place toppings inside the low-angle sauce ellipse, grounded with a soft shadow. */
+  const toppingList = sc.placed || sc.order;
   if (state !== 'start') {
     const cx = pizzaBox.left + pizzaBox.width * PIZZA.cx, cy = pizzaBox.top + pizzaBox.height * (PIZZA.cy - 0.01);
     const rx = pizzaBox.width * PIZZA.rx, ry = pizzaBox.height * PIZZA.ry;
     const baseTw = pizzaBox.width * (PIZZA.solidR - PIZZA.solidL) * TOPPING_OF_PIZZA;
-    scatter(sc.order, sc.seed).forEach((p) => {
-      const sq = TOPPING_SQUASH[p.k] || 0.72;
+    scatter(toppingList, sc.seed).forEach((p) => {
+      const sq = TOPPING_SQUASH[p.k] || 1.0;
       const tw = baseTw * (TOPPING_SCALE[p.k] || 1);
       const cls = LOW_ANGLE_TOPPINGS.has(p.k) ? 'is-low' : '';
       const transform = `transform:translate(-50%,-50%) scaleY(${sq}) rotate(${p.rot}deg) scale(${(p.s * p.flip).toFixed(3)},${p.s.toFixed(3)});`;
@@ -491,14 +593,19 @@ const TOPPING_NAME = { mushroom: ['פטריות', 'mushrooms'], tomato: ['עגב
 
 function renderScreens() {
   document.getElementById('screens').innerHTML = SCREENS.map((sc) => {
-    const st = stateOf[sc.id] || 'ready';
+    const st = (sc.serve || sc.hmm) ? 'ready' : (stateOf[sc.id] || 'ready');
     const orderTxt = sc.order.map(([k, n]) => `${n} ${t(TOPPING_NAME[k][0], TOPPING_NAME[k][1])}`).join(' + ');
-    const sw = `<div class="switch" role="group">
+    const badgeHtml = sc.serve
+      ? `<span class="badge">${t('פיצה אפויה על המרדה · לקוח שמח', 'Baked pizza on peel · happy customer')}</span>`
+      : sc.hmm
+      ? `<span class="badge">${t('הזמנה', 'Order')}: <bdi>${orderTxt}</bdi> · ${t('על הפיצה חסרה פטרייה', '1 mushroom missing')}</span>`
+      : `<span class="badge">${t('ההזמנה', 'Order')}: <bdi>${orderTxt}</bdi></span>`;
+    const sw = (sc.serve || sc.hmm) ? '' : `<div class="switch" role="group">
         <button type="button" data-step="${sc.id}" data-state="start" class="${st === 'start' ? 'active' : ''}">${t('תחילת סיבוב', 'Start of round')}</button>
         <button type="button" data-step="${sc.id}" data-state="ready" class="${st === 'ready' ? 'active' : ''}">${t('הפיצה מוכנה ★', 'Pizza ready ★')}</button></div>`;
     return `<section class="card" id="${sc.id}">
       <div class="card-head">
-        <div class="card-titles"><h2>${t(sc.titleHe, sc.titleEn)}</h2>${sc.serve ? '' : `<span class="badge">${t('ההזמנה', 'Order')}: <bdi>${orderTxt}</bdi></span>`}</div>
+        <div class="card-titles"><h2>${t(sc.titleHe, sc.titleEn)}</h2>${badgeHtml}</div>
         ${sw}
       </div>
       <div class="devices-grid">
@@ -512,13 +619,12 @@ function renderScreens() {
 
 const ART_LABELS = {
   'bg.jpg': ['רקע הפיצרייה', 'Shop interior'],
+  'cover.jpg': ['עטיפת המשחק', 'Game cover'],
   'pizza-raw.png': ['בצק עם רוטב', 'Pizza with sauce'],
+  'pizza-baked.png': ['פיצה אפויה', 'Baked pizza'],
   'pizza-peel.png': ['מרדה', 'Pizza peel'],
   'serve-bell.png': ['פעמון הגשה', 'Service bell'],
   'order-card.png': ['שלט הזמנה', 'Order sign'],
-  'customer-bear-waiting.png': ['דוב', 'Bear'],
-  'customer-fox-waiting.png': ['שועל', 'Fox'],
-  'customer-cat-waiting.png': ['חתול', 'Cat'],
   'bowl-mushroom.png': ['קערת פטריות', 'Mushroom bowl'],
   'bowl-tomato.png': ['קערת עגבניות', 'Tomato bowl'],
   'bowl-olive.png': ['קערת זיתים', 'Olive bowl'],
@@ -527,25 +633,27 @@ const ART_LABELS = {
   'topping-tomato.png': ['עגבנייה', 'Tomato'],
   'topping-olive.png': ['זית', 'Olive'],
   'topping-cheese.png': ['גבינה', 'Cheese'],
+  'customer-bear-waiting.png': ['דוב — ממתין', 'Bear — waiting'],
+  'customer-bear-happy.png': ['דוב — שמח', 'Bear — happy'],
+  'customer-bear-hmm.png': ['דוב — הממ', 'Bear — hmm'],
+  'customer-fox-waiting.png': ['שועל — ממתין', 'Fox — waiting'],
+  'customer-fox-happy.png': ['שועל — שמח', 'Fox — happy'],
+  'customer-fox-hmm.png': ['שועל — הממ', 'Fox — hmm'],
+  'customer-cat-waiting.png': ['חתול — ממתין', 'Cat — waiting'],
+  'customer-cat-happy.png': ['חתול — שמח', 'Cat — happy'],
+  'customer-cat-hmm.png': ['חתול — הממ', 'Cat — hmm'],
+  'customer-bunny-waiting.png': ['ארנבת — ממתינה', 'Bunny — waiting'],
+  'customer-bunny-happy.png': ['ארנבת — שמחה', 'Bunny — happy'],
+  'customer-bunny-hmm.png': ['ארנבת — הממ', 'Bunny — hmm'],
 };
 
 function renderGallery() {
-  document.getElementById('gallery-have').innerHTML = Object.entries(ART_LABELS).map(([file, names]) =>
-    `<figure class="g-item${file === 'bg.jpg' ? ' bg' : ''}" style="margin:0"><div class="g-img"><img src="${ART}${file}" alt="" loading="lazy"></div>
-     <figcaption class="g-cap">${t(...names)}</figcaption></figure>`).join('');
+  document.getElementById('gallery-have').innerHTML = Object.entries(ART_LABELS).map(([file, names]) => {
+    const cls = file === 'bg.jpg' ? ' bg' : file === 'cover.jpg' ? ' cover' : '';
+    return `<figure class="g-item${cls}" style="margin:0"><div class="g-img"><img src="${ART}${file}" alt="" loading="lazy"></div>
+     <figcaption class="g-cap">${t(...names)}</figcaption></figure>`;
+  }).join('');
 }
-
-// Remove the old placeholder sections before the localized page is rendered.
-document.querySelector('#cover').remove();
-document.querySelector('#gallery-missing').previousElementSibling.remove();
-document.querySelector('#gallery-missing').remove();
-const heading = document.querySelector('.bar h1');
-heading.dataset.he = 'הפיצרייה — ארבעה שלבים';
-heading.dataset.en = 'Pizza Shop — Four steps';
-const intro = document.querySelector('.intro');
-intro.innerHTML = `<p data-he="שלט ההזמנה מראה תוספות ונקודות לספירה. אפשר לראות כל שלב בתחילת הסיבוב או עם הפיצה מוכנה."
-  data-en="The order sign shows toppings and dots to count. Preview each step at the start of the round or with the pizza ready."></p>`;
-intro.classList.add('is-ready');
 
 document.addEventListener('error', (event) => {
   const img = event.target;
