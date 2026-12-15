@@ -2,7 +2,7 @@
 
 **Game:** The Pizza Shop / הפיצרייה (`pizza-shop`)
 **Reference image:** `assets/worlds/pizza-shop/bg.jpg` (warm sunlit village pizza shop seen from behind the honey-oak counter in the Marble Play house clay-diorama aesthetic).
-**Status (2026-12-13):** Counter props redrawn at the low ~20–25° counter camera angle with warm golden afternoon backlight from the arched window behind (`bowl-mushroom`, `bowl-tomato`, `bowl-olive`, `bowl-cheese`, `pizza-raw`, `pizza-peel`, `serve-bell`, `topping-olive`). Image generation hit HTTP 429 quota exhaustion mid-pass (resets ~5h from 2026-12-13 07:52 IL, ~12:50 IL). Remaining items await the next quota window; no code-drawn stand-ins or placeholders are shown.
+**Status (2026-12-15):** Hand-over 1 art set **complete** (all 27 files: `bg.jpg`, `cover.jpg`, 4 low-angle bowls, 4 matching low-angle single toppings, raw + baked pizza, peel, service bell, blank order card, and 4 backlit animal customers × 3 poses each). All cut-outs and `cover.jpg` are under 150 KB (`bg.jpg` 481 KB).
 
 ## One Style Prompt
 
@@ -10,28 +10,28 @@
 
 ## Asset Inventory (`assets/worlds/pizza-shop/`)
 
-### Completed — Low ~20–25° Counter Angle + Warm Backlight (2026-12-13)
+### Background & Cover
 - **`bg.jpg`** — 2560×1440 JPEG (481 KB). Bare honey-oak prep counter, glowing brick oven on left, empty arched serving hatch center-right, plaster wall with spice shelf on right. **Zero playable objects or customers painted in.**
-- **`pizza-raw.png`** — 680×256 RGBA PNG (55 KB). Foreshortened ~20–25° low-angle raw clay dough rim with swirled rustic terracotta-red tomato sauce and tiny oregano flecks, warm golden rear rim light and honey-caramel shaded front crust.
-- **`bowl-mushroom.png`** (380×279, 33 KB), **`bowl-tomato.png`** (380×260, 29 KB), **`bowl-olive.png`** (380×251, 143 KB), **`bowl-cheese.png`** (380×258, 133 KB) — matching matte speckled cream-glazed stoneware pinch bowls with terracotta foot rings at low ~20–25° side angle (toppings mounded above rim, no deep view into bowl), warm golden backlight + warm caramel front shade.
-- **`pizza-peel.png`** — 660×264 RGBA PNG (34 KB). Foreshortened ~20–25° carved honey-oak wooden pizza peel paddle matching `bg.jpg` planks, warm backlight rim + darker honey-walnut front bevel.
-- **`serve-bell.png`** — 400×342 RGBA PNG (35 KB). Low ~20–25° antique hammered brushed-brass service bell on carved walnut base, warm golden highlight + burnished amber-bronze front shade.
-- **`topping-olive.png`** — 280×170 RGBA PNG (71 KB). Low ~20–25° foreshortened green olive ring lying flat with clean transparent center hole and warm backlight.
-- **`topping-cheese.png`** — 278×262 RGBA PNG (64 KB). Single sculpted golden Swiss cheese cube matching `bowl-cheese.png`.
+- **`cover.jpg`** — 800×800 JPEG (130 KB). Full-bleed square cover with happy clay bear at the sunlit hatch and baked wood-fired pizza with sculpted toppings on the oak peel; zero text.
+
+### Counter Props — Low ~20–25° Angle + Warm Backlight
+- **`pizza-raw.png`** — 680×256 RGBA PNG (55 KB). Foreshortened ~20–25° raw clay dough rim with swirled rustic terracotta tomato sauce and oregano flecks.
+- **`pizza-baked.png`** — 680×256 RGBA PNG (70 KB). Pixel-aligned golden wood-fired baked companion edited directly from `pizza-raw.png` (blistered golden-brown crust, rich caramelized sauce, zero toppings baked in).
+- **`pizza-peel.png`** — 660×264 RGBA PNG (34 KB). Foreshortened ~20–25° carved honey-oak wooden pizza peel paddle matching `bg.jpg` planks.
+- **`serve-bell.png`** — 400×342 RGBA PNG (35 KB). Low ~20–25° antique hammered brushed-brass service bell on carved walnut base.
 - **`order-card.png`** — 680×510 RGBA PNG (100 KB). Carved honey-oak speech-bubble plaque with blank warm cream interior for real topping cut-outs + countable dots.
+- **`bowl-mushroom.png`** (380×279, 33 KB), **`bowl-tomato.png`** (380×260, 29 KB), **`bowl-olive.png`** (380×251, 143 KB), **`bowl-cheese.png`** (380×258, 133 KB) — matching matte speckled cream-glazed stoneware pinch bowls with terracotta foot rings at low ~20–25° side angle.
+- **4 Single Toppings (matching bowls & pizza angle):**
+  - **`topping-mushroom.png`** (280×177, 79 KB) — low ~20–25° ivory-cream & caramel-taupe T-shaped mushroom slice with front thickness.
+  - **`topping-tomato.png`** (280×166, 82 KB) — low ~20–25° foreshortened crimson-red tomato slice with pale teardrop seeds.
+  - **`topping-olive.png`** (280×170, 71 KB) — low ~20–25° foreshortened green olive ring with clean transparent center hole.
+  - **`topping-cheese.png`** (278×262, 64 KB) — single sculpted golden Swiss cheese cube matching `bowl-cheese.png`.
 
-### Existing — Awaiting Low-Angle / Backlight Polish After Quota Reset (~12:50 IL)
-- **`topping-mushroom.png`** (278×262, 103 KB) and **`topping-tomato.png`** (277×257, 119 KB) — older top-down angle; currently perspective-squashed in the mock-up until redrawn at ~20–25° low angle with warm backlight.
-- **`customer-bear-waiting.png`** (492×559, 75 KB), **`customer-fox-waiting.png`** (399×558, 64 KB), **`customer-cat-waiting.png`** (412×559, 70 KB) — waiting poses, currently backlit-graded in CSS; keep consistent warm backlight across all poses when adding `happy`/`hmm`.
-
-### Still Missing — Blocked on Image Quota Reset (~12:50 IL, 2026-12-13)
-- `pizza-baked.png` — pixel-aligned golden-baked companion edited directly from the new 680×256 `pizza-raw.png`.
-- `customer-bear-happy.png`, `customer-bear-hmm.png` — backlit with warm window rim light.
-- `customer-fox-happy.png`, `customer-fox-hmm.png` — backlit with warm window rim light.
-- `customer-cat-happy.png`, `customer-cat-hmm.png` — backlit with warm window rim light.
-- `customer-bunny-waiting.png`, `customer-bunny-happy.png`, `customer-bunny-hmm.png` — 4th animal customer (oat-cream clay bunny in berry-coral scarf/vest), backlit.
-- `cover.jpg` (800×800 JPEG < 150 KB, no text) — happy customer at the sunlit hatch taking a baked pizza on the peel.
-- Re-enable the `hmm`, `serve` (baked pizza on peel + happy customer), bunny `step4`, and `cover` sections in `mockups/pizza-shop/index.html` once those files exist.
+### Animal Customers — 4 Characters × 3 Backlit Poses (560 px tall, 52–89 KB)
+- **Bear (cocoa-brown clay, terracotta-red neckerchief):** `customer-bear-waiting.png` (492×559, 75 KB), `customer-bear-happy.png` (623×560, 89 KB), `customer-bear-hmm.png` (496×560, 73 KB).
+- **Fox (russet-orange clay, forest-green neckerchief):** `customer-fox-waiting.png` (399×558, 64 KB), `customer-fox-happy.png` (449×560, 71 KB), `customer-fox-hmm.png` (401×560, 63 KB).
+- **Cat (honey-ginger tabby clay, sage-green collar scarf):** `customer-cat-waiting.png` (412×559, 70 KB), `customer-cat-happy.png` (536×560, 81 KB), `customer-cat-hmm.png` (412×560, 68 KB).
+- **Bunny (oat-cream clay, berry-coral neckerchief):** `customer-bunny-waiting.png` (356×560, 55 KB), `customer-bunny-happy.png` (484×560, 62 KB), `customer-bunny-hmm.png` (367×560, 52 KB).
 
 ## Code Effects Only
 

@@ -99,3 +99,10 @@ Full Gemini prompts and raw replies: `project-tracker/agents/gemini-queue/done/<
 - Screenshots 1280x800 + 390x844 of the whole page: no broken pictures, no placeholders; bowls, pizza and bell now sit flat on the counter in the room's light. Pass.
 - Merged to main without Gemini's review screenshots (local files only). Live: https://marbleplay.kids/mockups/pizza-shop/
 - Queued 64d (the missing Pizza Shop pieces, one image call per picture) and 65b (Code the Robot art), both started 15 Dec.
+
+## 2026-12-15 21:59–22:15 IL — Gemini (job 64d)
+- Made every missing piece: low-angle mushroom + tomato toppings, baked pizza, bear/fox/cat happy + hmm, bunny waiting/happy/hmm, cover (800x800). Unhid the serve, hmm, cover and full gallery screens. Asked whether the 3 older waiting poses (bear/fox/cat) should be redrawn too; they are CSS-graded to match.
+
+## 2026-12-15 IL — Claude review of 64d + merge
+- Pass. Every pizza holds exactly what its order asks for on laptop and phone (hmm screen one mushroom short on purpose); no broken pictures, no placeholders; cut-out edges clean on dark + light; all cut-outs < 150 KB, bg < 800 KB; the 4 animals match in style and light. Waiting poses kept (they sit in the light well enough; Almon can ask for redraws).
+- Merged to main without review screenshots. Live: https://marbleplay.kids/mockups/pizza-shop/ — hand-over 1 ready for Almon's OK. Game code and catalog untouched.
