@@ -173,9 +173,12 @@ try {
     await ctx.close();
   }
 
-  // Exercise the open family menu at each review width, using synthetic history
-  // in which the last played game differs from the last completed level.
-  {
+  // Check the default Hebrew and explicit English layouts, with history in
+  // which the last played game differs from the last completed level.
+  for (const locale of [
+    { id: 'he', query: '', dir: 'rtl', last: 'משחק אחרון: סופרים ברווזים', empty: 'עדיין לא שיחקו', add: 'ילד נוסף' },
+    { id: 'en', query: '?lang=en', dir: 'ltr', last: 'Last game: Counting Ducks', empty: "Hasn't played yet", add: 'Add a child' },
+  ]) {
     const ctx = await browser.newContext({ storageState: storage('pro') });
     await serveAndMock(ctx, { plan: 'pro', getProfiles: () => [
       { ...sun, nickname: 'Sunny' }, { ...moon, nickname: 'Moon' },
@@ -183,25 +186,30 @@ try {
     const page = await ctx.newPage();
     for (const [width, height] of [[390, 844], [768, 1024], [1280, 900]]) {
       await page.setViewportSize({ width, height });
-      await go(page, '/play.html?lang=en');
+      await go(page, '/play.html' + locale.query);
+      assert.equal(await page.locator('html').getAttribute('dir'), locale.dir);
       const chip = page.locator('#player-chip');
       await chip.getByText('Sunny', { exact: true }).waitFor();
-      if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `player-chip-${width}.png`) });
       await chip.click();
       const options = page.locator('#player-options');
       const active = options.getByRole('button', { pressed: true });
-      await active.getByText('Last game: Counting Ducks', { exact: true }).waitFor();
-      await options.getByRole('button', { name: /Moon/, pressed: false }).getByText("Hasn't played yet").waitFor();
-      assert.equal(await options.getByRole('link', { name: 'Add a child' }).getAttribute('href'),
-        'account.html?view=family&lang=en#family-add');
+      await active.getByText(locale.last, { exact: true }).waitFor();
+      await options.getByRole('button', { name: /Moon/, pressed: false }).getByText(locale.empty).waitFor();
+      const addHref = await options.getByRole('link', { name: locale.add }).getAttribute('href');
+      assert.equal(addHref, 'account.html?view=family' + (locale.id === 'en' ? '&lang=en' : '') + '#family-add');
       const bounds = await options.boundingBox();
-      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, `Player menu overflows at ${width}px`);
-      if (screenshotDir) await page.screenshot({ path: join(screenshotDir, `player-menu-${width}.png`) });
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width, `${locale.id} player menu overflows at ${width}px`);
+      if (screenshotDir) {
+        await page.screenshot({
+          path: join(screenshotDir, `player-menu-${locale.id}-${width}.png`),
+          style: '.brand-name { visibility: hidden; }',
+        });
+      }
     }
     await ctx.close();
   }
 
-  console.log('Player chip passed: guest/free hidden, parents link, five-profile limit, keyboard controls, roster fallback, cross-tab switching, separate recent games, and last-game labels at 390, 768 and 1280px.');
+  console.log('Player chip passed: guest/free hidden, parents link, five-profile limit, keyboard controls, roster fallback, cross-tab switching, separate recent games, and Hebrew/English last-game labels and layouts at 390, 768 and 1280px.');
 
 } finally {
   await browser.close();
