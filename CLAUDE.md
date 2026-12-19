@@ -10,6 +10,8 @@ Read this before touching `EDgames`. Alongside `README.md` and `docs/ACCOUNTS.md
 >
 > **Bigger-pass status (2026-12-04):** Almon approved Sun-Mirror Valley; Potion Lab, Star Factory and Circuit Lab are live too.
 >
+> **Two new games (2026-12-19): The Word Garden (`word-garden`, letters) and The Night Orchestra (`night-orchestra`, music)**, briefs `docs/briefs/word-garden.md` + `docs/briefs/night-orchestra.md`, log `docs/briefs/round-3-log.md`. Gemini works in worktrees `~/Desktop/projects/edgames-gemini/<id>` on branches `gemini/<id>`; Claude reviews, merges and deploys. Almon said he does not need to approve; he is shown the mock-ups.
+>
 > **New game (2026-12-06): Pond in a Jar (`pond-in-a-jar`)**, brief `docs/briefs/pond-in-a-jar.md`. Gemini builds on branch `gemini/pond-in-a-jar`: art + mock-up first, wait for Almon's OK, then the game. The jar is saved in `localStorage` `edgames-pond-v1` and the frog grows one stage per real day.
 
 ## 1. Current Design & Architecture (31 October 2026)
