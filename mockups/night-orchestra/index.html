@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תזמורת הלילה — מסירה 1: אמנות ומסכי הדגמה | The Night Orchestra — Hand-over 1</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0f1422;
+    --panel: #171e32;
+    --panel-deep: #111728;
+    --border: rgba(246, 200, 108, 0.28);
+    --gold: #f6c86c;
+    --firefly: #ffe98a;
+    --teal: #57c5b6;
+    --text: #f7f4ec;
+    --muted: #b9c2d6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(15, 20, 34, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: linear-gradient(135deg, #f6c86c, #d98e2b);
+    color: #161006;
+    font: 700 0.78rem/1 system-ui, sans-serif;
+    padding: 5px 11px; border-radius: 99px;
+  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 0.85rem + 1.1vw, 1.28rem)/1.25 system-ui, sans-serif; }
+  .lang-btn {
+    background: rgba(246, 200, 108, 0.14);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font: 700 0.85rem system-ui, sans-serif;
+    padding: 6px 14px; border-radius: 99px; cursor: pointer;
+    min-height: 44px; min-width: 76px;
+  }
+  .lang-btn:hover { background: rgba(246, 200, 108, 0.24); }
+
+  .wrap {
+    max-width: 1340px; margin: 0 auto;
+    padding: 18px 14px 56px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .intro {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 18px; color: var(--muted); font-size: 0.95rem;
+  }
+  .intro strong { color: var(--gold); }
+  .intro p { margin: 0 0 6px; }
+  .intro p:last-child { margin: 0; }
+
+  .card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .card-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-head h2 {
+    margin: 0;
+    font: 700 clamp(1.06rem, 0.9rem + 1vw, 1.35rem)/1.25 system-ui, sans-serif;
+    color: #fff;
+  }
+  .badge {
+    font-size: 0.78rem; font-weight: 700; color: var(--gold);
+    background: rgba(246, 200, 108, 0.12);
+    border: 1px solid rgba(246, 200, 108, 0.34);
+    padding: 3px 10px; border-radius: 99px;
+  }
+
+  .switch {
+    display: inline-flex; background: rgba(9, 13, 24, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 99px; padding: 3px; gap: 4px; flex-wrap: wrap;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 0.8rem system-ui, sans-serif;
+    padding: 8px 13px; border-radius: 99px; cursor: pointer;
+    min-height: 36px;
+  }
+  .switch button.active {
+    background: linear-gradient(135deg, #f6c86c, #d98e2b);
+    color: #171005;
+  }
+
+  .devices-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 1060px) {
+    .devices-grid { grid-template-columns: 1fr; justify-items: center; }
+    .dev-col.phone { width: min(390px, 100%); }
+  }
+  .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .dev-label {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--gold);
+  }
+  .dev-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+
+  .hears-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    background: rgba(246, 200, 108, 0.08);
+    border: 1px solid rgba(246, 200, 108, 0.24);
+    border-radius: 14px; padding: 10px 14px;
+  }
+  .hears { font-size: 0.94rem; flex: 1 1 280px; }
+  .hears strong { color: var(--gold); margin-inline-end: 6px; }
+  .listen-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .listen-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(87, 197, 182, 0.16);
+    border: 1.5px solid var(--teal); color: #d6faf4;
+    font: 700 0.84rem system-ui, sans-serif;
+    padding: 8px 15px; border-radius: 99px; cursor: pointer;
+    min-height: 44px;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .listen-btn:hover { background: rgba(87, 197, 182, 0.28); }
+  .listen-btn:active { transform: scale(0.97); }
+  .listen-btn.is-playing {
+    background: linear-gradient(135deg, #f6c86c, #d98e2b);
+    border-color: #ffe39b; color: #161005;
+  }
+
+  /* ==================== LAYERED DUSK POND SCENE ==================== */
+  .scene {
+    position: relative; width: 100%; overflow: hidden;
+    border-radius: 16px; border: 2px solid rgba(246, 200, 108, 0.34);
+    background: #0d1624;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58);
+    user-select: none;
+    direction: ltr;              /* World coordinates are always LTR */
+    container-type: inline-size; /* 1cqw = 1% of the scene width */
+  }
+  .scene--laptop { aspect-ratio: 1280 / 800; }
+  .scene--phone  { aspect-ratio: 390 / 844; }
+  .scene > * { position: absolute; }
+
+  .world { z-index: 2; }
+  .world img { display: block; width: 100%; height: 100%; }
+
+  /* Upright phone foreground pond-water continuation built directly from bg.jpg lower water rows (zero new art). */
+  .water-ext {
+    z-index: 3; left: 0; right: 0; bottom: 0;
+    background-image: url('../../assets/worlds/night-orchestra/bg.jpg');
+    background-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
+  }
+
+  /* Code effects only: dusk tint, lantern warmth, contact + cast shadows, fireflies, music notes. */
+  .dusk-tint {
+    inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(180deg, rgba(16, 22, 48, 0.16) 0%, transparent 45%, rgba(8, 16, 28, 0.12) 100%);
+  }
+  .lantern-glow {
+    z-index: 4; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 204, 102, 0.36) 0%, rgba(255, 168, 56, 0.14) 44%, transparent 72%);
+    mix-blend-mode: screen;
+  }
+  .grounded { inset: 0; pointer-events: none; z-index: 6; }
+  .shadow {
+    position: absolute; z-index: 1; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.78), rgb(var(--shadow-ink, 14 20 14) / 0.44) 55%, transparent);
+  }
+  .shadow--cast {
+    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.42), rgb(var(--shadow-ink, 14 20 14) / 0.16) 60%, transparent);
+  }
+
+  .piece { position: absolute; display: block; pointer-events: none; z-index: 2; }
+  .piece img {
+    display: block; width: 100%; height: 100%;
+    /* Dusk shore lighting integration: keeps true warm caramel/cinnamon clay hues while matching lantern bounce. */
+    filter: saturate(var(--sat, 0.96)) contrast(var(--contrast, 0.96)) brightness(var(--exposure, 0.84));
+  }
+  .piece::before, .piece::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    -webkit-mask-image: var(--art);
+            mask-image: var(--art);
+    -webkit-mask-size: 100% 100%;
+            mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+  }
+  /* Subtle warm-mossy lower dusk shading (away from upper lantern) */
+  .piece::before {
+    background: linear-gradient(155deg, transparent 28%, rgba(22, 30, 24, 0.56) 100%);
+    opacity: var(--shade, 0.28);
+  }
+  /* Warm golden-amber rim light along the upper-left/top edges facing the left bank lantern */
+  .piece::after {
+    background: linear-gradient(145deg, #ffe299 0%, rgba(255, 198, 92, 0.26) 52%, transparent 78%);
+    -webkit-mask-image: var(--art), var(--art);
+            mask-image: var(--art), var(--art);
+    -webkit-mask-position: 0 0, clamp(1px, 0.22cqw, 2.2px) clamp(1.2px, 0.26cqw, 2.4px);
+            mask-position: 0 0, clamp(1px, 0.22cqw, 2.2px) clamp(1.2px, 0.26cqw, 2.4px);
+    -webkit-mask-composite: destination-out;
+            mask-composite: subtract;
+    opacity: var(--rim, 0.55);
+  }
+  .dancer--lit {
+    --exposure: 0.90;
+    --shade: 0.20;
+    --rim: 0.68;
+  }
+
+  /* Firefly glow (explicitly a code effect in brief §5): delicate bright core + soft warm halo */
+  .firefly {
+    z-index: 9; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #fff4a8 18%, rgba(255, 220, 92, 0.55) 40%, rgba(255, 198, 64, 0.16) 64%, transparent 78%);
+    box-shadow: 0 0 1.4cqw rgba(255, 224, 102, 0.45);
+    animation: floatGlow 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes floatGlow {
+    from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.85; }
+    to   { transform: translate(-50%, -58%) scale(1.12); opacity: 1; }
+  }
+
+  /* Floating golden musical note sparkle (code effect only) */
+  .note-fx {
+    z-index: 10; pointer-events: none;
+    color: #ffe994;
+    font: 700 2.4cqw/1 system-ui, sans-serif;
+    text-shadow: 0 0 1cqw rgba(255, 216, 94, 0.85), 0 2px 4px rgba(10, 14, 24, 0.7);
+    transform: translate(-50%, -50%);
+  }
+  .scene--phone .note-fx { font-size: 5.4cqw; }
+
+  /* Sound preview deck for all 4 steps */
+  .sound-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .sound-tile {
+    background: var(--panel-deep);
+    border: 1px solid rgba(246, 200, 108, 0.22);
+    border-radius: 16px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    justify-content: space-between;
+  }
+  .sound-tile h3 { margin: 0; font-size: 1rem; color: #fff; }
+  .sound-tile p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .sound-tile .hears-mini { font-size: 0.86rem; color: #f6e7c4; }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+  .g-item { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+  .g-img {
+    height: 158px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, #131c2b 50%, #dcd2bd 50%);
+    display: flex; align-items: center; justify-content: center; padding: 10px;
+  }
+  .g-img img { max-width: 100%; max-height: 100%; display: block; object-fit: contain; }
+  .g-item.bg { grid-column: 1 / -1; }
+  .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg .g-img img { width: 100%; max-height: none; aspect-ratio: 16 / 9; object-fit: cover; }
+  .g-cap { font-size: 0.78rem; color: var(--muted); }
+
+  /* Solo mode: one scene at true device size, for Playwright screenshots. */
+  body.solo { background: #000; }
+  body.solo .bar, body.solo .wrap { display: none; }
+  body.solo #solo { display: block; }
+  #solo { display: none; position: fixed; inset: 0; }
+  #solo .scene { width: 100dvw; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-brand">
+    <span class="pill" data-he="מסירה 1 (חלקית) — רקע, רקדנים וצלילים" data-en="Hand-over 1 (partial) — Background, dancers & sounds">מסירה 1 (חלקית) — רקע, רקדנים וצלילים</span>
+    <h1 data-he="תזמורת הלילה — מסכי הדגמה וכלי נגינה" data-en="The Night Orchestra — Mock screens & instrument preview">תזמורת הלילה — מסכי הדגמה וכלי נגינה</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p data-he="<strong>מה מוכן כרגע (7 חלקי אמנות):</strong> רקע בריכת הערב (<code>bg.jpg</code>, ארבעה עלי נימפאה ריקים, גדה ירוקה לרקדנים, פנסי גדה וירח נמוך) ושש תנוחות לרקדני שלב 2 — חילזון (מנוחה + 2 ריקודים) וארנבת (מנוחה + 2 ריקודים). הקוד מוסיף רק צללים, הילת פנסים, גחליליות ותווים."
+       data-en="<strong>Ready right now (7 art pieces):</strong> dusk pond background (<code>bg.jpg</code>, four empty lily pads, mossy left shore for the dancers, bank lanterns, low moon) and all 6 dancer poses for Step 2 — Snail (idle + 2 dance poses) and Hare (idle + 2 dance poses). Code draws only shadows, lantern glow, fireflies, and music-note sparkles."></p>
+    <p data-he="<strong>ממתינים לאיפוס מכסת התמונות:</strong> הנגנים (צפרדע, ברווז, ציפור), הקיפוד המנצח (5 תנוחות), עלה המחבוא, תוף הנימפאה, אבן הדפוס והעטיפה. לא הוצגו תיבות ריקות או צורות מצוירות בקוד במקומם — למטה אפשר להאזין כבר עכשיו לכל כלי הנגינה והשלבים."
+       data-en="<strong>Waiting for image quota reset:</strong> musicians (frog, duck, bird), hedgehog conductor (5 poses), hiding leaf, lily-pad drum, pattern stone, and cover. No placeholder boxes or code-drawn shapes are shown — below you can already listen to all instruments and step samples."></p>
+  </section>
+
+  <!-- Step 2 Mock Screen (real bg.jpg + Snail + Hare layered in the scene) -->
+  <section class="card" id="step2">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="שלב 2 — מהר או לאט? (רקדנים על הגדה)" data-en="Step 2 — Fast or slow? (dancers on the shore)">שלב 2 — מהר או לאט? (רקדנים על הגדה)</h2>
+        <span class="badge" data-he="גילאי 3+ · חילזון לאט · ארנבת מהר" data-en="Ages 3+ · Snail slow · Hare fast">גילאי 3+ · חילזון לאט · ארנבת מהר</span>
+      </div>
+      <div class="switch" role="group" id="step2-switch">
+        <button type="button" data-state="start" class="active" data-he="תחילת סיבוב" data-en="Start of round">תחילת סיבוב</button>
+        <button type="button" data-state="snail-win" data-he="חילזון רוקד לאט ★" data-en="Snail dances slow ★">חילזון רוקד לאט ★</button>
+        <button type="button" data-state="hare-win" data-he="ארנבת רוקדת מהר ★" data-en="Hare dances fast ★">ארנבת רוקדת מהר ★</button>
+      </div>
+    </div>
+    <div class="devices-grid" id="step2-devices"></div>
+    <div class="hears-row">
+      <div class="hears" id="step2-hears"></div>
+      <div class="listen-group">
+        <button type="button" class="listen-btn" data-sound="drum-slow" data-he="▶ האזינו: תוף לאט (חילזון)" data-en="▶ Listen: Slow drum (snail)">▶ האזינו: תוף לאט (חילזון)</button>
+        <button type="button" class="listen-btn" data-sound="drum-fast" data-he="▶ האזינו: תוף מהר (ארנבת)" data-en="▶ Listen: Fast drum (hare)">▶ האזינו: תוף מהר (ארנבת)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pond Stage Framing (bg.jpg empty pond stage at Laptop + Phone upright) -->
+  <section class="card" id="stage">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="במת הבריכה הריקה — מסגור מחשב וטלפון" data-en="Empty pond stage — Laptop & phone framing">במת הבריכה הריקה — מסגור מחשב וטלפון</h2>
+        <span class="badge" data-he="4 עלי נימפאה ריקים · שמיים לגחליליות · מים קדמיים לאבנים ולתוף" data-en="4 empty lily pads · sky for fireflies · foreground water for drum & stones">4 עלי נימפאה ריקים · שמיים לגחליליות · מים קדמיים לאבנים ולתוף</span>
+      </div>
+      <div class="switch" role="group" id="stage-switch">
+        <button type="button" data-state="start" class="active" data-he="תחילת ערב (ללא גחליליות)" data-en="Start of evening (no fireflies)">תחילת ערב (ללא גחליליות)</button>
+        <button type="button" data-state="finale" data-he="סוף שלב (4 גחליליות)" data-en="End of step (4 fireflies)">סוף שלב (4 גחליליות)</button>
+      </div>
+    </div>
+    <div class="devices-grid" id="stage-devices"></div>
+    <div class="hears-row">
+      <div class="hears" id="stage-hears"></div>
+      <div class="listen-group">
+        <button type="button" class="listen-btn" data-sound="finale" data-he="▶ האזינו: מנגינת סיום התזמורת" data-en="▶ Listen: Finale orchestra song">▶ האזינו: מנגינת סיום התזמורת</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Web Audio Instrument & Step Sound Previews (all 4 steps) -->
+  <section class="card" id="sounds">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="האזנה מוקדמת לכל 4 השלבים וכלי הנגינה" data-en="Listen preview — all 4 steps & instruments">האזנה מוקדמת לכל 4 השלבים וכלי הנגינה</h2>
+        <span class="badge" data-he="Web Audio · צפרדע C3 · ברווז G4 · ציפור C6 · תוף עץ" data-en="Web Audio · Frog C3 · Duck G4 · Bird C6 · Wooden drum">Web Audio · צפרדע C3 · ברווז G4 · ציפור C6 · תוף עץ</span>
+      </div>
+    </div>
+    <div class="sound-grid" id="sound-grid"></div>
+  </section>
+
+  <!-- Completed Art Gallery (zero placeholder tiles) -->
+  <section class="card" id="gallery">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="חלקי האמנות המוכנים (7 קבצים)" data-en="Completed art pieces (7 files)">חלקי האמנות המוכנים (7 קבצים)</h2>
+        <span class="badge" data-he="רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB" data-en="Dark dusk + light backing to check edges · all cut-outs < 150KB">רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB</span>
+      </div>
+    </div>
+    <div class="gallery" id="gallery-have"></div>
+  </section>
+</main>
+
+<div id="solo"></div>
+
+<script>
+const ART = '../../assets/worlds/night-orchestra/';
+const BG = { w: 2560, h: 1440 };
+
+/* Natural pixel sizes of completed RGBA cut-outs. */
+const IMG = {
+  'snail-idle.png':   [368, 308],
+  'snail-dance1.png': [363, 368],
+  'snail-dance2.png': [354, 368],
+  'hare-idle.png':    [209, 430],
+  'hare-dance1.png':  [301, 430],
+  'hare-dance2.png':  [338, 430],
+};
+
+/* Cameras on bg.jpg (in % of the scene frame).
+   Laptop 1280x800 (1.60) displays bg.jpg (1.778) full-height with gentle horizontal crop.
+   Phone upright 390x844 (0.462) zooms into the active area with seamless bg.jpg sky & water continuations. */
+const CAM = {
+  step2: {
+    laptop: { w: 1280, h: 800, cam: { left: -4.2, top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, cam: { left: -12.0, top: 0, W: 266.0, H: 67.5 }, extend: true },
+  },
+  stage: {
+    laptop: { w: 1280, h: 800, cam: { left: -5.55, top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, cam: { left: -94.0, top: 0, W: 280.0, H: 67.5 }, extend: true },
+  },
+};
+
+/* World coordinates (% of bg.jpg) for dancers standing solidly on the warm-lantern mossy left shore:
+   Left mossy shelf spans x 6%..29%, y 56%..73%.
+   Fixed relative heights: Hare taller (standing ears up), Snail cozy & grounded next to the pond edge. */
+const DANCERS = {
+  hare:  { cx: 13.8, bottom: 67.2, hWorld: 18.8 },
+  snail: { cx: 23.6, bottom: 71.8, hWorld: 11.4 },
+};
+
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'he';
+let step2State = 'start';
+let stageState = 'start';
+
+function t(he, en) { return lang === 'he' ? he : en; }
+function box(b, extra = '') {
+  return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;${b.height != null ? `height:${b.height.toFixed(3)}%;` : ''}${extra}`;
+}
+
+/* Convert a character grounded at world (cx, bottom) with world-height hWorld into scene %. */
+function worldPieceBox(dev, file, cx, bottom, hWorld) {
+  const [nw, nh] = IMG[file];
+  const c = dev.cam;
+  const wWorld = hWorld * (BG.h / BG.w) * (nw / nh);
+  return {
+    left: c.left + (cx - wWorld / 2) * c.W / 100,
+    top:  c.top  + (bottom - hWorld) * c.H / 100,
+    width:  wWorld * c.W / 100,
+    height: hWorld * c.H / 100,
+  };
+}
+
+function worldPoint(dev, wx, wy) {
+  const c = dev.cam;
+  return { x: c.left + wx * c.W / 100, y: c.top + wy * c.H / 100 };
+}
+
+function piece(file, cls, style = '', essential = false) {
+  return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
+}
+
+function shadow(b, centerX, centerY, width, height, ink, cast = false) {
+  const w = b.width * width, h = b.height * height;
+  const bounds = { left: b.left + b.width * centerX - w / 2, top: b.top + b.height * centerY - h / 2, width: w, height: h };
+  return `<span class="shadow${cast ? ' shadow--cast' : ''}" style="${box(bounds, `--shadow-ink:${ink}`)}"></span>`;
+}
+
+function renderBgLayers(dev) {
+  const c = dev.cam;
+  const parts = [];
+  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}bg.jpg" alt=""></div>`);
+  if (dev.extend) {
+    /* Seamless calm dark pond water continuation below bg.jpg rows 78%..100%. */
+    const waterTop = c.top + 78 * c.H / 100;
+    const posX = Math.max(0, Math.min(100, (-c.left) / (c.W - 100) * 100));
+    parts.push(`<div class="water-ext" style="top:${waterTop.toFixed(2)}%;background-size:${c.W}% 460%;background-position:${posX.toFixed(2)}% 98%"></div>`);
+  }
+  parts.push(`<div class="dusk-tint"></div>`);
+  /* Warm subtle lantern halo over the painted bank lanterns (code effect only). */
+  for (const [lx, ly] of [[20.3, 37.5], [80.8, 35.5]]) {
+    const p = worldPoint(dev, lx, ly);
+    if (p.x > -20 && p.x < 120) {
+      const sz = dev.extend ? 34 : 15;
+      parts.push(`<div class="lantern-glow" style="left:${(p.x - sz / 2).toFixed(2)}%;top:${(p.y - sz * 0.7).toFixed(2)}%;width:${sz}%;aspect-ratio:1;"></div>`);
+    }
+  }
+  return parts;
+}
+
+function renderStep2Scene(devKey, state) {
+  const dev = CAM.step2[devKey];
+  const parts = renderBgLayers(dev);
+
+  const snailFile = state === 'snail-win' ? 'snail-dance2.png' : 'snail-idle.png';
+  const hareFile  = state === 'hare-win'  ? 'hare-dance2.png'  : 'hare-idle.png';
+
+  /* Scale dance pose slightly so body proportions match idle consistently (hare-dance2 leaps up slightly). */
+  const hareH = state === 'hare-win' ? DANCERS.hare.hWorld * 1.03 : DANCERS.hare.hWorld;
+  const hareBottom = state === 'hare-win' ? DANCERS.hare.bottom - 1.1 : DANCERS.hare.bottom;
+  const snailH = state === 'snail-win' ? DANCERS.snail.hWorld * 1.08 : DANCERS.snail.hWorld;
+
+  const hb = worldPieceBox(dev, hareFile, DANCERS.hare.cx, hareBottom, hareH);
+  const sb = worldPieceBox(dev, snailFile, DANCERS.snail.cx, DANCERS.snail.bottom, snailH);
+
+  /* Contact + cast shadows angled gently down-left/down-right away from the left bank lantern at (20.3%, 37.5%). */
+  parts.push(`<div class="grounded">
+    ${shadow(hb, 0.44, 0.99, 0.98, 0.14, '14 22 14', true)}
+    ${shadow(hb, 0.49, 0.96, 0.72, 0.09, '10 16 10')}
+    ${piece(hareFile, state === 'hare-win' ? 'dancer--lit' : '', box(hb), true)}
+  </div>`);
+
+  parts.push(`<div class="grounded">
+    ${shadow(sb, 0.54, 0.98, 1.06, 0.22, '14 22 14', true)}
+    ${shadow(sb, 0.50, 0.94, 0.88, 0.14, '10 16 10')}
+    ${piece(snailFile, state === 'snail-win' ? 'dancer--lit' : '', box(sb), true)}
+  </div>`);
+
+  /* Right-answer celebration effects (code effects only: glowing firefly + floating music notes).
+     At state === 'start', ZERO glow, ZERO firefly, ZERO notes (section 8 item 1). */
+  if (state === 'snail-win') {
+    const fsz = devKey === 'phone' ? 6.2 : 2.8;
+    const fp = worldPoint(dev, 30.5, 24.0);
+    parts.push(`<span class="firefly" style="left:${fp.x.toFixed(2)}%;top:${fp.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;"></span>`);
+    parts.push(`<span class="note-fx" style="left:${(sb.left + sb.width * 0.76).toFixed(2)}%;top:${(sb.top - sb.height * 0.16).toFixed(2)}%">♪</span>`);
+    parts.push(`<span class="note-fx" style="left:${(sb.left + sb.width * 0.96).toFixed(2)}%;top:${(sb.top - sb.height * 0.34).toFixed(2)}%">♫</span>`);
+  } else if (state === 'hare-win') {
+    const fsz = devKey === 'phone' ? 6.2 : 2.8;
+    const fp1 = worldPoint(dev, 28.0, 22.0);
+    const fp2 = worldPoint(dev, 36.0, 28.5);
+    parts.push(`<span class="firefly" style="left:${fp1.x.toFixed(2)}%;top:${fp1.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;"></span>`);
+    parts.push(`<span class="firefly" style="left:${fp2.x.toFixed(2)}%;top:${fp2.y.toFixed(2)}%;width:${(fsz * 0.84).toFixed(2)}%;aspect-ratio:1;animation-delay:0.8s;"></span>`);
+    parts.push(`<span class="note-fx" style="left:${(hb.left + hb.width * 0.86).toFixed(2)}%;top:${(hb.top - hb.height * 0.06).toFixed(2)}%">♫</span>`);
+    parts.push(`<span class="note-fx" style="left:${(hb.left + hb.width * 0.14).toFixed(2)}%;top:${(hb.top - hb.height * 0.12).toFixed(2)}%">♪</span>`);
+  }
+
+  return `<div class="scene scene--${devKey}" data-screen="step2" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+function renderStageScene(devKey, state) {
+  const dev = CAM.stage[devKey];
+  const parts = renderBgLayers(dev);
+  if (state === 'finale') {
+    const fsz = devKey === 'phone' ? 6.0 : 2.7;
+    const spots = [[39.5, 22.0, 0], [49.0, 16.5, 0.5], [57.5, 24.5, 1.1], [66.5, 18.5, 1.6]];
+    spots.forEach(([wx, wy, delay]) => {
+      const p = worldPoint(dev, wx, wy);
+      parts.push(`<span class="firefly" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;animation-delay:${delay}s;"></span>`);
+    });
+  }
+  return `<div class="scene scene--${devKey}" data-screen="stage" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+/* ==================== WEB AUDIO INSTRUMENT SAMPLES (brief §4 & §6) ==================== */
+let audioCtx = null;
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+/* Frog: warm round low bassoon/plucked-bass tone around C3 (130.8 Hz) */
+function playFrog(at, dur = 0.42) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator(), sub = ctx.createOscillator();
+  const filt = ctx.createBiquadFilter(), gain = ctx.createGain();
+  osc.type = 'triangle'; osc.frequency.setValueAtTime(130.81, at);
+  sub.type = 'sine';     sub.frequency.setValueAtTime(65.41, at);
+  filt.type = 'lowpass'; filt.frequency.setValueAtTime(420, at);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(0.32, at + 0.035);
+  gain.gain.exponentialRampToValueAtTime(0.18, at + dur * 0.65);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(filt); sub.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  osc.start(at); sub.start(at); osc.stop(at + dur + 0.02); sub.stop(at + dur + 0.02);
+}
+
+/* Duck: soft middle clarinet-like tone around G4 (392.0 Hz) */
+function playDuck(at, dur = 0.38) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator(), filt = ctx.createBiquadFilter(), gain = ctx.createGain();
+  osc.type = 'square'; osc.frequency.setValueAtTime(392.0, at);
+  filt.type = 'lowpass'; filt.frequency.setValueAtTime(980, at); filt.Q.setValueAtTime(2.2, at);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(0.18, at + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.11, at + dur * 0.7);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  osc.start(at); osc.stop(at + dur + 0.02);
+}
+
+/* Bird: bright high flute whistle around C6 (1046.5 Hz) with gentle vibrato */
+function playBird(at, dur = 0.36) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator(), vib = ctx.createOscillator(), vibG = ctx.createGain(), gain = ctx.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(1046.5, at);
+  osc.frequency.linearRampToValueAtTime(1108.7, at + dur * 0.45);
+  osc.frequency.linearRampToValueAtTime(1046.5, at + dur);
+  vib.frequency.setValueAtTime(6.2, at); vibG.gain.setValueAtTime(10, at);
+  vib.connect(vibG); vibG.connect(osc.frequency);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(0.17, at + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(at); vib.start(at); osc.stop(at + dur + 0.02); vib.stop(at + dur + 0.02);
+}
+
+/* Lily-pad wooden drum: soft hollow wooden thump */
+function playDrum(at) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(195, at);
+  osc.frequency.exponentialRampToValueAtTime(92, at + 0.14);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(0.36, at + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(at); osc.stop(at + 0.25);
+}
+
+function playSample(kind, btn) {
+  const ctx = getCtx();
+  const now = ctx.currentTime + 0.05;
+  let totalMs = 1500;
+  if (kind === 'step1') {
+    playFrog(now); playDuck(now + 0.62); playBird(now + 1.24);
+    totalMs = 1750;
+  } else if (kind === 'drum-slow') {
+    for (let i = 0; i < 4; i++) playDrum(now + i * 0.82);
+    totalMs = 2900;
+  } else if (kind === 'drum-fast') {
+    for (let i = 0; i < 6; i++) playDrum(now + i * 0.27);
+    totalMs = 1750;
+  } else if (kind === 'step3') {
+    playFrog(now); playBird(now + 0.52); playDuck(now + 1.04);
+    totalMs = 1600;
+  } else if (kind === 'step4') {
+    playFrog(now); playBird(now + 0.48); playFrog(now + 0.96); playBird(now + 1.44);
+    playFrog(now + 2.15, 0.48);
+    totalMs = 2750;
+  } else if (kind === 'finale') {
+    playFrog(now, 0.36); playDuck(now + 0.34, 0.36); playBird(now + 0.68, 0.36);
+    playDuck(now + 1.02, 0.36); playFrog(now + 1.36, 0.55); playBird(now + 1.36, 0.55);
+    totalMs = 2100;
+  }
+  if (btn) {
+    btn.classList.add('is-playing');
+    setTimeout(() => btn.classList.remove('is-playing'), totalMs);
+  }
+}
+
+/* ==================== RENDERING ==================== */
+const STEP2_HEARS = {
+  start:      ['״החילזון רוצה לרקוד. נגנו בתוף לאט!״', '"The snail wants to dance. Play the drum slowly!"'],
+  'snail-win':['״איזה יופי! קצב איטי — בדיוק כמו שהחילזון אוהב!״', '"Wonderful! A slow beat — just how the snail likes it!"'],
+  'hare-win': ['״איזה מהר! הארנבת קופצת בשמחה!״', '"So fast! The hare leaps with joy!"'],
+};
+
+const STAGE_HEARS = {
+  start:  ['״הקשיבו טוב… התזמורת מתחילה לנגן!״', '"Listen closely… the orchestra is starting!"'],
+  finale: ['״ארבע גחליליות מאירות את הבריכה! כולם מנגנים יחד!״', '"Four fireflies light up the pond! Everyone plays together!"'],
+};
+
+const SOUND_TILES = [
+  { kind: 'step1', titleHe: 'שלב 1 — גבוה או נמוך?', titleEn: 'Step 1 — High or low?',
+    descHe: 'צליל הצפרדע (נמוך), הברווז (אמצע) והציפור (גבוה) — פער רחב וברור לגיל 3.',
+    descEn: 'Frog (low C3), Duck (mid G4) and Bird (high C6) — wide, clear gap for age 3.',
+    hearsHe: '״מישהו שר מאחורי העלה. מי זה היה?״', hearsEn: '"Someone sang behind the leaf. Who was it?"',
+    btnHe: '▶ האזינו: 3 הקולות', btnEn: '▶ Listen: 3 voices' },
+  { kind: 'drum-slow', titleHe: 'שלב 2 — מהר או לאט?', titleEn: 'Step 2 — Fast or slow?',
+    descHe: 'תוף נימפאה מעץ רך. קצב איטי לחילזון (כ-0.8 שנ׳) או מהיר לארנבת (כ-0.27 שנ׳).',
+    descEn: 'Soft wooden lily-pad drum. Slow beat for snail (~0.8s) or fast for hare (~0.27s).',
+    hearsHe: '״החילזון רוצה לרקוד. נגנו בתוף לאט!״', hearsEn: '"The snail wants to dance. Play the drum slowly!"',
+    btnHe: '▶ האזינו: קצב איטי', btnEn: '▶ Listen: Slow beat' },
+  { kind: 'step3', titleHe: 'שלב 3 — שירו אחריי', titleEn: 'Step 3 — Sing it back',
+    descHe: 'מנגינה קצרה של 3 תווים (צפרדע → ציפור → ברווז) לחזרה לפי הסדר.',
+    descEn: 'A short 3-note tune (Frog → Bird → Duck) to repeat in order.',
+    hearsHe: '״הקשיבו למנגינה ונגנו אותה בסדר הנכון!״', hearsEn: '"Listen to the tune and tap it back in order!"',
+    btnHe: '▶ האזינו: מנגינת 3 תווים', btnEn: '▶ Listen: 3-note tune' },
+  { kind: 'step4', titleHe: 'שלב 4 — מה בא עכשיו?', titleEn: 'Step 4 — What comes next?',
+    descHe: 'דפוס AB (צפרדע – ציפור – צפרדע – ציפור – ?) עם פתרון מוזיקלי.',
+    descEn: 'AB pattern (Frog – Bird – Frog – Bird – ?) with the next note.',
+    hearsHe: '״צפרדע, ציפור, צפרדע, ציפור… מי בא עכשיו?״', hearsEn: '"Frog, bird, frog, bird… who comes next?"',
+    btnHe: '▶ האזינו: דפוס AB', btnEn: '▶ Listen: AB pattern' },
+];
+
+const ART_LABELS = {
+  'bg.jpg':           ['רקע בריכת הערב (2560×1440 · 497KB)', 'Dusk pond background (2560×1440 · 497KB)'],
+  'snail-idle.png':   ['חילזון — מנוחה (368×308 · 130KB)', 'Snail — idle (368×308 · 130KB)'],
+  'snail-dance1.png': ['חילזון — ריקוד 1 (363×368 · 142KB)', 'Snail — dance 1 (363×368 · 142KB)'],
+  'snail-dance2.png': ['חילזון — ריקוד 2 (354×368 · 137KB)', 'Snail — dance 2 (354×368 · 137KB)'],
+  'hare-idle.png':    ['ארנבת — מנוחה (209×430 · 111KB)', 'Hare — idle (209×430 · 111KB)'],
+  'hare-dance1.png':  ['ארנבת — ריקוד 1 (301×430 · 130KB)', 'Hare — dance 1 (301×430 · 130KB)'],
+  'hare-dance2.png':  ['ארנבת — ריקוד 2 (338×430 · 127KB)', 'Hare — dance 2 (338×430 · 127KB)'],
+};
+
+function renderPage() {
+  document.getElementById('step2-devices').innerHTML = `
+    <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderStep2Scene('laptop', step2State)}</div>
+    <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderStep2Scene('phone', step2State)}</div>`;
+  document.getElementById('step2-hears').innerHTML = `<strong>${t('הילד שומע:', 'Child hears:')}</strong>${t(...STEP2_HEARS[step2State])}`;
+
+  document.getElementById('stage-devices').innerHTML = `
+    <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderStageScene('laptop', stageState)}</div>
+    <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderStageScene('phone', stageState)}</div>`;
+  document.getElementById('stage-hears').innerHTML = `<strong>${t('הילד שומע:', 'Child hears:')}</strong>${t(...STAGE_HEARS[stageState])}`;
+
+  document.getElementById('sound-grid').innerHTML = SOUND_TILES.map((item) => `
+    <div class="sound-tile">
+      <div>
+        <h3>${t(item.titleHe, item.titleEn)}</h3>
+        <p>${t(item.descHe, item.descEn)}</p>
+      </div>
+      <div class="hears-mini">${t(item.hearsHe, item.hearsEn)}</div>
+      <div><button type="button" class="listen-btn" data-sound="${item.kind}">${t(item.btnHe, item.btnEn)}</button></div>
+    </div>`).join('');
+
+  document.getElementById('gallery-have').innerHTML = Object.entries(ART_LABELS).map(([file, names]) => {
+    const cls = file === 'bg.jpg' ? ' bg' : '';
+    return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt=""></div>
+      <figcaption class="g-cap">${t(...names)}</figcaption></figure>`;
+  }).join('');
+}
+
+/* Hide any missing image cleanly — zero broken icons or placeholder boxes (section 8 item 17). */
+document.addEventListener('error', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const container = img.matches('[data-essential], .world img')
+    ? img.closest('section.card, #solo .scene')
+    : img.closest('.grounded, .g-item');
+  container?.remove();
+}, true);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    el.innerHTML = el.getAttribute(lang === 'he' ? 'data-he' : 'data-en');
+  });
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  renderPage();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; applyLang(); });
+document.getElementById('step2-switch').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-state]');
+  if (!b) return;
+  step2State = b.dataset.state;
+  document.querySelectorAll('#step2-switch button').forEach((x) => x.classList.toggle('active', x === b));
+  renderPage();
+});
+document.getElementById('stage-switch').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-state]');
+  if (!b) return;
+  stageState = b.dataset.state;
+  document.querySelectorAll('#stage-switch button').forEach((x) => x.classList.toggle('active', x === b));
+  renderPage();
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-sound]');
+  if (!b) return;
+  playSample(b.dataset.sound, b);
+});
+
+/* Solo mode for true-device-size screenshots: ?solo=step2&dev=laptop&state=start */
+const q = new URLSearchParams(location.search);
+if (q.get('solo')) {
+  const sc = q.get('solo');
+  const dev = q.get('dev') === 'phone' ? 'phone' : 'laptop';
+  const st = q.get('state') || 'start';
+  document.body.classList.add('solo');
+  document.getElementById('solo').innerHTML = sc === 'stage' ? renderStageScene(dev, st) : renderStep2Scene(dev, st);
+} else {
+  applyLang();
+}
+</script>
+</body>
+</html>
