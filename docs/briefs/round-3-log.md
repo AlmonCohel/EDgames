@@ -92,3 +92,9 @@ it). Queue resumed: 72c started, then 73b. Gemini week 97% left.
 - Claude review: shoot-game (48 shots, stage 84-88%) looked at; played all 4 steps x 4 rounds to the end in he + en at 1280x800 and 390x844 (touch on phone), with a wrong pick, the second-wrong hint and a wrong clap count each step: 0 errors. Content checked round by round (first sounds, letters, look-alike guard, syllables, rhymes).
 - Claude fixed 2 content slips (9572d43): תפוח claps in 2 (תַּ·פּוּחַ), not 3; English step 1 never offers the a and u sounds (apple / umbrella) together.
 - main fast-forwarded to 9572d43, media check OK, smoke 183/183. Live: https://marbleplay.kids/game.html?id=word-garden
+
+## 2026-12-20 23:35 IL — Night Orchestra game reviewed and LIVE
+- Gemini built the game (75, c4a1436): games/night-orchestra.js (Web Audio notes, fireflies, concert + moon rise), catalog + cover, 46 voice lines (Mac placeholder voices). Bird is now clearly the smallest musician.
+- Claude review: shoot-game shots looked at; played all 4 steps x 4 rounds to the end in he + en at 1280x800 and 390x844 (touch), with two wrong answers (hint glow), a middle drum tempo (nudge, then drum hint) and a wrong first note: 0 errors. Rules checked against the brief (tune lengths 2-3-3-4, patterns AB/AAB/ABC/ABB, slow > 0.7 s, fast < 0.4 s). Voice texts read in both languages. No fixes needed.
+- main fast-forwarded to c4a1436, media check OK, smoke 186/186. Live: https://marbleplay.kids/game.html?id=night-orchestra
+- Round 3 done: both games live. Paid voices wait for Almon, as the standard says.
