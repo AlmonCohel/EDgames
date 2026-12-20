@@ -148,7 +148,7 @@
   .scene {
     position: relative; width: 100%; overflow: hidden;
     border-radius: 16px; border: 2px solid rgba(246, 200, 108, 0.34);
-    background: #0d1624;
+    background: #141c34;
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.58);
     user-select: none;
     direction: ltr;              /* World coordinates are always LTR */
@@ -158,42 +158,78 @@
   .scene--phone  { aspect-ratio: 390 / 844; }
   .scene > * { position: absolute; }
 
-  .world { z-index: 2; }
-  .world img { display: block; width: 100%; height: 100%; }
-
-  /* Upright phone foreground pond-water continuation built directly from bg.jpg lower water rows (zero new art). */
-  .water-ext {
-    z-index: 3; left: 0; right: 0; bottom: 0;
-    background-image: url('../../assets/worlds/night-orchestra/bg.jpg');
-    background-repeat: no-repeat;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
-            mask-image: linear-gradient(to bottom, transparent 0%, #000 14%);
+  /* Seamless starry dusk sky extension above bg.jpg on upright phones, with dark pine-canopy corners matching bg.jpg trees. */
+  .sky-ext {
+    z-index: 1; left: 0; right: 0; top: 0;
+    background:
+      radial-gradient(ellipse 46% 78% at 0% 100%, rgba(12, 18, 28, 0.92) 0%, rgba(16, 24, 38, 0.55) 55%, transparent 82%),
+      radial-gradient(ellipse 46% 78% at 100% 100%, rgba(12, 18, 28, 0.92) 0%, rgba(16, 24, 38, 0.55) 55%, transparent 82%),
+      radial-gradient(1.5px 1.5px at 18% 22%, rgba(255,248,220,0.85), transparent),
+      radial-gradient(1.2px 1.2px at 31% 44%, rgba(220,235,255,0.75), transparent),
+      radial-gradient(1.8px 1.8px at 48% 18%, rgba(255,244,210,0.9), transparent),
+      radial-gradient(1.2px 1.2px at 65% 36%, rgba(230,240,255,0.72), transparent),
+      radial-gradient(1.6px 1.6px at 78% 20%, rgba(255,245,215,0.85), transparent),
+      radial-gradient(1.2px 1.2px at 56% 62%, rgba(235,242,255,0.65), transparent),
+      radial-gradient(1.3px 1.3px at 39% 70%, rgba(255,245,215,0.6), transparent),
+      linear-gradient(180deg, #16223e 0%, #223054 62%, #2c3a62 100%);
   }
 
-  /* Code effects only: dusk tint, lantern warmth, contact + cast shadows, fireflies, music notes. */
+  .world { z-index: 2; }
+  .world img { display: block; width: 100%; height: 100%; }
+  .world--masked {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 92%, transparent 100%);
+  }
+
+  /* Short calm water margin below bg.jpg on upright phones. */
+  .water-ext {
+    z-index: 1; left: 0; right: 0; bottom: 0;
+    background-image: url('../../assets/worlds/night-orchestra/bg.jpg');
+    background-repeat: no-repeat;
+  }
+
+  /* Code effects only: dusk tint, lantern warmth, contact + cast shadows, water ripples, fireflies, music notes. */
   .dusk-tint {
     inset: 0; z-index: 4; pointer-events: none;
-    background: linear-gradient(180deg, rgba(16, 22, 48, 0.16) 0%, transparent 45%, rgba(8, 16, 28, 0.12) 100%);
+    background: linear-gradient(180deg, rgba(14, 20, 44, 0.14) 0%, transparent 45%, rgba(8, 16, 28, 0.14) 100%);
+  }
+  .dusk-tint--deep {
+    background: linear-gradient(180deg, rgba(10, 14, 36, 0.28) 0%, rgba(12, 18, 40, 0.08) 50%, rgba(6, 12, 24, 0.18) 100%);
   }
   .lantern-glow {
     z-index: 4; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(255, 204, 102, 0.36) 0%, rgba(255, 168, 56, 0.14) 44%, transparent 72%);
     mix-blend-mode: screen;
   }
+
+  /* Concentric water ripple rings around occupied lily pads, drum, and pattern stones (code effect). */
+  .water-ripple {
+    position: absolute; pointer-events: none; border-radius: 50%;
+    border: 1.5px solid rgba(182, 224, 232, 0.34);
+    box-shadow: 0 0 0 4px rgba(154, 206, 220, 0.13), inset 0 0 6px rgba(182, 224, 232, 0.14);
+    z-index: 5;
+  }
+  .water-ripple--active {
+    border-color: rgba(255, 228, 148, 0.56);
+    box-shadow: 0 0 0 6px rgba(255, 214, 108, 0.22), 0 0 0 13px rgba(176, 222, 232, 0.14);
+  }
+
   .grounded { inset: 0; pointer-events: none; z-index: 6; }
+  .grounded--back { z-index: 5; }
+  .grounded--front { z-index: 8; }
   .shadow {
     position: absolute; z-index: 1; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.78), rgb(var(--shadow-ink, 14 20 14) / 0.44) 55%, transparent);
+    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.82), rgb(var(--shadow-ink, 14 20 14) / 0.44) 55%, transparent);
   }
   .shadow--cast {
-    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.42), rgb(var(--shadow-ink, 14 20 14) / 0.16) 60%, transparent);
+    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink, 14 20 14) / 0.44), rgb(var(--shadow-ink, 14 20 14) / 0.16) 60%, transparent);
   }
 
   .piece { position: absolute; display: block; pointer-events: none; z-index: 2; }
   .piece img {
     display: block; width: 100%; height: 100%;
-    /* Dusk shore lighting integration: keeps true warm caramel/cinnamon clay hues while matching lantern bounce. */
-    filter: saturate(var(--sat, 0.96)) contrast(var(--contrast, 0.96)) brightness(var(--exposure, 0.84));
+    /* Dusk lantern integration: keeps true rich character colors while matching the warm pond lighting. */
+    filter: saturate(var(--sat, 0.96)) contrast(var(--contrast, 0.96)) brightness(var(--exposure, 0.86));
   }
   .piece::before, .piece::after {
     content: ''; position: absolute; inset: 0; z-index: 1;
@@ -204,71 +240,108 @@
     -webkit-mask-repeat: no-repeat;
             mask-repeat: no-repeat;
   }
-  /* Subtle warm-mossy lower dusk shading (away from upper lantern) */
   .piece::before {
-    background: linear-gradient(155deg, transparent 28%, rgba(22, 30, 24, 0.56) 100%);
-    opacity: var(--shade, 0.28);
+    background: linear-gradient(155deg, transparent 30%, rgba(18, 26, 22, 0.54) 100%);
+    opacity: var(--shade, 0.26);
   }
-  /* Warm golden-amber rim light along the upper-left/top edges facing the left bank lantern */
   .piece::after {
-    background: linear-gradient(145deg, #ffe299 0%, rgba(255, 198, 92, 0.26) 52%, transparent 78%);
+    background: linear-gradient(145deg, #ffe299 0%, rgba(255, 198, 92, 0.28) 50%, transparent 76%);
     -webkit-mask-image: var(--art), var(--art);
             mask-image: var(--art), var(--art);
     -webkit-mask-position: 0 0, clamp(1px, 0.22cqw, 2.2px) clamp(1.2px, 0.26cqw, 2.4px);
             mask-position: 0 0, clamp(1px, 0.22cqw, 2.2px) clamp(1.2px, 0.26cqw, 2.4px);
     -webkit-mask-composite: destination-out;
             mask-composite: subtract;
-    opacity: var(--rim, 0.55);
+    opacity: var(--rim, 0.54);
   }
-  .dancer--lit {
-    --exposure: 0.90;
-    --shade: 0.20;
-    --rim: 0.68;
+  .piece--lit {
+    --exposure: 0.95;
+    --shade: 0.16;
+    --rim: 0.74;
+  }
+  .piece--leaf {
+    --exposure: 0.83;
+    --shade: 0.30;
+    --rim: 0.44;
+  }
+  .piece--stone {
+    --exposure: 0.80;
+    --shade: 0.34;
+    --rim: 0.38;
+  }
+  .piece--head {
+    --exposure: 0.92;
+    --shade: 0.14;
+    --rim: 0.42;
+    z-index: 3;
+  }
+  .piece--flip { transform: scaleX(-1); }
+
+  /* Soft golden halo on the newly solved pattern stone (right-answer moment only, never at start). */
+  .stone-ring {
+    position: absolute; z-index: 7; border-radius: 50%; pointer-events: none;
+    border: 2px solid rgba(255, 228, 132, 0.78);
+    box-shadow: 0 0 12px rgba(255, 212, 92, 0.55), inset 0 0 8px rgba(255, 228, 132, 0.35);
   }
 
-  /* Firefly glow (explicitly a code effect in brief §5): delicate bright core + soft warm halo */
+  /* Firefly glow (explicitly a code effect in brief §5) */
   .firefly {
-    z-index: 9; pointer-events: none; border-radius: 50%;
+    z-index: 11; pointer-events: none; border-radius: 50%;
     background: radial-gradient(circle, #ffffff 0%, #fff4a8 18%, rgba(255, 220, 92, 0.55) 40%, rgba(255, 198, 64, 0.16) 64%, transparent 78%);
     box-shadow: 0 0 1.4cqw rgba(255, 224, 102, 0.45);
     animation: floatGlow 3.2s ease-in-out infinite alternate;
   }
   @keyframes floatGlow {
-    from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.85; }
+    from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.86; }
     to   { transform: translate(-50%, -58%) scale(1.12); opacity: 1; }
   }
 
   /* Floating golden musical note sparkle (code effect only) */
   .note-fx {
-    z-index: 10; pointer-events: none;
+    z-index: 12; pointer-events: none;
     color: #ffe994;
-    font: 700 2.4cqw/1 system-ui, sans-serif;
+    font: 700 2.5cqw/1 system-ui, sans-serif;
     text-shadow: 0 0 1cqw rgba(255, 216, 94, 0.85), 0 2px 4px rgba(10, 14, 24, 0.7);
     transform: translate(-50%, -50%);
   }
-  .scene--phone .note-fx { font-size: 5.4cqw; }
+  .scene--phone .note-fx { font-size: 6.2cqw; }
 
-  /* Sound preview deck for all 4 steps */
-  .sound-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+  /* Cover preview at card size + small header icon size */
+  .cover-showcase {
+    display: flex; align-items: flex-start; gap: 22px; flex-wrap: wrap;
   }
-  .sound-tile {
-    background: var(--panel-deep);
-    border: 1px solid rgba(246, 200, 108, 0.22);
-    border-radius: 16px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
-    justify-content: space-between;
+  .cartridge-card {
+    width: 214px; background: #1e263d;
+    border: 1.5px solid rgba(246, 200, 108, 0.42);
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
   }
-  .sound-tile h3 { margin: 0; font-size: 1rem; color: #fff; }
-  .sound-tile p { margin: 0; font-size: 0.88rem; color: var(--muted); }
-  .sound-tile .hears-mini { font-size: 0.86rem; color: #f6e7c4; }
+  .cartridge-card img {
+    display: block; width: 100%; aspect-ratio: 1; object-fit: cover;
+  }
+  .cartridge-meta {
+    padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .cartridge-title { font-weight: 700; font-size: 0.98rem; color: #fff; }
+  .cartridge-sub { font-size: 0.78rem; color: var(--muted); }
+  .cover-small-wrap {
+    display: flex; flex-direction: column; gap: 10px; max-width: 420px;
+  }
+  .header-icon-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--panel-deep); border: 1px solid rgba(255,255,255,0.12);
+    padding: 10px 14px; border-radius: 14px;
+  }
+  .header-icon-row img {
+    width: 52px; height: 52px; border-radius: 12px; object-fit: cover;
+    border: 1.5px solid rgba(246, 200, 108, 0.5);
+  }
 
   /* Gallery */
-  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
   .g-item { display: flex; flex-direction: column; gap: 6px; margin: 0; }
   .g-img {
-    height: 158px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+    height: 152px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
     background: linear-gradient(90deg, #131c2b 50%, #dcd2bd 50%);
     display: flex; align-items: center; justify-content: center; padding: 10px;
   }
@@ -276,7 +349,9 @@
   .g-item.bg { grid-column: 1 / -1; }
   .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
   .g-item.bg .g-img img { width: 100%; max-height: none; aspect-ratio: 16 / 9; object-fit: cover; }
-  .g-cap { font-size: 0.78rem; color: var(--muted); }
+  .g-item.cover .g-img { background: #101626; padding: 6px; }
+  .g-item.cover .g-img img { border-radius: 8px; }
+  .g-cap { font-size: 0.76rem; color: var(--muted); }
 
   /* Solo mode: one scene at true device size, for Playwright screenshots. */
   body.solo { background: #000; }
@@ -289,31 +364,52 @@
 <body>
 <header class="bar">
   <div class="bar-brand">
-    <span class="pill" data-he="מסירה 1 (חלקית) — רקע, רקדנים וצלילים" data-en="Hand-over 1 (partial) — Background, dancers & sounds">מסירה 1 (חלקית) — רקע, רקדנים וצלילים</span>
-    <h1 data-he="תזמורת הלילה — מסכי הדגמה וכלי נגינה" data-en="The Night Orchestra — Mock screens & instrument preview">תזמורת הלילה — מסכי הדגמה וכלי נגינה</h1>
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art & mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
+    <h1 data-he="תזמורת הלילה — 4 שלבים, עטיפה וכלי נגינה" data-en="The Night Orchestra — 4 steps, cover & instruments">תזמורת הלילה — 4 שלבים, עטיפה וכלי נגינה</h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>מה מוכן כרגע (7 חלקי אמנות):</strong> רקע בריכת הערב (<code>bg.jpg</code>, ארבעה עלי נימפאה ריקים, גדה ירוקה לרקדנים, פנסי גדה וירח נמוך) ושש תנוחות לרקדני שלב 2 — חילזון (מנוחה + 2 ריקודים) וארנבת (מנוחה + 2 ריקודים). הקוד מוסיף רק צללים, הילת פנסים, גחליליות ותווים."
-       data-en="<strong>Ready right now (7 art pieces):</strong> dusk pond background (<code>bg.jpg</code>, four empty lily pads, mossy left shore for the dancers, bank lanterns, low moon) and all 6 dancer poses for Step 2 — Snail (idle + 2 dance poses) and Hare (idle + 2 dance poses). Code draws only shadows, lantern glow, fireflies, and music-note sparkles."></p>
-    <p data-he="<strong>ממתינים לאיפוס מכסת התמונות:</strong> הנגנים (צפרדע, ברווז, ציפור), הקיפוד המנצח (5 תנוחות), עלה המחבוא, תוף הנימפאה, אבן הדפוס והעטיפה. לא הוצגו תיבות ריקות או צורות מצוירות בקוד במקומם — למטה אפשר להאזין כבר עכשיו לכל כלי הנגינה והשלבים."
-       data-en="<strong>Waiting for image quota reset:</strong> musicians (frog, duck, bird), hedgehog conductor (5 poses), hiding leaf, lily-pad drum, pattern stone, and cover. No placeholder boxes or code-drawn shapes are shown — below you can already listen to all instruments and step samples."></p>
+    <p data-he="<strong>כל 30 חלקי האמנות מוכנים:</strong> רקע בריכת הערב (<code>bg.jpg</code>), 3 נגנים בגודל קבוע (צפרדע הגדולה, ברווז בינוני, ציפור הקטנה — 3 תנוחות לכל אחד), קיפוד מנצח (5 תנוחות), חילזון וארנבת (3 תנוחות לכל אחד), עלה מחבוא שנטוע בקנים (סגור + מורם), תוף נימפאה (רגיל + מוקש), אבן דפוס חלקה + 3 ראשי נגנים, ועטיפת 800×800."
+       data-en="<strong>All 30 art pieces complete:</strong> dusk pond background (<code>bg.jpg</code>), 3 musicians at fixed relative sizes (big frog, medium duck, little bird — 3 poses each), hedgehog conductor (5 poses), snail & hare dancers (3 poses each), rooted reed hiding leaf (down + lifted), lily-pad drum (idle + hit), blank pattern stone + 3 musician head cut-outs, and 800×800 cover."></p>
+    <p data-he="<strong>כל מה שהילד נוגע בו הוא חיתוך אמנות אמיתי:</strong> הקוד מצייר רק אפקטים (צללי מגע, טבעות אדווה במים, הילת פנסים, גחליליות ותווים). בטלפון זקוף הבריכה יורדת לאזור האגודל, וכל מטרה גדולה מ-64px ובמרחק של לפחות 10% מהקצוות."
+       data-en="<strong>Every tappable object is real art:</strong> code draws only effects (contact shadows, water ripple rings, lantern glow, fireflies, music notes). On upright phones the pond sits down in the thumb zone, with every tappable target ≥ 64px and ≥ 10% from the edges."></p>
   </section>
 
-  <!-- Step 2 Mock Screen (real bg.jpg + Snail + Hare layered in the scene) -->
+  <!-- Step 1: High or low? -->
+  <section class="card" id="step1">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="שלב 1 — גבוה או נמוך?" data-en="Step 1 — High or low?">שלב 1 — גבוה או נמוך?</h2>
+        <span class="badge" data-he="גילאי 3+ · מי שר מאחורי העלה?" data-en="Ages 3+ · Who sang behind the leaf?">גילאי 3+ · מי שר מאחורי העלה?</span>
+      </div>
+      <div class="switch" role="group" data-step="step1">
+        <button type="button" data-state="start" class="active" data-he="תחילת סיבוב" data-en="Start of round">תחילת סיבוב</button>
+        <button type="button" data-state="right" data-he="תשובה נכונה ★" data-en="Right answer ★">תשובה נכונה ★</button>
+      </div>
+    </div>
+    <div class="devices-grid" id="step1-devices"></div>
+    <div class="hears-row">
+      <div class="hears" id="step1-hears"></div>
+      <div class="listen-group">
+        <button type="button" class="listen-btn" data-sound="step1" data-he="▶ האזינו: צפרדע · ברווז · ציפור" data-en="▶ Listen: Frog · Duck · Bird">▶ האזינו: צפרדע · ברווז · ציפור</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 2: Fast or slow? -->
   <section class="card" id="step2">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="שלב 2 — מהר או לאט? (רקדנים על הגדה)" data-en="Step 2 — Fast or slow? (dancers on the shore)">שלב 2 — מהר או לאט? (רקדנים על הגדה)</h2>
+        <h2 data-he="שלב 2 — מהר או לאט?" data-en="Step 2 — Fast or slow?">שלב 2 — מהר או לאט?</h2>
         <span class="badge" data-he="גילאי 3+ · חילזון לאט · ארנבת מהר" data-en="Ages 3+ · Snail slow · Hare fast">גילאי 3+ · חילזון לאט · ארנבת מהר</span>
       </div>
-      <div class="switch" role="group" id="step2-switch">
+      <div class="switch" role="group" data-step="step2">
         <button type="button" data-state="start" class="active" data-he="תחילת סיבוב" data-en="Start of round">תחילת סיבוב</button>
-        <button type="button" data-state="snail-win" data-he="חילזון רוקד לאט ★" data-en="Snail dances slow ★">חילזון רוקד לאט ★</button>
-        <button type="button" data-state="hare-win" data-he="ארנבת רוקדת מהר ★" data-en="Hare dances fast ★">ארנבת רוקדת מהר ★</button>
+        <button type="button" data-state="right" data-he="תשובה נכונה ★ (חילזון לאט)" data-en="Right answer ★ (snail slow)">תשובה נכונה ★ (חילזון לאט)</button>
+        <button type="button" data-state="hare" data-he="ארנבת מהר ★" data-en="Hare fast ★">ארנבת מהר ★</button>
       </div>
     </div>
     <div class="devices-grid" id="step2-devices"></div>
@@ -326,43 +422,65 @@
     </div>
   </section>
 
-  <!-- Pond Stage Framing (bg.jpg empty pond stage at Laptop + Phone upright) -->
-  <section class="card" id="stage">
+  <!-- Step 3: Sing it back -->
+  <section class="card" id="step3">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="במת הבריכה הריקה — מסגור מחשב וטלפון" data-en="Empty pond stage — Laptop & phone framing">במת הבריכה הריקה — מסגור מחשב וטלפון</h2>
-        <span class="badge" data-he="4 עלי נימפאה ריקים · שמיים לגחליליות · מים קדמיים לאבנים ולתוף" data-en="4 empty lily pads · sky for fireflies · foreground water for drum & stones">4 עלי נימפאה ריקים · שמיים לגחליליות · מים קדמיים לאבנים ולתוף</span>
+        <h2 data-he="שלב 3 — שירו אחריי" data-en="Step 3 — Sing it back">שלב 3 — שירו אחריי</h2>
+        <span class="badge" data-he="גילאי 4+ · חזרו על המנגינה לפי הסדר" data-en="Ages 4+ · Repeat the tune in order">גילאי 4+ · חזרו על המנגינה לפי הסדר</span>
       </div>
-      <div class="switch" role="group" id="stage-switch">
-        <button type="button" data-state="start" class="active" data-he="תחילת ערב (ללא גחליליות)" data-en="Start of evening (no fireflies)">תחילת ערב (ללא גחליליות)</button>
-        <button type="button" data-state="finale" data-he="סוף שלב (4 גחליליות)" data-en="End of step (4 fireflies)">סוף שלב (4 גחליליות)</button>
+      <div class="switch" role="group" data-step="step3">
+        <button type="button" data-state="start" class="active" data-he="תחילת סיבוב" data-en="Start of round">תחילת סיבוב</button>
+        <button type="button" data-state="right" data-he="תשובה נכונה ★" data-en="Right answer ★">תשובה נכונה ★</button>
       </div>
     </div>
-    <div class="devices-grid" id="stage-devices"></div>
+    <div class="devices-grid" id="step3-devices"></div>
     <div class="hears-row">
-      <div class="hears" id="stage-hears"></div>
+      <div class="hears" id="step3-hears"></div>
       <div class="listen-group">
-        <button type="button" class="listen-btn" data-sound="finale" data-he="▶ האזינו: מנגינת סיום התזמורת" data-en="▶ Listen: Finale orchestra song">▶ האזינו: מנגינת סיום התזמורת</button>
+        <button type="button" class="listen-btn" data-sound="step3" data-he="▶ האזינו: מנגינת 3 תווים" data-en="▶ Listen: 3-note tune">▶ האזינו: מנגינת 3 תווים</button>
+        <button type="button" class="listen-btn" data-sound="finale" data-he="▶ האזינו: מנגינת סיום" data-en="▶ Listen: Finale song">▶ האזינו: מנגינת סיום</button>
       </div>
     </div>
   </section>
 
-  <!-- Web Audio Instrument & Step Sound Previews (all 4 steps) -->
-  <section class="card" id="sounds">
+  <!-- Step 4: What comes next? -->
+  <section class="card" id="step4">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="האזנה מוקדמת לכל 4 השלבים וכלי הנגינה" data-en="Listen preview — all 4 steps & instruments">האזנה מוקדמת לכל 4 השלבים וכלי הנגינה</h2>
-        <span class="badge" data-he="Web Audio · צפרדע C3 · ברווז G4 · ציפור C6 · תוף עץ" data-en="Web Audio · Frog C3 · Duck G4 · Bird C6 · Wooden drum">Web Audio · צפרדע C3 · ברווז G4 · ציפור C6 · תוף עץ</span>
+        <h2 data-he="שלב 4 — מה בא עכשיו?" data-en="Step 4 — What comes next?">שלב 4 — מה בא עכשיו?</h2>
+        <span class="badge" data-he="גילאי 5+ · דפוסי צלילים על האבנים" data-en="Ages 5+ · Sound patterns on the stones">גילאי 5+ · דפוסי צלילים על האבנים</span>
+      </div>
+      <div class="switch" role="group" data-step="step4">
+        <button type="button" data-state="start" class="active" data-he="תחילת סיבוב" data-en="Start of round">תחילת סיבוב</button>
+        <button type="button" data-state="right" data-he="תשובה נכונה ★" data-en="Right answer ★">תשובה נכונה ★</button>
       </div>
     </div>
-    <div class="sound-grid" id="sound-grid"></div>
+    <div class="devices-grid" id="step4-devices"></div>
+    <div class="hears-row">
+      <div class="hears" id="step4-hears"></div>
+      <div class="listen-group">
+        <button type="button" class="listen-btn" data-sound="step4" data-he="▶ האזינו: דפוס AB (צפרדע–ציפור)" data-en="▶ Listen: AB pattern (Frog–Bird)">▶ האזינו: דפוס AB (צפרדע–ציפור)</button>
+      </div>
+    </div>
   </section>
 
-  <!-- Completed Art Gallery (zero placeholder tiles) -->
+  <!-- Cover at card size -->
+  <section class="card" id="cover">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="העטיפה בגודל כרטיס (cover.jpg)" data-en="Cover at card size (cover.jpg)">העטיפה בגודל כרטיס (cover.jpg)</h2>
+        <span class="badge" data-he="800×800 · 121KB · מורכבת מאמנות המשחק בלבד, ללא טקסט" data-en="800×800 · 121KB · Composed from game art only, no text">800×800 · 121KB · מורכבת מאמנות המשחק בלבד, ללא טקסט</span>
+      </div>
+    </div>
+    <div class="cover-showcase" id="cover-showcase"></div>
+  </section>
+
+  <!-- Complete Art Gallery -->
   <section class="card" id="gallery">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="חלקי האמנות המוכנים (7 קבצים)" data-en="Completed art pieces (7 files)">חלקי האמנות המוכנים (7 קבצים)</h2>
+        <h2 data-he="כל חלקי האמנות (30 קבצים)" data-en="All art pieces (30 files)">כל חלקי האמנות (30 קבצים)</h2>
         <span class="badge" data-he="רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB" data-en="Dark dusk + light backing to check edges · all cut-outs < 150KB">רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB</span>
       </div>
     </div>
@@ -376,57 +494,109 @@
 const ART = '../../assets/worlds/night-orchestra/';
 const BG = { w: 2560, h: 1440 };
 
-/* Natural pixel sizes of completed RGBA cut-outs. */
+/* Natural pixel sizes of all 28 RGBA cut-outs. */
 const IMG = {
-  'snail-idle.png':   [368, 308],
-  'snail-dance1.png': [363, 368],
-  'snail-dance2.png': [354, 368],
-  'hare-idle.png':    [209, 430],
-  'hare-dance1.png':  [301, 430],
-  'hare-dance2.png':  [338, 430],
+  'frog-idle.png':           [315, 305],
+  'frog-singing.png':        [319, 321],
+  'frog-happy.png':          [347, 335],
+  'duck-idle.png':           [240, 346],
+  'duck-singing.png':        [281, 364],
+  'duck-happy.png':          [286, 364],
+  'bird-idle.png':           [334, 339],
+  'bird-singing.png':        [329, 344],
+  'bird-happy.png':          [373, 348],
+  'hedgehog-waiting.png':    [265, 355],
+  'hedgehog-baton-up.png':   [281, 356],
+  'hedgehog-conducting.png': [346, 354],
+  'hedgehog-cheering.png':   [323, 362],
+  'hedgehog-hmm.png':        [252, 356],
+  'snail-idle.png':          [368, 308],
+  'snail-dance1.png':        [363, 368],
+  'snail-dance2.png':        [354, 368],
+  'hare-idle.png':           [209, 430],
+  'hare-dance1.png':         [301, 430],
+  'hare-dance2.png':         [338, 430],
+  'leaf-down.png':           [374, 335],
+  'leaf-lifted.png':         [395, 345],
+  'drum-idle.png':           [406, 311],
+  'drum-hit.png':            [419, 298],
+  'stone-blank.png':         [400, 266],
+  'head-frog.png':           [192, 152],
+  'head-duck.png':           [157, 173],
+  'head-bird.png':           [220, 179],
 };
 
 /* Cameras on bg.jpg (in % of the scene frame).
-   Laptop 1280x800 (1.60) displays bg.jpg (1.778) full-height with gentle horizontal crop.
-   Phone upright 390x844 (0.462) zooms into the active area with seamless bg.jpg sky & water continuations. */
+   Laptop 1280x800 (1.60) shows bg.jpg (1.778) full-height with gentle horizontal crop.
+   Phone upright 390x844 (0.462) positions bg.jpg in the lower-middle band (with seamless starry dusk sky above
+   and only a short bottom water margin) so lily pads, drum, and pattern stones sit right in the child's thumb zone
+   with zero empty water wasteland below, every tappable object >= 64px and >= 10% from all edges. */
 const CAM = {
+  pond: {
+    laptop: { w: 1280, h: 800, cam: { left: -5.55, top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, cam: { left: -29.0, top: 30.0, W: 160.0, H: 62.0 }, extendSkyWater: true },
+  },
   step2: {
     laptop: { w: 1280, h: 800, cam: { left: -4.2, top: 0, W: 111.11, H: 100 } },
-    phone:  { w: 390,  h: 844, cam: { left: -12.0, top: 0, W: 266.0, H: 67.5 }, extend: true },
+    phone:  { w: 390,  h: 844, cam: { left: -10.5, top: 23.0, W: 192.0, H: 63.0 }, extendSkyWater: true },
   },
-  stage: {
+  step4: {
     laptop: { w: 1280, h: 800, cam: { left: -5.55, top: 0, W: 111.11, H: 100 } },
-    phone:  { w: 390,  h: 844, cam: { left: -94.0, top: 0, W: 280.0, H: 67.5 }, extend: true },
+    phone:  { w: 390,  h: 844, cam: { left: -29.0, top: 22.0, W: 160.0, H: 60.0 }, extendSkyWater: true },
   },
 };
 
-/* World coordinates (% of bg.jpg) for dancers standing solidly on the warm-lantern mossy left shore:
-   Left mossy shelf spans x 6%..29%, y 56%..73%.
-   Fixed relative heights: Hare taller (standing ears up), Snail cozy & grounded next to the pond edge. */
-const DANCERS = {
-  hare:  { cx: 13.8, bottom: 67.2, hWorld: 18.8 },
-  snail: { cx: 23.6, bottom: 71.8, hWorld: 11.4 },
+/* Fixed relative heights (% of bg.jpg height) — Frog biggest > Duck medium > Bird smallest (section 8 item 5). */
+const SIZE = {
+  frog:     20.0,
+  duck:     18.2,
+  bird:     14.4,
+  hedgehog: 21.5,
+  hare:     18.6,
+  snail:    11.4,
 };
 
+/* Painted lily pads in bg.jpg (% of 2560x1440): exact flat top centers for musicians. */
+const PADS = {
+  1: { cx: 40.8, bottom: 62.0, rw: 14.8, rh: 6.4 },
+  2: { cx: 55.0, bottom: 56.8, rw: 12.6, rh: 5.5 },
+  3: { cx: 66.8, bottom: 61.5, rw: 13.8, rh: 6.2 },
+};
+
+const stateByStep = { step1: 'start', step2: 'start', step3: 'start', step4: 'start' };
 let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'he';
-let step2State = 'start';
-let stageState = 'start';
 
 function t(he, en) { return lang === 'he' ? he : en; }
 function box(b, extra = '') {
   return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;${b.height != null ? `height:${b.height.toFixed(3)}%;` : ''}${extra}`;
 }
 
-/* Convert a character grounded at world (cx, bottom) with world-height hWorld into scene %. */
+/* Convert a character grounded at world (cx, bottom) with world-height hWorld into scene %.
+   Preserves the image's exact natural aspect ratio inside the scene container (dev.w / dev.h). */
 function worldPieceBox(dev, file, cx, bottom, hWorld) {
   const [nw, nh] = IMG[file];
   const c = dev.cam;
-  const wWorld = hWorld * (BG.h / BG.w) * (nw / nh);
+  const hScene = hWorld * c.H / 100;
+  const wScene = hScene * (dev.h / dev.w) * (nw / nh);
+  const cxScene = c.left + cx * c.W / 100;
+  const botScene = c.top + bottom * c.H / 100;
   return {
-    left: c.left + (cx - wWorld / 2) * c.W / 100,
-    top:  c.top  + (bottom - hWorld) * c.H / 100,
-    width:  wWorld * c.W / 100,
-    height: hWorld * c.H / 100,
+    left: cxScene - wScene / 2,
+    top:  botScene - hScene,
+    width: wScene,
+    height: hScene,
+  };
+}
+
+/* Position an item directly in scene % coordinates (used for thumb-zone drum & stones on upright phone). */
+function scenePieceBox(dev, file, cxScene, botScene, hScene) {
+  const [nw, nh] = IMG[file];
+  const wScene = hScene * (dev.h / dev.w) * (nw / nh);
+  return {
+    left: cxScene - wScene / 2,
+    top:  botScene - hScene,
+    width: wScene,
+    height: hScene,
   };
 }
 
@@ -435,8 +605,8 @@ function worldPoint(dev, wx, wy) {
   return { x: c.left + wx * c.W / 100, y: c.top + wy * c.H / 100 };
 }
 
-function piece(file, cls, style = '', essential = false) {
-  return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
+function piece(file, cls, style = '', essential = false, extraAttr = '') {
+  return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"${extraAttr}><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
 }
 
 function shadow(b, centerX, centerY, width, height, ink, cast = false) {
@@ -445,89 +615,302 @@ function shadow(b, centerX, centerY, width, height, ink, cast = false) {
   return `<span class="shadow${cast ? ' shadow--cast' : ''}" style="${box(bounds, `--shadow-ink:${ink}`)}"></span>`;
 }
 
-function renderBgLayers(dev) {
+function padRipple(dev, pad, active = false) {
+  const c = dev.cam;
+  const w = pad.rw * 1.18 * c.W / 100;
+  const h = pad.rh * 1.32 * c.H / 100;
+  const pt = worldPoint(dev, pad.cx, pad.bottom - 1.2);
+  const b = { left: pt.x - w / 2, top: pt.y - h / 2, width: w, height: h };
+  return `<span class="water-ripple${active ? ' water-ripple--active' : ''}" style="${box(b)}"></span>`;
+}
+
+function objRipple(b, active = false, yFrac = 0.88, wScale = 1.24, hScale = 0.34) {
+  const w = b.width * wScale;
+  const h = b.height * hScale;
+  const rb = { left: b.left + b.width / 2 - w / 2, top: b.top + b.height * yFrac - h / 2, width: w, height: h };
+  return `<span class="water-ripple${active ? ' water-ripple--active' : ''}" style="${box(rb)}"></span>`;
+}
+
+function firefly(dev, wx, wy, delay = 0, sceneCoords = false) {
+  const isPhone = dev.w < 500;
+  const fsz = isPhone ? 7.2 : 2.8;
+  const p = sceneCoords ? { x: wx, y: wy } : worldPoint(dev, wx, wy);
+  return `<span class="firefly" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;animation-delay:${delay}s;"></span>`;
+}
+
+function noteFx(x, y, glyph = '♪') {
+  return `<span class="note-fx" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%">${glyph}</span>`;
+}
+
+function renderBgLayers(dev, deepDusk = false) {
   const c = dev.cam;
   const parts = [];
-  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}bg.jpg" alt=""></div>`);
-  if (dev.extend) {
-    /* Seamless calm dark pond water continuation below bg.jpg rows 78%..100%. */
-    const waterTop = c.top + 78 * c.H / 100;
+  if (dev.extendSkyWater) {
+    /* Seamless starry dusk sky above bg.jpg so the pond stage sits comfortably down in the thumb zone. */
+    parts.push(`<div class="sky-ext" style="height:${(c.top + 14).toFixed(2)}%"></div>`);
+    /* Short quiet dark pond water band below bg.jpg bottom edge. */
+    const waterTop = c.top + c.H - 7;
     const posX = Math.max(0, Math.min(100, (-c.left) / (c.W - 100) * 100));
-    parts.push(`<div class="water-ext" style="top:${waterTop.toFixed(2)}%;background-size:${c.W}% 460%;background-position:${posX.toFixed(2)}% 98%"></div>`);
+    parts.push(`<div class="water-ext" style="top:${waterTop.toFixed(2)}%;background-size:${c.W}% 420%;background-position:${posX.toFixed(2)}% 98%"></div>`);
   }
-  parts.push(`<div class="dusk-tint"></div>`);
-  /* Warm subtle lantern halo over the painted bank lanterns (code effect only). */
+  parts.push(`<div class="world${dev.extendSkyWater ? ' world--masked' : ''}" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}bg.jpg" alt=""></div>`);
+  parts.push(`<div class="dusk-tint${deepDusk ? ' dusk-tint--deep' : ''}"></div>`);
   for (const [lx, ly] of [[20.3, 37.5], [80.8, 35.5]]) {
     const p = worldPoint(dev, lx, ly);
     if (p.x > -20 && p.x < 120) {
-      const sz = dev.extend ? 34 : 15;
-      parts.push(`<div class="lantern-glow" style="left:${(p.x - sz / 2).toFixed(2)}%;top:${(p.y - sz * 0.7).toFixed(2)}%;width:${sz}%;aspect-ratio:1;"></div>`);
+      const sz = dev.extendSkyWater ? 28 : 15;
+      parts.push(`<div class="lantern-glow" style="left:${(p.x - sz / 2).toFixed(2)}%;top:${(p.y - sz * 0.65).toFixed(2)}%;width:${sz}%;aspect-ratio:1;"></div>`);
     }
   }
   return parts;
 }
 
+/* Place a musician on a painted lily pad with contact + cast shadows and water ripple ring. */
+function renderMusicianOnPad(dev, animal, pose, padNum, active = false) {
+  const pad = PADS[padNum];
+  const file = `${animal}-${pose}.png`;
+  const lift = pose === 'happy' ? 1.6 : 0;
+  const hW = SIZE[animal] * (pose === 'happy' ? 1.05 : 1.0);
+  const b = worldPieceBox(dev, file, pad.cx, pad.bottom - lift, hW);
+  const shY = pose === 'happy' ? 1.04 : 0.96;
+  const html = `
+    ${padRipple(dev, pad, active)}
+    <div class="grounded">
+      ${shadow(b, 0.52, shY + 0.02, 0.94, 0.16, '10 22 14', true)}
+      ${shadow(b, 0.50, shY, 0.72, 0.10, '8 16 10')}
+      ${piece(file, active ? 'piece--lit' : '', box(b), true, ` data-tap="${animal}"`)}
+    </div>`;
+  return { html, b };
+}
+
+/* Place Hedgehog conductor grounded on the mossy bank. */
+function renderHedgehogOnBank(dev, pose, wx, wy, scale = 1.0, flip = false) {
+  const file = `hedgehog-${pose}.png`;
+  const hW = SIZE.hedgehog * scale;
+  const b = worldPieceBox(dev, file, wx, wy, hW);
+  const cls = (pose === 'cheering' || pose === 'conducting' ? 'piece--lit' : '') + (flip ? ' piece--flip' : '');
+  return {
+    b,
+    html: `<div class="grounded">
+      ${shadow(b, 0.48, 0.98, 0.96, 0.16, '14 22 14', true)}
+      ${shadow(b, 0.50, 0.95, 0.72, 0.10, '10 16 10')}
+      ${piece(file, cls.trim(), box(b), true)}
+    </div>`,
+  };
+}
+
+/* ==================== STEP 1: HIGH OR LOW? (behind the big rooted reed leaf) ==================== */
+function renderStep1Scene(devKey, state) {
+  const dev = CAM.pond[devKey];
+  const isPhone = devKey === 'phone';
+  const parts = renderBgLayers(dev, false);
+  const isRight = state === 'right';
+
+  /* Big reed leaf rooted directly into the back-left cattail reed clump of bg.jpg (stem base at x ~35.5%, y ~53.2%).
+     Arches left into the open reed nook completely clear of both Frog (Pad 1) and Hedgehog (lower mossy bank).
+     At start: leaf-down hides the nook completely (section 8 item 1). At right: leaf-lifted reveals the singing bird! */
+  const leafFile = isRight ? 'leaf-lifted.png' : 'leaf-down.png';
+  const leafH = isRight ? 19.6 : 19.0;
+  const leafBox = worldPieceBox(dev, leafFile, 31.2, 53.2, leafH);
+
+  if (isRight) {
+    /* Little bird peeking out completely unobstructed from underneath the lifted leaf! */
+    const peekBox = worldPieceBox(dev, 'bird-singing.png', 29.0, 52.6, SIZE.bird * 0.74);
+    parts.push(`<div class="grounded grounded--back">
+      ${shadow(peekBox, 0.50, 0.95, 0.78, 0.16, '10 18 12')}
+      ${piece('bird-singing.png', 'piece--lit', box(peekBox), true)}
+    </div>`);
+  }
+
+  parts.push(`<div class="grounded grounded--back">
+    ${shadow(leafBox, 0.76, 0.95, 0.44, 0.12, '10 18 12')}
+    ${piece(leafFile, 'piece--leaf', box(leafBox), true)}
+  </div>`);
+
+  /* Hedgehog conductor on the mossy left bank (smaller at side on phone upright). */
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'baton-up', isPhone ? 24.5 : 18.5, isPhone ? 70.0 : 69.5, isPhone ? 0.70 : 1.0);
+  parts.push(hh.html);
+
+  /* Three musicians on Pads 1, 2, 3 — fixed sizes (Frog > Duck > Bird). */
+  const frog = renderMusicianOnPad(dev, 'frog', 'idle', 1, false);
+  const duck = renderMusicianOnPad(dev, 'duck', 'idle', 2, false);
+  const bird = renderMusicianOnPad(dev, 'bird', isRight ? 'happy' : 'idle', 3, isRight);
+  parts.push(duck.html, frog.html, bird.html);
+
+  if (isRight) {
+    parts.push(firefly(dev, isPhone ? 50 : 47.0, isPhone ? 18 : 20.0, 0, isPhone));
+    parts.push(noteFx(bird.b.left + bird.b.width * 0.25, bird.b.top - 2.5, '♪'));
+    parts.push(noteFx(bird.b.left + bird.b.width * 0.78, bird.b.top - 5.2, '♫'));
+    parts.push(noteFx(leafBox.left + leafBox.width * 0.28, leafBox.top - 1.5, '♪'));
+  }
+
+  return `<div class="scene scene--${devKey}" data-screen="step1" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+/* ==================== STEP 2: FAST OR SLOW? (dancers on shore + big lily-pad drum) ==================== */
 function renderStep2Scene(devKey, state) {
   const dev = CAM.step2[devKey];
-  const parts = renderBgLayers(dev);
+  const isPhone = devKey === 'phone';
+  const parts = renderBgLayers(dev, false);
 
-  const snailFile = state === 'snail-win' ? 'snail-dance2.png' : 'snail-idle.png';
-  const hareFile  = state === 'hare-win'  ? 'hare-dance2.png'  : 'hare-idle.png';
+  const isSnail = state === 'right';
+  const isHare  = state === 'hare';
+  const isHit   = isSnail || isHare;
 
-  /* Scale dance pose slightly so body proportions match idle consistently (hare-dance2 leaps up slightly). */
-  const hareH = state === 'hare-win' ? DANCERS.hare.hWorld * 1.03 : DANCERS.hare.hWorld;
-  const hareBottom = state === 'hare-win' ? DANCERS.hare.bottom - 1.1 : DANCERS.hare.bottom;
-  const snailH = state === 'snail-win' ? DANCERS.snail.hWorld * 1.08 : DANCERS.snail.hWorld;
+  const hareFile  = isHare  ? 'hare-dance2.png'  : 'hare-idle.png';
+  const snailFile = isSnail ? 'snail-dance2.png' : 'snail-idle.png';
 
-  const hb = worldPieceBox(dev, hareFile, DANCERS.hare.cx, hareBottom, hareH);
-  const sb = worldPieceBox(dev, snailFile, DANCERS.snail.cx, DANCERS.snail.bottom, snailH);
+  const hareH = isHare ? SIZE.hare * 1.04 : SIZE.hare;
+  const hareBot = isHare ? 66.2 : 67.4;
+  const snailH = isSnail ? SIZE.snail * 1.08 : SIZE.snail;
 
-  /* Contact + cast shadows angled gently down-left/down-right away from the left bank lantern at (20.3%, 37.5%). */
+  const hb = worldPieceBox(dev, hareFile,  isPhone ? 15.8 : 13.5, isPhone ? (isHare ? 64.5 : 65.8) : hareBot, isPhone ? hareH * 0.92 : hareH);
+  const sb = worldPieceBox(dev, snailFile, isPhone ? 25.5 : 23.6, isPhone ? 70.6 : 72.0, isPhone ? snailH * 1.00 : snailH);
+
+  /* Hedgehog conductor stands on the bank: right bank on laptop, upper-left mossy shelf on upright phone. */
+  const hh = isPhone
+    ? renderHedgehogOnBank(dev, isHit ? 'conducting' : 'waiting', 45.5, 51.2, 0.72, true)
+    : renderHedgehogOnBank(dev, isHit ? 'conducting' : 'waiting', 81.5, 56.8, 0.94, true);
+  parts.push(hh.html);
+
   parts.push(`<div class="grounded">
     ${shadow(hb, 0.44, 0.99, 0.98, 0.14, '14 22 14', true)}
     ${shadow(hb, 0.49, 0.96, 0.72, 0.09, '10 16 10')}
-    ${piece(hareFile, state === 'hare-win' ? 'dancer--lit' : '', box(hb), true)}
+    ${piece(hareFile, isHare ? 'piece--lit' : '', box(hb), true)}
   </div>`);
-
   parts.push(`<div class="grounded">
     ${shadow(sb, 0.54, 0.98, 1.06, 0.22, '14 22 14', true)}
     ${shadow(sb, 0.50, 0.94, 0.88, 0.14, '10 16 10')}
-    ${piece(snailFile, state === 'snail-win' ? 'dancer--lit' : '', box(sb), true)}
+    ${piece(snailFile, isSnail ? 'piece--lit' : '', box(sb), true)}
   </div>`);
 
-  /* Right-answer celebration effects (code effects only: glowing firefly + floating music notes).
-     At state === 'start', ZERO glow, ZERO firefly, ZERO notes (section 8 item 1). */
-  if (state === 'snail-win') {
-    const fsz = devKey === 'phone' ? 6.2 : 2.8;
-    const fp = worldPoint(dev, 30.5, 24.0);
-    parts.push(`<span class="firefly" style="left:${fp.x.toFixed(2)}%;top:${fp.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;"></span>`);
-    parts.push(`<span class="note-fx" style="left:${(sb.left + sb.width * 0.76).toFixed(2)}%;top:${(sb.top - sb.height * 0.16).toFixed(2)}%">♪</span>`);
-    parts.push(`<span class="note-fx" style="left:${(sb.left + sb.width * 0.96).toFixed(2)}%;top:${(sb.top - sb.height * 0.34).toFixed(2)}%">♫</span>`);
-  } else if (state === 'hare-win') {
-    const fsz = devKey === 'phone' ? 6.2 : 2.8;
-    const fp1 = worldPoint(dev, 28.0, 22.0);
-    const fp2 = worldPoint(dev, 36.0, 28.5);
-    parts.push(`<span class="firefly" style="left:${fp1.x.toFixed(2)}%;top:${fp1.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;"></span>`);
-    parts.push(`<span class="firefly" style="left:${fp2.x.toFixed(2)}%;top:${fp2.y.toFixed(2)}%;width:${(fsz * 0.84).toFixed(2)}%;aspect-ratio:1;animation-delay:0.8s;"></span>`);
-    parts.push(`<span class="note-fx" style="left:${(hb.left + hb.width * 0.86).toFixed(2)}%;top:${(hb.top - hb.height * 0.06).toFixed(2)}%">♫</span>`);
-    parts.push(`<span class="note-fx" style="left:${(hb.left + hb.width * 0.14).toFixed(2)}%;top:${(hb.top - hb.height * 0.12).toFixed(2)}%">♪</span>`);
+  /* Big Lily-Pad Drum floating in foreground water right in the child's thumb zone! */
+  const drumFile = isHit ? 'drum-hit.png' : 'drum-idle.png';
+  const db = isPhone
+    ? scenePieceBox(dev, drumFile, 50.0, 87.0, isHit ? 12.6 : 13.4)
+    : worldPieceBox(dev, drumFile, 53.5, 90.0, isHit ? 22.8 : 24.0);
+
+  parts.push(objRipple(db, isHit, 0.84, 1.28, 0.38));
+  parts.push(`<div class="grounded grounded--front">
+    ${shadow(db, 0.50, 0.91, 1.04, 0.30, '6 14 22', true)}
+    ${shadow(db, 0.50, 0.88, 0.86, 0.22, '4 10 16')}
+    ${piece(drumFile, isHit ? 'piece--lit' : '', box(db), true, ' data-tap="drum"')}
+  </div>`);
+
+  if (isSnail) {
+    parts.push(firefly(dev, isPhone ? 36 : 33.0, isPhone ? 19 : 23.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 62 : 52.0, isPhone ? 15 : 18.0, 0.7, isPhone));
+    parts.push(noteFx(sb.left + sb.width * 0.78, sb.top - 2.4, '♪'));
+    parts.push(noteFx(db.left + db.width * 0.78, db.top - 2.0, '♫'));
+  } else if (isHare) {
+    parts.push(firefly(dev, isPhone ? 32 : 30.0, isPhone ? 18 : 21.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 64 : 46.0, isPhone ? 14 : 17.0, 0.5, isPhone));
+    parts.push(noteFx(hb.left + hb.width * 0.82, hb.top - 2.0, '♫'));
+    parts.push(noteFx(db.left + db.width * 0.24, db.top - 2.0, '♪'));
+    parts.push(noteFx(db.left + db.width * 0.78, db.top - 2.8, '♫'));
   }
 
   return `<div class="scene scene--${devKey}" data-screen="step2" data-dev="${devKey}">${parts.join('')}</div>`;
 }
 
-function renderStageScene(devKey, state) {
-  const dev = CAM.stage[devKey];
-  const parts = renderBgLayers(dev);
-  if (state === 'finale') {
-    const fsz = devKey === 'phone' ? 6.0 : 2.7;
-    const spots = [[39.5, 22.0, 0], [49.0, 16.5, 0.5], [57.5, 24.5, 1.1], [66.5, 18.5, 1.6]];
-    spots.forEach(([wx, wy, delay]) => {
-      const p = worldPoint(dev, wx, wy);
-      parts.push(`<span class="firefly" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%;width:${fsz}%;aspect-ratio:1;animation-delay:${delay}s;"></span>`);
-    });
+/* ==================== STEP 3: SING IT BACK (shuffled lily pads + 3-note tune) ==================== */
+function renderStep3Scene(devKey, state) {
+  const dev = CAM.pond[devKey];
+  const isPhone = devKey === 'phone';
+  const parts = renderBgLayers(dev, true);
+  const isRight = state === 'right';
+
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'conducting', isPhone ? 25.0 : 18.5, isPhone ? 70.0 : 69.5, isPhone ? 0.74 : 1.0);
+  parts.push(hh.html);
+
+  /* Shuffled slots vs Step 1 (section 8 item 2): Bird on Pad 1, Frog on Pad 2, Duck on Pad 3. */
+  const frog = renderMusicianOnPad(dev, 'frog', isRight ? 'singing' : 'idle', 2, isRight);
+  const bird = renderMusicianOnPad(dev, 'bird', isRight ? 'happy'   : 'idle', 1, isRight);
+  const duck = renderMusicianOnPad(dev, 'duck', isRight ? 'happy'   : 'idle', 3, isRight);
+  parts.push(frog.html, bird.html, duck.html);
+
+  if (isRight) {
+    parts.push(firefly(dev, isPhone ? 26 : 38.0, isPhone ? 20 : 21.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 52 : 50.0, isPhone ? 14 : 16.0, 0.5, isPhone));
+    parts.push(firefly(dev, isPhone ? 76 : 62.0, isPhone ? 22 : 23.0, 1.0, isPhone));
+    parts.push(noteFx(bird.b.left + bird.b.width * 0.5, bird.b.top - 2.6, '♪'));
+    parts.push(noteFx(frog.b.left + frog.b.width * 0.5, frog.b.top - 2.6, '♫'));
+    parts.push(noteFx(duck.b.left + duck.b.width * 0.5, duck.b.top - 2.6, '♪'));
   }
-  return `<div class="scene scene--${devKey}" data-screen="stage" data-dev="${devKey}">${parts.join('')}</div>`;
+
+  return `<div class="scene scene--${devKey}" data-screen="step3" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+/* ==================== STEP 4: WHAT COMES NEXT? (pattern stones + musician heads) ==================== */
+function renderStep4Scene(devKey, state) {
+  const dev = CAM.step4[devKey];
+  const isPhone = devKey === 'phone';
+  const parts = renderBgLayers(dev, true);
+  const isRight = state === 'right';
+
+  /* Hedgehog conductor tilts head in 'hmm' at start, cheers on right answer! */
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'hmm', isPhone ? 25.0 : 18.5, isPhone ? 68.5 : 69.5, isPhone ? 0.72 : 1.0);
+  parts.push(hh.html);
+
+  /* Shuffled slots again (section 8 item 2): Duck on Pad 1, Frog on Pad 2, Bird on Pad 3 (all >= 10% from edges). */
+  const frog = renderMusicianOnPad(dev, 'frog', isRight ? 'happy' : 'idle', 2, isRight);
+  const duck = renderMusicianOnPad(dev, 'duck', 'idle', 1, false);
+  const bird = renderMusicianOnPad(dev, 'bird', 'idle', 3, false);
+  parts.push(frog.html, duck.html, bird.html);
+
+  /* 5 Pattern stones in the foreground pond water: Frog – Bird – Frog – Bird – [empty / Frog].
+     Each stone gets its own slight scale (90–106%), tilt (-4..+4 deg) and flip so none look stamped identically. */
+  const stones = [
+    { head: 'head-frog.png', wx: 31.0, wy: 87.5, sx: 15.5, sy: 84.0, scale: 0.96, rot: -3.2, flip: false },
+    { head: 'head-bird.png', wx: 42.5, wy: 89.2, sx: 32.8, sy: 86.2, scale: 1.03, rot:  2.4, flip: true  },
+    { head: 'head-frog.png', wx: 54.0, wy: 89.8, sx: 50.0, sy: 87.0, scale: 0.94, rot: -1.8, flip: false },
+    { head: 'head-bird.png', wx: 65.5, wy: 89.0, sx: 67.2, sy: 86.2, scale: 1.05, rot:  3.0, flip: true  },
+    { head: isRight ? 'head-frog.png' : null, wx: 77.5, wy: 87.0, sx: 84.5, sy: 84.0, scale: 1.00, rot: -2.2, flip: false, isTarget: true },
+  ];
+
+  stones.forEach((st) => {
+    const sb = isPhone
+      ? scenePieceBox(dev, 'stone-blank.png', st.sx, st.sy, 5.2 * st.scale)
+      : worldPieceBox(dev, 'stone-blank.png', st.wx, st.wy, 10.6 * st.scale);
+
+    parts.push(objRipple(sb, Boolean(st.isTarget && isRight), 0.86, 1.18, 0.36));
+    const flipTf = `${st.flip ? 'scaleX(-1) ' : ''}rotate(${st.rot}deg)`;
+    parts.push(`<div class="grounded grounded--front">
+      ${shadow(sb, 0.50, 0.90, 1.02, 0.28, '6 14 22', true)}
+      ${piece('stone-blank.png', st.isTarget && isRight ? 'piece--stone piece--lit' : 'piece--stone', box(sb, `transform:${flipTf};`), true)}
+    </div>`);
+
+    if (st.head) {
+      const headH = sb.height * 0.82;
+      const hb = scenePieceBox(dev, st.head, sb.left + sb.width * 0.50, sb.top + sb.height * 0.68, headH);
+      parts.push(`<div class="grounded grounded--front">
+        ${shadow(hb, 0.50, 0.92, 0.72, 0.16, '14 18 14')}
+        ${piece(st.head, 'piece--head', box(hb), true)}
+      </div>`);
+    }
+
+    if (st.isTarget && isRight) {
+      const rb = { left: sb.left - sb.width * 0.06, top: sb.top - sb.height * 0.10, width: sb.width * 1.12, height: sb.height * 1.12 };
+      parts.push(`<span class="stone-ring" style="${box(rb)}"></span>`);
+    }
+  });
+
+  if (isRight) {
+    parts.push(firefly(dev, isPhone ? 22 : 34.0, isPhone ? 18 : 22.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 44 : 46.0, isPhone ? 13 : 15.0, 0.4, isPhone));
+    parts.push(firefly(dev, isPhone ? 64 : 58.0, isPhone ? 19 : 21.0, 0.9, isPhone));
+    parts.push(firefly(dev, isPhone ? 80 : 69.0, isPhone ? 14 : 17.0, 1.4, isPhone));
+    parts.push(noteFx(frog.b.left + frog.b.width * 0.5, frog.b.top - 2.6, '♫'));
+  }
+
+  return `<div class="scene scene--${devKey}" data-screen="step4" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+function renderScene(step, devKey, state) {
+  if (step === 'step1') return renderStep1Scene(devKey, state);
+  if (step === 'step2') return renderStep2Scene(devKey, state);
+  if (step === 'step3') return renderStep3Scene(devKey, state);
+  return renderStep4Scene(devKey, state);
 }
 
 /* ==================== WEB AUDIO INSTRUMENT SAMPLES (brief §4 & §6) ==================== */
@@ -538,7 +921,6 @@ function getCtx() {
   return audioCtx;
 }
 
-/* Frog: warm round low bassoon/plucked-bass tone around C3 (130.8 Hz) */
 function playFrog(at, dur = 0.42) {
   const ctx = getCtx();
   const osc = ctx.createOscillator(), sub = ctx.createOscillator();
@@ -554,7 +936,6 @@ function playFrog(at, dur = 0.42) {
   osc.start(at); sub.start(at); osc.stop(at + dur + 0.02); sub.stop(at + dur + 0.02);
 }
 
-/* Duck: soft middle clarinet-like tone around G4 (392.0 Hz) */
 function playDuck(at, dur = 0.38) {
   const ctx = getCtx();
   const osc = ctx.createOscillator(), filt = ctx.createBiquadFilter(), gain = ctx.createGain();
@@ -568,7 +949,6 @@ function playDuck(at, dur = 0.38) {
   osc.start(at); osc.stop(at + dur + 0.02);
 }
 
-/* Bird: bright high flute whistle around C6 (1046.5 Hz) with gentle vibrato */
 function playBird(at, dur = 0.36) {
   const ctx = getCtx();
   const osc = ctx.createOscillator(), vib = ctx.createOscillator(), vibG = ctx.createGain(), gain = ctx.createGain();
@@ -584,7 +964,6 @@ function playBird(at, dur = 0.36) {
   osc.start(at); vib.start(at); osc.stop(at + dur + 0.02); vib.stop(at + dur + 0.02);
 }
 
-/* Lily-pad wooden drum: soft hollow wooden thump */
 function playDrum(at) {
   const ctx = getCtx();
   const osc = ctx.createOscillator(), gain = ctx.createGain();
@@ -629,74 +1008,89 @@ function playSample(kind, btn) {
   }
 }
 
-/* ==================== RENDERING ==================== */
-const STEP2_HEARS = {
-  start:      ['״החילזון רוצה לרקוד. נגנו בתוף לאט!״', '"The snail wants to dance. Play the drum slowly!"'],
-  'snail-win':['״איזה יופי! קצב איטי — בדיוק כמו שהחילזון אוהב!״', '"Wonderful! A slow beat — just how the snail likes it!"'],
-  'hare-win': ['״איזה מהר! הארנבת קופצת בשמחה!״', '"So fast! The hare leaps with joy!"'],
+/* ==================== SPOKEN LINES & GALLERY LABELS ==================== */
+const HEARS = {
+  step1: {
+    start: ['״מישהו שר מאחורי העלה. מי זה היה?״', '"Someone sang behind the leaf. Who was it?"'],
+    right: ['״כן! הציפור הקטנה שרה גבוה!״', '"Yes! The little bird sings high!"'],
+  },
+  step2: {
+    start: ['״החילזון רוצה לרקוד. נגנו בתוף לאט!״', '"The snail wants to dance. Play the drum slowly!"'],
+    right: ['״איזה יופי! קצב איטי — בדיוק כמו שהחילזון אוהב!״', '"Wonderful! A slow beat — just how the snail likes it!"'],
+    hare:  ['״איזה מהר! הארנבת קופצת בשמחה!״', '"So fast! The hare leaps with joy!"'],
+  },
+  step3: {
+    start: ['״הקשיבו למנגינה ונגנו אותה בסדר הנכון!״', '"Listen to the tune and tap it back in order!"'],
+    right: ['״כל הכבוד! זכרתם את כל המנגינה!״', '"Well done! You remembered the whole tune!"'],
+  },
+  step4: {
+    start: ['״צפרדע, ציפור, צפרדע, ציפור… מי בא עכשיו?״', '"Frog, bird, frog, bird… who comes next?"'],
+    right: ['״נכון! אחרי הציפור באה הצפרדע! עכשיו כולם שרים יחד!״', '"Yes! After the bird comes the frog! Now everyone sings together!"'],
+  },
 };
-
-const STAGE_HEARS = {
-  start:  ['״הקשיבו טוב… התזמורת מתחילה לנגן!״', '"Listen closely… the orchestra is starting!"'],
-  finale: ['״ארבע גחליליות מאירות את הבריכה! כולם מנגנים יחד!״', '"Four fireflies light up the pond! Everyone plays together!"'],
-};
-
-const SOUND_TILES = [
-  { kind: 'step1', titleHe: 'שלב 1 — גבוה או נמוך?', titleEn: 'Step 1 — High or low?',
-    descHe: 'צליל הצפרדע (נמוך), הברווז (אמצע) והציפור (גבוה) — פער רחב וברור לגיל 3.',
-    descEn: 'Frog (low C3), Duck (mid G4) and Bird (high C6) — wide, clear gap for age 3.',
-    hearsHe: '״מישהו שר מאחורי העלה. מי זה היה?״', hearsEn: '"Someone sang behind the leaf. Who was it?"',
-    btnHe: '▶ האזינו: 3 הקולות', btnEn: '▶ Listen: 3 voices' },
-  { kind: 'drum-slow', titleHe: 'שלב 2 — מהר או לאט?', titleEn: 'Step 2 — Fast or slow?',
-    descHe: 'תוף נימפאה מעץ רך. קצב איטי לחילזון (כ-0.8 שנ׳) או מהיר לארנבת (כ-0.27 שנ׳).',
-    descEn: 'Soft wooden lily-pad drum. Slow beat for snail (~0.8s) or fast for hare (~0.27s).',
-    hearsHe: '״החילזון רוצה לרקוד. נגנו בתוף לאט!״', hearsEn: '"The snail wants to dance. Play the drum slowly!"',
-    btnHe: '▶ האזינו: קצב איטי', btnEn: '▶ Listen: Slow beat' },
-  { kind: 'step3', titleHe: 'שלב 3 — שירו אחריי', titleEn: 'Step 3 — Sing it back',
-    descHe: 'מנגינה קצרה של 3 תווים (צפרדע → ציפור → ברווז) לחזרה לפי הסדר.',
-    descEn: 'A short 3-note tune (Frog → Bird → Duck) to repeat in order.',
-    hearsHe: '״הקשיבו למנגינה ונגנו אותה בסדר הנכון!״', hearsEn: '"Listen to the tune and tap it back in order!"',
-    btnHe: '▶ האזינו: מנגינת 3 תווים', btnEn: '▶ Listen: 3-note tune' },
-  { kind: 'step4', titleHe: 'שלב 4 — מה בא עכשיו?', titleEn: 'Step 4 — What comes next?',
-    descHe: 'דפוס AB (צפרדע – ציפור – צפרדע – ציפור – ?) עם פתרון מוזיקלי.',
-    descEn: 'AB pattern (Frog – Bird – Frog – Bird – ?) with the next note.',
-    hearsHe: '״צפרדע, ציפור, צפרדע, ציפור… מי בא עכשיו?״', hearsEn: '"Frog, bird, frog, bird… who comes next?"',
-    btnHe: '▶ האזינו: דפוס AB', btnEn: '▶ Listen: AB pattern' },
-];
 
 const ART_LABELS = {
-  'bg.jpg':           ['רקע בריכת הערב (2560×1440 · 497KB)', 'Dusk pond background (2560×1440 · 497KB)'],
-  'snail-idle.png':   ['חילזון — מנוחה (368×308 · 130KB)', 'Snail — idle (368×308 · 130KB)'],
-  'snail-dance1.png': ['חילזון — ריקוד 1 (363×368 · 142KB)', 'Snail — dance 1 (363×368 · 142KB)'],
-  'snail-dance2.png': ['חילזון — ריקוד 2 (354×368 · 137KB)', 'Snail — dance 2 (354×368 · 137KB)'],
-  'hare-idle.png':    ['ארנבת — מנוחה (209×430 · 111KB)', 'Hare — idle (209×430 · 111KB)'],
-  'hare-dance1.png':  ['ארנבת — ריקוד 1 (301×430 · 130KB)', 'Hare — dance 1 (301×430 · 130KB)'],
-  'hare-dance2.png':  ['ארנבת — ריקוד 2 (338×430 · 127KB)', 'Hare — dance 2 (338×430 · 127KB)'],
+  'bg.jpg':                  ['רקע בריכת הערב (2560×1440 · 497KB)', 'Dusk pond background (2560×1440 · 497KB)'],
+  'cover.jpg':               ['עטיפת המשחק (800×800 · 121KB)', 'Game cover (800×800 · 121KB)'],
+  'frog-idle.png':           ['צפרדע — מנוחה (122KB)', 'Frog — idle (122KB)'],
+  'frog-singing.png':        ['צפרדע — שרה נמוך (129KB)', 'Frog — singing low (129KB)'],
+  'frog-happy.png':          ['צפרדע — שמחה (130KB)', 'Frog — happy (130KB)'],
+  'duck-idle.png':           ['ברווז — מנוחה (88KB)', 'Duck — idle (88KB)'],
+  'duck-singing.png':        ['ברווז — שר ביניים (108KB)', 'Duck — singing mid (108KB)'],
+  'duck-happy.png':          ['ברווז — שמח (110KB)', 'Duck — happy (110KB)'],
+  'bird-idle.png':           ['ציפור — מנוחה (121KB)', 'Bird — idle (121KB)'],
+  'bird-singing.png':        ['ציפור — שרה גבוה (130KB)', 'Bird — singing high (130KB)'],
+  'bird-happy.png':          ['ציפור — שמחה (136KB)', 'Bird — happy (136KB)'],
+  'hedgehog-waiting.png':    ['קיפוד מנצח — ממתין (130KB)', 'Hedgehog — waiting (130KB)'],
+  'hedgehog-baton-up.png':   ['קיפוד מנצח — שרביט למעלה (136KB)', 'Hedgehog — baton up (136KB)'],
+  'hedgehog-conducting.png': ['קיפוד מנצח — מנצח (139KB)', 'Hedgehog — conducting (139KB)'],
+  'hedgehog-cheering.png':   ['קיפוד מנצח — מריע (138KB)', 'Hedgehog — cheering (138KB)'],
+  'hedgehog-hmm.png':        ['קיפוד מנצח — הממ… ראש מוטה (132KB)', 'Hedgehog — hmm tilted head (132KB)'],
+  'snail-idle.png':          ['חילזון — מנוחה (130KB)', 'Snail — idle (130KB)'],
+  'snail-dance1.png':        ['חילזון — ריקוד 1 (142KB)', 'Snail — dance 1 (142KB)'],
+  'snail-dance2.png':        ['חילזון — ריקוד 2 (137KB)', 'Snail — dance 2 (137KB)'],
+  'hare-idle.png':           ['ארנבת — מנוחה (111KB)', 'Hare — idle (111KB)'],
+  'hare-dance1.png':         ['ארנבת — ריקוד 1 (130KB)', 'Hare — dance 1 (130KB)'],
+  'hare-dance2.png':         ['ארנבת — ריקוד 2 (127KB)', 'Hare — dance 2 (127KB)'],
+  'leaf-down.png':           ['עלה מחבוא — למטה (119KB)', 'Hiding leaf — down (119KB)'],
+  'leaf-lifted.png':         ['עלה מחבוא — מורם (85KB)', 'Hiding leaf — lifted (85KB)'],
+  'drum-idle.png':           ['תוף נימפאה — רגיל (143KB)', 'Lily-pad drum — idle (143KB)'],
+  'drum-hit.png':            ['תוף נימפאה — מוקש (147KB)', 'Lily-pad drum — hit (147KB)'],
+  'stone-blank.png':         ['אבן דפוס חלקה (143KB)', 'Blank pattern stone (143KB)'],
+  'head-frog.png':           ['ראש צפרדע לאבן (47KB)', 'Frog head for stone (47KB)'],
+  'head-duck.png':           ['ראש ברווז לאבן (37KB)', 'Duck head for stone (37KB)'],
+  'head-bird.png':           ['ראש ציפור לאבן (57KB)', 'Bird head for stone (57KB)'],
 };
 
 function renderPage() {
-  document.getElementById('step2-devices').innerHTML = `
-    <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderStep2Scene('laptop', step2State)}</div>
-    <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderStep2Scene('phone', step2State)}</div>`;
-  document.getElementById('step2-hears').innerHTML = `<strong>${t('הילד שומע:', 'Child hears:')}</strong>${t(...STEP2_HEARS[step2State])}`;
+  ['step1', 'step2', 'step3', 'step4'].forEach((step) => {
+    const st = stateByStep[step];
+    document.getElementById(`${step}-devices`).innerHTML = `
+      <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderScene(step, 'laptop', st)}</div>
+      <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderScene(step, 'phone', st)}</div>`;
+    document.getElementById(`${step}-hears`).innerHTML = `<strong>${t('הילד שומע:', 'Child hears:')}</strong>${t(...HEARS[step][st])}`;
+  });
 
-  document.getElementById('stage-devices').innerHTML = `
-    <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderStageScene('laptop', stageState)}</div>
-    <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderStageScene('phone', stageState)}</div>`;
-  document.getElementById('stage-hears').innerHTML = `<strong>${t('הילד שומע:', 'Child hears:')}</strong>${t(...STAGE_HEARS[stageState])}`;
-
-  document.getElementById('sound-grid').innerHTML = SOUND_TILES.map((item) => `
-    <div class="sound-tile">
-      <div>
-        <h3>${t(item.titleHe, item.titleEn)}</h3>
-        <p>${t(item.descHe, item.descEn)}</p>
+  document.getElementById('cover-showcase').innerHTML = `
+    <div class="cartridge-card">
+      <img src="${ART}cover.jpg" alt="${t('עטיפת תזמורת הלילה', 'The Night Orchestra cover')}">
+      <div class="cartridge-meta">
+        <span class="cartridge-title">${t('תזמורת הלילה', 'The Night Orchestra')}</span>
+        <span class="cartridge-sub">${t('מוזיקה · גילאי 3–6', 'Music · Ages 3–6')}</span>
       </div>
-      <div class="hears-mini">${t(item.hearsHe, item.hearsEn)}</div>
-      <div><button type="button" class="listen-btn" data-sound="${item.kind}">${t(item.btnHe, item.btnEn)}</button></div>
-    </div>`).join('');
+    </div>
+    <div class="cover-small-wrap">
+      <div class="header-icon-row">
+        <img src="${ART}cover.jpg" alt="">
+        <div>
+          <div style="font-weight:700;color:#fff">${t('אייקון בכותרת המשחק (52×52)', 'Game header icon (52×52)')}</div>
+          <div style="font-size:0.82rem;color:var(--muted)">${t('הקיפוד ושלושת הנגנים קריאים גם בקטן, ללא טקסט על התמונה.', 'Hedgehog and three musicians stay clear even at small size, with no text on the picture.')}</div>
+        </div>
+      </div>
+    </div>`;
 
   document.getElementById('gallery-have').innerHTML = Object.entries(ART_LABELS).map(([file, names]) => {
-    const cls = file === 'bg.jpg' ? ' bg' : '';
+    const cls = file === 'bg.jpg' ? ' bg' : (file === 'cover.jpg' ? ' cover' : '');
     return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt=""></div>
       <figcaption class="g-cap">${t(...names)}</figcaption></figure>`;
   }).join('');
@@ -723,34 +1117,30 @@ function applyLang() {
 }
 
 document.getElementById('lang-btn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; applyLang(); });
-document.getElementById('step2-switch').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-state]');
-  if (!b) return;
-  step2State = b.dataset.state;
-  document.querySelectorAll('#step2-switch button').forEach((x) => x.classList.toggle('active', x === b));
-  renderPage();
-});
-document.getElementById('stage-switch').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-state]');
-  if (!b) return;
-  stageState = b.dataset.state;
-  document.querySelectorAll('#stage-switch button').forEach((x) => x.classList.toggle('active', x === b));
-  renderPage();
-});
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-sound]');
-  if (!b) return;
-  playSample(b.dataset.sound, b);
+  const swBtn = e.target.closest('.switch button[data-state]');
+  if (swBtn) {
+    const sw = swBtn.closest('.switch');
+    const step = sw.dataset.step;
+    stateByStep[step] = swBtn.dataset.state;
+    sw.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === swBtn));
+    renderPage();
+    return;
+  }
+  const soundBtn = e.target.closest('button[data-sound]');
+  if (soundBtn) {
+    playSample(soundBtn.dataset.sound, soundBtn);
+  }
 });
 
-/* Solo mode for true-device-size screenshots: ?solo=step2&dev=laptop&state=start */
+/* Solo mode for true-device-size screenshots: ?solo=step1&dev=phone&state=right */
 const q = new URLSearchParams(location.search);
 if (q.get('solo')) {
   const sc = q.get('solo');
   const dev = q.get('dev') === 'phone' ? 'phone' : 'laptop';
   const st = q.get('state') || 'start';
   document.body.classList.add('solo');
-  document.getElementById('solo').innerHTML = sc === 'stage' ? renderStageScene(dev, st) : renderStep2Scene(dev, st);
+  document.getElementById('solo').innerHTML = renderScene(sc, dev, st);
 } else {
   applyLang();
 }
