@@ -81,3 +81,8 @@ it). Queue resumed: 72c started, then 73b. Gemini week 97% left.
 ## 2026-12-20 21:05 IL — Word Garden mock-up passes; Night Orchestra phone fix
 - Word Garden fix round (72c, 29860f9): Claude looked at every view (he + en, laptop + phone, start + right answer). Phone now uses bg-phone.jpg with all 4 holes, big packets on the ledge, the planted packet leaves the ledge, new mole poses read clearly. PASS. The mock-up page and art are merged into main so Almon can see it at https://marbleplay.kids/mockups/word-garden/
 - Night Orchestra art finish (73b, f89811d): all characters, drum, stones, heads, cover and the 4-step page made. Laptop views PASS. Phone views fail: the wide background is shrunk, the top ~40% is empty sky and the musicians are only ~80 px. Queued 73c: one portrait bg-phone.jpg, bigger musicians and stones on phone, sharper head pictures.
+
+## 2026-12-20 21:35 IL — Night Orchestra mock-up passes
+- Phone fix (73c, 17d3291): portrait bg-phone.jpg, musicians 110-140 px, stones and drum in the lower half. Claude looked at phone + laptop, he + en, start + right answer: PASS. Note for the game: the bird must be the smallest musician (it is about the duck's size now).
+- Mock-up page and art merged into main: https://marbleplay.kids/mockups/night-orchestra/
+- Queued 74: Word Garden hand-over 2 (the playable game). Night Orchestra game follows after Word Garden is reviewed.
