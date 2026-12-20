@@ -1,8 +1,8 @@
 # The Night Orchestra — Visual Style Reference (`style.md`)
 
 **Game:** The Night Orchestra / תזמורת הלילה (`night-orchestra`)
-**Reference image:** `assets/worlds/night-orchestra/bg.jpg` (warm dusk woodland pond diorama with four empty sculpted clay lily pads, lantern-lit mossy left shore, reeds, and low crescent moon in the Marble Play house clay-diorama aesthetic).
-**Status (2026-12-20):** Hand-over 1 complete — all **30 art files** ready (`bg.jpg`, `cover.jpg`, 3 musicians × 3 poses, hedgehog conductor × 5 poses, 2 dancers × 3 poses, big reed leaf × 2 states, lily-pad drum × 2 states, blank pattern stone, and 3 musician head cut-outs). Zero code-drawn objects and zero placeholders.
+**Reference image:** `assets/worlds/night-orchestra/bg.jpg` (landscape 2560×1440) and matching portrait `assets/worlds/night-orchestra/bg-phone.jpg` (1440×2560, same dusk pond diorama composed for upright phones).
+**Status (2026-12-20):** Hand-over 1 + fix round 1 complete — all **31 art files** ready (`bg.jpg`, `bg-phone.jpg`, `cover.jpg`, 3 musicians × 3 poses, hedgehog conductor × 5 poses, 2 dancers × 3 poses, big reed leaf × 2 states, lily-pad drum × 2 states, blank pattern stone, and 3 musician head cut-outs). Zero code-drawn objects and zero placeholders.
 
 ## One Style Prompt
 
@@ -23,12 +23,26 @@
 - **Open calm foreground pond water (for Step 2 drum & Step 4 pattern stones):** `x 24%..72%`, `y 74%..95%`.
 - **Open dusk sky (for code-effect fireflies):** `x 26%..72%`, `y 6%..34%` (crescent moon at `(62%, 13%)`).
 
+## Painted Landmarks in `bg-phone.jpg` (% of 1440×2560 portrait frame)
+
+- **Compact dusk sky + crescent moon:** `y 0%..22%`, crescent moon at `(65%, 11.5%)`.
+- **Left & right bank hanging lanterns:** `(18%, 31.5%)` and `(84%, 33.5%)`.
+- **Upper-left mossy bank (conductor & Step 2 dancers):** clear flat shelf `x 9%..43%`, `y 41%..49%`.
+- **Upper-right mossy bank (Step 2 conductor):** `x 72%..86%`, `y 39%..45%`.
+- **Back reed clumps (Step 1 hiding leaf):** left `x 29%..40%`, `y 28%..40.5%`; right `x 62%..74%`, `y 28%..40.5%`.
+- **Three large empty sculpted lily pads (staggered middle triangle):**
+  - Pad 1 (middle-left): span `x 10.5%..41.0%`, `y 55.2%..62.4%`.
+  - Pad 2 (upper-center): span `x 41.2%..68.0%`, `y 49.8%..55.4%`.
+  - Pad 3 (middle-right): span `x 60.0%..91.0%`, `y 56.8%..64.8%`.
+- **Open calm foreground pond water (Step 2 drum & Step 4 pattern stones):** `y 66%..100%`.
+
 ## Complete Asset Inventory (`assets/worlds/night-orchestra/`)
 
 All cut-outs are full 24-bit RGBA transparent PNGs, ≥ 2× display size, warm-dusk graded, and under 150 KB; `bg.jpg` is 497 KB (< 800 KB); `cover.jpg` is 121 KB (< 150 KB).
 
 ### Background & Cover
 - **`bg.jpg`** — 2560×1440 JPEG (497 KB). Empty dusk pond stage with 4 empty lily pads, mossy left bank, reeds, two bank lanterns, silhouetted trees, low crescent moon. Zero animals or props painted in.
+- **`bg-phone.jpg`** — 1440×2560 portrait JPEG (463 KB). Same dusk pond diorama composed for upright phones: compact starry sky + moon at top, mossy upper-left bank, two hanging lanterns, reeds, 3 large empty lily pads across the middle, and open calm water in the lower third. Zero animals or props painted in.
 - **`cover.jpg`** — 800×800 JPEG (121 KB, no text). Composed from `bg.jpg`, `hedgehog-conducting.png`, `frog-singing.png`, `duck-singing.png`, and `bird-singing.png` with shadows, water ripples, and glowing fireflies.
 
 ### Musicians — 3 Animals × 3 Poses (fixed relative sizes: Frog biggest > Duck medium > Bird smallest)

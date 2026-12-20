@@ -158,35 +158,8 @@
   .scene--phone  { aspect-ratio: 390 / 844; }
   .scene > * { position: absolute; }
 
-  /* Seamless starry dusk sky extension above bg.jpg on upright phones, with dark pine-canopy corners matching bg.jpg trees. */
-  .sky-ext {
-    z-index: 1; left: 0; right: 0; top: 0;
-    background:
-      radial-gradient(ellipse 46% 78% at 0% 100%, rgba(12, 18, 28, 0.92) 0%, rgba(16, 24, 38, 0.55) 55%, transparent 82%),
-      radial-gradient(ellipse 46% 78% at 100% 100%, rgba(12, 18, 28, 0.92) 0%, rgba(16, 24, 38, 0.55) 55%, transparent 82%),
-      radial-gradient(1.5px 1.5px at 18% 22%, rgba(255,248,220,0.85), transparent),
-      radial-gradient(1.2px 1.2px at 31% 44%, rgba(220,235,255,0.75), transparent),
-      radial-gradient(1.8px 1.8px at 48% 18%, rgba(255,244,210,0.9), transparent),
-      radial-gradient(1.2px 1.2px at 65% 36%, rgba(230,240,255,0.72), transparent),
-      radial-gradient(1.6px 1.6px at 78% 20%, rgba(255,245,215,0.85), transparent),
-      radial-gradient(1.2px 1.2px at 56% 62%, rgba(235,242,255,0.65), transparent),
-      radial-gradient(1.3px 1.3px at 39% 70%, rgba(255,245,215,0.6), transparent),
-      linear-gradient(180deg, #16223e 0%, #223054 62%, #2c3a62 100%);
-  }
-
   .world { z-index: 2; }
   .world img { display: block; width: 100%; height: 100%; }
-  .world--masked {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 92%, transparent 100%);
-            mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 92%, transparent 100%);
-  }
-
-  /* Short calm water margin below bg.jpg on upright phones. */
-  .water-ext {
-    z-index: 1; left: 0; right: 0; bottom: 0;
-    background-image: url('../../assets/worlds/night-orchestra/bg.jpg');
-    background-repeat: no-repeat;
-  }
 
   /* Code effects only: dusk tint, lantern warmth, contact + cast shadows, water ripples, fireflies, music notes. */
   .dusk-tint {
@@ -349,6 +322,8 @@
   .g-item.bg { grid-column: 1 / -1; }
   .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
   .g-item.bg .g-img img { width: 100%; max-height: none; aspect-ratio: 16 / 9; object-fit: cover; }
+  .g-item.bg-phone .g-img { height: 220px; background: #101626; padding: 6px; }
+  .g-item.bg-phone .g-img img { height: 100%; width: auto; border-radius: 8px; object-fit: contain; }
   .g-item.cover .g-img { background: #101626; padding: 6px; }
   .g-item.cover .g-img img { border-radius: 8px; }
   .g-cap { font-size: 0.76rem; color: var(--muted); }
@@ -372,10 +347,10 @@
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>כל 30 חלקי האמנות מוכנים:</strong> רקע בריכת הערב (<code>bg.jpg</code>), 3 נגנים בגודל קבוע (צפרדע הגדולה, ברווז בינוני, ציפור הקטנה — 3 תנוחות לכל אחד), קיפוד מנצח (5 תנוחות), חילזון וארנבת (3 תנוחות לכל אחד), עלה מחבוא שנטוע בקנים (סגור + מורם), תוף נימפאה (רגיל + מוקש), אבן דפוס חלקה + 3 ראשי נגנים, ועטיפת 800×800."
-       data-en="<strong>All 30 art pieces complete:</strong> dusk pond background (<code>bg.jpg</code>), 3 musicians at fixed relative sizes (big frog, medium duck, little bird — 3 poses each), hedgehog conductor (5 poses), snail & hare dancers (3 poses each), rooted reed hiding leaf (down + lifted), lily-pad drum (idle + hit), blank pattern stone + 3 musician head cut-outs, and 800×800 cover."></p>
-    <p data-he="<strong>כל מה שהילד נוגע בו הוא חיתוך אמנות אמיתי:</strong> הקוד מצייר רק אפקטים (צללי מגע, טבעות אדווה במים, הילת פנסים, גחליליות ותווים). בטלפון זקוף הבריכה יורדת לאזור האגודל, וכל מטרה גדולה מ-64px ובמרחק של לפחות 10% מהקצוות."
-       data-en="<strong>Every tappable object is real art:</strong> code draws only effects (contact shadows, water ripple rings, lantern glow, fireflies, music notes). On upright phones the pond sits down in the thumb zone, with every tappable target ≥ 64px and ≥ 10% from the edges."></p>
+    <p data-he="<strong>כל 31 חלקי האמנות מוכנים:</strong> רקע בריכת הערב למחשב (<code>bg.jpg</code>) ורקע ייעודי לטלפון זקוף (<code>bg-phone.jpg</code>), 3 נגנים בגודל קבוע (צפרדע הגדולה, ברווז בינוני, ציפור הקטנה — 3 תנוחות לכל אחד), קיפוד מנצח (5 תנוחות), חילזון וארנבת (3 תנוחות לכל אחד), עלה מחבוא שנטוע בקנים (סגור + מורם), תוף נימפאה (רגיל + מוקש), אבן דפוס חלקה + 3 ראשי נגנים, ועטיפת 800×800."
+       data-en="<strong>All 31 art pieces complete:</strong> dusk pond landscape background (<code>bg.jpg</code>) and dedicated portrait phone background (<code>bg-phone.jpg</code>), 3 musicians at fixed relative sizes (big frog, medium duck, little bird — 3 poses each), hedgehog conductor (5 poses), snail & hare dancers (3 poses each), rooted reed hiding leaf (down + lifted), lily-pad drum (idle + hit), blank pattern stone + 3 musician head cut-outs, and 800×800 cover."></p>
+    <p data-he="<strong>כל מה שהילד נוגע בו הוא חיתוך אמנות אמיתי:</strong> הקוד מצייר רק אפקטים (צללי מגע, טבעות אדווה במים, הילת פנסים, גחליליות ותווים). בטלפון זקוף הנגנים יושבים על 3 נימפאות גדולות ברוחב ≥ 110px, התוף ~150px והאבנים ≥ 64px בחצי התחתון, ובמרחק של לפחות 10% מהקצוות."
+       data-en="<strong>Every tappable object is real art:</strong> code draws only effects (contact shadows, water ripple rings, lantern glow, fireflies, music notes). On upright phones the musicians sit on 3 big lily pads at ≥ 110px wide, the drum is ~150px and the pattern stones ≥ 64px in the lower half, all ≥ 10% from the edges."></p>
   </section>
 
   <!-- Step 1: High or low? -->
@@ -480,7 +455,7 @@
   <section class="card" id="gallery">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="כל חלקי האמנות (30 קבצים)" data-en="All art pieces (30 files)">כל חלקי האמנות (30 קבצים)</h2>
+        <h2 data-he="כל חלקי האמנות (31 קבצים)" data-en="All art pieces (31 files)">כל חלקי האמנות (31 קבצים)</h2>
         <span class="badge" data-he="רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB" data-en="Dark dusk + light backing to check edges · all cut-outs < 150KB">רקע לילה כהה + בהיר לבדיקת שוליים · כל חיתוך < 150KB</span>
       </div>
     </div>
@@ -526,27 +501,29 @@ const IMG = {
   'head-bird.png':           [220, 179],
 };
 
-/* Cameras on bg.jpg (in % of the scene frame).
+/* Cameras on bg.jpg (laptop 2560x1440) and bg-phone.jpg (phone upright 1440x2560).
    Laptop 1280x800 (1.60) shows bg.jpg (1.778) full-height with gentle horizontal crop.
-   Phone upright 390x844 (0.462) positions bg.jpg in the lower-middle band (with seamless starry dusk sky above
-   and only a short bottom water margin) so lily pads, drum, and pattern stones sit right in the child's thumb zone
-   with zero empty water wasteland below, every tappable object >= 64px and >= 10% from all edges. */
+   Phone upright 390x844 (0.462) shows the dedicated portrait bg-phone.jpg (0.5625) full-height
+   (W=121.73%, left=-10.865%, H=100%) — compact sky + moon at top, mossy left bank for the hedgehog
+   and dancers, 3 big lily pads across the middle, and open calm water in the lower third for the
+   drum (Step 2) and 5 pattern stones (Step 4). Zero sky/water filler bands. */
 const CAM = {
   pond: {
-    laptop: { w: 1280, h: 800, cam: { left: -5.55, top: 0, W: 111.11, H: 100 } },
-    phone:  { w: 390,  h: 844, cam: { left: -29.0, top: 30.0, W: 160.0, H: 62.0 }, extendSkyWater: true },
+    laptop: { w: 1280, h: 800, bg: 'bg.jpg',       cam: { left: -5.55,   top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, bg: 'bg-phone.jpg', cam: { left: -10.865, top: 0, W: 121.73, H: 100 } },
   },
   step2: {
-    laptop: { w: 1280, h: 800, cam: { left: -4.2, top: 0, W: 111.11, H: 100 } },
-    phone:  { w: 390,  h: 844, cam: { left: -10.5, top: 23.0, W: 192.0, H: 63.0 }, extendSkyWater: true },
+    laptop: { w: 1280, h: 800, bg: 'bg.jpg',       cam: { left: -4.2,    top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, bg: 'bg-phone.jpg', cam: { left: -10.865, top: 0, W: 121.73, H: 100 } },
   },
   step4: {
-    laptop: { w: 1280, h: 800, cam: { left: -5.55, top: 0, W: 111.11, H: 100 } },
-    phone:  { w: 390,  h: 844, cam: { left: -29.0, top: 22.0, W: 160.0, H: 60.0 }, extendSkyWater: true },
+    laptop: { w: 1280, h: 800, bg: 'bg.jpg',       cam: { left: -5.55,   top: 0, W: 111.11, H: 100 } },
+    phone:  { w: 390,  h: 844, bg: 'bg-phone.jpg', cam: { left: -10.865, top: 0, W: 121.73, H: 100 } },
   },
 };
 
-/* Fixed relative heights (% of bg.jpg height) — Frog biggest > Duck medium > Bird smallest (section 8 item 5). */
+/* Fixed relative heights (% of bg height) — Frog biggest > Duck medium > Bird smallest (section 8 item 5).
+   On phone upright (844px tall), musicians are >= 110px wide on their pads (Frog ~144px, Duck ~112px, Bird ~114px). */
 const SIZE = {
   frog:     20.0,
   duck:     18.2,
@@ -555,12 +532,28 @@ const SIZE = {
   hare:     18.6,
   snail:    11.4,
 };
+const PHONE_SIZE = {
+  frog:     15.8, /* 133px tall -> ~138px wide (biggest, crisp <= 157px) */
+  duck:     18.8, /* 159px tall -> ~110px wide (medium, crisp <= 120px) */
+  bird:     13.6, /* 115px tall -> ~113px wide (smallest, crisp <= 167px) */
+  hedgehog: 13.8, /* 116px tall on upper-left mossy bank */
+  hare:     14.4, /* 122px tall on mossy bank */
+  snail:     8.8, /*  74px tall (~89px wide) on mossy bank */
+};
 
-/* Painted lily pads in bg.jpg (% of 2560x1440): exact flat top centers for musicians. */
-const PADS = {
+/* Painted lily pads in bg.jpg (laptop) and bg-phone.jpg (phone upright): exact flat top centers for musicians. */
+const PADS_LAPTOP = {
   1: { cx: 40.8, bottom: 62.0, rw: 14.8, rh: 6.4 },
   2: { cx: 55.0, bottom: 56.8, rw: 12.6, rh: 5.5 },
   3: { cx: 66.8, bottom: 61.5, rw: 13.8, rh: 6.2 },
+};
+const PADS_PHONE = {
+  /* Pad 1 (middle-left):  bg x 10.5..41.0, y 55.2..62.4 — musician sits cleanly on pad with >= 10% left margin in all poses */
+  1: { cx: 31.4, cxWide: 32.8, bottom: 61.4, rw: 30.5, rh: 7.4 },
+  /* Pad 2 (upper-center): bg x 41.2..68.0, y 49.8..55.4 */
+  2: { cx: 54.6, cxWide: 54.6, bottom: 54.4, rw: 26.8, rh: 5.8 },
+  /* Pad 3 (middle-right): bg x 60.0..91.0, y 56.8..64.8 — musician sits cleanly on pad with >= 10% right margin in all poses */
+  3: { cx: 68.4, cxWide: 67.2, bottom: 63.0, rw: 31.0, rh: 7.8 },
 };
 
 const stateByStep = { step1: 'start', step2: 'start', step3: 'start', step4: 'start' };
@@ -616,10 +609,13 @@ function shadow(b, centerX, centerY, width, height, ink, cast = false) {
 }
 
 function padRipple(dev, pad, active = false) {
+  const isPhone = dev.w < 500;
   const c = dev.cam;
-  const w = pad.rw * 1.18 * c.W / 100;
-  const h = pad.rh * 1.32 * c.H / 100;
-  const pt = worldPoint(dev, pad.cx, pad.bottom - 1.2);
+  const w = pad.rw * (isPhone ? 1.12 : 1.18) * c.W / 100;
+  const h = pad.rh * (isPhone ? 1.24 : 1.32) * c.H / 100;
+  /* Visual pad center in bg-phone.jpg for pads 1 & 3 (slightly outward of inner-safe musician cx) */
+  const ripCx = isPhone ? (pad === PADS_PHONE[1] ? 25.8 : pad === PADS_PHONE[3] ? 75.5 : pad.cx) : pad.cx;
+  const pt = worldPoint(dev, ripCx, pad.bottom - 1.2);
   const b = { left: pt.x - w / 2, top: pt.y - h / 2, width: w, height: h };
   return `<span class="water-ripple${active ? ' water-ripple--active' : ''}" style="${box(b)}"></span>`;
 }
@@ -643,22 +639,16 @@ function noteFx(x, y, glyph = '♪') {
 }
 
 function renderBgLayers(dev, deepDusk = false) {
+  const isPhone = dev.w < 500;
   const c = dev.cam;
   const parts = [];
-  if (dev.extendSkyWater) {
-    /* Seamless starry dusk sky above bg.jpg so the pond stage sits comfortably down in the thumb zone. */
-    parts.push(`<div class="sky-ext" style="height:${(c.top + 14).toFixed(2)}%"></div>`);
-    /* Short quiet dark pond water band below bg.jpg bottom edge. */
-    const waterTop = c.top + c.H - 7;
-    const posX = Math.max(0, Math.min(100, (-c.left) / (c.W - 100) * 100));
-    parts.push(`<div class="water-ext" style="top:${waterTop.toFixed(2)}%;background-size:${c.W}% 420%;background-position:${posX.toFixed(2)}% 98%"></div>`);
-  }
-  parts.push(`<div class="world${dev.extendSkyWater ? ' world--masked' : ''}" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}bg.jpg" alt=""></div>`);
+  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}${dev.bg}" alt=""></div>`);
   parts.push(`<div class="dusk-tint${deepDusk ? ' dusk-tint--deep' : ''}"></div>`);
-  for (const [lx, ly] of [[20.3, 37.5], [80.8, 35.5]]) {
+  const lanterns = isPhone ? [[18.0, 31.5], [84.0, 33.5]] : [[20.3, 37.5], [80.8, 35.5]];
+  for (const [lx, ly] of lanterns) {
     const p = worldPoint(dev, lx, ly);
     if (p.x > -20 && p.x < 120) {
-      const sz = dev.extendSkyWater ? 28 : 15;
+      const sz = isPhone ? 24 : 15;
       parts.push(`<div class="lantern-glow" style="left:${(p.x - sz / 2).toFixed(2)}%;top:${(p.y - sz * 0.65).toFixed(2)}%;width:${sz}%;aspect-ratio:1;"></div>`);
     }
   }
@@ -667,11 +657,14 @@ function renderBgLayers(dev, deepDusk = false) {
 
 /* Place a musician on a painted lily pad with contact + cast shadows and water ripple ring. */
 function renderMusicianOnPad(dev, animal, pose, padNum, active = false) {
-  const pad = PADS[padNum];
+  const isPhone = dev.w < 500;
+  const pad = (isPhone ? PADS_PHONE : PADS_LAPTOP)[padNum];
+  const sizes = isPhone ? PHONE_SIZE : SIZE;
   const file = `${animal}-${pose}.png`;
-  const lift = pose === 'happy' ? 1.6 : 0;
-  const hW = SIZE[animal] * (pose === 'happy' ? 1.05 : 1.0);
-  const b = worldPieceBox(dev, file, pad.cx, pad.bottom - lift, hW);
+  const lift = pose === 'happy' ? (isPhone ? 1.1 : 1.6) : 0;
+  const hW = sizes[animal] * (pose === 'happy' ? 1.04 : 1.0);
+  const cx = isPhone && animal === 'frog' && pad.cxWide ? pad.cxWide : pad.cx;
+  const b = worldPieceBox(dev, file, cx, pad.bottom - lift, hW);
   const shY = pose === 'happy' ? 1.04 : 0.96;
   const html = `
     ${padRipple(dev, pad, active)}
@@ -685,8 +678,9 @@ function renderMusicianOnPad(dev, animal, pose, padNum, active = false) {
 
 /* Place Hedgehog conductor grounded on the mossy bank. */
 function renderHedgehogOnBank(dev, pose, wx, wy, scale = 1.0, flip = false) {
+  const isPhone = dev.w < 500;
   const file = `hedgehog-${pose}.png`;
-  const hW = SIZE.hedgehog * scale;
+  const hW = (isPhone ? PHONE_SIZE.hedgehog : SIZE.hedgehog) * scale;
   const b = worldPieceBox(dev, file, wx, wy, hW);
   const cls = (pose === 'cheering' || pose === 'conducting' ? 'piece--lit' : '') + (flip ? ' piece--flip' : '');
   return {
@@ -706,16 +700,20 @@ function renderStep1Scene(devKey, state) {
   const parts = renderBgLayers(dev, false);
   const isRight = state === 'right';
 
-  /* Big reed leaf rooted directly into the back-left cattail reed clump of bg.jpg (stem base at x ~35.5%, y ~53.2%).
-     Arches left into the open reed nook completely clear of both Frog (Pad 1) and Hedgehog (lower mossy bank).
+  /* Big reed leaf rooted directly into the cattail reed clump (back-left on bg.jpg, back-right on bg-phone.jpg)
+     so it stays completely clear of both Hedgehog (mossy upper-left bank) and all 3 musicians on lily pads.
      At start: leaf-down hides the nook completely (section 8 item 1). At right: leaf-lifted reveals the singing bird! */
   const leafFile = isRight ? 'leaf-lifted.png' : 'leaf-down.png';
-  const leafH = isRight ? 19.6 : 19.0;
-  const leafBox = worldPieceBox(dev, leafFile, 31.2, 53.2, leafH);
+  const leafH = isPhone ? (isRight ? 12.8 : 12.4) : (isRight ? 19.6 : 19.0);
+  const leafBox = isPhone
+    ? worldPieceBox(dev, leafFile, 67.2, 39.0, leafH)
+    : worldPieceBox(dev, leafFile, 31.2, 53.2, leafH);
 
   if (isRight) {
     /* Little bird peeking out completely unobstructed from underneath the lifted leaf! */
-    const peekBox = worldPieceBox(dev, 'bird-singing.png', 29.0, 52.6, SIZE.bird * 0.74);
+    const peekBox = isPhone
+      ? worldPieceBox(dev, 'bird-singing.png', 64.4, 38.4, PHONE_SIZE.bird * 0.62)
+      : worldPieceBox(dev, 'bird-singing.png', 29.0, 52.6, SIZE.bird * 0.74);
     parts.push(`<div class="grounded grounded--back">
       ${shadow(peekBox, 0.50, 0.95, 0.78, 0.16, '10 18 12')}
       ${piece('bird-singing.png', 'piece--lit', box(peekBox), true)}
@@ -727,8 +725,8 @@ function renderStep1Scene(devKey, state) {
     ${piece(leafFile, 'piece--leaf', box(leafBox), true)}
   </div>`);
 
-  /* Hedgehog conductor on the mossy left bank (smaller at side on phone upright). */
-  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'baton-up', isPhone ? 24.5 : 18.5, isPhone ? 70.0 : 69.5, isPhone ? 0.70 : 1.0);
+  /* Hedgehog conductor on the mossy upper-left bank. */
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'baton-up', isPhone ? 24.5 : 18.5, isPhone ? 45.6 : 69.5, isPhone ? 0.94 : 1.0);
   parts.push(hh.html);
 
   /* Three musicians on Pads 1, 2, 3 — fixed sizes (Frog > Duck > Bird). */
@@ -738,7 +736,7 @@ function renderStep1Scene(devKey, state) {
   parts.push(duck.html, frog.html, bird.html);
 
   if (isRight) {
-    parts.push(firefly(dev, isPhone ? 50 : 47.0, isPhone ? 18 : 20.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 48 : 47.0, isPhone ? 15 : 20.0, 0, isPhone));
     parts.push(noteFx(bird.b.left + bird.b.width * 0.25, bird.b.top - 2.5, '♪'));
     parts.push(noteFx(bird.b.left + bird.b.width * 0.78, bird.b.top - 5.2, '♫'));
     parts.push(noteFx(leafBox.left + leafBox.width * 0.28, leafBox.top - 1.5, '♪'));
@@ -760,16 +758,20 @@ function renderStep2Scene(devKey, state) {
   const hareFile  = isHare  ? 'hare-dance2.png'  : 'hare-idle.png';
   const snailFile = isSnail ? 'snail-dance2.png' : 'snail-idle.png';
 
-  const hareH = isHare ? SIZE.hare * 1.04 : SIZE.hare;
-  const hareBot = isHare ? 66.2 : 67.4;
-  const snailH = isSnail ? SIZE.snail * 1.08 : SIZE.snail;
+  const baseSizes = isPhone ? PHONE_SIZE : SIZE;
+  const hareH = isHare ? baseSizes.hare * 1.04 : baseSizes.hare;
+  const snailH = isSnail ? baseSizes.snail * 1.08 : baseSizes.snail;
 
-  const hb = worldPieceBox(dev, hareFile,  isPhone ? 15.8 : 13.5, isPhone ? (isHare ? 64.5 : 65.8) : hareBot, isPhone ? hareH * 0.92 : hareH);
-  const sb = worldPieceBox(dev, snailFile, isPhone ? 25.5 : 23.6, isPhone ? 70.6 : 72.0, isPhone ? snailH * 1.00 : snailH);
+  const hb = isPhone
+    ? worldPieceBox(dev, hareFile,  19.0, isHare ? 46.2 : 47.2, hareH)
+    : worldPieceBox(dev, hareFile,  13.5, isHare ? 66.2 : 67.4, hareH);
+  const sb = isPhone
+    ? worldPieceBox(dev, snailFile, 31.6, 47.4, snailH)
+    : worldPieceBox(dev, snailFile, 23.6, 72.0, snailH);
 
-  /* Hedgehog conductor stands on the bank: right bank on laptop, upper-left mossy shelf on upright phone. */
+  /* Hedgehog conductor stands on the right mossy bank under the lantern facing the dancers & drum. */
   const hh = isPhone
-    ? renderHedgehogOnBank(dev, isHit ? 'conducting' : 'waiting', 45.5, 51.2, 0.72, true)
+    ? renderHedgehogOnBank(dev, isHit ? 'conducting' : 'waiting', 76.2, 43.8, 0.88, true)
     : renderHedgehogOnBank(dev, isHit ? 'conducting' : 'waiting', 81.5, 56.8, 0.94, true);
   parts.push(hh.html);
 
@@ -784,10 +786,10 @@ function renderStep2Scene(devKey, state) {
     ${piece(snailFile, isSnail ? 'piece--lit' : '', box(sb), true)}
   </div>`);
 
-  /* Big Lily-Pad Drum floating in foreground water right in the child's thumb zone! */
+  /* Big Lily-Pad Drum floating in open foreground calm water (~150px wide on phone, lower third thumb zone). */
   const drumFile = isHit ? 'drum-hit.png' : 'drum-idle.png';
   const db = isPhone
-    ? scenePieceBox(dev, drumFile, 50.0, 87.0, isHit ? 12.6 : 13.4)
+    ? scenePieceBox(dev, drumFile, 50.0, 84.5, isHit ? 12.8 : 13.7)
     : worldPieceBox(dev, drumFile, 53.5, 90.0, isHit ? 22.8 : 24.0);
 
   parts.push(objRipple(db, isHit, 0.84, 1.28, 0.38));
@@ -798,13 +800,13 @@ function renderStep2Scene(devKey, state) {
   </div>`);
 
   if (isSnail) {
-    parts.push(firefly(dev, isPhone ? 36 : 33.0, isPhone ? 19 : 23.0, 0, isPhone));
-    parts.push(firefly(dev, isPhone ? 62 : 52.0, isPhone ? 15 : 18.0, 0.7, isPhone));
+    parts.push(firefly(dev, isPhone ? 36 : 33.0, isPhone ? 16 : 23.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 58 : 52.0, isPhone ? 12 : 18.0, 0.7, isPhone));
     parts.push(noteFx(sb.left + sb.width * 0.78, sb.top - 2.4, '♪'));
     parts.push(noteFx(db.left + db.width * 0.78, db.top - 2.0, '♫'));
   } else if (isHare) {
-    parts.push(firefly(dev, isPhone ? 32 : 30.0, isPhone ? 18 : 21.0, 0, isPhone));
-    parts.push(firefly(dev, isPhone ? 64 : 46.0, isPhone ? 14 : 17.0, 0.5, isPhone));
+    parts.push(firefly(dev, isPhone ? 32 : 30.0, isPhone ? 15 : 21.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 58 : 46.0, isPhone ? 11 : 17.0, 0.5, isPhone));
     parts.push(noteFx(hb.left + hb.width * 0.82, hb.top - 2.0, '♫'));
     parts.push(noteFx(db.left + db.width * 0.24, db.top - 2.0, '♪'));
     parts.push(noteFx(db.left + db.width * 0.78, db.top - 2.8, '♫'));
@@ -820,7 +822,7 @@ function renderStep3Scene(devKey, state) {
   const parts = renderBgLayers(dev, true);
   const isRight = state === 'right';
 
-  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'conducting', isPhone ? 25.0 : 18.5, isPhone ? 70.0 : 69.5, isPhone ? 0.74 : 1.0);
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'conducting', isPhone ? 24.5 : 18.5, isPhone ? 45.2 : 69.5, isPhone ? 0.94 : 1.0);
   parts.push(hh.html);
 
   /* Shuffled slots vs Step 1 (section 8 item 2): Bird on Pad 1, Frog on Pad 2, Duck on Pad 3. */
@@ -830,10 +832,10 @@ function renderStep3Scene(devKey, state) {
   parts.push(frog.html, bird.html, duck.html);
 
   if (isRight) {
-    parts.push(firefly(dev, isPhone ? 26 : 38.0, isPhone ? 20 : 21.0, 0, isPhone));
-    parts.push(firefly(dev, isPhone ? 52 : 50.0, isPhone ? 14 : 16.0, 0.5, isPhone));
-    parts.push(firefly(dev, isPhone ? 76 : 62.0, isPhone ? 22 : 23.0, 1.0, isPhone));
-    parts.push(noteFx(bird.b.left + bird.b.width * 0.5, bird.b.top - 2.6, '♪'));
+    parts.push(firefly(dev, isPhone ? 28 : 38.0, isPhone ? 17 : 21.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 50 : 50.0, isPhone ? 11 : 16.0, 0.5, isPhone));
+    parts.push(firefly(dev, isPhone ? 74 : 62.0, isPhone ? 18 : 23.0, 1.0, isPhone));
+    parts.push(noteFx(bird.b.left + bird.b.width * (isPhone ? 0.80 : 0.5), bird.b.top - 2.2, '♪'));
     parts.push(noteFx(frog.b.left + frog.b.width * 0.5, frog.b.top - 2.6, '♫'));
     parts.push(noteFx(duck.b.left + duck.b.width * 0.5, duck.b.top - 2.6, '♪'));
   }
@@ -849,7 +851,7 @@ function renderStep4Scene(devKey, state) {
   const isRight = state === 'right';
 
   /* Hedgehog conductor tilts head in 'hmm' at start, cheers on right answer! */
-  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'hmm', isPhone ? 25.0 : 18.5, isPhone ? 68.5 : 69.5, isPhone ? 0.72 : 1.0);
+  const hh = renderHedgehogOnBank(dev, isRight ? 'cheering' : 'hmm', isPhone ? 23.5 : 18.5, isPhone ? 43.8 : 69.5, isPhone ? 0.92 : 1.0);
   parts.push(hh.html);
 
   /* Shuffled slots again (section 8 item 2): Duck on Pad 1, Frog on Pad 2, Bird on Pad 3 (all >= 10% from edges). */
@@ -858,31 +860,33 @@ function renderStep4Scene(devKey, state) {
   const bird = renderMusicianOnPad(dev, 'bird', 'idle', 3, false);
   parts.push(frog.html, duck.html, bird.html);
 
-  /* 5 Pattern stones in the foreground pond water: Frog – Bird – Frog – Bird – [empty / Frog].
-     Each stone gets its own slight scale (90–106%), tilt (-4..+4 deg) and flip so none look stamped identically. */
+  /* 5 Pattern stones in the open lower-third pond water: Frog – Bird – Frog – Bird – [empty / Frog].
+     On phone upright, arranged in ONE gentle curved stepping-stone arc so the left-to-right sequence
+     Frog – Bird – Frog – Bird – ? reads unmistakably while every stone is >= 64px wide and >= 10% from edges. */
   const stones = [
-    { head: 'head-frog.png', wx: 31.0, wy: 87.5, sx: 15.5, sy: 84.0, scale: 0.96, rot: -3.2, flip: false },
-    { head: 'head-bird.png', wx: 42.5, wy: 89.2, sx: 32.8, sy: 86.2, scale: 1.03, rot:  2.4, flip: true  },
-    { head: 'head-frog.png', wx: 54.0, wy: 89.8, sx: 50.0, sy: 87.0, scale: 0.94, rot: -1.8, flip: false },
-    { head: 'head-bird.png', wx: 65.5, wy: 89.0, sx: 67.2, sy: 86.2, scale: 1.05, rot:  3.0, flip: true  },
-    { head: isRight ? 'head-frog.png' : null, wx: 77.5, wy: 87.0, sx: 84.5, sy: 84.0, scale: 1.00, rot: -2.2, flip: false, isTarget: true },
+    { head: 'head-frog.png', wx: 31.0, wy: 87.5, sx: 18.7, sy: 79.2, scale: 0.98, rot: -2.8, flip: false },
+    { head: 'head-bird.png', wx: 42.5, wy: 89.2, sx: 34.4, sy: 83.2, scale: 1.02, rot:  2.0, flip: true  },
+    { head: 'head-frog.png', wx: 54.0, wy: 89.8, sx: 50.0, sy: 85.4, scale: 0.98, rot: -1.6, flip: false },
+    { head: 'head-bird.png', wx: 65.5, wy: 89.0, sx: 65.6, sy: 83.2, scale: 1.03, rot:  2.4, flip: true  },
+    { head: isRight ? 'head-frog.png' : null, wx: 77.5, wy: 87.0, sx: 81.3, sy: 79.2, scale: 1.00, rot: -2.0, flip: false, isTarget: true },
   ];
 
-  stones.forEach((st) => {
+  stones.forEach((st, idx) => {
     const sb = isPhone
-      ? scenePieceBox(dev, 'stone-blank.png', st.sx, st.sy, 5.2 * st.scale)
+      ? scenePieceBox(dev, 'stone-blank.png', st.sx, st.sy, 5.20 * st.scale)
       : worldPieceBox(dev, 'stone-blank.png', st.wx, st.wy, 10.6 * st.scale);
 
     parts.push(objRipple(sb, Boolean(st.isTarget && isRight), 0.86, 1.18, 0.36));
     const flipTf = `${st.flip ? 'scaleX(-1) ' : ''}rotate(${st.rot}deg)`;
     parts.push(`<div class="grounded grounded--front">
       ${shadow(sb, 0.50, 0.90, 1.02, 0.28, '6 14 22', true)}
-      ${piece('stone-blank.png', st.isTarget && isRight ? 'piece--stone piece--lit' : 'piece--stone', box(sb, `transform:${flipTf};`), true)}
+      ${piece('stone-blank.png', st.isTarget && isRight ? 'piece--stone piece--lit' : 'piece--stone', box(sb, `transform:${flipTf};`), true, ` data-stone="${idx + 1}"`)}
     </div>`);
 
     if (st.head) {
-      const headH = sb.height * 0.82;
-      const hb = scenePieceBox(dev, st.head, sb.left + sb.width * 0.50, sb.top + sb.height * 0.68, headH);
+      /* Keep every musician head <= 50% of its natural file width for 2x Retina sharpness. */
+      const headH = sb.height * 0.78;
+      const hb = scenePieceBox(dev, st.head, sb.left + sb.width * 0.50, sb.top + sb.height * 0.66, headH);
       parts.push(`<div class="grounded grounded--front">
         ${shadow(hb, 0.50, 0.92, 0.72, 0.16, '14 18 14')}
         ${piece(st.head, 'piece--head', box(hb), true)}
@@ -896,10 +900,10 @@ function renderStep4Scene(devKey, state) {
   });
 
   if (isRight) {
-    parts.push(firefly(dev, isPhone ? 22 : 34.0, isPhone ? 18 : 22.0, 0, isPhone));
-    parts.push(firefly(dev, isPhone ? 44 : 46.0, isPhone ? 13 : 15.0, 0.4, isPhone));
-    parts.push(firefly(dev, isPhone ? 64 : 58.0, isPhone ? 19 : 21.0, 0.9, isPhone));
-    parts.push(firefly(dev, isPhone ? 80 : 69.0, isPhone ? 14 : 17.0, 1.4, isPhone));
+    parts.push(firefly(dev, isPhone ? 24 : 34.0, isPhone ? 16 : 22.0, 0, isPhone));
+    parts.push(firefly(dev, isPhone ? 45 : 46.0, isPhone ? 11 : 15.0, 0.4, isPhone));
+    parts.push(firefly(dev, isPhone ? 62 : 58.0, isPhone ? 17 : 21.0, 0.9, isPhone));
+    parts.push(firefly(dev, isPhone ? 78 : 69.0, isPhone ? 12 : 17.0, 1.4, isPhone));
     parts.push(noteFx(frog.b.left + frog.b.width * 0.5, frog.b.top - 2.6, '♫'));
   }
 
@@ -1030,7 +1034,8 @@ const HEARS = {
 };
 
 const ART_LABELS = {
-  'bg.jpg':                  ['רקע בריכת הערב (2560×1440 · 497KB)', 'Dusk pond background (2560×1440 · 497KB)'],
+  'bg.jpg':                  ['רקע בריכת הערב — מחשב (2560×1440 · 497KB)', 'Dusk pond background — laptop (2560×1440 · 497KB)'],
+  'bg-phone.jpg':            ['רקע בריכת הערב — טלפון זקוף (1440×2560 · 463KB)', 'Dusk pond background — phone upright (1440×2560 · 463KB)'],
   'cover.jpg':               ['עטיפת המשחק (800×800 · 121KB)', 'Game cover (800×800 · 121KB)'],
   'frog-idle.png':           ['צפרדע — מנוחה (122KB)', 'Frog — idle (122KB)'],
   'frog-singing.png':        ['צפרדע — שרה נמוך (129KB)', 'Frog — singing low (129KB)'],
@@ -1090,8 +1095,10 @@ function renderPage() {
     </div>`;
 
   document.getElementById('gallery-have').innerHTML = Object.entries(ART_LABELS).map(([file, names]) => {
-    const cls = file === 'bg.jpg' ? ' bg' : (file === 'cover.jpg' ? ' cover' : '');
-    return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt=""></div>
+    const cls = file === 'bg.jpg' ? ' bg' : (file === 'bg-phone.jpg' ? ' bg-phone' : (file === 'cover.jpg' ? ' cover' : ''));
+    const dims = IMG[file];
+    const capStyle = dims ? ` style="max-width:min(100%,${Math.floor(dims[0] / 2)}px);max-height:min(100%,${Math.floor(dims[1] / 2)}px)"` : '';
+    return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt=""${capStyle}></div>
       <figcaption class="g-cap">${t(...names)}</figcaption></figure>`;
   }).join('');
 }
