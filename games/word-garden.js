@@ -242,7 +242,7 @@
     { itemId: 'banana',   count: 3, sylKeys: ['wg-syl-he-banana-1', 'wg-syl-he-banana-2', 'wg-syl-he-banana-3'], display: 'בָּ·נָ·נָה' },
     { itemId: 'umbrella', count: 3, sylKeys: ['wg-syl-he-umbrella-1', 'wg-syl-he-umbrella-2', 'wg-syl-he-umbrella-3'], display: 'מִטְ·רִי·יָה' },
     { itemId: 'train',    count: 3, sylKeys: ['wg-syl-he-train-1', 'wg-syl-he-train-2', 'wg-syl-he-train-3'],    display: 'רַ·כֶּ·בֶת' },
-    { itemId: 'apple',    count: 3, sylKeys: ['wg-syl-he-apple-1', 'wg-syl-he-apple-2', 'wg-syl-he-apple-3'],    display: 'תַּ·פּוּ·חַ' },
+    { itemId: 'apple',    count: 2, sylKeys: ['wg-syl-he-apple-1', 'wg-syl-he-apple-2'],                         display: 'תַּ·פּוּחַ' },
   ];
 
   const SYLLABLES_EN = [
@@ -403,6 +403,9 @@
       } else {
         if (targetSound === 'c') forbiddenSounds.add('s');
         if (targetSound === 's') forbiddenSounds.add('c');
+        /* Short vowels "a" (apple) and "u" (umbrella) sound alike to small children. */
+        if (targetSound === 'a') forbiddenSounds.add('u');
+        if (targetSound === 'u') forbiddenSounds.add('a');
       }
       const otherSounds = EDKit.shuffle(
         Object.keys(soundMap).filter((s) => !forbiddenSounds.has(s) && allItems.some((it) => it[soundKey] === s))

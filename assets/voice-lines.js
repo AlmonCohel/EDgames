@@ -524,8 +524,7 @@
     'wg-syl-he-train-2': 'כֶּ',
     'wg-syl-he-train-3': 'בֶת',
     'wg-syl-he-apple-1': 'תַּ',
-    'wg-syl-he-apple-2': 'פּוּ',
-    'wg-syl-he-apple-3': 'חַ',
+    'wg-syl-he-apple-2': 'פּוּחַ',
   });
   Object.assign(en, {
     'spell-ask': 'Listen to the word and spell it',
