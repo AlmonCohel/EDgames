@@ -86,3 +86,9 @@ it). Queue resumed: 72c started, then 73b. Gemini week 97% left.
 - Phone fix (73c, 17d3291): portrait bg-phone.jpg, musicians 110-140 px, stones and drum in the lower half. Claude looked at phone + laptop, he + en, start + right answer: PASS. Note for the game: the bird must be the smallest musician (it is about the duck's size now).
 - Mock-up page and art merged into main: https://marbleplay.kids/mockups/night-orchestra/
 - Queued 74: Word Garden hand-over 2 (the playable game). Night Orchestra game follows after Word Garden is reviewed.
+
+## 2026-12-20 22:30 IL — Word Garden game reviewed and LIVE
+- Gemini built the game (74, b6e4cbf): games/word-garden.js, catalog + cover, 201 voice lines (Mac placeholder voices).
+- Claude review: shoot-game (48 shots, stage 84-88%) looked at; played all 4 steps x 4 rounds to the end in he + en at 1280x800 and 390x844 (touch on phone), with a wrong pick, the second-wrong hint and a wrong clap count each step: 0 errors. Content checked round by round (first sounds, letters, look-alike guard, syllables, rhymes).
+- Claude fixed 2 content slips (9572d43): תפוח claps in 2 (תַּ·פּוּחַ), not 3; English step 1 never offers the a and u sounds (apple / umbrella) together.
+- main fast-forwarded to 9572d43, media check OK, smoke 183/183. Live: https://marbleplay.kids/game.html?id=word-garden
