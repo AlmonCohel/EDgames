@@ -155,6 +155,20 @@ const GAMES = [
     status: 'ready',
   },
   {
+    id: 'night-orchestra',
+    title: { he: 'תזמורת הלילה', en: 'The Night Orchestra' },
+    emoji: '🐸',
+    subject: 'music',
+    ageMin: 3, ageMax: 6,
+    blurb: {
+      he: 'מקשיבים לצלילים של הצפרדע, הברווז והציפור בבריכת הערב — מגלים גבוה ונמוך, מתופפים מהר ולאט, חוזרים על מנגינות ומשלימים דפוסי צלילים!',
+      en: 'Listen to the frog, duck, and little bird at the dusk pond — hear high and low notes, tap fast and slow on the lily-pad drum, sing back tunes, and complete sound patterns!',
+    },
+    sound: true,
+    fullscreen: true,
+    status: 'ready',
+  },
+  {
     id: 'color-pop',
     title: { he: 'פיצוץ צבעים', en: 'Color Pop' },
     emoji: '🎈',

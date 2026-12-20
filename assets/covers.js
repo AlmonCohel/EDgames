@@ -804,6 +804,10 @@ const EDCovers = (() => {
     /* The Word Garden: cover composed from the game's sunny morning garden art. */
     'word-garden': () => `
       <image href="assets/worlds/word-garden/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
+
+    /* The Night Orchestra: cover composed from the game's dusk pond diorama art. */
+    'night-orchestra': () => `
+      <image href="assets/worlds/night-orchestra/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
   };
 
   const has = (id) => Boolean(ART[id]);
