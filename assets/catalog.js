@@ -141,6 +141,20 @@ const GAMES = [
     status: 'ready',
   },
   {
+    id: 'word-garden',
+    title: { he: 'גן המילים', en: 'The Word Garden' },
+    emoji: '🌱',
+    subject: 'letters',
+    ageMin: 4, ageMax: 6,
+    blurb: {
+      he: 'מקשיבים לחפרפרת, שותלים שקיות זרעים בערוגה ומשקים — ומגלים צלילים פותחים, אותיות, הברות וחרוזים שצומחים מהאדמה!',
+      en: 'Listen to the little mole, plant seed packets in the garden bed, and water them to grow words by first sound, letter, syllables, and rhyme!',
+    },
+    sound: true,
+    fullscreen: true,
+    status: 'ready',
+  },
+  {
     id: 'color-pop',
     title: { he: 'פיצוץ צבעים', en: 'Color Pop' },
     emoji: '🎈',

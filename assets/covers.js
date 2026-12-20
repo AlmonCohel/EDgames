@@ -800,6 +800,10 @@ const EDCovers = (() => {
     /* Pond in a Jar: cover composed from the game's sunlit windowsill jar art. */
     'pond-in-a-jar': () => `
       <image href="assets/worlds/pond-in-a-jar/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
+
+    /* The Word Garden: cover composed from the game's sunny morning garden art. */
+    'word-garden': () => `
+      <image href="assets/worlds/word-garden/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
   };
 
   const has = (id) => Boolean(ART[id]);

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גן המילים — מסירה 1: אמנות ומסכי הדגמה | The Word Garden — Hand-over 1: Art &amp; Step Mock-ups</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #141911;
+    --panel: #1f271a;
+    --panel-deep: #171d13;
+    --border: rgba(242, 206, 118, 0.28);
+    --gold: #f4cc6c;
+    --leaf: #8cd47e;
+    --text: #faf7ee;
+    --muted: #c8c2b0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(20, 25, 17, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: linear-gradient(135deg, #f4cc6c, #d48e29);
+    color: #191204;
+    font: 700 12px/1 system-ui, sans-serif;
+    padding: 5px 11px; border-radius: 99px;
+  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 1.4vw + 0.6rem, 1.26rem)/1.2 system-ui, sans-serif; }
+  .lang-btn {
+    background: rgba(244, 204, 108, 0.14);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font: 700 13px system-ui, sans-serif;
+    padding: 6px 15px; border-radius: 99px; cursor: pointer;
+    min-height: 36px;
+  }
+
+  .wrap { max-width: 1340px; margin: 0 auto; padding: 18px 14px 56px; display: flex; flex-direction: column; gap: 24px; }
+  .intro {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 18px; color: var(--muted); font-size: 0.94rem;
+  }
+  .intro strong { color: var(--gold); }
+  .intro p { margin: 0 0 6px; }
+  .intro p:last-child { margin: 0; }
+
+  .card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font: 700 clamp(1.06rem, 1.5vw + 0.6rem, 1.36rem)/1.2 system-ui, sans-serif; color: #fff; }
+  .badge {
+    font-size: 12px; font-weight: 700; color: var(--gold);
+    background: rgba(244, 204, 108, 0.12); border: 1px solid rgba(244, 204, 108, 0.34);
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .switch {
+    display: inline-flex; background: rgba(11, 14, 9, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 99px; padding: 3px; gap: 4px;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 12.5px system-ui, sans-serif; padding: 6px 13px; border-radius: 99px; cursor: pointer;
+    min-height: 32px;
+  }
+  .switch button.active { background: linear-gradient(135deg, #f4cc6c, #d48e29); color: #191204; }
+
+  .devices-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+  @media (max-width: 1060px) {
+    .devices-grid { grid-template-columns: 1fr; justify-items: center; }
+    .dev-col.phone { width: min(390px, 100%); }
+  }
+  .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .dev-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+  .dev-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .hears {
+    background: rgba(244, 204, 108, 0.08); border: 1px solid rgba(244, 204, 108, 0.24);
+    border-radius: 12px; padding: 10px 14px; font-size: 0.95rem;
+  }
+  .hears strong { color: var(--gold); margin-inline-end: 6px; }
+
+  /* ==================== LAYERED GARDEN SCENE ==================== */
+  .scene {
+    position: relative; width: 100%; overflow: hidden;
+    border-radius: 16px; border: 2px solid rgba(244, 204, 108, 0.34);
+    background: #4e341c;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+    user-select: none;
+    direction: ltr;               /* World coordinates are always LTR */
+    container-type: inline-size;  /* 1cqw = 1% of scene width */
+  }
+  .scene--laptop { aspect-ratio: 1280 / 800; }
+  .scene--phone  { aspect-ratio: 390 / 844; }
+  .scene > * { position: absolute; }
+
+  .world { z-index: 1; }
+  .world img { display: block; width: 100%; height: 100%; }
+
+  /* Subtle warm morning sun-beam wash from upper-left (code effect only). */
+  .sun-wash {
+    z-index: 2; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 68% 58% at 14% 6%, rgba(255, 240, 188, 0.14) 0%, rgba(255, 224, 148, 0.05) 48%, transparent 75%);
+    mix-blend-mode: screen;
+  }
+
+  .grounded { inset: 0; pointer-events: none; }
+  .shadow {
+    position: absolute; z-index: 4; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.86) 0%,
+      rgb(var(--shadow-ink) / 0.58) 48%,
+      rgb(var(--shadow-ink) / 0.18) 78%,
+      transparent 100%);
+    filter: blur(1.4px);
+  }
+  .shadow--contact {
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.92) 0%,
+      rgb(var(--shadow-ink) / 0.68) 54%,
+      transparent 100%);
+    filter: blur(0.9px);
+  }
+  .shadow--cast {
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.44) 0%,
+      rgb(var(--shadow-ink) / 0.20) 58%,
+      transparent 100%);
+    filter: blur(3.2px);
+  }
+  .shadow--soil {
+    z-index: 5;
+    background: radial-gradient(ellipse closest-side, rgb(24 12 4 / 0.84), rgb(24 12 4 / 0.48) 56%, transparent);
+    filter: blur(1.6px);
+  }
+  .shadow--ledge { z-index: 11; }
+
+  /* Layered clay cut-out with warm morning upper-left rim + lower-right warm bounce */
+  .piece { position: absolute; display: block; pointer-events: none; }
+  .piece img {
+    display: block; width: 100%; height: 100%;
+    filter: saturate(var(--sat, 0.96)) contrast(var(--contrast, 0.96)) sepia(var(--warm, 0.05)) brightness(var(--exposure, 0.98));
+  }
+  .piece::before, .piece::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    mask-image: var(--art);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  /* Warm earthy shading on lower-right side (away from upper-left morning sun) */
+  .piece::before {
+    background: linear-gradient(135deg, transparent 36%, var(--bounce, #583516) 100%);
+    opacity: var(--face-shade, 0.11);
+  }
+  /* Thin warm golden morning rim along upper-left contour */
+  .piece::after {
+    background: linear-gradient(135deg, #fff0be, rgb(255 224 140 / 0.22) 55%, transparent 76%);
+    mask-image: var(--art), var(--art);
+    mask-position: 0 0, clamp(0.8px, 0.18cqw, 1.8px) clamp(0.8px, 0.18cqw, 1.8px);
+    mask-composite: subtract;
+    opacity: var(--rim, 0.26);
+  }
+
+  .mole { z-index: 6; --sat: 0.96; --warm: 0.06; --exposure: 0.97; --bounce: #4a371b; --face-shade: 0.12; --rim: 0.30; }
+  .grown { z-index: 7; --sat: 0.96; --warm: 0.05; --exposure: 0.97; --bounce: #4a2a12; --face-shade: 0.10; --rim: 0.28; }
+  .grown--peeking {
+    clip-path: inset(0 0 38% 0);
+    --exposure: 0.94;
+  }
+  .stage-mound { z-index: 8; --sat: 0.95; --warm: 0.05; --exposure: 0.95; --rim: 0.16; }
+  .sign-wrap { position: absolute; z-index: 9; pointer-events: none; container-type: inline-size; }
+  .sign-wrap .piece { position: relative; width: 100%; height: 100%; --warm: 0.05; --rim: 0.24; }
+  .sign-letter {
+    position: absolute; z-index: 2;
+    left: 12%; right: 12%; top: 15%; height: 42%;
+    display: flex; align-items: center; justify-content: center;
+    font: 800 44cqw/1 'Fredoka', 'Heebo', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    color: #4b2d12;
+    text-shadow: 0 1px 0 rgba(255, 248, 232, 0.75);
+    transform: rotate(-4deg);
+  }
+
+  /* Syllable leaves fanned along the growing stem in Step 3 */
+  .syl-leaf { z-index: 8; --rim: 0.32; }
+  .syl-leaf--glow img {
+    filter: saturate(1.08) brightness(1.06) drop-shadow(0 0 0.9cqw rgba(255, 232, 128, 0.85));
+  }
+
+  /* Front wooden ledge interactive props */
+  .ledge-piece { z-index: 12; }
+  .packet-wrap {
+    position: absolute; z-index: 12; pointer-events: none;
+    container-type: inline-size;
+  }
+  .packet-wrap .piece { position: relative; width: 100%; height: 100%; --sat: 0.95; --warm: 0.05; --exposure: 0.97; --face-shade: 0.08; --rim: 0.22; }
+  .packet-face {
+    position: absolute; z-index: 2;
+    left: 13.5%; right: 13.5%; top: 27%; bottom: 11%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .packet-face img {
+    width: 92%; height: 92%; object-fit: contain; display: block;
+    filter: saturate(0.96) contrast(0.96) sepia(0.05) drop-shadow(0.5cqw 1cqw 1.2cqw rgba(68, 42, 18, 0.28));
+  }
+  .packet-letter {
+    font: 800 58cqw/1 'Fredoka', 'Heebo', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    color: #4a2a10;
+    text-shadow: 0 1px 0 rgba(255, 250, 236, 0.7);
+  }
+  .can-pouring { z-index: 14; --rim: 0.32; }
+  .butterfly { z-index: 15; --rim: 0.34; }
+
+  /* Code effects only: water drops, sparkles, gentle bell chime arcs, soft leaf glow */
+  .drop {
+    z-index: 13; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #aee9ff 42%, #5ec4ee 100%);
+    box-shadow: 0 0 6px rgba(174, 233, 255, 0.6);
+  }
+  .sparkle {
+    z-index: 16; width: 2.2cqw; aspect-ratio: 1; pointer-events: none;
+    background: radial-gradient(circle, #fffde6 0%, #fbca45 48%, transparent 74%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  }
+  .scene--phone .sparkle { width: 4.8cqw; }
+  .chime-ring {
+    z-index: 15; border-radius: 50%; pointer-events: none;
+    border: 2.5px solid rgba(255, 234, 146, 0.78);
+    box-shadow: 0 0 8px rgba(255, 222, 110, 0.45);
+  }
+
+  /* Solo mode: one scene at true device size, for Playwright screenshots */
+  body.solo { background: #000; }
+  body.solo .bar, body.solo .wrap { display: none; }
+  body.solo #solo { display: block; }
+  #solo { display: none; position: fixed; inset: 0; }
+  #solo .scene { width: 100dvw; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+
+  /* Cover preview card */
+  .cover-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .cover-card {
+    width: 214px; height: 214px; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(244, 204, 108, 0.48);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    flex: 0 0 auto;
+  }
+  .cover-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-mini-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 540px; }
+  .cover-mini-row { display: flex; align-items: center; gap: 12px; }
+  .cover-mini {
+    width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid rgba(244, 204, 108, 0.48);
+    flex: 0 0 auto;
+  }
+  .cover-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-note { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  /* Gallery */
+  .gal-group { display: flex; flex-direction: column; gap: 10px; }
+  .gal-group h3 { margin: 8px 0 0; font-size: 0.96rem; color: var(--gold); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .g-item { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+  .g-img {
+    height: 140px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, #173036 50%, #d8cfbd 50%);
+    display: flex; align-items: center; justify-content: center; padding: 8px;
+  }
+  .g-img img { max-width: 100%; max-height: 100%; display: block; }
+  .g-item.bg { grid-column: 1 / -1; }
+  .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg .g-img img { width: 100%; max-height: none; }
+  .g-item.bg-phone .g-img { height: 240px; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg-phone .g-img img { height: 100%; width: auto; max-height: none; }
+  .g-item.cover .g-img { background: none; padding: 0; overflow: hidden; }
+  .g-item.cover .g-img img { width: 100%; height: 100%; object-fit: cover; }
+  .g-cap { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-brand">
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art &amp; mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
+    <h1 data-he="גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-53 חלקי אמנות" data-en="The Word Garden — 4 steps, gentle hint, cover &amp; 53 art pieces">גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-53 חלקי אמנות</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p data-he="<strong>כל 53 חלקי האמנות מוכנים:</strong> רקע הגינה הנקי למחשב (4 גומות בשורה) ורקע זקוף ייעודי לטלפון (4 גומות ב-2×2 ומדף עץ רחב), החפרפרת ב-5 הבעות (ממתינה, מקשיבה, מריעה, ״הממ״ עדינה, מוחאת כפיים), 3 שקיות זרעים ריקות, מזלף (עומד ומוזג), תוף עלה, פעמון פרח (נח ומצלצל), שלט אות מעץ, עלה להברות, 3 שלבי צמיחה, פרפר (פתוח וסגור), 30 דברים שגדלים מהאדמה ועטיפה. הקוד מוסיף רק צללים, טיפות מים, זוהר, נצנוצים ואותיות."
+       data-en="<strong>All 53 art pieces are complete:</strong> clean morning garden background for laptop (4 holes in a row) and dedicated portrait phone background (4 holes in 2×2 &amp; wide wooden front ledge), the mole hero in 5 poses (waiting, asking/listening, cheering, gentle &quot;hmm&quot;, clapping), 3 blank seed packets, watering can (idle + pouring), leaf drum, flower bell (idle + ringing), wooden letter sign, syllable leaf, 3 growth stages, butterfly (open + closed), 30 sprouted grown things, and the cover. Code adds only shadows, water drops, glow, sparkles and letter text."></p>
+  </section>
+
+  <div id="screens"></div>
+
+  <section class="card" id="cover">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="העטיפה בגודל כרטיס" data-en="The cover at card size">העטיפה בגודל כרטיס</h2>
+      <span class="badge" data-he="800×800 · ללא טקסט" data-en="800×800 · no text">800×800 · ללא טקסט</span>
+    </div></div>
+    <div class="cover-row">
+      <div class="cover-card"><img src="../../assets/worlds/word-garden/cover.jpg" alt="" data-essential></div>
+      <div class="cover-mini-wrap">
+        <div class="cover-mini-row">
+          <div class="cover-mini"><img src="../../assets/worlds/word-garden/cover.jpg" alt="" data-essential></div>
+          <span class="badge" data-he="תצוגת אייקון קטן (52px)" data-en="Small header icon (52px)">תצוגת אייקון קטן (52px)</span>
+        </div>
+        <p class="cover-note" data-he="עטיפה מורכבת מאמנות המשחק עצמה: החפרפרת המריעה על פינת הערוגה, בלון ושמש שגדלו מהאדמה, המזלף והפרפר באור בוקר חם."
+           data-en="Composed directly from the game's real art: the cheering mole on the garden bed corner, a balloon and sun sprouted from the soil, the watering can and butterfly in warm morning sun."></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="gallery">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="כל 53 חלקי האמנות" data-en="All 53 art pieces">כל 53 חלקי האמנות</h2>
+      <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
+    </div></div>
+    <div id="gallery-have"></div>
+  </section>
+</main>
+
+<div id="solo"></div>
+
+<script>
+const ART = '../../assets/worlds/word-garden/';
+const BG = { w: 2560, h: 1440 };
+
+/* Natural pixel sizes for all 50 PNG cut-outs. */
+const IMG = {
+  'butterfly-closed.png': [331, 360], 'butterfly-open.png': [360, 324],
+  'can-idle.png': [420, 337], 'can-pouring.png': [420, 347],
+  'flower-bell-idle.png': [314, 420], 'flower-bell-ringing.png': [359, 420],
+  'grown-apple.png': [335, 360], 'grown-ball.png': [360, 285], 'grown-balloon.png': [207, 360],
+  'grown-banana.png': [360, 338], 'grown-bee.png': [275, 360], 'grown-cake.png': [345, 360],
+  'grown-carrot.png': [163, 360], 'grown-cat.png': [330, 360], 'grown-clock.png': [336, 360],
+  'grown-cup.png': [360, 271], 'grown-dog.png': [339, 360], 'grown-duck.png': [356, 360],
+  'grown-elephant.png': [360, 332], 'grown-fish.png': [360, 359], 'grown-flower.png': [284, 360],
+  'grown-frog.png': [360, 308], 'grown-hat.png': [360, 217], 'grown-horse.png': [360, 359],
+  'grown-icecream.png': [189, 360], 'grown-key.png': [245, 360], 'grown-lemon.png': [328, 360],
+  'grown-milk.png': [301, 360], 'grown-moon.png': [256, 360], 'grown-snake.png': [360, 349],
+  'grown-sock.png': [360, 349], 'grown-spoon.png': [194, 360], 'grown-sun.png': [288, 360],
+  'grown-train.png': [360, 257], 'grown-tree.png': [300, 360], 'grown-umbrella.png': [360, 339],
+  'leaf-drum.png': [400, 346], 'letter-sign.png': [315, 380],
+  'mole-asking.png': [433, 540], 'mole-cheering.png': [486, 540], 'mole-clapping.png': [306, 540],
+  'mole-hmm.png': [362, 540], 'mole-waiting.png': [335, 540],
+  'packet-sage.png': [292, 380], 'packet-sky.png': [293, 380], 'packet-terracotta.png': [294, 380],
+  'stage-bud.png': [281, 400], 'stage-mound.png': [380, 212], 'stage-sprout.png': [369, 380],
+  'syllable-leaf.png': [340, 299],
+};
+
+/* Exact painted coordinates of the 4 empty planting holes:
+   - Laptop bg.jpg (2560x1440): 4 holes in a row along y = 61.5%, front ledge y = 72.5%..83.2%
+   - Phone bg-phone.jpg (1440x2560): 4 holes in a 2x2 grid, front ledge y = 69.5%..90.0% */
+const HOLES = {
+  laptop: [
+    { x: 36.2, y: 61.5, scale: 1.0 },
+    { x: 54.0, y: 61.5, scale: 1.0 },
+    { x: 71.8, y: 61.5, scale: 1.0 },
+    { x: 89.2, y: 61.5, scale: 1.0 },
+  ],
+  phone: [
+    { x: 33.5, y: 44.5, scale: 0.96 }, // back-left
+    { x: 66.5, y: 44.5, scale: 0.96 }, // back-right
+    { x: 30.5, y: 59.4, scale: 1.05 }, // front-left
+    { x: 68.0, y: 59.4, scale: 1.05 }, // front-right
+  ],
+};
+
+/* Measured opaque base span (bottom 6% of each PNG) for accurate soft dark contact shadows. */
+const BASE = {
+  'mole-waiting.png':        { cx: 0.52, span: 0.78, cy: 0.992 },
+  'mole-asking.png':         { cx: 0.49, span: 0.66, cy: 0.992 },
+  'mole-cheering.png':       { cx: 0.49, span: 0.58, cy: 0.992 },
+  'mole-hmm.png':            { cx: 0.46, span: 0.78, cy: 0.998 },
+  'mole-clapping.png':       { cx: 0.46, span: 0.90, cy: 0.998 },
+  'can-idle.png':            { cx: 0.60, span: 0.46, cy: 0.985 },
+  'leaf-drum.png':           { cx: 0.49, span: 0.56, cy: 0.982 },
+  'flower-bell-idle.png':    { cx: 0.27, span: 0.52, cy: 0.985 },
+  'flower-bell-ringing.png': { cx: 0.24, span: 0.46, cy: 0.985 },
+};
+
+/* Relative height tuning so tall slender items (balloon/carrot) and wider items (cup/hat)
+   feel naturally scaled relative to the mole hero (Section 8 item 5). */
+const GROWN_H_WORLD = {
+  'grown-balloon.png': 24.5, 'grown-sun.png': 21.5, 'grown-banana.png': 20.5,
+  'grown-apple.png': 19.5, 'grown-carrot.png': 23.0, 'grown-horse.png': 21.5,
+  'grown-cup.png': 17.5, 'grown-cat.png': 20.5, 'grown-hat.png': 15.5,
+  'grown-dog.png': 20.5, 'grown-flower.png': 22.0, 'grown-fish.png': 20.5, 'grown-train.png': 17.5,
+};
+
+/* Two dedicated compositions:
+   - Laptop 1280x800: bg.jpg (4 holes in a row), mole on sunlit grass left-behind corner,
+     packets ~120 px wide + scaled watering can / drum + bell on the wide front wooden ledge.
+   - Phone upright 390x844: bg-phone.jpg (all 4 holes big in a 2x2 layout), mole smaller
+     on sunlit grass top-left corner, packets (>= 92 px wide) + can / drum + bell on the
+     wooden front ledge right below the holes. Everything >= 10% from all 4 screen edges. */
+const DEV = {
+  laptop: {
+    w: 1280, h: 800,
+    bg: 'bg.jpg',
+    cam: { left: -9.8, top: 0, W: 111.11, H: 100 },
+    mole: { wx: 18.0, wy: 41.2, hWorld: 29.0 },
+    grownScale: 1.0,
+  },
+  phone: {
+    w: 390, h: 844,
+    bg: 'bg-phone.jpg',
+    cam: { left: -10.865, top: 0, W: 121.73, H: 100 },
+    mole: { wx: 30.5, wy: 28.4, hWorld: 16.4 },
+    grownScale: 0.62,
+  },
+};
+
+/* Ledge placements:
+   - Laptop: painting % squarely on flat sunlit front wooden ledge (lip at y = 83.2%);
+     packetH 19.5% -> 156 px tall, 120.3 px wide; can, drum & bell scaled to match.
+   - Phone: screen px on the wooden front ledge (y = 587..760 px), all >= 10% from edges
+     (x inside 39..351 px, y inside 85..759 px), packets 92 px wide (>= 90 px!). */
+const LEDGE = {
+  laptop: {
+    packets: [
+      { cx: 33.0, bottom: 82.0, file: 'packet-terracotta.png', rot: -1.5 },
+      { cx: 49.5, bottom: 82.2, file: 'packet-sage.png',       rot: 0.8 },
+      { cx: 66.0, bottom: 82.0, file: 'packet-sky.png',        rot: 1.5 },
+    ],
+    packetH: 19.5, // ~120 px wide at 1280x800
+    can:  { cx: 83.2, bottom: 81.8, h: 18.8 },
+    drum: { cx: 43.0, bottom: 82.2, h: 18.4 },
+    bell: { cx: 65.5, bottom: 82.0, h: 22.8 },
+  },
+  phone: {
+    packetsWithCan: [
+      { cx: 87,  bottom: 662, file: 'packet-terracotta.png', rot: -1.4 },
+      { cx: 195, bottom: 665, file: 'packet-sage.png',       rot: 0.6 },
+      { cx: 303, bottom: 662, file: 'packet-sky.png',        rot: 1.4 },
+    ],
+    packetsOnly: [
+      { cx: 87,  bottom: 726, file: 'packet-terracotta.png', rot: -1.4 },
+      { cx: 195, bottom: 730, file: 'packet-sage.png',       rot: 0.6 },
+      { cx: 303, bottom: 726, file: 'packet-sky.png',        rot: 1.4 },
+    ],
+    packetH: 120, // width ~92.5 px (>= 90 px!), left 41 px (10.5%), right 349 px (10.5% margin)
+    can:  { cx: 288, bottom: 754, h: 84 }, // w ~105 px, right 340.5 px (12.7%), bottom 754 px (10.7%)
+    drum: { cx: 124, bottom: 738, h: 108 },
+    bell: { cx: 272, bottom: 742, h: 136 },
+  },
+};
+
+/* The 4 game steps + gentle hint / growth stages preview */
+const SCREENS = [
+  {
+    id: 'step1',
+    titleHe: 'שלב 1 — מה מתחיל ב…? (צליל פותח, תמונות בלבד)',
+    titleEn: 'Step 1 — What starts with…? (first sound, pictures only)',
+    badgeHe: 'גילאי 4+ · ללא אותיות', badgeEn: 'Ages 4+ · no letters',
+    moleStart: 'mole-asking.png', moleRight: 'mole-cheering.png',
+    hole1: 'grown-apple.png',
+    activeHole: 1, // Hole 2 (0-indexed)
+    grownRight: 'grown-balloon.png',
+    plantedPacketIdx: 1,
+    packets: [
+      { kind: 'pic', img: 'grown-fish.png' },
+      { kind: 'pic', img: 'grown-balloon.png' },
+      { kind: 'pic', img: 'grown-sun.png' },
+    ],
+    showCan: true,
+    hearsStartHe: '״בואו נגדל משהו שמתחיל ב-בְּ… הקישו על שקית כדי לשמוע!״',
+    hearsRightHe: '״בלון! כל הכבוד — בלון מתחיל ב-ב׳!״',
+    hearsStartEn: '"Let\'s grow something that starts with bbb… Tap a packet to listen!"',
+    hearsRightEn: '"Balloon! Hooray — balloon starts with B!"',
+  },
+  {
+    id: 'step2',
+    titleHe: 'שלב 2 — איזו אות? (צליל לאות)',
+    titleEn: 'Step 2 — Which letter? (sound to letter)',
+    badgeHe: 'גילאי 5+ · ללא אותיות דומות', badgeEn: 'Ages 5+ · no look-alike letters',
+    moleStart: 'mole-waiting.png', moleRight: 'mole-cheering.png',
+    hole1: 'grown-banana.png',
+    hole1SignHe: 'ב', hole1SignEn: 'B',
+    activeHole: 1,
+    alreadyGrown: 'grown-sun.png',
+    signRightHe: 'ש', signRightEn: 'S',
+    plantedPacketIdx: 1,
+    packetsHe: [{ kind: 'letter', ch: 'מ' }, { kind: 'letter', ch: 'ש' }, { kind: 'letter', ch: 'ל' }],
+    packetsEn: [{ kind: 'letter', ch: 'M' }, { kind: 'letter', ch: 'S' }, { kind: 'letter', ch: 'L' }],
+    showCan: false,
+    hearsStartHe: '״תראו, שמש גדלה! שמש מתחילה ב-ש׳. באיזו שקית יש את האות ש׳?״',
+    hearsRightHe: '״נכון! שמש מתחילה ב-ש׳!״ (שלט האות ש׳ צומח ליד השמש)',
+    hearsStartEn: '"Look, a sun grew! Sun starts with S. Which seed has the letter S?"',
+    hearsRightEn: '"Yes! Sun starts with S!" (the letter S wooden sign pops up beside the sun)',
+  },
+  {
+    id: 'step3',
+    titleHe: 'שלב 3 — מחיאות כפיים (הברות)',
+    titleEn: 'Step 3 — Clap the word (syllables)',
+    badgeHe: 'גילאי 4+ · סיבובים 1–2 החפרפרת מוחאת כפיים', badgeEn: 'Ages 4+ · rounds 1–2 mole claps the word',
+    moleStart: 'mole-clapping.png', moleRight: 'mole-cheering.png',
+    hole1: 'grown-dog.png',
+    activeHole: 1,
+    peekingGrown: 'grown-carrot.png',
+    syllables: 2,
+    drumMode: true,
+    hearsStartHe: '״גֶּ… זֶר! הקישו על תוף העלה לכל הברה, ואז צלצלו בפעמון הפרח!״',
+    hearsRightHe: '״גֶּ… זֶר! שתי הברות — והגזר צמח!״',
+    hearsStartEn: '"Car… rot! Tap the leaf drum once for each syllable, then ring the flower bell!"',
+    hearsRightEn: '"Car… rot! Two syllables — and the carrot grew!"',
+  },
+  {
+    id: 'step4',
+    titleHe: 'שלב 4 — חרוזים (מה מתחרז?)',
+    titleEn: 'Step 4 — What rhymes?',
+    badgeHe: 'גילאי 5+ · זוג מתחרז זה לצד זה', badgeEn: 'Ages 5+ · rhyming pair side by side',
+    moleStart: 'mole-asking.png', moleRight: 'mole-cheering.png',
+    hole1He: 'grown-horse.png', hole1En: 'grown-cat.png',
+    activeHole: 1,
+    grownRightHe: 'grown-cup.png', grownRightEn: 'grown-hat.png',
+    plantedPacketIdx: 2,
+    packetsHe: [
+      { kind: 'pic', img: 'grown-apple.png' },
+      { kind: 'pic', img: 'grown-train.png' },
+      { kind: 'pic', img: 'grown-cup.png' },
+    ],
+    packetsEn: [
+      { kind: 'pic', img: 'grown-apple.png' },
+      { kind: 'pic', img: 'grown-train.png' },
+      { kind: 'pic', img: 'grown-hat.png' },
+    ],
+    showCan: true,
+    landButterfly: true,
+    hearsStartHe: '״סוס כבר צמח כאן! מה מתחרז עם סוס?״',
+    hearsRightHe: '״סוס… כוס! סוס וכוס מתחרזים!״',
+    hearsStartEn: '"A cat already grew here! What rhymes with cat?"',
+    hearsRightEn: '"Cat… hat! Cat and hat rhyme!"',
+  },
+  {
+    id: 'hmm',
+    titleHe: 'תגובה עדינה (״הממ״) + שלבי צמיחה באדמה',
+    titleEn: 'Gentle try-again ("hmm") + soil growth stages',
+    badgeHe: 'ללא צופר וללא איקס אדום', badgeEn: 'No buzzer, no red X',
+    singleState: true,
+    moleStart: 'mole-hmm.png',
+    growthShowcase: true,
+    packets: [
+      { kind: 'pic', img: 'grown-fish.png' },
+      { kind: 'pic', img: 'grown-balloon.png' },
+      { kind: 'pic', img: 'grown-sun.png' },
+    ],
+    showCan: true,
+    hearsStartHe: '״הממ… דג מתחיל ב-ד׳. אנחנו מחפשים בְּ… בואו נקשיב שוב וננסה!״',
+    hearsStartEn: '"Hmm… fish starts with F. We need bbb… let\'s listen again and try!"',
+  },
+];
+
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'he';
+const stateOf = {}; // per step: 'start' | 'right'
+
+/* ---------- geometry helpers (% of scene) ---------- */
+function ratio(dev) { return dev.w / dev.h; }
+function fromWorldPt(dev, wx, wy) {
+  const c = dev.cam;
+  return { x: c.left + wx * c.W / 100, y: c.top + wy * c.H / 100 };
+}
+function boxByCenterBottomWorld(dev, wx, wy, hWorld, file) {
+  const [nw, nh] = IMG[file];
+  const c = dev.cam;
+  const hPct = hWorld * c.H / 100;
+  const wPct = hPct * (nw / nh) / ratio(dev);
+  const pt = fromWorldPt(dev, wx, wy);
+  return { left: pt.x - wPct / 2, top: pt.y - hPct, width: wPct, height: hPct };
+}
+function boxByCenterBottomPx(dev, cxPx, bottomPx, hPx, file) {
+  const [nw, nh] = IMG[file];
+  const wPx = hPx * (nw / nh);
+  return {
+    left: (cxPx - wPx / 2) / dev.w * 100,
+    top: (bottomPx - hPx) / dev.h * 100,
+    width: wPx / dev.w * 100,
+    height: hPx / dev.h * 100,
+  };
+}
+function boxCss(b, extra = '') {
+  return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;height:${b.height.toFixed(3)}%;${extra}`;
+}
+function piece(file, cls, style = '', essential = false) {
+  return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
+}
+function shadow(b, cx, cy, wMul, hMul, ink, cast = false, extraCls = '', extraStyle = '') {
+  const w = b.width * wMul, h = b.height * hMul;
+  const r = { left: b.left + b.width * cx - w / 2, top: b.top + b.height * cy - h / 2, width: w, height: h };
+  return `<span class="shadow${cast ? ' shadow--cast' : ''}${extraCls ? ' ' + extraCls : ''}" style="${boxCss(r, `--shadow-ink:${ink};${extraStyle}`)}"></span>`;
+}
+
+/* ---------- scene renderer ---------- */
+function renderScene(sc, devKey, state) {
+  const dev = DEV[devKey], L = LEDGE[devKey], c = dev.cam, holes = HOLES[devKey];
+  const isRight = !sc.singleState && state === 'right';
+  const isPhone = devKey === 'phone';
+  const parts = [];
+
+  /* 1. Background painting (bg.jpg on laptop, portrait bg-phone.jpg with 2x2 holes on phone) */
+  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}${dev.bg}" alt="" data-essential></div>`);
+  parts.push(`<div class="sun-wash"></div>`);
+
+  /* 2. Mole hero standing solidly on sunlit lawn with soft dark contact shadows under both feet */
+  const moleFile = isRight ? (sc.moleRight || sc.moleStart) : sc.moleStart;
+  const mb = boxByCenterBottomWorld(dev, dev.mole.wx, dev.mole.wy, dev.mole.hWorld, moleFile);
+  const mBase = BASE[moleFile] || { cx: 0.50, span: 0.72, cy: 0.992 };
+  parts.push(`<div class="grounded">
+    ${shadow(mb, mBase.cx + 0.08, mBase.cy + 0.012, mBase.span * 1.40, 0.145, '24 34 10', true)}
+    ${shadow(mb, mBase.cx,        mBase.cy + 0.004, mBase.span * 1.08, 0.088, '18 24 8',  false, 'shadow--contact')}
+    ${shadow(mb, mBase.cx - mBase.span * 0.28, mBase.cy + 0.002, mBase.span * 0.46, 0.072, '14 20 6', false, 'shadow--contact')}
+    ${shadow(mb, mBase.cx + mBase.span * 0.28, mBase.cy + 0.002, mBase.span * 0.46, 0.072, '14 20 6', false, 'shadow--contact')}
+    ${piece(moleFile, 'mole', boxCss(mb), true)}
+  </div>`);
+
+  /* 3. Planted items inside the 4 dark soil holes */
+  const placeInHole = (holeIdx, file, opts = {}) => {
+    const h = holes[holeIdx];
+    const baseH = opts.hWorld || (GROWN_H_WORLD[file] || 20.5) * dev.grownScale;
+    const hWorld = baseH * (opts.scale || 1) * (h.scale || 1);
+    const b = boxByCenterBottomWorld(dev, h.x + (opts.dx || 0), h.y + (opts.dy || 0), hWorld, file);
+    const cls = `grown${opts.peeking ? ' grown--peeking' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
+    const flipCss = opts.flip ? 'transform:scaleX(-1);' : '';
+    parts.push(`<div class="grounded">
+      ${opts.noShadow ? '' : shadow(b, 0.56, 0.975, 0.95, 0.24, '24 12 4', true, 'shadow--soil')}
+      ${opts.noShadow ? '' : shadow(b, 0.50, 0.955, 0.68, 0.14, '18 9 3', false, 'shadow--soil shadow--contact')}
+      ${piece(file, cls, boxCss(b, flipCss), true)}
+    </div>`);
+    return b;
+  };
+
+  if (sc.growthShowcase) {
+    /* Show all 4 growth stages across all 4 holes (row of 4 on laptop, 2x2 on phone) */
+    placeInHole(0, 'stage-mound.png',  { hWorld: 10.2 * dev.grownScale, dy: isPhone ? 1.0 : 1.5, extraCls: 'stage-mound' });
+    placeInHole(1, 'stage-sprout.png', { hWorld: 16.0 * dev.grownScale, dy: isPhone ? 0.8 : 1.2 });
+    placeInHole(2, 'stage-bud.png',    { hWorld: 19.5 * dev.grownScale, dy: isPhone ? 0.8 : 1.0 });
+    placeInHole(3, 'grown-flower.png', { hWorld: 22.0 * dev.grownScale });
+  } else {
+    /* Hole 1: previous round's grown item (or Step 4 anchor rhyme word) */
+    const hole1File = lang === 'he' ? (sc.hole1He || sc.hole1) : (sc.hole1En || sc.hole1);
+    if (hole1File) {
+      placeInHole(0, hole1File);
+      const h1Sign = lang === 'he' ? sc.hole1SignHe : sc.hole1SignEn;
+      if (h1Sign) {
+        const sDx = isPhone ? 9.5 : 6.4;
+        const sDy = isPhone ? 3.8 : 2.4;
+        const sH  = isPhone ? 7.6 : 12.2;
+        const sb = boxByCenterBottomWorld(dev, holes[0].x + sDx, holes[0].y + sDy, sH, 'letter-sign.png');
+        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.985, 0.76, 0.16, '22 11 4', false, 'shadow--soil shadow--contact')}</div>`);
+        parts.push(`<div class="sign-wrap" style="${boxCss(sb)}">${piece('letter-sign.png', '', '', true)}<span class="sign-letter">${h1Sign}</span></div>`);
+      }
+      if (sc.landButterfly && isRight) {
+        const bx = isPhone ? 50.0 : holes[0].x - 5.2;
+        const by = isPhone ? 31.0 : holes[0].y - 17.5;
+        const bh = isPhone ? 6.0  : 9.2;
+        const bfb = boxByCenterBottomWorld(dev, bx, by, bh, 'butterfly-open.png');
+        parts.push(`<div class="grounded">${piece('butterfly-open.png', 'butterfly', boxCss(bfb, 'transform:rotate(-12deg);'))}</div>`);
+      }
+    }
+
+    /* Hole 2: active planting hole */
+    const ah = sc.activeHole;
+    if (sc.alreadyGrown) {
+      const ab = placeInHole(ah, sc.alreadyGrown);
+      if (isRight) {
+        const signCh = lang === 'he' ? sc.signRightHe : sc.signRightEn;
+        const sDx = isPhone ? 9.0 : 6.8;
+        const sDy = isPhone ? 3.8 : 2.4;
+        const sH  = isPhone ? 7.8 : 12.8;
+        const sb = boxByCenterBottomWorld(dev, holes[ah].x + sDx, holes[ah].y + sDy, sH, 'letter-sign.png');
+        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.985, 0.76, 0.16, '22 11 4', false, 'shadow--soil shadow--contact')}</div>`);
+        parts.push(`<div class="sign-wrap" style="${boxCss(sb)}">${piece('letter-sign.png', '', '', true)}<span class="sign-letter">${signCh}</span></div>`);
+        parts.push(`<span class="sparkle" style="left:${(ab.left - 1.2).toFixed(2)}%;top:${(ab.top + 1).toFixed(2)}%"></span>`);
+        parts.push(`<span class="sparkle" style="left:${(sb.left + sb.width * 0.75).toFixed(2)}%;top:${(sb.top - 2).toFixed(2)}%"></span>`);
+      }
+    } else if (sc.peekingGrown) {
+      if (!isRight) {
+        /* Start of Step 3: top of carrot peeks gently from dark soil mound */
+        placeInHole(ah, sc.peekingGrown, { hWorld: 20.5 * dev.grownScale, dy: isPhone ? 5.2 : 8.8, peeking: true, noShadow: true });
+        placeInHole(ah, 'stage-mound.png', { hWorld: 9.8 * dev.grownScale, dy: isPhone ? 1.4 : 2.0, extraCls: 'stage-mound' });
+      } else {
+        /* Right answer Step 3: 2 glowing syllable leaves (varied flip/scale/tilt, <= 2 copies) + grown carrot */
+        const leafSpecs = isPhone
+          ? [
+              { dx: -8.6, dy: -2.0, h: 4.6, tr: 'scaleX(-1) rotate(14deg)' },
+              { dx:  8.6, dy: -4.6, h: 4.2, tr: 'rotate(-10deg)' },
+            ]
+          : [
+              { dx: -5.2, dy: -3.2, h: 7.4, tr: 'scaleX(-1) rotate(14deg)' },
+              { dx:  5.4, dy: -7.0, h: 6.7, tr: 'rotate(-10deg)' },
+            ];
+        leafSpecs.forEach((lf) => {
+          const lb = boxByCenterBottomWorld(dev, holes[ah].x + lf.dx, holes[ah].y + lf.dy, lf.h, 'syllable-leaf.png');
+          parts.push(`<div class="grounded">${piece('syllable-leaf.png', 'syl-leaf syl-leaf--glow', boxCss(lb, `transform:${lf.tr};`))}</div>`);
+        });
+        const gb = placeInHole(ah, sc.peekingGrown);
+        parts.push(`<span class="sparkle" style="left:${(gb.left - 1.5).toFixed(2)}%;top:${(gb.top - 1.5).toFixed(2)}%"></span>`);
+        parts.push(`<span class="sparkle" style="left:${(gb.left + gb.width * 0.92).toFixed(2)}%;top:${(gb.top + 1).toFixed(2)}%"></span>`);
+      }
+    } else if (isRight) {
+      const rightFile = lang === 'he' ? (sc.grownRightHe || sc.grownRight) : (sc.grownRightEn || sc.grownRight);
+      const gb = placeInHole(ah, rightFile);
+      /* Golden celebration sparkles around newly grown object */
+      parts.push(`<span class="sparkle" style="left:${(gb.left - 1.6).toFixed(2)}%;top:${(gb.top - 1.0).toFixed(2)}%"></span>`);
+      parts.push(`<span class="sparkle" style="left:${(gb.left + gb.width * 0.94).toFixed(2)}%;top:${(gb.top + 2.0).toFixed(2)}%"></span>`);
+      parts.push(`<span class="sparkle" style="left:${(gb.left + gb.width * 0.45).toFixed(2)}%;top:${(gb.top - 4.2).toFixed(2)}%"></span>`);
+
+      /* In Step 1 right-answer moment: pouring watering can + arcing sparkling water drops */
+      if (sc.id === 'step1') {
+        const canX = isPhone ? 72.2 : holes[ah].x + 13.5;
+        const canY = isPhone ? 28.2 : holes[ah].y - 13.5;
+        const canH = isPhone ? 9.2  : 19.6;
+        const pb = boxByCenterBottomWorld(dev, canX, canY, canH, 'can-pouring.png');
+        parts.push(`<div class="grounded">${piece('can-pouring.png', 'can-pouring', boxCss(pb), true)}</div>`);
+        const drops = [
+          [pb.left - 0.6, pb.top + pb.height * 0.72, 0.75],
+          [pb.left - 1.9, pb.top + pb.height * 0.96, 0.85],
+          [pb.left - 3.0, pb.top + pb.height * 1.24, 0.78],
+          [pb.left - 1.1, pb.top + pb.height * 1.15, 0.65],
+        ];
+        drops.forEach(([dx, dy, sz]) => {
+          const w = isPhone ? sz * 2.0 : sz;
+          parts.push(`<span class="drop" style="left:${dx.toFixed(2)}%;top:${dy.toFixed(2)}%;width:${w.toFixed(2)}%;aspect-ratio:0.72"></span>`);
+        });
+        const bfx = isPhone ? 49.0 : holes[ah].x - 9.0;
+        const bfy = isPhone ? 26.5 : holes[ah].y - 23.0;
+        const bfh = isPhone ? 6.0  : 9.4;
+        const bf = boxByCenterBottomWorld(dev, bfx, bfy, bfh, 'butterfly-open.png');
+        parts.push(`<div class="grounded">${piece('butterfly-open.png', 'butterfly', boxCss(bf, 'transform:rotate(10deg);'))}</div>`);
+      }
+
+      /* In Step 4 right-answer moment: butterfly landed cleanly on wooden rail */
+      if (sc.landButterfly && !isPhone) {
+        const lb = boxByCenterBottomWorld(dev, holes[2].x + 2.0, 44.2, 8.8, 'butterfly-closed.png');
+        parts.push(`<div class="grounded">
+          ${shadow(lb, 0.55, 0.985, 0.75, 0.16, '36 20 8', false, 'shadow--contact')}
+          ${piece('butterfly-closed.png', 'butterfly', boxCss(lb))}
+        </div>`);
+      }
+    }
+  }
+
+  /* 4. Front wooden ledge interactive props */
+  const ledgeBox = (spec, hVal, file) =>
+    devKey === 'laptop'
+      ? boxByCenterBottomWorld(dev, spec.cx, spec.bottom, hVal, file)
+      : boxByCenterBottomPx(dev, spec.cx, spec.bottom, hVal, file);
+
+  if (sc.drumMode) {
+    /* Step 3: Leaf drum + Flower bell (idle at start, ringing on right answer) */
+    const db = ledgeBox(L.drum, L.drum.h, 'leaf-drum.png');
+    const dBase = BASE['leaf-drum.png'];
+    parts.push(`<div class="grounded">
+      ${shadow(db, dBase.cx + 0.08, dBase.cy + 0.014, dBase.span * 1.65, 0.24, '36 18 5', true, 'shadow--ledge')}
+      ${shadow(db, dBase.cx,        dBase.cy + 0.005, dBase.span * 1.18, 0.14, '20 9 3',  false, 'shadow--contact shadow--ledge')}
+      ${piece('leaf-drum.png', 'ledge-piece', boxCss(db), true)}
+    </div>`);
+
+    const bellFile = isRight ? 'flower-bell-ringing.png' : 'flower-bell-idle.png';
+    const bb = ledgeBox(L.bell, L.bell.h, bellFile);
+    const bBase = BASE[bellFile];
+    parts.push(`<div class="grounded">
+      ${shadow(bb, bBase.cx + 0.07, bBase.cy + 0.012, bBase.span * 1.55, 0.15, '36 18 5', true, 'shadow--ledge')}
+      ${shadow(bb, bBase.cx,        bBase.cy + 0.004, bBase.span * 1.14, 0.095, '20 9 3', false, 'shadow--contact shadow--ledge')}
+      ${piece(bellFile, 'ledge-piece', boxCss(bb), true)}
+    </div>`);
+    if (isRight) {
+      const rx = bb.left + bb.width * 0.68, ry = bb.top + bb.height * 0.42;
+      const rw = bb.width * 0.55;
+      parts.push(`<span class="chime-ring" style="left:${(rx - rw/2).toFixed(2)}%;top:${(ry - rw*ratio(dev)/2).toFixed(2)}%;width:${rw.toFixed(2)}%;aspect-ratio:1;opacity:0.7"></span>`);
+    }
+  } else {
+    /* Steps 1, 2, 4 & Hmm: seed packets resting on the wooden front ledge.
+       On right-answer views, the planted packet has left the ledge. */
+    const pkList = lang === 'he' ? (sc.packetsHe || sc.packets) : (sc.packetsEn || sc.packets);
+    const canOnLedge = sc.showCan && !(sc.id === 'step1' && isRight);
+    const slots = isPhone ? (sc.showCan ? L.packetsWithCan : L.packetsOnly) : L.packets;
+
+    pkList.forEach((pk, i) => {
+      if (isRight && sc.plantedPacketIdx === i) return;
+      const slot = slots[i];
+      const pb = ledgeBox(slot, L.packetH, slot.file);
+      const faceHtml = pk.kind === 'letter'
+        ? `<span class="packet-letter">${pk.ch}</span>`
+        : `<img src="${ART}${pk.img}" alt="" data-essential>`;
+      const rotCss = `transform:rotate(${slot.rot}deg);`;
+      parts.push(`<div class="grounded">
+        ${shadow(pb, 0.58, 1.008, 1.14, 0.16,  '36 18 5', true,  'shadow--ledge', rotCss)}
+        ${shadow(pb, 0.50, 0.996, 0.98, 0.088, '20 9 3',  false, 'shadow--contact shadow--ledge', rotCss)}
+      </div>`);
+      parts.push(`<div class="packet-wrap" style="${boxCss(pb, rotCss)}">
+        ${piece(slot.file, '', '', true)}
+        <div class="packet-face">${faceHtml}</div>
+      </div>`);
+    });
+
+    /* Idle watering can on the wooden ledge (hidden while actively pouring in Step 1 right) */
+    if (canOnLedge) {
+      const cb = ledgeBox(L.can, L.can.h, 'can-idle.png');
+      const cBase = BASE['can-idle.png'];
+      parts.push(`<div class="grounded">
+        ${shadow(cb, cBase.cx + 0.08, cBase.cy + 0.014, cBase.span * 1.65, 0.24, '36 18 5', true, 'shadow--ledge')}
+        ${shadow(cb, cBase.cx,        cBase.cy + 0.004, cBase.span * 1.18, 0.135, '20 9 3', false, 'shadow--contact shadow--ledge')}
+        ${piece('can-idle.png', 'ledge-piece', boxCss(cb), true)}
+      </div>`);
+    }
+  }
+
+  return `<div class="scene scene--${devKey}" data-screen="${sc.id}" data-dev="${devKey}">${parts.join('')}</div>`;
+}
+
+/* ---------- page rendering ---------- */
+function t(he, en) { return lang === 'he' ? he : en; }
+
+function renderScreens() {
+  document.getElementById('screens').innerHTML = SCREENS.map((sc) => {
+    const st = sc.singleState ? 'start' : (stateOf[sc.id] || 'start');
+    const sw = sc.singleState ? '' : `<div class="switch" role="group">
+      <button type="button" data-step="${sc.id}" data-state="start" class="${st === 'start' ? 'active' : ''}">${t('תחילת סיבוב', 'Start of round')}</button>
+      <button type="button" data-step="${sc.id}" data-state="right" class="${st === 'right' ? 'active' : ''}">${t('תשובה נכונה ★', 'Right answer ★')}</button>
+    </div>`;
+    const hears = st === 'right'
+      ? t(sc.hearsRightHe || sc.hearsStartHe, sc.hearsRightEn || sc.hearsStartEn)
+      : t(sc.hearsStartHe, sc.hearsStartEn);
+    return `<section class="card" id="${sc.id}">
+      <div class="card-head">
+        <div class="card-titles">
+          <h2>${t(sc.titleHe, sc.titleEn)}</h2>
+          <span class="badge">${t(sc.badgeHe, sc.badgeEn)}</span>
+        </div>
+        ${sw}
+      </div>
+      <div class="devices-grid">
+        <div class="dev-col"><div class="dev-label">${t('מחשב נייד', 'Laptop')} <span class="dev-sub"><bdi>1280×800</bdi></span></div>${renderScene(sc, 'laptop', st)}</div>
+        <div class="dev-col phone"><div class="dev-label">${t('טלפון זקוף', 'Phone upright')} <span class="dev-sub"><bdi>390×844</bdi></span></div>${renderScene(sc, 'phone', st)}</div>
+      </div>
+      <div class="hears"><strong>${t('הילד שומע:', 'Child hears:')}</strong>${hears}</div>
+    </section>`;
+  }).join('');
+}
+
+const GALLERY_GROUPS = [
+  {
+    titleHe: 'רקעים נקיים ועטיפה (3)', titleEn: 'Clean backgrounds & cover (3)',
+    items: [
+      ['bg.jpg', 'רקע הגינה למחשב (2560×1440)', 'Laptop garden background (2560×1440)'],
+      ['bg-phone.jpg', 'רקע הגינה לטלפון זקוף — 2×2 גומות (1440×2560)', 'Phone portrait garden background — 2×2 holes (1440×2560)'],
+      ['cover.jpg', 'עטיפת המשחק (800×800)', 'Game cover (800×800)'],
+    ],
+  },
+  {
+    titleHe: 'החפרפרת — 5 הבעות', titleEn: 'The mole hero — 5 poses',
+    items: [
+      ['mole-waiting.png', 'ממתינה', 'Waiting'],
+      ['mole-asking.png', 'שואלת / מקשיבה', 'Asking / listening'],
+      ['mole-cheering.png', 'מריעה', 'Cheering'],
+      ['mole-hmm.png', '״הממ״ עדינה', 'Gentle "hmm"'],
+      ['mole-clapping.png', 'מוחאת כפיים', 'Clapping'],
+    ],
+  },
+  {
+    titleHe: 'כלי הגינה, שקיות, שלבי צמיחה ופרפר (15)', titleEn: 'Garden tools, packets, growth stages & butterfly (15)',
+    items: [
+      ['packet-terracotta.png', 'שקית זרעים — טרקוטה', 'Seed packet — terracotta'],
+      ['packet-sage.png', 'שקית זרעים — מרווה', 'Seed packet — sage'],
+      ['packet-sky.png', 'שקית זרעים — תכלת', 'Seed packet — sky blue'],
+      ['can-idle.png', 'מזלף — עומד', 'Watering can — idle'],
+      ['can-pouring.png', 'מזלף — מוזג', 'Watering can — pouring'],
+      ['leaf-drum.png', 'תוף עלה (שלב 3)', 'Leaf drum (Step 3)'],
+      ['flower-bell-idle.png', 'פעמון פרח — נח', 'Flower bell — idle'],
+      ['flower-bell-ringing.png', 'פעמון פרח — מצלצל', 'Flower bell — ringing'],
+      ['letter-sign.png', 'שלט אות מעץ (שלב 2)', 'Wooden letter sign (Step 2)'],
+      ['syllable-leaf.png', 'עלה הברה (שלב 3)', 'Syllable leaf (Step 3)'],
+      ['stage-mound.png', 'תלולית אדמה וזרעים', 'Soil mound & seeds'],
+      ['stage-sprout.png', 'נבט קטן', 'Baby sprout'],
+      ['stage-bud.png', 'ניצן קסם', 'Magic bud'],
+      ['butterfly-open.png', 'פרפר — כנפיים פתוחות', 'Butterfly — wings open'],
+      ['butterfly-closed.png', 'פרפר — כנפיים סגורות', 'Butterfly — wings closed'],
+    ],
+  },
+  {
+    titleHe: '30 דברים שגדלים מהאדמה (לכל 4 השלבים בעברית ובאנגלית)', titleEn: '30 sprouted grown things (all 4 steps, Hebrew & English)',
+    items: [
+      ['grown-balloon.png', 'בלון / Balloon', 'Balloon / בלון'],
+      ['grown-banana.png', 'בננה / Banana', 'Banana / בננה'],
+      ['grown-apple.png', 'תפוח / Apple', 'Apple / תפוח'],
+      ['grown-carrot.png', 'גזר / Carrot', 'Carrot / גזר'],
+      ['grown-lemon.png', 'לימון / Lemon', 'Lemon / לימון'],
+      ['grown-cake.png', 'עוגה / Cake', 'Cake / עוגה'],
+      ['grown-fish.png', 'דג / Fish', 'Fish / דג'],
+      ['grown-dog.png', 'כלב / Dog', 'Dog / כלב'],
+      ['grown-cat.png', 'חתול / Cat', 'Cat / חתול'],
+      ['grown-horse.png', 'סוס / Horse', 'Horse / סוס'],
+      ['grown-elephant.png', 'פיל / Elephant', 'Elephant / פיל'],
+      ['grown-frog.png', 'צפרדע / Frog', 'Frog / צפרדע'],
+      ['grown-duck.png', 'ברווז / Duck', 'Duck / ברווז'],
+      ['grown-bee.png', 'דבורה / Bee', 'Bee / דבורה'],
+      ['grown-snake.png', 'נחש / Snake', 'Snake / נחש'],
+      ['grown-sun.png', 'שמש / Sun', 'Sun / שמש'],
+      ['grown-moon.png', 'ירח / Moon', 'Moon / ירח'],
+      ['grown-flower.png', 'פרח / Flower', 'Flower / פרח'],
+      ['grown-ball.png', 'כדור / Ball', 'Ball / כדור'],
+      ['grown-umbrella.png', 'מטריה / Umbrella', 'Umbrella / מטריה'],
+      ['grown-clock.png', 'שעון / Clock', 'Clock / שעון'],
+      ['grown-cup.png', 'כוס / Cup', 'Cup / כוס'],
+      ['grown-milk.png', 'חלב / Milk', 'Milk / חלב'],
+      ['grown-spoon.png', 'כף / Spoon', 'Spoon / כף'],
+      ['grown-hat.png', 'כובע / Hat', 'Hat / כובע'],
+      ['grown-sock.png', 'גרב / Sock', 'Sock / גרב'],
+      ['grown-tree.png', 'עץ / Tree', 'Tree / עץ'],
+      ['grown-train.png', 'רכבת / Train', 'Train / רכבת'],
+      ['grown-icecream.png', 'גלידה / Ice cream', 'Ice cream / גלידה'],
+      ['grown-key.png', 'מפתח / Key', 'Key / מפתח'],
+    ],
+  },
+];
+
+function renderGallery() {
+  document.getElementById('gallery-have').innerHTML = GALLERY_GROUPS.map((g) => `
+    <div class="gal-group">
+      <h3>${t(g.titleHe, g.titleEn)}</h3>
+      <div class="gallery">
+        ${g.items.map(([file, he, en]) => {
+          const cls = file === 'bg.jpg' ? ' bg' : file === 'bg-phone.jpg' ? ' bg-phone' : file === 'cover.jpg' ? ' cover' : '';
+          return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt="" loading="lazy"></div>
+            <figcaption class="g-cap">${t(he, en)}</figcaption></figure>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* Never show broken-image placeholders (Section 8 item 17). */
+document.addEventListener('error', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const container = img.matches('[data-essential], .world img')
+    ? img.closest('section.card, #solo .scene')
+    : img.closest('.grounded, .packet-wrap, .sign-wrap, .g-item');
+  container?.remove();
+}, true);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-he]').forEach((el) => { el.innerHTML = el.getAttribute(lang === 'he' ? 'data-he' : 'data-en'); });
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  renderScreens();
+  renderGallery();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => { lang = lang === 'he' ? 'en' : 'he'; applyLang(); });
+document.getElementById('screens').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-step]');
+  if (!b) return;
+  stateOf[b.dataset.step] = b.dataset.state;
+  renderScreens();
+});
+
+/* ?solo=step1&dev=laptop[&state=start|right][&lang=he|en] shows one scene at true device size. */
+const q = new URLSearchParams(location.search);
+if (q.get('solo')) {
+  const sc = SCREENS.find((s) => s.id === q.get('solo')) || SCREENS[0];
+  document.body.classList.add('solo');
+  document.getElementById('solo').innerHTML = renderScene(sc, q.get('dev') === 'phone' ? 'phone' : 'laptop', q.get('state') || 'start');
+} else {
+  applyLang();
+}
+</script>
+</body>
+</html>
