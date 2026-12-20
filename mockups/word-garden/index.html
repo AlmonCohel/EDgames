@@ -114,29 +114,6 @@
   .world { z-index: 1; }
   .world img { display: block; width: 100%; height: 100%; }
 
-  /* Upright phone: extends the carved honey-oak front wooden ledge smoothly down
-     using stacked crisp horizontal oak planks sampled from bg.jpg (rows 73.2%–80.2%)
-     at natural aspect ratio (no vertical streaking or smeared dark front lip). */
-  .ledge-ext {
-    z-index: 2; left: 0; right: 0; bottom: 0;
-    display: flex; flex-direction: column;
-    overflow: hidden;
-    background: #87633e;
-  }
-  .ledge-plank {
-    position: relative;
-    flex: 1 0 0;
-    background-image: url('../../assets/worlds/word-garden/bg.jpg');
-    background-repeat: no-repeat;
-    border-top: 1px solid rgba(58, 34, 14, 0.28);
-    box-shadow: inset 0 1px 2px rgba(255, 234, 192, 0.18);
-  }
-  .ledge-plank:first-child { border-top: 0; box-shadow: none; }
-  .ledge-ext::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgba(255, 238, 198, 0.04) 0%, transparent 14%, rgba(42, 22, 8, 0.22) 100%);
-  }
-
   /* Subtle warm morning sun-beam wash from upper-left (code effect only). */
   .sun-wash {
     z-index: 2; inset: 0; pointer-events: none;
@@ -147,14 +124,31 @@
   .grounded { inset: 0; pointer-events: none; }
   .shadow {
     position: absolute; z-index: 4; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink) / 0.72), rgb(var(--shadow-ink) / 0.44) 55%, transparent);
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.86) 0%,
+      rgb(var(--shadow-ink) / 0.58) 48%,
+      rgb(var(--shadow-ink) / 0.18) 78%,
+      transparent 100%);
+    filter: blur(1.4px);
+  }
+  .shadow--contact {
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.92) 0%,
+      rgb(var(--shadow-ink) / 0.68) 54%,
+      transparent 100%);
+    filter: blur(0.9px);
   }
   .shadow--cast {
-    background: radial-gradient(ellipse closest-side, rgb(var(--shadow-ink) / 0.34), rgb(var(--shadow-ink) / 0.14) 60%, transparent);
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink) / 0.44) 0%,
+      rgb(var(--shadow-ink) / 0.20) 58%,
+      transparent 100%);
+    filter: blur(3.2px);
   }
   .shadow--soil {
     z-index: 5;
-    background: radial-gradient(ellipse closest-side, rgb(28 15 6 / 0.78), rgb(28 15 6 / 0.44) 58%, transparent);
+    background: radial-gradient(ellipse closest-side, rgb(24 12 4 / 0.84), rgb(24 12 4 / 0.48) 56%, transparent);
+    filter: blur(1.6px);
   }
   .shadow--ledge { z-index: 11; }
 
@@ -218,15 +212,15 @@
   .packet-wrap .piece { position: relative; width: 100%; height: 100%; --sat: 0.95; --warm: 0.05; --exposure: 0.97; --face-shade: 0.08; --rim: 0.22; }
   .packet-face {
     position: absolute; z-index: 2;
-    left: 16%; right: 16%; top: 27%; bottom: 11%;
+    left: 13.5%; right: 13.5%; top: 27%; bottom: 11%;
     display: flex; align-items: center; justify-content: center;
   }
   .packet-face img {
-    max-width: 86%; max-height: 86%; width: auto; height: auto; display: block;
+    width: 92%; height: 92%; object-fit: contain; display: block;
     filter: saturate(0.96) contrast(0.96) sepia(0.05) drop-shadow(0.5cqw 1cqw 1.2cqw rgba(68, 42, 18, 0.28));
   }
   .packet-letter {
-    font: 800 54cqw/1 'Fredoka', 'Heebo', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    font: 800 58cqw/1 'Fredoka', 'Heebo', 'Arial Rounded MT Bold', system-ui, sans-serif;
     color: #4a2a10;
     text-shadow: 0 1px 0 rgba(255, 250, 236, 0.7);
   }
@@ -292,6 +286,8 @@
   .g-item.bg { grid-column: 1 / -1; }
   .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
   .g-item.bg .g-img img { width: 100%; max-height: none; }
+  .g-item.bg-phone .g-img { height: 240px; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg-phone .g-img img { height: 100%; width: auto; max-height: none; }
   .g-item.cover .g-img { background: none; padding: 0; overflow: hidden; }
   .g-item.cover .g-img img { width: 100%; height: 100%; object-fit: cover; }
   .g-cap { font-size: 12px; color: var(--muted); }
@@ -301,15 +297,15 @@
 <header class="bar">
   <div class="bar-brand">
     <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art &amp; mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
-    <h1 data-he="גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-52 חלקי אמנות" data-en="The Word Garden — 4 steps, gentle hint, cover &amp; 52 art pieces">גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-52 חלקי אמנות</h1>
+    <h1 data-he="גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-53 חלקי אמנות" data-en="The Word Garden — 4 steps, gentle hint, cover &amp; 53 art pieces">גן המילים — 4 שלבים, תיקון עדין, עטיפה ו-53 חלקי אמנות</h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>כל 52 חלקי האמנות מוכנים:</strong> רקע הגינה הנקי (עם 4 גומות ריקות ומדף עץ רחב), החפרפרת ב-5 הבעות (ממתינה, מקשיבה, מריעה, ״הממ״ עדינה, מוחאת כפיים), 3 שקיות זרעים ריקות, מזלף (עומד ומוזג), תוף עלה, פעמון פרח (נח ומצלצל), שלט אות מעץ, עלה להברות, 3 שלבי צמיחה, פרפר (פתוח וסגור), 30 דברים שגדלים מהאדמה ועטיפה. הקוד מוסיף רק צללים, טיפות מים, זוהר, נצנוצים ואותיות."
-       data-en="<strong>All 52 art pieces are complete:</strong> clean morning garden background (4 empty planting holes &amp; wide bare wooden front ledge), the mole hero in 5 poses (waiting, asking/listening, cheering, gentle &quot;hmm&quot;, clapping), 3 blank seed packets, watering can (idle + pouring), leaf drum, flower bell (idle + ringing), wooden letter sign, syllable leaf, 3 growth stages, butterfly (open + closed), 30 sprouted grown things, and the cover. Code adds only shadows, water drops, glow, sparkles and letter text."></p>
+    <p data-he="<strong>כל 53 חלקי האמנות מוכנים:</strong> רקע הגינה הנקי למחשב (4 גומות בשורה) ורקע זקוף ייעודי לטלפון (4 גומות ב-2×2 ומדף עץ רחב), החפרפרת ב-5 הבעות (ממתינה, מקשיבה, מריעה, ״הממ״ עדינה, מוחאת כפיים), 3 שקיות זרעים ריקות, מזלף (עומד ומוזג), תוף עלה, פעמון פרח (נח ומצלצל), שלט אות מעץ, עלה להברות, 3 שלבי צמיחה, פרפר (פתוח וסגור), 30 דברים שגדלים מהאדמה ועטיפה. הקוד מוסיף רק צללים, טיפות מים, זוהר, נצנוצים ואותיות."
+       data-en="<strong>All 53 art pieces are complete:</strong> clean morning garden background for laptop (4 holes in a row) and dedicated portrait phone background (4 holes in 2×2 &amp; wide wooden front ledge), the mole hero in 5 poses (waiting, asking/listening, cheering, gentle &quot;hmm&quot;, clapping), 3 blank seed packets, watering can (idle + pouring), leaf drum, flower bell (idle + ringing), wooden letter sign, syllable leaf, 3 growth stages, butterfly (open + closed), 30 sprouted grown things, and the cover. Code adds only shadows, water drops, glow, sparkles and letter text."></p>
   </section>
 
   <div id="screens"></div>
@@ -334,7 +330,7 @@
 
   <section class="card" id="gallery">
     <div class="card-head"><div class="card-titles">
-      <h2 data-he="כל 52 חלקי האמנות" data-en="All 52 art pieces">כל 52 חלקי האמנות</h2>
+      <h2 data-he="כל 53 חלקי האמנות" data-en="All 53 art pieces">כל 53 חלקי האמנות</h2>
       <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
     </div></div>
     <div id="gallery-have"></div>
@@ -363,25 +359,43 @@ const IMG = {
   'grown-sock.png': [360, 349], 'grown-spoon.png': [194, 360], 'grown-sun.png': [288, 360],
   'grown-train.png': [360, 257], 'grown-tree.png': [300, 360], 'grown-umbrella.png': [360, 339],
   'leaf-drum.png': [400, 346], 'letter-sign.png': [315, 380],
-  'mole-asking.png': [433, 540], 'mole-cheering.png': [486, 540], 'mole-clapping.png': [309, 540],
-  'mole-hmm.png': [335, 540], 'mole-waiting.png': [335, 540],
+  'mole-asking.png': [433, 540], 'mole-cheering.png': [486, 540], 'mole-clapping.png': [306, 540],
+  'mole-hmm.png': [362, 540], 'mole-waiting.png': [335, 540],
   'packet-sage.png': [292, 380], 'packet-sky.png': [293, 380], 'packet-terracotta.png': [294, 380],
   'stage-bud.png': [281, 400], 'stage-mound.png': [380, 212], 'stage-sprout.png': [369, 380],
   'syllable-leaf.png': [340, 299],
 };
 
-/* Exact painted coordinates in bg.jpg (% of painting):
-   4 empty scooped planting holes along y = 60.5%:
-     Hole 1: x = 36.2%, Hole 2: x = 54.0%, Hole 3: x = 71.8%, Hole 4: x = 89.2%
-   Wide carved honey-oak front ledge top: y = 72.5% .. 83.2%
-   Back wooden rail top: y = 40.5% .. 44.5%
-   Sunlit green grass behind/left of raised bed: x = 0..22%, y = 34..56% */
-const HOLES = [
-  { x: 36.2, y: 61.5 },
-  { x: 54.0, y: 61.5 },
-  { x: 71.8, y: 61.5 },
-  { x: 89.2, y: 61.5 },
-];
+/* Exact painted coordinates of the 4 empty planting holes:
+   - Laptop bg.jpg (2560x1440): 4 holes in a row along y = 61.5%, front ledge y = 72.5%..83.2%
+   - Phone bg-phone.jpg (1440x2560): 4 holes in a 2x2 grid, front ledge y = 69.5%..90.0% */
+const HOLES = {
+  laptop: [
+    { x: 36.2, y: 61.5, scale: 1.0 },
+    { x: 54.0, y: 61.5, scale: 1.0 },
+    { x: 71.8, y: 61.5, scale: 1.0 },
+    { x: 89.2, y: 61.5, scale: 1.0 },
+  ],
+  phone: [
+    { x: 33.5, y: 44.5, scale: 0.96 }, // back-left
+    { x: 66.5, y: 44.5, scale: 0.96 }, // back-right
+    { x: 30.5, y: 59.4, scale: 1.05 }, // front-left
+    { x: 68.0, y: 59.4, scale: 1.05 }, // front-right
+  ],
+};
+
+/* Measured opaque base span (bottom 6% of each PNG) for accurate soft dark contact shadows. */
+const BASE = {
+  'mole-waiting.png':        { cx: 0.52, span: 0.78, cy: 0.992 },
+  'mole-asking.png':         { cx: 0.49, span: 0.66, cy: 0.992 },
+  'mole-cheering.png':       { cx: 0.49, span: 0.58, cy: 0.992 },
+  'mole-hmm.png':            { cx: 0.46, span: 0.78, cy: 0.998 },
+  'mole-clapping.png':       { cx: 0.46, span: 0.90, cy: 0.998 },
+  'can-idle.png':            { cx: 0.60, span: 0.46, cy: 0.985 },
+  'leaf-drum.png':           { cx: 0.49, span: 0.56, cy: 0.982 },
+  'flower-bell-idle.png':    { cx: 0.27, span: 0.52, cy: 0.985 },
+  'flower-bell-ringing.png': { cx: 0.24, span: 0.46, cy: 0.985 },
+};
 
 /* Relative height tuning so tall slender items (balloon/carrot) and wider items (cup/hat)
    feel naturally scaled relative to the mole hero (Section 8 item 5). */
@@ -392,50 +406,61 @@ const GROWN_H_WORLD = {
   'grown-dog.png': 20.5, 'grown-flower.png': 22.0, 'grown-fish.png': 20.5, 'grown-train.png': 17.5,
 };
 
-/* Two cameras on the same painting:
-   - Laptop 1280x800: shows full bed (all 4 holes!), mole standing on sunlit grass left-behind corner,
-     and 3 packets + watering can (or drum + bell) cleanly on the wide front wooden ledge.
-   - Phone upright 390x844: zoomed in on Holes 1 & 2 with mole standing cleanly on sunlit grass
-     at the left, and the honey-oak front ledge extended downward as crisp horizontal planks
-     so 3 packets (>= 94 px wide!) and watering can / drum + bell sit solidly with big touch gaps. */
+/* Two dedicated compositions:
+   - Laptop 1280x800: bg.jpg (4 holes in a row), mole on sunlit grass left-behind corner,
+     packets ~120 px wide + scaled watering can / drum + bell on the wide front wooden ledge.
+   - Phone upright 390x844: bg-phone.jpg (all 4 holes big in a 2x2 layout), mole smaller
+     on sunlit grass top-left corner, packets (>= 92 px wide) + can / drum + bell on the
+     wooden front ledge right below the holes. Everything >= 10% from all 4 screen edges. */
 const DEV = {
   laptop: {
     w: 1280, h: 800,
+    bg: 'bg.jpg',
     cam: { left: -9.8, top: 0, W: 111.11, H: 100 },
-    mole: { wx: 18.0, wy: 41.2, hWorld: 29.0 }, // both feet squarely on sunlit grass behind back rail
+    mole: { wx: 18.0, wy: 41.2, hWorld: 29.0 },
+    grownScale: 1.0,
   },
   phone: {
     w: 390, h: 844,
-    cam: { left: -40.5, top: 0, W: 205.0, H: 53.28 },
-    mole: { wx: 26.2, wy: 40.4, hWorld: 24.5 }, // smaller, squarely on sunlit grass behind bed
+    bg: 'bg-phone.jpg',
+    cam: { left: -10.865, top: 0, W: 121.73, H: 100 },
+    mole: { wx: 30.5, wy: 28.4, hWorld: 16.4 },
+    grownScale: 0.62,
   },
 };
 
 /* Ledge placements:
-   - Laptop: in painting % squarely on top of the flat sunlit front wooden ledge (lip is at y = 83.2%)
-   - Phone: in screen px on the extended wooden front ledge (touch targets >= 94 px wide!) */
+   - Laptop: painting % squarely on flat sunlit front wooden ledge (lip at y = 83.2%);
+     packetH 19.5% -> 156 px tall, 120.3 px wide; can, drum & bell scaled to match.
+   - Phone: screen px on the wooden front ledge (y = 587..760 px), all >= 10% from edges
+     (x inside 39..351 px, y inside 85..759 px), packets 92 px wide (>= 90 px!). */
 const LEDGE = {
   laptop: {
     packets: [
-      { cx: 34.5, bottom: 81.8, file: 'packet-terracotta.png', rot: -1.5 },
-      { cx: 51.0, bottom: 82.0, file: 'packet-sage.png',       rot: 0.8 },
-      { cx: 67.5, bottom: 81.8, file: 'packet-sky.png',        rot: 1.6 },
+      { cx: 33.0, bottom: 82.0, file: 'packet-terracotta.png', rot: -1.5 },
+      { cx: 49.5, bottom: 82.2, file: 'packet-sage.png',       rot: 0.8 },
+      { cx: 66.0, bottom: 82.0, file: 'packet-sky.png',        rot: 1.5 },
     ],
-    packetH: 17.2,
-    can:  { cx: 85.8, bottom: 81.2, h: 16.5 },
-    drum: { cx: 43.0, bottom: 81.8, h: 16.0 },
-    bell: { cx: 65.5, bottom: 81.6, h: 20.0 },
+    packetH: 19.5, // ~120 px wide at 1280x800
+    can:  { cx: 83.2, bottom: 81.8, h: 18.8 },
+    drum: { cx: 43.0, bottom: 82.2, h: 18.4 },
+    bell: { cx: 65.5, bottom: 82.0, h: 22.8 },
   },
   phone: {
-    packets: [
-      { cx: 79,  bottom: 618, file: 'packet-terracotta.png', rot: -1.5 },
-      { cx: 195, bottom: 622, file: 'packet-sage.png',       rot: 0.6 },
-      { cx: 311, bottom: 618, file: 'packet-sky.png',        rot: 1.5 },
+    packetsWithCan: [
+      { cx: 87,  bottom: 662, file: 'packet-terracotta.png', rot: -1.4 },
+      { cx: 195, bottom: 665, file: 'packet-sage.png',       rot: 0.6 },
+      { cx: 303, bottom: 662, file: 'packet-sky.png',        rot: 1.4 },
     ],
-    packetH: 124, // width ~96 px (>= 64 px target!), 19 px gap, 30 px outer margin
-    can:  { cx: 278, bottom: 792, h: 116 },
-    drum: { cx: 122, bottom: 688, h: 122 },
-    bell: { cx: 274, bottom: 694, h: 146 },
+    packetsOnly: [
+      { cx: 87,  bottom: 726, file: 'packet-terracotta.png', rot: -1.4 },
+      { cx: 195, bottom: 730, file: 'packet-sage.png',       rot: 0.6 },
+      { cx: 303, bottom: 726, file: 'packet-sky.png',        rot: 1.4 },
+    ],
+    packetH: 120, // width ~92.5 px (>= 90 px!), left 41 px (10.5%), right 349 px (10.5% margin)
+    can:  { cx: 288, bottom: 754, h: 84 }, // w ~105 px, right 340.5 px (12.7%), bottom 754 px (10.7%)
+    drum: { cx: 124, bottom: 738, h: 108 },
+    bell: { cx: 272, bottom: 742, h: 136 },
   },
 };
 
@@ -450,6 +475,7 @@ const SCREENS = [
     hole1: 'grown-apple.png',
     activeHole: 1, // Hole 2 (0-indexed)
     grownRight: 'grown-balloon.png',
+    plantedPacketIdx: 1,
     packets: [
       { kind: 'pic', img: 'grown-fish.png' },
       { kind: 'pic', img: 'grown-balloon.png' },
@@ -472,6 +498,7 @@ const SCREENS = [
     activeHole: 1,
     alreadyGrown: 'grown-sun.png',
     signRightHe: 'ש', signRightEn: 'S',
+    plantedPacketIdx: 1,
     packetsHe: [{ kind: 'letter', ch: 'מ' }, { kind: 'letter', ch: 'ש' }, { kind: 'letter', ch: 'ל' }],
     packetsEn: [{ kind: 'letter', ch: 'M' }, { kind: 'letter', ch: 'S' }, { kind: 'letter', ch: 'L' }],
     showCan: false,
@@ -484,7 +511,7 @@ const SCREENS = [
     id: 'step3',
     titleHe: 'שלב 3 — מחיאות כפיים (הברות)',
     titleEn: 'Step 3 — Clap the word (syllables)',
-    badgeHe: 'גילאי 4+ · תוף עלה + פעמון פרח', badgeEn: 'Ages 4+ · leaf drum + flower bell',
+    badgeHe: 'גילאי 4+ · סיבובים 1–2 החפרפרת מוחאת כפיים', badgeEn: 'Ages 4+ · rounds 1–2 mole claps the word',
     moleStart: 'mole-clapping.png', moleRight: 'mole-cheering.png',
     hole1: 'grown-dog.png',
     activeHole: 1,
@@ -505,6 +532,7 @@ const SCREENS = [
     hole1He: 'grown-horse.png', hole1En: 'grown-cat.png',
     activeHole: 1,
     grownRightHe: 'grown-cup.png', grownRightEn: 'grown-hat.png',
+    plantedPacketIdx: 2,
     packetsHe: [
       { kind: 'pic', img: 'grown-apple.png' },
       { kind: 'pic', img: 'grown-train.png' },
@@ -574,81 +602,76 @@ function boxCss(b, extra = '') {
 function piece(file, cls, style = '', essential = false) {
   return `<span class="piece ${cls}" style="--art:url('${ART}${file}');${style}"><img src="${ART}${file}" alt=""${essential ? ' data-essential' : ''}></span>`;
 }
-function shadow(b, cx, cy, wMul, hMul, ink, cast = false, extraCls = '') {
+function shadow(b, cx, cy, wMul, hMul, ink, cast = false, extraCls = '', extraStyle = '') {
   const w = b.width * wMul, h = b.height * hMul;
   const r = { left: b.left + b.width * cx - w / 2, top: b.top + b.height * cy - h / 2, width: w, height: h };
-  return `<span class="shadow${cast ? ' shadow--cast' : ''}${extraCls ? ' ' + extraCls : ''}" style="${boxCss(r, `--shadow-ink:${ink}`)}"></span>`;
+  return `<span class="shadow${cast ? ' shadow--cast' : ''}${extraCls ? ' ' + extraCls : ''}" style="${boxCss(r, `--shadow-ink:${ink};${extraStyle}`)}"></span>`;
 }
 
 /* ---------- scene renderer ---------- */
 function renderScene(sc, devKey, state) {
-  const dev = DEV[devKey], L = LEDGE[devKey], c = dev.cam;
+  const dev = DEV[devKey], L = LEDGE[devKey], c = dev.cam, holes = HOLES[devKey];
   const isRight = !sc.singleState && state === 'right';
+  const isPhone = devKey === 'phone';
   const parts = [];
 
-  /* 1. Background painting */
-  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}bg.jpg" alt="" data-essential></div>`);
-
-  /* Upright phone: extend the carved honey-oak front ledge smoothly downward using
-     9 crisp horizontal oak planks sampled ONLY from the pure sunlit wood top band
-     of bg.jpg (rows 73.5%–80.0%, zero soil, zero vertical streaking). */
-  if (devKey === 'phone') {
-    const topPct = c.top + 80.0 * c.H / 100;
-    const offsets = [22, 54, 78, 36, 66, 16, 48, 84, 30];
-    const planks = offsets.map((ox, i) => {
-      const yPos = (77.6 + (i % 3) * 0.6).toFixed(1);
-      return `<div class="ledge-plank" style="background-size:440% auto;background-position:${ox}% ${yPos}%"></div>`;
-    }).join('');
-    parts.push(`<div class="ledge-ext" style="top:${topPct.toFixed(3)}%">${planks}</div>`);
-  }
+  /* 1. Background painting (bg.jpg on laptop, portrait bg-phone.jpg with 2x2 holes on phone) */
+  parts.push(`<div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}${dev.bg}" alt="" data-essential></div>`);
   parts.push(`<div class="sun-wash"></div>`);
 
-  /* 2. Mole hero standing solidly on sunlit lawn behind back-left corner of raised bed */
+  /* 2. Mole hero standing solidly on sunlit lawn with soft dark contact shadows under both feet */
   const moleFile = isRight ? (sc.moleRight || sc.moleStart) : sc.moleStart;
   const mb = boxByCenterBottomWorld(dev, dev.mole.wx, dev.mole.wy, dev.mole.hWorld, moleFile);
+  const mBase = BASE[moleFile] || { cx: 0.50, span: 0.72, cy: 0.992 };
   parts.push(`<div class="grounded">
-    ${shadow(mb, 0.58, 1.00, 0.96, 0.14, '36 46 18', true)}
-    ${shadow(mb, 0.36, 0.985, 0.36, 0.08, '28 36 14')}
-    ${shadow(mb, 0.64, 0.985, 0.36, 0.08, '28 36 14')}
+    ${shadow(mb, mBase.cx + 0.08, mBase.cy + 0.012, mBase.span * 1.40, 0.145, '24 34 10', true)}
+    ${shadow(mb, mBase.cx,        mBase.cy + 0.004, mBase.span * 1.08, 0.088, '18 24 8',  false, 'shadow--contact')}
+    ${shadow(mb, mBase.cx - mBase.span * 0.28, mBase.cy + 0.002, mBase.span * 0.46, 0.072, '14 20 6', false, 'shadow--contact')}
+    ${shadow(mb, mBase.cx + mBase.span * 0.28, mBase.cy + 0.002, mBase.span * 0.46, 0.072, '14 20 6', false, 'shadow--contact')}
     ${piece(moleFile, 'mole', boxCss(mb), true)}
   </div>`);
 
   /* 3. Planted items inside the 4 dark soil holes */
   const placeInHole = (holeIdx, file, opts = {}) => {
-    const h = HOLES[holeIdx];
-    const hWorld = (opts.hWorld || GROWN_H_WORLD[file] || 20.5) * (opts.scale || 1);
+    const h = holes[holeIdx];
+    const baseH = opts.hWorld || (GROWN_H_WORLD[file] || 20.5) * dev.grownScale;
+    const hWorld = baseH * (opts.scale || 1) * (h.scale || 1);
     const b = boxByCenterBottomWorld(dev, h.x + (opts.dx || 0), h.y + (opts.dy || 0), hWorld, file);
     const cls = `grown${opts.peeking ? ' grown--peeking' : ''}${opts.extraCls ? ' ' + opts.extraCls : ''}`;
     const flipCss = opts.flip ? 'transform:scaleX(-1);' : '';
     parts.push(`<div class="grounded">
-      ${opts.noShadow ? '' : shadow(b, 0.56, 0.97, 0.95, 0.24, '28 15 6', true, 'shadow--soil')}
-      ${opts.noShadow ? '' : shadow(b, 0.50, 0.95, 0.66, 0.14, '24 12 4', false, 'shadow--soil')}
+      ${opts.noShadow ? '' : shadow(b, 0.56, 0.975, 0.95, 0.24, '24 12 4', true, 'shadow--soil')}
+      ${opts.noShadow ? '' : shadow(b, 0.50, 0.955, 0.68, 0.14, '18 9 3', false, 'shadow--soil shadow--contact')}
       ${piece(file, cls, boxCss(b, flipCss), true)}
     </div>`);
     return b;
   };
 
   if (sc.growthShowcase) {
-    /* Show the 3 growth stages across Holes 1, 2, 3 (on phone Holes 1 & 2 visible) */
-    placeInHole(0, 'stage-mound.png', { hWorld: 10.2, dy: 1.5, extraCls: 'stage-mound' });
-    placeInHole(1, 'stage-sprout.png', { hWorld: 16.0, dy: 1.2 });
-    if (devKey === 'laptop') {
-      placeInHole(2, 'stage-bud.png', { hWorld: 19.5, dy: 1.0 });
-      placeInHole(3, 'grown-flower.png', { hWorld: 22.0 });
-    }
+    /* Show all 4 growth stages across all 4 holes (row of 4 on laptop, 2x2 on phone) */
+    placeInHole(0, 'stage-mound.png',  { hWorld: 10.2 * dev.grownScale, dy: isPhone ? 1.0 : 1.5, extraCls: 'stage-mound' });
+    placeInHole(1, 'stage-sprout.png', { hWorld: 16.0 * dev.grownScale, dy: isPhone ? 0.8 : 1.2 });
+    placeInHole(2, 'stage-bud.png',    { hWorld: 19.5 * dev.grownScale, dy: isPhone ? 0.8 : 1.0 });
+    placeInHole(3, 'grown-flower.png', { hWorld: 22.0 * dev.grownScale });
   } else {
     /* Hole 1: previous round's grown item (or Step 4 anchor rhyme word) */
     const hole1File = lang === 'he' ? (sc.hole1He || sc.hole1) : (sc.hole1En || sc.hole1);
     if (hole1File) {
-      const h1b = placeInHole(0, hole1File);
+      placeInHole(0, hole1File);
       const h1Sign = lang === 'he' ? sc.hole1SignHe : sc.hole1SignEn;
       if (h1Sign) {
-        const sb = boxByCenterBottomWorld(dev, HOLES[0].x + 6.4, HOLES[0].y + 2.4, 12.2, 'letter-sign.png');
-        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.98, 0.72, 0.16, '28 15 6', false, 'shadow--soil')}</div>`);
+        const sDx = isPhone ? 9.5 : 6.4;
+        const sDy = isPhone ? 3.8 : 2.4;
+        const sH  = isPhone ? 7.6 : 12.2;
+        const sb = boxByCenterBottomWorld(dev, holes[0].x + sDx, holes[0].y + sDy, sH, 'letter-sign.png');
+        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.985, 0.76, 0.16, '22 11 4', false, 'shadow--soil shadow--contact')}</div>`);
         parts.push(`<div class="sign-wrap" style="${boxCss(sb)}">${piece('letter-sign.png', '', '', true)}<span class="sign-letter">${h1Sign}</span></div>`);
       }
       if (sc.landButterfly && isRight) {
-        const bfb = boxByCenterBottomWorld(dev, HOLES[0].x - 5.2, HOLES[0].y - 17.5, 9.2, 'butterfly-open.png');
+        const bx = isPhone ? 50.0 : holes[0].x - 5.2;
+        const by = isPhone ? 31.0 : holes[0].y - 17.5;
+        const bh = isPhone ? 6.0  : 9.2;
+        const bfb = boxByCenterBottomWorld(dev, bx, by, bh, 'butterfly-open.png');
         parts.push(`<div class="grounded">${piece('butterfly-open.png', 'butterfly', boxCss(bfb, 'transform:rotate(-12deg);'))}</div>`);
       }
     }
@@ -659,8 +682,11 @@ function renderScene(sc, devKey, state) {
       const ab = placeInHole(ah, sc.alreadyGrown);
       if (isRight) {
         const signCh = lang === 'he' ? sc.signRightHe : sc.signRightEn;
-        const sb = boxByCenterBottomWorld(dev, HOLES[ah].x + 6.8, HOLES[ah].y + 2.4, 12.8, 'letter-sign.png');
-        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.98, 0.72, 0.16, '28 15 6', false, 'shadow--soil')}</div>`);
+        const sDx = isPhone ? 9.0 : 6.8;
+        const sDy = isPhone ? 3.8 : 2.4;
+        const sH  = isPhone ? 7.8 : 12.8;
+        const sb = boxByCenterBottomWorld(dev, holes[ah].x + sDx, holes[ah].y + sDy, sH, 'letter-sign.png');
+        parts.push(`<div class="grounded">${shadow(sb, 0.56, 0.985, 0.76, 0.16, '22 11 4', false, 'shadow--soil shadow--contact')}</div>`);
         parts.push(`<div class="sign-wrap" style="${boxCss(sb)}">${piece('letter-sign.png', '', '', true)}<span class="sign-letter">${signCh}</span></div>`);
         parts.push(`<span class="sparkle" style="left:${(ab.left - 1.2).toFixed(2)}%;top:${(ab.top + 1).toFixed(2)}%"></span>`);
         parts.push(`<span class="sparkle" style="left:${(sb.left + sb.width * 0.75).toFixed(2)}%;top:${(sb.top - 2).toFixed(2)}%"></span>`);
@@ -668,16 +694,21 @@ function renderScene(sc, devKey, state) {
     } else if (sc.peekingGrown) {
       if (!isRight) {
         /* Start of Step 3: top of carrot peeks gently from dark soil mound */
-        placeInHole(ah, sc.peekingGrown, { hWorld: 20.5, dy: 8.8, peeking: true, noShadow: true });
-        placeInHole(ah, 'stage-mound.png', { hWorld: 9.8, dy: 2.0, extraCls: 'stage-mound' });
+        placeInHole(ah, sc.peekingGrown, { hWorld: 20.5 * dev.grownScale, dy: isPhone ? 5.2 : 8.8, peeking: true, noShadow: true });
+        placeInHole(ah, 'stage-mound.png', { hWorld: 9.8 * dev.grownScale, dy: isPhone ? 1.4 : 2.0, extraCls: 'stage-mound' });
       } else {
         /* Right answer Step 3: 2 glowing syllable leaves (varied flip/scale/tilt, <= 2 copies) + grown carrot */
-        const leafSpecs = [
-          { dx: -5.2, dy: -3.2, h: 7.4, tr: 'scaleX(-1) rotate(14deg)' },
-          { dx:  5.4, dy: -7.0, h: 6.7, tr: 'rotate(-10deg)' },
-        ];
+        const leafSpecs = isPhone
+          ? [
+              { dx: -8.6, dy: -2.0, h: 4.6, tr: 'scaleX(-1) rotate(14deg)' },
+              { dx:  8.6, dy: -4.6, h: 4.2, tr: 'rotate(-10deg)' },
+            ]
+          : [
+              { dx: -5.2, dy: -3.2, h: 7.4, tr: 'scaleX(-1) rotate(14deg)' },
+              { dx:  5.4, dy: -7.0, h: 6.7, tr: 'rotate(-10deg)' },
+            ];
         leafSpecs.forEach((lf) => {
-          const lb = boxByCenterBottomWorld(dev, HOLES[ah].x + lf.dx, HOLES[ah].y + lf.dy, lf.h, 'syllable-leaf.png');
+          const lb = boxByCenterBottomWorld(dev, holes[ah].x + lf.dx, holes[ah].y + lf.dy, lf.h, 'syllable-leaf.png');
           parts.push(`<div class="grounded">${piece('syllable-leaf.png', 'syl-leaf syl-leaf--glow', boxCss(lb, `transform:${lf.tr};`))}</div>`);
         });
         const gb = placeInHole(ah, sc.peekingGrown);
@@ -694,9 +725,10 @@ function renderScene(sc, devKey, state) {
 
       /* In Step 1 right-answer moment: pouring watering can + arcing sparkling water drops */
       if (sc.id === 'step1') {
-        const canX = HOLES[ah].x + (devKey === 'phone' ? 6.2 : 13.5);
-        const canY = HOLES[ah].y - (devKey === 'phone' ? 17.5 : 13.5);
-        const pb = boxByCenterBottomWorld(dev, canX, canY, devKey === 'phone' ? 14.2 : 18.0, 'can-pouring.png');
+        const canX = isPhone ? 72.2 : holes[ah].x + 13.5;
+        const canY = isPhone ? 28.2 : holes[ah].y - 13.5;
+        const canH = isPhone ? 9.2  : 19.6;
+        const pb = boxByCenterBottomWorld(dev, canX, canY, canH, 'can-pouring.png');
         parts.push(`<div class="grounded">${piece('can-pouring.png', 'can-pouring', boxCss(pb), true)}</div>`);
         const drops = [
           [pb.left - 0.6, pb.top + pb.height * 0.72, 0.75],
@@ -705,18 +737,21 @@ function renderScene(sc, devKey, state) {
           [pb.left - 1.1, pb.top + pb.height * 1.15, 0.65],
         ];
         drops.forEach(([dx, dy, sz]) => {
-          const w = devKey === 'phone' ? sz * 2.1 : sz;
+          const w = isPhone ? sz * 2.0 : sz;
           parts.push(`<span class="drop" style="left:${dx.toFixed(2)}%;top:${dy.toFixed(2)}%;width:${w.toFixed(2)}%;aspect-ratio:0.72"></span>`);
         });
-        const bf = boxByCenterBottomWorld(dev, HOLES[ah].x - 9.0, HOLES[ah].y - 23.0, 9.4, 'butterfly-open.png');
+        const bfx = isPhone ? 49.0 : holes[ah].x - 9.0;
+        const bfy = isPhone ? 26.5 : holes[ah].y - 23.0;
+        const bfh = isPhone ? 6.0  : 9.4;
+        const bf = boxByCenterBottomWorld(dev, bfx, bfy, bfh, 'butterfly-open.png');
         parts.push(`<div class="grounded">${piece('butterfly-open.png', 'butterfly', boxCss(bf, 'transform:rotate(10deg);'))}</div>`);
       }
 
       /* In Step 4 right-answer moment: butterfly landed cleanly on wooden rail */
-      if (sc.landButterfly && devKey === 'laptop') {
-        const lb = boxByCenterBottomWorld(dev, HOLES[2].x + 2.0, 44.2, 8.8, 'butterfly-closed.png');
+      if (sc.landButterfly && !isPhone) {
+        const lb = boxByCenterBottomWorld(dev, holes[2].x + 2.0, 44.2, 8.8, 'butterfly-closed.png');
         parts.push(`<div class="grounded">
-          ${shadow(lb, 0.55, 0.98, 0.75, 0.16, '54 32 14', false)}
+          ${shadow(lb, 0.55, 0.985, 0.75, 0.16, '36 20 8', false, 'shadow--contact')}
           ${piece('butterfly-closed.png', 'butterfly', boxCss(lb))}
         </div>`);
       }
@@ -732,17 +767,19 @@ function renderScene(sc, devKey, state) {
   if (sc.drumMode) {
     /* Step 3: Leaf drum + Flower bell (idle at start, ringing on right answer) */
     const db = ledgeBox(L.drum, L.drum.h, 'leaf-drum.png');
+    const dBase = BASE['leaf-drum.png'];
     parts.push(`<div class="grounded">
-      ${shadow(db, 0.58, 0.96, 1.08, 0.28, '56 30 10', true, 'shadow--ledge')}
-      ${shadow(db, 0.50, 0.94, 0.82, 0.18, '42 22 7', false, 'shadow--ledge')}
+      ${shadow(db, dBase.cx + 0.08, dBase.cy + 0.014, dBase.span * 1.65, 0.24, '36 18 5', true, 'shadow--ledge')}
+      ${shadow(db, dBase.cx,        dBase.cy + 0.005, dBase.span * 1.18, 0.14, '20 9 3',  false, 'shadow--contact shadow--ledge')}
       ${piece('leaf-drum.png', 'ledge-piece', boxCss(db), true)}
     </div>`);
 
     const bellFile = isRight ? 'flower-bell-ringing.png' : 'flower-bell-idle.png';
     const bb = ledgeBox(L.bell, L.bell.h, bellFile);
+    const bBase = BASE[bellFile];
     parts.push(`<div class="grounded">
-      ${shadow(bb, 0.44, 0.98, 0.78, 0.16, '56 30 10', true, 'shadow--ledge')}
-      ${shadow(bb, 0.36, 0.96, 0.52, 0.11, '42 22 7', false, 'shadow--ledge')}
+      ${shadow(bb, bBase.cx + 0.07, bBase.cy + 0.012, bBase.span * 1.55, 0.15, '36 18 5', true, 'shadow--ledge')}
+      ${shadow(bb, bBase.cx,        bBase.cy + 0.004, bBase.span * 1.14, 0.095, '20 9 3', false, 'shadow--contact shadow--ledge')}
       ${piece(bellFile, 'ledge-piece', boxCss(bb), true)}
     </div>`);
     if (isRight) {
@@ -751,30 +788,37 @@ function renderScene(sc, devKey, state) {
       parts.push(`<span class="chime-ring" style="left:${(rx - rw/2).toFixed(2)}%;top:${(ry - rw*ratio(dev)/2).toFixed(2)}%;width:${rw.toFixed(2)}%;aspect-ratio:1;opacity:0.7"></span>`);
     }
   } else {
-    /* Steps 1, 2, 4 & Hmm: 3 seed packets resting on the wide front wooden ledge */
+    /* Steps 1, 2, 4 & Hmm: seed packets resting on the wooden front ledge.
+       On right-answer views, the planted packet has left the ledge. */
     const pkList = lang === 'he' ? (sc.packetsHe || sc.packets) : (sc.packetsEn || sc.packets);
+    const canOnLedge = sc.showCan && !(sc.id === 'step1' && isRight);
+    const slots = isPhone ? (sc.showCan ? L.packetsWithCan : L.packetsOnly) : L.packets;
+
     pkList.forEach((pk, i) => {
-      const slot = L.packets[i];
+      if (isRight && sc.plantedPacketIdx === i) return;
+      const slot = slots[i];
       const pb = ledgeBox(slot, L.packetH, slot.file);
       const faceHtml = pk.kind === 'letter'
         ? `<span class="packet-letter">${pk.ch}</span>`
         : `<img src="${ART}${pk.img}" alt="" data-essential>`;
+      const rotCss = `transform:rotate(${slot.rot}deg);`;
       parts.push(`<div class="grounded">
-        ${shadow(pb, 0.58, 0.99, 1.06, 0.18, '56 30 10', true, 'shadow--ledge')}
-        ${shadow(pb, 0.50, 0.97, 0.90, 0.11, '42 22 7', false, 'shadow--ledge')}
+        ${shadow(pb, 0.58, 1.008, 1.14, 0.16,  '36 18 5', true,  'shadow--ledge', rotCss)}
+        ${shadow(pb, 0.50, 0.996, 0.98, 0.088, '20 9 3',  false, 'shadow--contact shadow--ledge', rotCss)}
       </div>`);
-      parts.push(`<div class="packet-wrap" style="${boxCss(pb, `transform:rotate(${slot.rot}deg);`)}">
+      parts.push(`<div class="packet-wrap" style="${boxCss(pb, rotCss)}">
         ${piece(slot.file, '', '', true)}
         <div class="packet-face">${faceHtml}</div>
       </div>`);
     });
 
-    /* Idle watering can on the right side of the wooden ledge (hidden while actively pouring in Step 1 right) */
-    if (sc.showCan && !(sc.id === 'step1' && isRight)) {
+    /* Idle watering can on the wooden ledge (hidden while actively pouring in Step 1 right) */
+    if (canOnLedge) {
       const cb = ledgeBox(L.can, L.can.h, 'can-idle.png');
+      const cBase = BASE['can-idle.png'];
       parts.push(`<div class="grounded">
-        ${shadow(cb, 0.62, 0.96, 0.92, 0.24, '56 30 10', true, 'shadow--ledge')}
-        ${shadow(cb, 0.56, 0.94, 0.62, 0.15, '42 22 7', false, 'shadow--ledge')}
+        ${shadow(cb, cBase.cx + 0.08, cBase.cy + 0.014, cBase.span * 1.65, 0.24, '36 18 5', true, 'shadow--ledge')}
+        ${shadow(cb, cBase.cx,        cBase.cy + 0.004, cBase.span * 1.18, 0.135, '20 9 3', false, 'shadow--contact shadow--ledge')}
         ${piece('can-idle.png', 'ledge-piece', boxCss(cb), true)}
       </div>`);
     }
@@ -815,9 +859,10 @@ function renderScreens() {
 
 const GALLERY_GROUPS = [
   {
-    titleHe: 'רקע נקי ועטיפה (2)', titleEn: 'Clean background & cover (2)',
+    titleHe: 'רקעים נקיים ועטיפה (3)', titleEn: 'Clean backgrounds & cover (3)',
     items: [
-      ['bg.jpg', 'רקע הגינה הנקי (2560×1440)', 'Clean garden background (2560×1440)'],
+      ['bg.jpg', 'רקע הגינה למחשב (2560×1440)', 'Laptop garden background (2560×1440)'],
+      ['bg-phone.jpg', 'רקע הגינה לטלפון זקוף — 2×2 גומות (1440×2560)', 'Phone portrait garden background — 2×2 holes (1440×2560)'],
       ['cover.jpg', 'עטיפת המשחק (800×800)', 'Game cover (800×800)'],
     ],
   },
@@ -894,7 +939,7 @@ function renderGallery() {
       <h3>${t(g.titleHe, g.titleEn)}</h3>
       <div class="gallery">
         ${g.items.map(([file, he, en]) => {
-          const cls = file === 'bg.jpg' ? ' bg' : file === 'cover.jpg' ? ' cover' : '';
+          const cls = file === 'bg.jpg' ? ' bg' : file === 'bg-phone.jpg' ? ' bg-phone' : file === 'cover.jpg' ? ' cover' : '';
           return `<figure class="g-item${cls}"><div class="g-img"><img src="${ART}${file}" alt="" loading="lazy"></div>
             <figcaption class="g-cap">${t(he, en)}</figcaption></figure>`;
         }).join('')}
