@@ -148,3 +148,6 @@ flashed every few seconds, so stills still looked empty → job 76g (2f1c171):
 identical peeking eyes in the dark at every hiding place, breathing blanket
 bump, lid ajar, shadow under the table, always on. Checked on phone + laptop,
 he + en, 0 errors. LIVE 3cf3439; card fbc3c1b0 Done + Deployed.
+
+## 2026-12-21: Step 1, one tap opened every hiding place
+Almon: "when I press on one pair of eyes, all of the rest also appear." Cause: finding Pip ran a "the other friends pop out too and cheer" moment. Removed: now only the tapped place opens and the others keep peeking. Checked by filming right and wrong taps at 390 and 1280 px; smoke 192/192. Live c373c9e, card 3b9a3a87 Done + Deployed.
