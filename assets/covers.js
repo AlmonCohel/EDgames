@@ -812,6 +812,10 @@ const EDCovers = (() => {
     /* Hide-and-Seek Treehouse: cover composed from the game's sunlit treehouse art. */
     'treehouse-hide': () => `
       <image href="assets/worlds/treehouse-hide/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
+
+    /* The Clock Tower Village: cover composed from the game's hillside village art. */
+    'clock-tower': () => `
+      <image href="assets/worlds/clock-tower/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
   };
 
   const has = (id) => Boolean(ART[id]);
