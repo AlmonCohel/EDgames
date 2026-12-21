@@ -169,6 +169,20 @@ const GAMES = [
     status: 'ready',
   },
   {
+    id: 'treehouse-hide',
+    title: { he: 'מחבואים בבית העץ', en: 'Hide-and-Seek Treehouse' },
+    emoji: '🐿️',
+    subject: 'logic',
+    ageMin: 3, ageMax: 6,
+    blurb: {
+      he: 'משחקים מחבואים עם פיפ הסנאי בבית העץ — מוצאים איפה פיפ מתחבא, מסדרים צעצועים בתוך, על ומתחת, ומגלים מי מאחורי, לפני, ליד ובין הכריות!',
+      en: 'Play hide-and-seek with Pip the squirrel in his sunny treehouse — find where Pip is hiding, tidy toys in, on, and under, and spot friends behind, in front of, next to, and between!',
+    },
+    sound: true,
+    fullscreen: true,
+    status: 'ready',
+  },
+  {
     id: 'color-pop',
     title: { he: 'פיצוץ צבעים', en: 'Color Pop' },
     emoji: '🎈',
