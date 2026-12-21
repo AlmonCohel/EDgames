@@ -48,3 +48,28 @@ Merged to main as 140ddf8 so Almon can see it. **Two small pieces left (job
 76b, after the image limit resets ~12:00 IL):** the acorn jar, and Pip's
 dancing pose (today almost the same as "popping out").
 Clock Tower art (job 77) is held until the reset too.
+
+## 2026-12-21 12:30 IL — Gemini image limit
+Jobs 77 and 76b ran at 12:00 IL but Gemini's limit had not reset yet: 77 made
+only the Clock Tower bg.jpg + style.md (6f9d8de; Claude checked bg.jpg:
+passes), 76b made nothing. Re-queued as 76c (jar + dancing pose) and 77b (rest
+of the Clock Tower art) after 13:25 IL; meanwhile the Treehouse game build
+(76d), which needs no new pictures, ran first.
+
+## 2026-12-21 13:00 IL — Gemini: Treehouse game (job 76d, ad58d85)
+games/treehouse-hide.js (4 steps × 4 rounds), catalog + cover, 128 he/en voice
+lines (Mac placeholder voices), `_thDebug` hook. Gemini: media, smoke 189/189,
+shoot-game and its own playthrough pass.
+
+## 2026-12-21 13:15 IL — Claude review of the Treehouse game
+Scripted playthrough of all 4 steps to the end, he + en, 1280×800 and 390×844
+(touch on phone: tap-tap; laptop: drag), with wrong tries and hints: rules,
+rounds, acorns, lanterns, end screens all right, never the same answer twice
+in a row, 0 errors. Tasks read well in both languages. **Fixes (job 76e, no
+new pictures):**
+1. "behind" showed a floating head beside the chair / lamp → behind only solid
+   pieces (plant pot, toy box, basket, bed), animal drawn behind the piece;
+2. upright phone: furniture too small and squeezed, basket overlapping the bed
+   in step 1 → ~1.4× bigger, spread over the floor, no overlapping places;
+3. Hebrew place lines had a comma pause inside the phrase ("מתחת, לשולחן") →
+   removed and re-recorded.
