@@ -183,6 +183,20 @@ const GAMES = [
     status: 'ready',
   },
   {
+    id: 'clock-tower',
+    title: { he: 'מגדל השעון', en: 'The Clock Tower Village' },
+    emoji: '🕰️',
+    subject: 'math',
+    ageMin: 5, ageMax: 8,
+    blurb: {
+      he: 'עוזרים לטוק הינשוף במגדל השעון של הכפר — מגלים את חלקי היום, מסדרים בוקר עד לילה, ומסובבים את מחוגי השעון לשעות עגולות וחצאי שעות בזמן שהשמיים משתנים!',
+      en: 'Help Tock the owl in the village clock tower — explore parts of the day, put morning to night in order, and turn the geared hands for o’clock and half past as the sky changes!',
+    },
+    sound: true,
+    fullscreen: true,
+    status: 'ready',
+  },
+  {
     id: 'color-pop',
     title: { he: 'פיצוץ צבעים', en: 'Color Pop' },
     emoji: '🎈',
