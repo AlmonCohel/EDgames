@@ -3178,27 +3178,9 @@
           ]);
         }
 
-        /* Friends still hiding pop out too and cheer! */
-        const stillHiding = round.places.filter((p) => !p.found);
+        /* Only Pip comes out; friends still hiding keep peeking (Almon 12-21). */
         await sleep(260);
         if (gen !== roundGen) return;
-        if (stillHiding.length) {
-          stillHiding.forEach((p) => {
-            p.found = true;
-            p.cheeringFromPlace = true;
-          });
-          renderScene();
-          sfxGiggle();
-          stillHiding.forEach((p) => {
-            const zp = activeZonesCache.find((x) => x.id === p.id);
-            if (zp) {
-              spawnSparkles([
-                [zp.box.left + zp.box.width * 0.3, zp.box.top + 2, 0.95],
-                [zp.box.left + zp.box.width * 0.7, zp.box.top + 3, 0.90],
-              ]);
-            }
-          });
-        }
 
         /* Then the acorn rolls onto the shelf! */
         await sleep(340);
