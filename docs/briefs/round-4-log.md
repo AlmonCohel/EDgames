@@ -85,3 +85,25 @@ Merged to main 3a5a90a → https://marbleplay.kids/game.html?id=treehouse-hide
 (live page checked at 1280 + 390, 0 errors). Card 8d408c26 Done + Deployed.
 Still to come: acorn jar + new dancing pose (job 76c, waiting on Gemini's
 image limit). Voices are Mac placeholders until Almon approves paid voices.
+
+## 2026-12-21 14:15 IL — Gemini: Clock Tower art (job 77b, 93b662d)
+23 more pieces: portrait bg-phone, pixel-aligned night versions of both
+backgrounds, clock face (1–12, no hands), short + long hand, gear, cuckoo ×2,
+Tock ×5, baker + school child (standing / happy), 4 sky windows, cover, and
+the mock-up page with a draggable live clock (the day moves as the hands
+turn). Stopped on a longer image limit (~32 h): missing the step 2 picture
+cards, the picnic and pyjamas villagers, the number sign and slot frame.
+
+## 2026-12-21 14:25 IL — Claude review of Clock Tower hand-over 1
+Shots at 1280×800 + 390×844, start + right-answer, he + en. **Passes:** one
+clay style with the bg, real night versions, clock reads clearly (74% of the
+phone width), half past shows the short hand between the numbers, cuckoo +
+gears in the right-answer moments, cover reads at 52 px. Merged to main
+24ff53d → https://marbleplay.kids/mockups/clock-tower/ .
+**Decision (Claude), so the game doesn't wait ~32 h:** step 2 "order of the
+day" uses the 4 sky windows (put the day in order; what comes before /
+after), and step 1 tasks are said by Tock about the village, with the baker
+and school child only where the task is theirs. The activity cards can be
+added later as an extra. Game build = job 78 (no new pictures). The
+Treehouse acorn jar + dancing pose (76c) moved to after the reset
+(22 Dec ~22:30 IL).
