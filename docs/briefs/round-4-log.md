@@ -107,3 +107,20 @@ and school child only where the task is theirs. The activity cards can be
 added later as an extra. Game build = job 78 (no new pictures). The
 Treehouse acorn jar + dancing pose (76c) moved to after the reset
 (22 Dec ~22:30 IL).
+
+## 2026-12-21 15:00 IL — Gemini: Clock Tower game (job 78, 8219682)
+games/clock-tower.js (4 steps × 4 rounds; step 2 on the sky windows as
+decided), catalog + cover, 107 he/en voice lines, `_ctDebug` hook. Gemini:
+media, smoke 192/192, shoot-game and its own playthrough pass.
+
+## 2026-12-21 15:40 IL — Claude review of the Clock Tower game
+Scripted playthrough of all 4 steps to the end, he + en, 1280×800 and 390×844
+(tapping hour numbers, dragging the long hand round the face, ordering the
+windows by drag / tap-tap), with wrong tries and hints: rounds, chimes, gears,
+cuckoo and end screens right, 0 errors. Story times make sense (bakery 7,
+school 8, lunch 12/1, home 5/6, bed 9). Geared hands behave like a real clock
+(from 5:30, tapping 2 then turning the long hand to 12 gives 3:00 and Tock
+explains): kept, as the brief asks. **Fixes (job 78b, no new pictures):**
+hints glow in place (the step 1 hint window jumped over Tock's face), the
+step 2 ribbon must not hide Tock on the laptop, and Hebrew "צהריים בא" →
+"צהריים באים" in three lines.
