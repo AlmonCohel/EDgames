@@ -3,265 +3,404 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>מגדל השעון — מסירה 1 (חלקית): רקע ראשי | The Clock Tower Village — Hand-over 1 (Partial)</title>
+<title>מגדל השעון — מסירה 1: אמנות, שעון חי ומסכי הדגמה | The Clock Tower Village — Hand-over 1</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <style>
   :root {
     --bg: #1d1610;
     --panel: #2a2017;
     --panel-deep: #18120d;
-    --border: rgba(242, 198, 114, 0.30);
+    --border: rgba(244, 201, 115, 0.30);
     --gold: #f4c973;
     --terracotta: #d97a4a;
+    --teal: #57c5b6;
     --text: #fbf6ec;
     --muted: #cfc2af;
   }
   * { box-sizing: border-box; }
-  html {
-    scroll-padding-top: 4.5rem;
-  }
+  html { scroll-padding-top: 4.5rem; }
   html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
     font-family: 'Heebo', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
     line-height: 1.5;
-    overflow-wrap: break-word;
+    overflow-x: hidden;
   }
   bdi { unicode-bidi: isolate; }
   h1, h2, h3 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
   img { max-inline-size: 100%; block-size: auto; }
-  code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; color: #f7dba0; }
 
   .bar {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
     padding: 10px 16px;
     padding-top: max(10px, env(safe-area-inset-top, 0px));
     background: rgba(29, 22, 16, 0.94);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
-  .bar-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-  }
+  .bar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-inline-size: 0; }
   .pill {
     background: linear-gradient(135deg, #f4c973, #d18632);
     color: #1c1206;
     font: 700 0.78rem/1 system-ui, sans-serif;
-    padding: 6px 12px;
-    border-radius: 99px;
+    padding: 6px 12px; border-radius: 99px;
   }
-  .bar h1 {
-    margin: 0;
-    font: 700 clamp(1rem, 0.85rem + 1.1vw, 1.28rem)/1.25 system-ui, sans-serif;
-  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 0.85rem + 1.1vw, 1.28rem)/1.25 system-ui, sans-serif; }
   .lang-btn {
     background: rgba(244, 201, 115, 0.14);
-    border: 1.5px solid var(--gold);
-    color: var(--gold);
+    border: 1.5px solid var(--gold); color: var(--gold);
     font: 700 0.86rem system-ui, sans-serif;
-    padding: 6px 16px;
-    border-radius: 99px;
-    cursor: pointer;
-    min-block-size: 44px;
-    min-inline-size: 82px;
+    padding: 6px 16px; border-radius: 99px; cursor: pointer;
+    min-block-size: 44px; min-inline-size: 82px;
   }
   .lang-btn:hover { background: rgba(244, 201, 115, 0.24); }
 
   .wrap {
-    max-width: 1280px;
-    margin: 0 auto;
+    max-width: 1340px; margin: 0 auto;
     padding: 18px 14px 56px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
+    display: flex; flex-direction: column; gap: 22px;
   }
   .intro {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 14px 18px;
-    color: var(--muted);
-    font-size: 0.95rem;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 18px; color: var(--muted); font-size: 0.95rem;
   }
   .intro strong { color: var(--gold); }
   .intro p { margin: 0 0 6px; }
   .intro p:last-child { margin: 0; }
 
   .card {
-    background: var(--panel);
-    border: 1.5px solid var(--border);
-    border-radius: 22px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
   }
   .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
   }
-  .card-titles {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-  }
+  .card-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-inline-size: 0; }
   .card-head h2 {
     margin: 0;
     font: 700 clamp(1.06rem, 0.9rem + 1vw, 1.35rem)/1.25 system-ui, sans-serif;
     color: #fff;
   }
   .badge {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--gold);
+    font-size: 0.78rem; font-weight: 700; color: var(--gold);
     background: rgba(244, 201, 115, 0.12);
     border: 1px solid rgba(244, 201, 115, 0.34);
-    padding: 4px 10px;
-    border-radius: 99px;
+    padding: 4px 10px; border-radius: 99px;
   }
 
   .switch {
-    display: inline-flex;
-    background: rgba(18, 13, 9, 0.84);
+    display: inline-flex; background: rgba(18, 13, 9, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 24px;
-    padding: 4px;
-    gap: 4px;
-    flex-wrap: wrap;
+    border-radius: 99px; padding: 4px; gap: 4px; flex-wrap: wrap;
   }
   .switch button {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
+    border: 0; background: transparent; color: var(--muted);
     font: 700 0.8rem system-ui, sans-serif;
-    padding: 8px 11px;
-    border-radius: 20px;
-    cursor: pointer;
-    min-block-size: 44px;
-    min-inline-size: 44px;
+    padding: 8px 13px; border-radius: 99px; cursor: pointer;
+    min-height: 40px; min-width: 44px;
   }
   .switch button.active {
     background: linear-gradient(135deg, #f4c973, #d18632);
     color: #1c1206;
   }
 
+  .devices-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 18px; align-items: start;
+  }
+  @media (max-width: 1060px) {
+    .devices-grid { grid-template-columns: 1fr; justify-items: center; }
+    .dev-col.phone { width: min(390px, 100%); }
+  }
+  .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .dev-label {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--gold);
+  }
+  .dev-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); direction: ltr; unicode-bidi: isolate; }
+
+  .hears-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    background: rgba(244, 201, 115, 0.08);
+    border: 1px solid rgba(244, 201, 115, 0.24);
+    border-radius: 14px; padding: 10px 14px;
+  }
+  .hears { font-size: 0.95rem; flex: 1 1 280px; }
+  .hears strong { color: var(--gold); margin-inline-end: 6px; }
+
   /* ==================== LAYERED VILLAGE SCENE ==================== */
   .scene {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 16px;
-    border: 2px solid rgba(244, 201, 115, 0.36);
-    background: #3d2c1e;
+    position: relative; width: 100%; overflow: hidden;
+    border-radius: 16px; border: 2px solid rgba(244, 201, 115, 0.36);
+    background: #2b2119;
     box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
-    -webkit-user-select: none;
-    user-select: none;
+    -webkit-user-select: none; user-select: none;
     direction: ltr;
     container-type: inline-size;
   }
   .scene--laptop { aspect-ratio: 1280 / 800; }
+  .scene--phone  { aspect-ratio: 390 / 844; }
   .scene > * { position: absolute; }
 
-  .world { z-index: 1; }
-  .world img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-inline-size: none;
+  /* World background layers: pixel-aligned day + night cross-fade */
+  .world { inset: 0; z-index: 1; pointer-events: none; }
+  .world-img {
+    position: absolute; top: 0; height: 100%;
+    max-inline-size: none; display: block;
     object-fit: cover;
   }
+  /* 2560x1440 (16:9) inside 1280x800 (16:10): width = 111.11%, left = -5.55% */
+  .scene--laptop .world-img { left: -5.55%; width: 111.11%; }
+  /* 1440x2560 (9:16) inside 390x844 (9:19.48): height 100%, centered horizontally */
+  .scene--phone .world-img { left: -10.8%; width: 121.6%; }
 
-  /* Code effect only: soft sky / time-of-day atmospheric tint across morning, noon, and sunset. */
+  .world-night { opacity: 0; transition: opacity 0.45s ease; }
+
+  /* Code effects: sky atmosphere tint (morning pink, noon glow, evening sunset, night blend) */
   .sky-tint {
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+    inset: 0; z-index: 2; pointer-events: none;
     transition: background 0.45s ease, opacity 0.45s ease;
   }
-  .sky-tint[data-time="morning"] {
-    background: linear-gradient(180deg, rgba(255, 166, 178, 0.30) 0%, rgba(255, 204, 152, 0.16) 46%, rgba(255, 224, 178, 0.05) 100%);
+  .sky-tint--morning {
+    background: linear-gradient(180deg, rgba(255, 162, 174, 0.30) 0%, rgba(255, 202, 148, 0.16) 48%, rgba(255, 224, 178, 0.04) 100%);
   }
-  .sky-tint[data-time="noon"] {
-    background: radial-gradient(ellipse 68% 58% at 14% 6%, rgba(255, 245, 202, 0.14) 0%, transparent 72%);
+  .sky-tint--noon {
+    background: radial-gradient(ellipse 68% 58% at 14% 6%, rgba(255, 245, 202, 0.12) 0%, transparent 72%);
   }
-  .sky-tint[data-time="evening"] {
-    background: linear-gradient(180deg, rgba(235, 118, 56, 0.36) 0%, rgba(244, 156, 74, 0.24) 48%, rgba(92, 48, 32, 0.22) 100%);
+  .sky-tint--evening {
+    background: linear-gradient(180deg, rgba(238, 108, 30, 0.54) 0%, rgba(248, 152, 54, 0.34) 48%, rgba(92, 42, 22, 0.26) 100%);
   }
-
-  .caption-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: rgba(244, 201, 115, 0.08);
-    border: 1px solid rgba(244, 201, 115, 0.24);
-    border-radius: 14px;
-    padding: 10px 14px;
-    font-size: 0.94rem;
-  }
-  .caption-row strong { color: var(--gold); margin-inline-end: 6px; }
-
-  .gallery {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .g-item {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 0;
-  }
-  .g-img {
-    border-radius: 14px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    overflow: hidden;
-    background: var(--panel-deep);
-  }
-  .g-img img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-  }
-  .g-cap {
-    font-size: 0.84rem;
-    color: var(--muted);
+  .sky-tint--night {
+    background: radial-gradient(ellipse 55% 42% at 75% 18%, rgba(255, 240, 186, 0.12) 0%, transparent 70%);
   }
 
-  .visually-hidden {
+  /* Mini clock face placed neatly inside the tower's blank recess when big clock isn't shown */
+  .tower-clock {
+    z-index: 3; pointer-events: none;
+    border-radius: 50%;
+  }
+  .tower-clock img.cf-base {
+    width: 100%; height: 100%; display: block;
+    filter: brightness(0.95) saturate(0.94) sepia(0.06);
+  }
+
+  /* Grounded art piece container with realistic contact + lower-right cast shadows */
+  .piece {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+    pointer-events: none;
+  }
+  .piece > img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    /* Gentle warm clay-and-wood scene integration matching bg.jpg daylight */
+    filter: saturate(0.96) contrast(0.97) sepia(0.04);
+  }
+  .scene.is-night .piece > img {
+    /* Section 8 #4: darken gently at night while preserving natural warm colours (never navy blue) */
+    filter: brightness(0.82) saturate(0.92) sepia(0.10) drop-shadow(0 0 0.6cqw rgba(255, 204, 120, 0.20));
+  }
+  .piece.flip > img { transform: scaleX(-1); }
+
+  /* Dual-layer ground shadow: tight dark contact under feet + softer lower-right cast matching upper-left sunlight */
+  .g-shadow {
+    position: absolute;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .g-shadow::before {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(44, 24, 10, 0.62) 0%, rgba(44, 24, 10, 0.26) 56%, transparent 76%);
+    transform: scale(1, 0.55);
+  }
+  .g-shadow::after {
+    content: ''; position: absolute;
+    left: 16%; top: 18%; width: 112%; height: 84%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(52, 30, 14, 0.34) 0%, rgba(52, 30, 14, 0.12) 58%, transparent 78%);
+    filter: blur(2px);
   }
 
-  /* Solo mode for exact 1280x800 Playwright inspection */
+  /* Big interactive/display clock assembly */
+  .big-clock {
+    position: absolute; z-index: 9;
+    border-radius: 50%;
+    touch-action: none;
+  }
+  .big-clock::before {
+    /* Soft warm rim/drop shadow integrating the clock into the village scene */
+    content: ''; position: absolute; inset: 2%;
+    border-radius: 50%;
+    box-shadow: 1.1cqw 1.5cqw 2.4cqw rgba(38, 20, 8, 0.48), 0 0.4cqw 0.8cqw rgba(38, 20, 8, 0.36);
+    pointer-events: none;
+  }
+  .big-clock .cf-img {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%; display: block;
+    filter: saturate(0.97) contrast(0.98) sepia(0.03);
+    pointer-events: none;
+  }
+  .clock-hand {
+    position: absolute; z-index: 2;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .clock-hand img {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0.4cqw 0.55cqw 0.45cqw rgba(46, 24, 10, 0.42));
+  }
+  /* Exact measured brass ring pivots from style.md:
+     hand-short: 130x420 (aspect 0.3095), pivot (49.74%, 83.86%), height = 28.2% of clock diameter
+     hand-long:  129x534 (aspect 0.2416), pivot (49.33%, 87.29%), height = 36.2% of clock diameter
+     Sized so both tips point crisply to the inner edge of numbers 1-12 without ever covering a digit! */
+  .clock-hand--long {
+    height: 36.2%; width: 8.75%;
+    left: calc(50% - 8.75% * 0.4933);
+    top: calc(50% - 36.2% * 0.8729);
+    transform-origin: 49.33% 87.29%;
+  }
+  .clock-hand--short {
+    height: 28.2%; width: 8.73%;
+    left: calc(50% - 8.73% * 0.4974);
+    top: calc(50% - 28.2% * 0.8386);
+    transform-origin: 49.74% 83.86%;
+    z-index: 3;
+  }
+  .big-clock--interactive { cursor: grab; }
+  .big-clock--interactive:active { cursor: grabbing; }
+
+  /* Tower progress gears (top-left/right wooden rail — real gear.png cut-outs with distinct slight angles) */
+  .gear-slot { z-index: 10; pointer-events: none; }
+  .gear-slot img {
+    width: 100%; height: 100%; display: block;
+    filter: drop-shadow(0.35cqw 0.5cqw 0.5cqw rgba(36, 20, 8, 0.5));
+  }
+  .gear-slot--glow img {
+    filter: drop-shadow(0 0 1cqw rgba(255, 224, 120, 0.92)) drop-shadow(0.3cqw 0.4cqw 0.4cqw rgba(36, 20, 8, 0.45));
+  }
+
+  /* Step 1 round window buttons */
+  .win-btn {
+    position: absolute; z-index: 10;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .win-btn img {
+    width: 100%; height: 100%; display: block;
+    filter: saturate(0.96) contrast(0.97) drop-shadow(0.55cqw 0.85cqw 0.9cqw rgba(38, 22, 10, 0.52));
+  }
+  .win-btn--lit img {
+    filter: brightness(1.06) drop-shadow(0 0 1.4cqw rgba(255, 224, 118, 0.95)) drop-shadow(0.45cqw 0.7cqw 0.8cqw rgba(38, 22, 10, 0.5));
+  }
+
+  /* Code effects only: bakery chimney smoke puffs, chime rings, golden sparkles */
+  .smoke {
+    z-index: 4; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 40% 38%, rgba(255, 250, 240, 0.86) 0%, rgba(238, 226, 210, 0.54) 55%, transparent 78%);
+    filter: blur(1.5px);
+  }
+  .chime-ring {
+    z-index: 12; border-radius: 50%; pointer-events: none;
+    border: 2.5px solid rgba(255, 232, 140, 0.82);
+    box-shadow: 0 0 10px rgba(255, 218, 96, 0.52);
+  }
+  .sparkle {
+    z-index: 14; width: 2.4cqw; aspect-ratio: 1; pointer-events: none;
+    background: radial-gradient(circle, #fffef0 0%, #ffd25a 48%, transparent 76%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  }
+  .scene--phone .sparkle { width: 5.2cqw; }
+
+  /* ==================== LIVE INTERACTIVE CLOCK PLAYGROUND ==================== */
+  .live-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    background: rgba(244, 201, 115, 0.08);
+    border: 1px solid rgba(244, 201, 115, 0.28);
+    border-radius: 16px; padding: 12px 16px;
+  }
+  .live-readout {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .live-time-pill {
+    background: linear-gradient(135deg, #f4c973, #d18632);
+    color: #1c1206;
+    font: 800 1.05rem/1.1 system-ui, sans-serif;
+    padding: 8px 16px; border-radius: 99px;
+  }
+  .live-phase {
+    font-weight: 700; font-size: 0.96rem; color: var(--text);
+  }
+  .live-hint {
+    font-size: 0.85rem; color: var(--muted);
+  }
+  .preset-row {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .preset-btn {
+    border: 1px solid rgba(244, 201, 115, 0.36);
+    background: rgba(18, 13, 9, 0.72);
+    color: var(--text);
+    font: 700 0.8rem system-ui, sans-serif;
+    padding: 7px 12px; border-radius: 99px; cursor: pointer;
+    min-height: 40px;
+  }
+  .preset-btn:hover { background: rgba(244, 201, 115, 0.22); }
+  .preset-btn.active { background: var(--gold); color: #1c1206; border-color: var(--gold); }
+  .sound-chip {
+    border: 1.5px solid var(--teal);
+    background: rgba(87, 197, 182, 0.16);
+    color: #d6faf4;
+    font: 700 0.82rem system-ui, sans-serif;
+    padding: 7px 13px; border-radius: 99px; cursor: pointer;
+    min-height: 40px;
+  }
+  .sound-chip.is-on { background: var(--teal); color: #0c1f1c; }
+
+  /* Cover preview */
+  .cover-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .cover-card {
+    width: 214px; height: 214px; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(244, 201, 115, 0.48);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    flex: 0 0 auto;
+  }
+  .cover-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-mini-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 540px; }
+  .cover-mini-row { display: flex; align-items: center; gap: 12px; }
+  .cover-mini {
+    width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid rgba(244, 201, 115, 0.48); flex: 0 0 auto;
+  }
+  .cover-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-note { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  /* Art gallery */
+  .gal-group { display: flex; flex-direction: column; gap: 10px; }
+  .gal-group h3 { margin: 8px 0 0; font-size: 0.96rem; color: var(--gold); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .g-item { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+  .g-img {
+    height: 144px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, #b89470 50%, #24294a 50%);
+    display: flex; align-items: center; justify-content: center; padding: 8px;
+  }
+  .g-img img { max-width: 100%; max-height: 100%; display: block; }
+  .g-item.bg { grid-column: span 2; }
+  @media (max-width: 600px) { .g-item.bg { grid-column: 1 / -1; } }
+  .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg .g-img img { width: 100%; max-height: none; aspect-ratio: 16 / 9; object-fit: cover; }
+  .g-item.bg-phone .g-img { height: 220px; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg-phone .g-img img { height: 100%; width: auto; max-height: none; }
+  .g-item.cover .g-img { background: none; padding: 0; overflow: hidden; }
+  .g-item.cover .g-img img { width: 100%; height: 100%; object-fit: cover; }
+  .g-cap { font-size: 12px; color: var(--muted); }
+
+  /* Solo viewport mode for exact 1280x800 and 390x844 Playwright screenshots */
   body.solo { background: #000; }
   body.solo .bar, body.solo .wrap { display: none; }
   body.solo #solo { display: block; }
@@ -272,138 +411,830 @@
 <body>
 <header class="bar">
   <div class="bar-brand">
-    <span class="pill" data-he="מסירה 1 — חלק ראשון" data-en="Hand-over 1 — Part 1">מסירה 1 — חלק ראשון</span>
-    <h1 data-he="מגדל השעון — רקע הכפר באור יום" data-en="The Clock Tower Village — Daylight Village Stage">מגדל השעון — רקע הכפר באור יום</h1>
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art &amp; mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
+    <h1 data-he="מגדל השעון — שעון חי, שלבי המשחק, עטיפה ו-24 חלקי אמנות" data-en="The Clock Tower Village — Live Clock, Step Screens, Cover &amp; 24 Art Pieces">מגדל השעון — שעון חי, שלבי המשחק, עטיפה ו-24 חלקי אמנות</h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>סטטוס אמנות (21.12.2026):</strong> הרקע הראשי באור יום (<code>bg.jpg</code>, 2560×1440, 535KB) הושלם בסגנון החימר והעץ המפוסל של Marble Play: מאפייה עם ארובה משמאל, מגדל שעון עם מסגרת עגולה ריקה לחלוטין ודלת קוקייה סגורה במרכז, עץ אלון, בית ספר עם פעמון ובית עם תריסים מימין, וכיכר אבנים פתוחה ורחבה בחזית — ללא דמויות, ללא ספרות וללא מחוגים."
-       data-en="<strong>Art status (2026-12-21):</strong> The master daylight background (<code>bg.jpg</code>, 2560×1440, 535 KB) is complete in the Marble Play sculpted clay-and-wood diorama style: bakery with chimney on the left, clock tower with a completely empty round recess and closed cuckoo door in the center, oak tree, schoolhouse with brass bell and shuttered cottage on the right, and a wide open cobblestone square in front — zero characters, zero numbers, and zero hands painted in."></p>
-    <p data-he="שאר חלקי האמנות (רקע טלפון זקוף, רקעי לילה, פני השעון, מחוגים, טוק הינשוף, הכפריים, חלונות הזמנים, כרטיסי סדר היום, הקוקייה, גלגל השיניים והעטיפה) ממתינים לאיפוס מכסת יצירת התמונות. מסכי 4 השלבים והשעון החי יתווספו מיד כשהחיתוכים האמיתיים ייווצרו — ללא קופסאות מילוי וללא צורות מצוירות בקוד."
-       data-en="The remaining art pieces (portrait phone background, night backgrounds, clock face, hands, Tock the owl, villagers, time-of-day windows, sequence cards, cuckoo, gear, and cover) are queued for the next pass after image quota resets. The 4 step mock screens and live clock will appear as soon as the real cut-outs are generated — with zero placeholder boxes and zero code-drawn object substitutes."></p>
+    <p data-he="<strong>סטטוס אמנות (21.12.2026):</strong> 24 חלקי אמנות אמיתיים מוכנים ומוצגים כאן: 4 רקעים (מחשב וטלפון זקוף באור יום ובלילה מדויק-פיקסל), פני השעון (1–12 ללא מחוגים), מחוג קצר וארוך משולבים, גלגל שיניים מפליז, ציפור קוקייה (יוצאת ושרה), טוק הינשוף ב-5 תנוחות, האופה והילד בדרך לבית הספר, 4 חלונות זמני היום לשלב 1 והעטיפה. <strong>נותרו 3 דפי תמונות</strong> (2 כפריים נוספים + כרטיסי סדר היום לשלב 2 + שלט עץ) שממתינים לאיפוס מכסת התמונות — שלב 2 מוסתר בינתיים ללא קופסאות מילוי."
+       data-en="<strong>Art status (2026-12-21):</strong> 24 real painted art files are complete and shown here: all 4 backgrounds (laptop &amp; portrait phone, pixel-aligned day and night), big clock face (1–12, no hands), geared short &amp; long hands, brass gear, cuckoo bird (out &amp; singing), Tock the owl in all 5 poses, Baker &amp; School Child villagers, all 4 Step 1 time-of-day windows, and the cover. <strong>3 image sheets remain</strong> (2 more villagers + Step 2 sequence cards + wooden UI sign/slot) waiting on image quota reset — Step 2 is cleanly hidden until its real art is generated, with zero placeholder boxes."></p>
   </section>
 
-  <!-- Daylight Village Stage Preview (Laptop 1280x800 crop + Code Sky-Tint Effect) -->
-  <section class="card" id="stage-preview">
+  <!-- ==================== LIVE DRAGGABLE CLOCK ==================== -->
+  <section class="card" id="live-clock-card">
     <div class="card-head">
       <div class="card-titles">
-        <h2 data-he="במת הכפר — תצוגת מחשב (1280×800)" data-en="Village Stage — Laptop View (1280×800)">במת הכפר — תצוגת מחשב (1280×800)</h2>
-        <span class="badge" data-he="רקע אמנות מלא + הדגמת אפקט גוון שמיים בקוד" data-en="Full painted stage + code sky-tint preview">רקע אמנות מלא + הדגמת אפקט גוון שמיים בקוד</span>
+        <h2 data-he="השעון החי — סובבו את המחוגים וראו את היום זז בכפר" data-en="Live Draggable Clock — Turn the Hands to Move the Day">השעון החי — סובבו את המחוגים וראו את היום זז בכפר</h2>
+        <span class="badge" data-he="אינטראקטיבי · מחוגים משולבים · יום ↔ לילה" data-en="Interactive · geared hands · day ↔ night">אינטראקטיבי · מחוגים משולבים · יום ↔ לילה</span>
       </div>
-      <div class="switch" role="group" aria-label="Time of day tint preview" id="time-switch">
-        <button type="button" data-time="morning" data-he="בוקר (גוון ורוד)" data-en="Morning (rose tint)">בוקר (גוון ורוד)</button>
-        <button type="button" data-time="noon" class="active" data-he="צהריים (אור יום)" data-en="Noon (daylight)">צהריים (אור יום)</button>
-        <button type="button" data-time="evening" data-he="ערב (גוון שקיעה)" data-en="Evening (sunset tint)">ערב (גוון שקיעה)</button>
+      <div class="preset-row" id="live-presets">
+        <button type="button" class="preset-btn" data-mins="420" data-he="7:00 בוקר" data-en="7:00 Morning">7:00 בוקר</button>
+        <button type="button" class="preset-btn active" data-mins="720" data-he="12:00 צהריים" data-en="12:00 Noon">12:00 צהריים</button>
+        <button type="button" class="preset-btn" data-mins="1080" data-he="18:00 ערב" data-en="18:00 Sunset">18:00 ערב</button>
+        <button type="button" class="preset-btn" data-mins="1230" data-he="20:30 לילה" data-en="20:30 Night">20:30 לילה</button>
+        <button type="button" class="sound-chip is-on" id="live-sound-btn" data-he="🔊 צליל פועל" data-en="🔊 Sound On">🔊 צליל פועל</button>
       </div>
     </div>
 
-    <div class="scene scene--laptop" id="laptop-scene">
-      <div class="world" style="left:-5.55%;top:0%;width:111.11%;height:100%;">
-        <img src="../../assets/worlds/clock-tower/bg.jpg" alt="The Clock Tower Village sunlit clay-and-wood diorama square">
-      </div>
-      <div class="sky-tint" id="sky-tint" data-time="noon"></div>
-    </div>
-
-    <div class="caption-row">
-      <div id="tint-note"></div>
-    </div>
-    <div class="visually-hidden" aria-live="polite" id="live-status"></div>
-  </section>
-
-  <!-- Art Piece Gallery (real completed assets only) -->
-  <section class="card" id="gallery">
-    <div class="card-head">
-      <div class="card-titles">
-        <h2 data-he="חלקי האמנות שהושלמו (1 קובץ)" data-en="Completed art pieces (1 file)">חלקי האמנות שהושלמו (1 קובץ)</h2>
-        <span class="badge" data-he="bg.jpg · 2560×1440 · 535KB (< 800KB)" data-en="bg.jpg · 2560×1440 · 535 KB (< 800 KB)">bg.jpg · 2560×1440 · 535KB (&lt; 800KB)</span>
-      </div>
-    </div>
-    <div class="gallery">
-      <figure class="g-item">
-        <div class="g-img">
-          <img src="../../assets/worlds/clock-tower/bg.jpg" alt="Master daylight village background bg.jpg">
+    <div class="devices-grid">
+      <div class="dev-col">
+        <div class="dev-label">
+          <span data-he="גררו על השעון (או הקישו על שעה)" data-en="Drag around the clock face (or tap an hour)">גררו על השעון (או הקישו על שעה)</span>
+          <span class="dev-sub">1280×800 · bg.jpg ↔ bg-night.jpg</span>
         </div>
-        <figcaption class="g-cap"
-          data-he="רקע הכפר באור יום מלא (<bdi>bg.jpg</bdi>, 2560×1440, 535KB): מסגרת שעון עגולה ריקה, דלת קוקייה סגורה, מאפייה, עץ אלון, בית ספר עם פעמון ובית תריסים מעל כיכר אבנים נקייה."
-          data-en="Master daylight village stage (<bdi>bg.jpg</bdi>, 2560×1440, 535 KB): empty round clock recess, closed cuckoo door, bakery, oak tree, schoolhouse with bell, and shuttered cottage above a clear cobblestone square."></figcaption>
-      </figure>
+        <div id="live-laptop-host"></div>
+      </div>
+      <div class="dev-col phone">
+        <div class="dev-label">
+          <span data-he="טלפון זקוף (מסונכרן בזמן אמת)" data-en="Upright phone (synced live)">טלפון זקוף (מסונכרן בזמן אמת)</span>
+          <span class="dev-sub">390×844 · bg-phone.jpg ↔ bg-phone-night.jpg</span>
+        </div>
+        <div id="live-phone-host"></div>
+      </div>
     </div>
+
+    <div class="live-controls">
+      <div class="live-readout">
+        <span class="live-time-pill" id="live-time-text">12:00</span>
+        <span class="live-phase" id="live-phase-text"></span>
+      </div>
+      <span class="live-hint" data-he="סיבוב מלא של המחוג הארוך מקדם שעה; אחרי 12:00 הכפר עובר מבוקר → צהריים → ערב → לילה מואר!"
+            data-en="Turning the long hand drives the geared short hand; passing 12 moves smoothly through sunrise → noon → sunset → candlelit night!"></span>
+    </div>
+  </section>
+
+  <!-- ==================== STEP SCREENS (STEPS 1, 3, 4) ==================== -->
+  <div id="screens"></div>
+
+  <!-- ==================== COVER AT CARD SIZE ==================== -->
+  <section class="card" id="cover">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="העטיפה בגודל כרטיס" data-en="The cover at card size">העטיפה בגודל כרטיס</h2>
+      <span class="badge" data-he="800×800 · 134KB · ללא טקסט" data-en="800×800 · 134 KB · no text">800×800 · 134KB · ללא טקסט</span>
+    </div></div>
+    <div class="cover-row">
+      <div class="cover-card"><img src="../../assets/worlds/clock-tower/cover.jpg" alt="The Clock Tower Village cover"></div>
+      <div class="cover-mini-wrap">
+        <div class="cover-mini-row">
+          <div class="cover-mini"><img src="../../assets/worlds/clock-tower/cover.jpg" alt=""></div>
+          <span style="font-size:0.86rem;color:var(--gold);font-weight:700;" data-he="תצוגה מוקטנת בכותרת המשחק (52×52)" data-en="Mini header icon preview (52×52)">תצוגה מוקטנת בכותרת המשחק (52×52)</span>
+        </div>
+        <p class="cover-note"
+           data-he="העטיפה מורכבת מאמנות המשחק בלבד: הכפר באור יום, פני השעון הגדולים (עם מחוגים מדויקים ב-10:10), גלגל השיניים וטוק הינשוף מצביע לעבר השעון — ללא טקסט וקריאה מיד גם בגודל קטן."
+           data-en="Composed solely from the game's own art: the sunlit village, big clock face (hands set cleanly to 10:10), brass gear, and Tock pointing at the clock — zero text and readable even at 52×52."></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== COMPLETED ART GALLERY (24 FILES) ==================== -->
+  <section class="card" id="gallery">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="גלריית כל 24 חלקי האמנות שהושלמו" data-en="Gallery of All 24 Completed Art Pieces">גלריית כל 24 חלקי האמנות שהושלמו</h2>
+      <span class="badge" data-he="רקעים &lt; 800KB · חיתוכים ≥ 2× ו-&lt; 150KB" data-en="BGs &lt; 800 KB · Cut-outs ≥ 2× &amp; &lt; 150 KB">רקעים &lt; 800KB · חיתוכים ≥ 2× ו-&lt; 150KB</span>
+    </div></div>
+    <div id="gallery-groups"></div>
   </section>
 </main>
 
 <div id="solo"></div>
 
 <script>
+const A = '../../assets/worlds/clock-tower/';
 const params = new URLSearchParams(location.search);
 let lang = params.get('lang') === 'en' ? 'en' : 'he';
-let currentTime = params.get('time') || 'noon';
 
-const NOTES = {
-  morning: {
-    he: '<strong>אפקט בוקר:</strong> גוון ורוד-אפרסק רך מעל הכפר לקראת פתיחת המאפייה.',
-    en: '<strong>Morning tint:</strong> soft rose-peach sunrise wash across the village as the bakery wakes up.',
-  },
-  noon: {
-    he: '<strong>אור יום מלא (צהריים):</strong> תאורת הרקע המקורית מלמעלה-שמאל — השמש גבוהה מעל כיכר הכפר.',
-    en: '<strong>Full daylight (noon):</strong> native upper-left sunlight from bg.jpg — sun high above the village square.',
-  },
-  evening: {
-    he: '<strong>אפקט ערב:</strong> גוון שקיעה כתום-ענברי חם לפני המעבר לרקע הלילה המואר.',
-    en: '<strong>Evening tint:</strong> warm amber sunset wash before cross-fading to the painted night background.',
-  },
+/* ==================== TIME / SKY MATH ==================== */
+// minutesOfDay in [0, 1440)
+function skyBlend(mins) {
+  const h = ((mins % 1440) + 1440) % 1440 / 60; // 0..24
+  // Night opacity: full night 20.5..5.0, fade down 5.0..6.8, daylight/sunset 6.8..18.8, fade up 18.8..20.5
+  let night = 0;
+  if (h < 5.0 || h >= 20.5) night = 1;
+  else if (h < 6.8) night = 1 - (h - 5.0) / 1.8;
+  else if (h >= 18.8) night = (h - 18.8) / 1.7;
+
+  // Morning pink tint peak around 6:30..8:00
+  let morning = 0;
+  if (h >= 5.2 && h <= 9.2) {
+    morning = h < 7.0 ? (h - 5.2) / 1.8 : (9.2 - h) / 2.2;
+  }
+  // Evening orange sunset peak around 17:00..19:20
+  let evening = 0;
+  if (h >= 16.0 && h <= 19.6) {
+    evening = h < 18.0 ? (h - 16.0) / 2.0 : (19.6 - h) / 1.6;
+  }
+  let phase = 'noon';
+  if (night > 0.55) phase = 'night';
+  else if (morning > 0.35) phase = 'morning';
+  else if (evening > 0.35) phase = 'evening';
+  return { night: Math.max(0, Math.min(1, night)), morning: Math.max(0, morning), evening: Math.max(0, evening), phase };
+}
+
+function handAngles(mins) {
+  const m = ((mins % 720) + 720) % 720;
+  return {
+    shortDeg: (m / 60) * 30,
+    longDeg: (m % 60) * 6,
+  };
+}
+
+const HE_HOURS = ['', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר', 'אחת עשרה', 'שתים עשרה'];
+const EN_HOURS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const PHASE_LABELS = {
+  morning: { he: 'בוקר — זריחה ורודה', en: 'Morning — rose sunrise' },
+  noon:    { he: 'צהריים — אור יום מלא', en: 'Noon — full daylight' },
+  evening: { he: 'ערב — שקיעה כתומה', en: 'Evening — warm sunset' },
+  night:   { he: 'לילה — כוכבים וחלונות מוארים', en: 'Night — stars & lit windows' },
 };
 
+function formatSpokenTime(mins) {
+  const total = ((Math.round(mins / 30) * 30) % 1440 + 1440) % 1440;
+  const h24 = Math.floor(total / 60);
+  const mm = total % 60;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const dig = `${h24}:${mm === 0 ? '00' : '30'}`;
+  const he = mm === 0 ? `השעה ${HE_HOURS[h12]}` : `השעה ${HE_HOURS[h12]} וחצי`;
+  const en = mm === 0 ? `${EN_HOURS[h12]} o'clock` : `Half past ${EN_HOURS[h12].toLowerCase()}`;
+  return { dig, he, en, h12, mm };
+}
+
+/* ==================== TINY WEB AUDIO TICK + CHIME ==================== */
+let audioCtx = null;
+let liveSoundOn = true;
+function ensureAudio() {
+  if (!liveSoundOn) return null;
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTick() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(760, now);
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.035);
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.045);
+}
+function playWarmBell() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [330, 660, 990].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(i === 0 ? 0.11 : 0.035 / i, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 1.0);
+  });
+}
+
+/* ==================== SCENE BUILDER HELPERS ==================== */
+function pieceHtml({ src, left, top, width, height, z = 7, flip = false, shadow = true, shadowScale = 1, shadowY = 93, cls = '' }) {
+  const styleParts = [`left:${left}%`, `top:${top}%`, `z-index:${z}`];
+  if (width != null) styleParts.push(`width:${width}%`);
+  if (height != null) styleParts.push(`height:${height}%`);
+  const shW = (width != null ? width * 0.88 : height * 0.56) * shadowScale;
+  const shH = Math.max(3.2, shW * 0.24);
+  const shLeft = width != null ? left + (width - shW) * 0.5 : left + 1.2;
+  const shTop = top + (height != null ? height * (shadowY / 100) : width * 0.92) - shH * 0.45;
+  const shHtml = shadow
+    ? `<div class="g-shadow" style="left:${shLeft.toFixed(2)}%;top:${shTop.toFixed(2)}%;width:${shW.toFixed(2)}%;height:${shH.toFixed(2)}%;z-index:${z - 1};"></div>`
+    : '';
+  return `${shHtml}<div class="piece ${flip ? 'flip ' : ''}${cls}" style="${styleParts.join(';')};"><img src="${A}${src}" alt=""></div>`;
+}
+
+function clockHtml({ left, top, sizeW, sizeH, shortDeg, longDeg, interactive = false, id = '' }) {
+  const style = sizeH != null
+    ? `left:${left}%;top:${top}%;height:${sizeH}%;aspect-ratio:1/1;transform:translate(-50%,-50%);`
+    : `left:${left}%;top:${top}%;width:${sizeW}%;aspect-ratio:1/1;transform:translate(-50%,-50%);`;
+  return `
+    <div class="big-clock ${interactive ? 'big-clock--interactive' : ''}" ${id ? `id="${id}"` : ''} style="${style}">
+      <img class="cf-img" src="${A}clock-face.png" alt="Clock face">
+      <div class="clock-hand clock-hand--long" style="transform:rotate(${longDeg}deg);"><img src="${A}hand-long.png" alt=""></div>
+      <div class="clock-hand clock-hand--short" style="transform:rotate(${shortDeg}deg);"><img src="${A}hand-short.png" alt=""></div>
+    </div>`;
+}
+
+function towerMiniClockHtml(device, shortDeg, longDeg) {
+  // Exact painted recess anchor inside bg.jpg (16:9 cropped to 16:10 -> x_scene = (x_bg*1.1111 - 5.55))
+  // bg.jpg recess center: (41.0%, 35.1%) => scene x = 41.0*1.1111 - 5.55 = 40.0%, y = 35.1%, width ~8.4% of scene height (~13.5% height)
+  // bg-phone.jpg recess center: (50.0%, 39.7%) => scene x = 50.0%, y = 39.7%, width = 18.2% of scene width
+  if (device === 'laptop') {
+    return `
+      <div class="tower-clock" style="left:40.0%;top:35.0%;height:13.6%;aspect-ratio:1/1;transform:translate(-50%,-50%);">
+        <img class="cf-base" src="${A}clock-face.png" alt="">
+        <div class="clock-hand clock-hand--long" style="transform:rotate(${longDeg}deg);"><img src="${A}hand-long.png" alt=""></div>
+        <div class="clock-hand clock-hand--short" style="transform:rotate(${shortDeg}deg);"><img src="${A}hand-short.png" alt=""></div>
+      </div>`;
+  }
+  return `
+    <div class="tower-clock" style="left:50.0%;top:39.7%;width:21.2%;aspect-ratio:1/1;transform:translate(-50%,-50%);">
+      <img class="cf-base" src="${A}clock-face.png" alt="">
+      <div class="clock-hand clock-hand--long" style="transform:rotate(${longDeg}deg);"><img src="${A}hand-long.png" alt=""></div>
+      <div class="clock-hand clock-hand--short" style="transform:rotate(${shortDeg}deg);"><img src="${A}hand-short.png" alt=""></div>
+    </div>`;
+}
+
+function smokePuffsHtml(device) {
+  // Chimney top: laptop (7.2*1.1111 - 5.55 = 2.45%, 42.4%); phone (3.2*1.216 - 10.8 = -6.9% offscreen -> chimney is right at left edge x=1.5%, y=46%)
+  if (device === 'laptop') {
+    return `
+      <div class="smoke" style="left:2.0%;top:35.5%;width:3.4%;aspect-ratio:1;"></div>
+      <div class="smoke" style="left:3.6%;top:29.5%;width:4.4%;aspect-ratio:1;opacity:0.78;"></div>
+      <div class="smoke" style="left:6.0%;top:22.8%;width:5.4%;aspect-ratio:1;opacity:0.55;"></div>`;
+  }
+  return `
+    <div class="smoke" style="left:2.2%;top:41.5%;width:7.2%;aspect-ratio:1;"></div>
+    <div class="smoke" style="left:6.4%;top:36.2%;width:9.2%;aspect-ratio:1;opacity:0.76;"></div>
+    <div class="smoke" style="left:11.2%;top:30.6%;width:11.0%;aspect-ratio:1;opacity:0.52;"></div>`;
+}
+
+function gearRailHtml(device, count, glowLast = false) {
+  // Ground at most 2 varied brass gears (Section 8 #3 & #7: distinct flip, 88-112% scale, small tilt)
+  // seated right on the clock tower's left arched window nook (laptop) or tucked on the tower timber beam (phone).
+  const shown = Math.min(2, count);
+  if (shown === 0) return '';
+  const specs = device === 'laptop'
+    ? [
+        { left: 29.7, top: 31.8, width: 3.4, rot: -14, scaleX: 1, scale: 0.90 },
+        { left: 32.0, top: 36.2, width: 3.9, rot: 20,  scaleX: -1, scale: 1.08 },
+      ]
+    : [
+        { left: 34.5, top: 28.0, width: 8.6, rot: -14, scaleX: 1, scale: 0.90 },
+        { left: 57.5, top: 28.2, width: 9.8, rot: 20,  scaleX: -1, scale: 1.08 },
+      ];
+  let out = '';
+  for (let i = 0; i < shown; i++) {
+    const s = specs[i];
+    const isLast = glowLast && i === shown - 1;
+    out += `<div class="gear-slot ${isLast ? 'gear-slot--glow' : ''}" style="left:${s.left}%;top:${s.top}%;width:${s.width}%;aspect-ratio:1;transform:rotate(${s.rot}deg) scale(${s.scaleX * s.scale}, ${s.scale});"><img src="${A}gear.png" alt=""></div>`;
+  }
+  return out;
+}
+
+function wrapScene(device, { nightOpacity = 0, tint = 'noon', extraTintStyle = '', inner = '', sceneId = '', isLive = false }) {
+  const dayImg = device === 'phone' ? 'bg-phone.jpg' : 'bg.jpg';
+  const nightImg = device === 'phone' ? 'bg-phone-night.jpg' : 'bg-night.jpg';
+  const isNightClass = nightOpacity > 0.55 ? 'is-night' : '';
+  return `
+    <div class="scene scene--${device} ${isNightClass}" ${sceneId ? `id="${sceneId}"` : ''} ${isLive ? 'data-live-scene="1"' : ''}>
+      <div class="world">
+        <img class="world-img world-day" src="${A}${dayImg}" alt="">
+        <img class="world-img world-night" src="${A}${nightImg}" style="opacity:${nightOpacity};" alt="">
+      </div>
+      <div class="sky-tint sky-tint--${tint}" ${extraTintStyle ? `style="${extraTintStyle}"` : ''}></div>
+      ${inner}
+    </div>`;
+}
+
+/* ==================== LIVE CLOCK SCENE BUILDER ==================== */
+let liveMinutes = 720; // Start at 12:00 Noon
+
+function buildLiveClockScene(device) {
+  const { shortDeg, longDeg } = handAngles(liveMinutes);
+  const { night } = skyBlend(liveMinutes);
+  if (device === 'laptop') {
+    const inner = [
+      clockHtml({ left: 46, top: 47, sizeH: 52, shortDeg, longDeg, interactive: true, id: 'live-clock-laptop' }),
+      // Tock standing on right cobbles facing/pointing left toward the big clock (fixed 0.80x height)
+      pieceHtml({ src: 'tock-pointing.png', left: 67.5, top: 64.5, height: 22.0, width: 12.0, z: 10, flip: true, shadowScale: 1.05 }),
+      // Baker standing calmly on left cobbles near bakery (fixed 1.00x height)
+      pieceHtml({ src: 'villager-baker-standing.png', left: 16.5, top: 59.5, height: 27.0, width: 10.5, z: 10, shadowScale: 1.05 }),
+    ].join('');
+    return wrapScene('laptop', { nightOpacity: night, tint: 'noon', inner, sceneId: 'live-scene-laptop', isLive: true });
+  }
+  // Upright phone: big clock >= 70% width (74%), Tock & Baker grounded below on wide open cobblestone plaza!
+  const inner = [
+    clockHtml({ left: 50, top: 43.5, sizeW: 74, shortDeg, longDeg, interactive: true, id: 'live-clock-phone' }),
+    pieceHtml({ src: 'villager-baker-standing.png', left: 15.0, top: 69.5, height: 21.5, width: 25.0, z: 10, shadowScale: 1.0 }),
+    pieceHtml({ src: 'tock-pointing.png', left: 58.0, top: 73.2, height: 17.5, width: 28.0, z: 10, flip: true, shadowScale: 1.0 }),
+  ].join('');
+  return wrapScene('phone', { nightOpacity: night, tint: 'noon', inner, sceneId: 'live-scene-phone', isLive: true });
+}
+
+function updateLiveScenes(chime = false) {
+  const { shortDeg, longDeg } = handAngles(liveMinutes);
+  const { night, morning, evening, phase } = skyBlend(liveMinutes);
+  const spoken = formatSpokenTime(liveMinutes);
+
+  document.querySelectorAll('.scene[data-live-scene]').forEach((scene) => {
+    scene.classList.toggle('is-night', night > 0.55);
+    const nImg = scene.querySelector('.world-night');
+    if (nImg) nImg.style.opacity = night.toFixed(3);
+    const tint = scene.querySelector('.sky-tint');
+    if (tint) {
+      if (morning > 0.05) {
+        tint.style.background = `linear-gradient(180deg, rgba(255,158,172,${(0.36*morning).toFixed(3)}) 0%, rgba(255,204,148,${(0.22*morning).toFixed(3)}) 50%, transparent 100%)`;
+      } else if (evening > 0.05) {
+        tint.style.background = `linear-gradient(180deg, rgba(238,108,30,${(0.56*evening).toFixed(3)}) 0%, rgba(248,152,54,${(0.34*evening).toFixed(3)}) 50%, rgba(92,42,22,${(0.24*evening).toFixed(3)}) 100%)`;
+      } else {
+        tint.style.background = 'none';
+      }
+    }
+    const hShort = scene.querySelector('.clock-hand--short');
+    const hLong = scene.querySelector('.clock-hand--long');
+    if (hShort) hShort.style.transform = `rotate(${shortDeg}deg)`;
+    if (hLong) hLong.style.transform = `rotate(${longDeg}deg)`;
+    // Swap Tock pose briefly to hooting on chime, pointing while setting
+    const tockImg = scene.querySelector('img[src*="tock-"]');
+    if (tockImg) {
+      tockImg.src = A + (chime ? 'tock-hooting.png' : 'tock-pointing.png');
+    }
+  });
+
+  const timeEl = document.getElementById('live-time-text');
+  const phaseEl = document.getElementById('live-phase-text');
+  if (timeEl) timeEl.textContent = `${spoken.dig} · ${spoken[lang]}`;
+  if (phaseEl) phaseEl.textContent = PHASE_LABELS[phase][lang];
+
+  document.querySelectorAll('#live-presets .preset-btn').forEach((b) => {
+    const target = Number(b.dataset.mins);
+    const diff = Math.abs((((liveMinutes - target) % 1440) + 1440 + 720) % 1440 - 720);
+    b.classList.toggle('active', diff < 20);
+  });
+}
+
+function wireLiveClock(clockEl) {
+  if (!clockEl) return;
+  let dragging = false;
+  let prevAngle = null;
+  let lastSnap = Math.round(liveMinutes / 30);
+
+  function angleFromEvent(e) {
+    const r = clockEl.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let deg = Math.atan2(e.clientY - cy, e.clientX - cx) * (180 / Math.PI) + 90;
+    if (deg < 0) deg += 360;
+    return deg;
+  }
+
+  clockEl.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    clockEl.setPointerCapture(e.pointerId);
+    dragging = true;
+    const deg = angleFromEvent(e);
+    prevAngle = deg;
+    // Also support single tap on an hour to jump short hand cleanly while preserving AM/PM half of day
+    const r = clockEl.getBoundingClientRect();
+    const dist = Math.hypot(e.clientX - (r.left + r.width/2), e.clientY - (r.top + r.height/2));
+    if (dist > r.width * 0.14) {
+      const clickedHour = Math.round(deg / 30) % 12;
+      const currentHalf = liveMinutes >= 720 ? 720 : 0;
+      const target = currentHalf + clickedHour * 60;
+      if (Math.abs(target - liveMinutes) >= 30) {
+        liveMinutes = target;
+        lastSnap = Math.round(liveMinutes / 30);
+        playTick();
+        updateLiveScenes(false);
+      }
+    }
+  });
+
+  clockEl.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const deg = angleFromEvent(e);
+    let delta = deg - prevAngle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    prevAngle = deg;
+    // Continuous geared motion: 30 deg around dial = 60 minutes (1 hour), so sweeping around moves through full 24h!
+    liveMinutes = ((liveMinutes + delta * 2) % 1440 + 1440) % 1440;
+    const snap = Math.round(liveMinutes / 30);
+    if (snap !== lastSnap) {
+      lastSnap = snap;
+      playTick();
+    }
+    updateLiveScenes(false);
+  });
+
+  function finishDrag() {
+    if (!dragging) return;
+    dragging = false;
+    // Snap cleanly to nearest half-hour (00 or 30) and chime warmly
+    liveMinutes = ((Math.round(liveMinutes / 30) * 30) % 1440 + 1440) % 1440;
+    playWarmBell();
+    updateLiveScenes(true);
+    setTimeout(() => updateLiveScenes(false), 1200);
+  }
+  clockEl.addEventListener('pointerup', finishDrag);
+  clockEl.addEventListener('pointercancel', finishDrag);
+}
+
+/* ==================== STEP MOCK SCREEN DEFINITIONS ==================== */
+const STEPS = [
+  {
+    id: 'step1',
+    title: { he: 'שלב 1 — מתי? (חלקי היום · גיל 5+)', en: 'Step 1 — When? (Parts of the day · ages 5+)' },
+    badge: { he: '4 חלונות עגולים · ללא מחוגים', en: '4 round windows · no clock hands yet' },
+    hears: {
+      start: {
+        he: '״אני אופה לחם טרי כשהשמש עולה! מתי זה?״',
+        en: '"I bake fresh bread as the sun rises! When is it?"',
+      },
+      right: {
+        he: '״נכון! בבוקר השמש עולה, הארובה מעשנת והמאפייה נפתחת!״',
+        en: '"Yes! In the morning the sun rises, the chimney puffs smoke, and the bakery opens!"',
+      },
+    },
+    render(device, state) {
+      const right = state === 'right';
+      const tint = right ? 'morning' : 'noon';
+      // Tower clock shows neutral 12:00 at start, moves to 7:00 on right answer
+      const towerClock = towerMiniClockHtml(device, right ? 210 : 0, 0);
+      const smoke = right ? smokePuffsHtml(device) : '';
+      const gears = gearRailHtml(device, right ? 1 : 0, right);
+
+      if (device === 'laptop') {
+        const winY = 76.2;
+        const winH = 19.6; // ~157px (cutout is 420px => 2.67x!)
+        const winPositions = [
+          { img: 'window-morning.png', left: 18.0, lit: right },
+          { img: 'window-noon.png',    left: 35.8, lit: false },
+          { img: 'window-evening.png', left: 53.6, lit: false },
+          { img: 'window-night.png',   left: 71.4, lit: false },
+        ];
+        const wins = winPositions.map((w) =>
+          `<div class="win-btn ${w.lit ? 'win-btn--lit' : ''}" style="left:${w.left}%;top:${winY}%;height:${winH}%;aspect-ratio:1/1;"><img src="${A}${w.img}" alt=""></div>`
+        ).join('');
+        const sparkles = right ? `
+          <div class="sparkle" style="left:17.2%;top:74.5%;"></div>
+          <div class="sparkle" style="left:29.5%;top:75.5%;"></div>
+          <div class="sparkle" style="left:23.2%;top:72.0%;"></div>` : '';
+        // Grounded cleanly on the open cobblestone plaza in front of the tower (NOT on bakery awning!)
+        const baker = pieceHtml({
+          src: right ? 'villager-baker-happy.png' : 'villager-baker-standing.png',
+          left: right ? 32.0 : 34.0, top: 51.2, height: 22.8, width: right ? 12.6 : 9.0, z: 8, shadowScale: 1.0,
+        });
+        const tock = pieceHtml({
+          src: right ? 'tock-cheering.png' : 'tock-waiting.png',
+          left: 53.0, top: 55.2, height: 18.4, width: right ? 11.4 : 8.2, z: 8, flip: true, shadowScale: 1.0,
+        });
+        return wrapScene('laptop', { tint, inner: towerClock + smoke + gears + baker + tock + wins + sparkles });
+      }
+
+      // Upright phone (390x844): Baker & Tock grounded on the open plaza in front of the tower base;
+      // 4 round windows in clean 2x2 grid >= 10% from ALL edges (left 16%, right 16%, bottom 10%, each 101px >= 64px!)
+      const wins = [
+        { img: 'window-morning.png', left: 16.0, top: 65.8, lit: right },
+        { img: 'window-noon.png',    left: 58.0, top: 65.8, lit: false },
+        { img: 'window-evening.png', left: 16.0, top: 78.2, lit: false },
+        { img: 'window-night.png',   left: 58.0, top: 78.2, lit: false },
+      ].map((w) =>
+        `<div class="win-btn ${w.lit ? 'win-btn--lit' : ''}" style="left:${w.left}%;top:${w.top}%;width:26%;aspect-ratio:1/1;"><img src="${A}${w.img}" alt=""></div>`
+      ).join('');
+      const sparkles = right ? `
+        <div class="sparkle" style="left:14.0%;top:64.5%;"></div>
+        <div class="sparkle" style="left:41.0%;top:66.0%;"></div>
+        <div class="sparkle" style="left:27.5%;top:63.2%;"></div>` : '';
+      const baker = pieceHtml({
+        src: right ? 'villager-baker-happy.png' : 'villager-baker-standing.png',
+        left: right ? 23.0 : 28.0, top: 49.6, height: 16.2, width: right ? 25.5 : 18.5, z: 8, shadowScale: 1.0,
+      });
+      const tock = pieceHtml({
+        src: right ? 'tock-cheering.png' : 'tock-waiting.png',
+        left: 56.0, top: 52.8, height: 13.0, width: right ? 23.0 : 17.5, z: 8, flip: true, shadowScale: 1.0,
+      });
+      return wrapScene('phone', { tint, inner: towerClock + smoke + gears + baker + tock + wins + sparkles });
+    },
+  },
+  {
+    id: 'step3',
+    title: { he: 'שלב 3 — שעה עגולה (לכוון את השעון · גיל 6+)', en: "Step 3 — O'clock (Set the clock · ages 6+)" },
+    badge: { he: 'שעון גדול במרכז · מחוג קצר נגרר', en: 'Big center clock · draggable short hand' },
+    hears: {
+      start: {
+        he: '״פעמון בית הספר מצלצל בשמונה. כוונו את השעון לשעה שמונה!״',
+        en: '"The school bell rings at eight o\'clock. Set the clock to eight!"',
+      },
+      right: {
+        he: '״יופי! המחוג הקצר על שמונה והארוך על שתים עשרה — השעה שמונה!״',
+        en: '"Yes! The short hand is on 8 and the long hand is on 12: eight o\'clock!"',
+      },
+    },
+    render(device, state) {
+      const right = state === 'right';
+      // Start: neutral 3:00 (90 deg) — NEVER shows 8:00 or glowing hint at start (Section 8 #1)!
+      // Right: 8:00 (240 deg) + warm morning light + bell chime rings + 3rd gear + happy school child + hooting Tock!
+      const shortDeg = right ? 240 : 90;
+      const longDeg = 0;
+      const tint = right ? 'morning' : 'noon';
+      const gears = gearRailHtml(device, right ? 2 : 1, right);
+
+      if (device === 'laptop') {
+        const clock = clockHtml({ left: 45.5, top: 48.0, sizeH: 52.0, shortDeg, longDeg });
+        // School child (0.86x height -> ~21.5% height = 172px; cutout 352px => 2.04x!)
+        const school = pieceHtml({
+          src: right ? 'villager-school-happy.png' : 'villager-school-standing.png',
+          left: right ? 15.5 : 17.8, top: 65.5, height: 21.8, width: right ? 10.6 : 7.8, z: 10, shadowScale: 1.05,
+        });
+        // Tock (0.80x height -> ~20.0% height = 160px; cutout 320px => 2.0x!)
+        const tock = pieceHtml({
+          src: right ? 'tock-hooting.png' : 'tock-waiting.png',
+          left: 69.0, top: 67.2, height: 20.0, width: right ? 11.2 : 8.8, z: 10, flip: true, shadowScale: 1.05,
+        });
+        const chimes = right ? `
+          <div class="chime-ring" style="left:79.8%;top:34.2%;width:5.6%;aspect-ratio:1;transform:translate(-50%,-50%);"></div>
+          <div class="chime-ring" style="left:79.8%;top:34.2%;width:9.2%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0.55;"></div>
+          <div class="sparkle" style="left:28.5%;top:28.0%;"></div>
+          <div class="sparkle" style="left:60.5%;top:30.0%;"></div>
+          <div class="sparkle" style="left:77.8%;top:25.5%;"></div>` : '';
+        return wrapScene('laptop', { tint, inner: gears + clock + school + tock + chimes });
+      }
+
+      // Upright phone: big clock 74% width (>= 70%!), school child & Tock grounded cleanly on lower cobbles
+      const clock = clockHtml({ left: 50.0, top: 44.5, sizeW: 74.0, shortDeg, longDeg });
+      const school = pieceHtml({
+        src: right ? 'villager-school-happy.png' : 'villager-school-standing.png',
+        left: right ? 13.5 : 18.0, top: 71.0, height: 18.6, width: right ? 28.0 : 20.5, z: 10, shadowScale: 1.0,
+      });
+      const tock = pieceHtml({
+        src: right ? 'tock-hooting.png' : 'tock-waiting.png',
+        left: 59.0, top: 72.8, height: 16.8, width: right ? 28.0 : 22.0, z: 10, flip: true, shadowScale: 1.0,
+      });
+      const chimes = right ? `
+        <div class="chime-ring" style="left:96.5%;top:43.8%;width:14%;aspect-ratio:1;transform:translate(-50%,-50%);"></div>
+        <div class="sparkle" style="left:14.0%;top:25.5%;"></div>
+        <div class="sparkle" style="left:82.0%;top:26.5%;"></div>` : '';
+      return wrapScene('phone', { tint, inner: gears + clock + school + tock + chimes });
+    },
+  },
+  {
+    id: 'step4',
+    title: { he: 'שלב 4 — וחצי (שני מחוגים משולבים + קוקייה · גיל 7+)', en: 'Step 4 — Half past (Geared hands + cuckoo · ages 7+)' },
+    badge: { he: 'שבע וחצי · קוקייה יוצאת ב-4 גלגלים', en: '7:30 · cuckoo emerges at 4 gears' },
+    hears: {
+      start: {
+        he: '״הלחם יוצא מהתנור בשבע וחצי! סובבו את המחוגים לשבע וחצי.״',
+        en: '"The bread comes out at half past seven! Turn the hands to seven thirty."',
+      },
+      right: {
+        he: '״כל הכבוד! שבע וחצי — הקצר בין 7 ל-8 והארוך על 6! קו-קו!״',
+        en: '"Well done! Half past seven — short hand halfway between 7 and 8, long hand on 6! Cuckoo!"',
+      },
+    },
+    render(device, state) {
+      const right = state === 'right';
+      // Start: neutral 11:00 (short 330 deg, long 0 deg) — no answer hint!
+      // Right: 7:30 (short 225 deg = exact midpoint between 7 and 8; long 180 deg = on 6!) + 4th gear + cuckoo singing at tower door!
+      const shortDeg = right ? 225 : 330;
+      const longDeg = right ? 180 : 0;
+      const tint = right ? 'morning' : 'noon';
+      const smoke = right ? smokePuffsHtml(device) : '';
+      const gears = gearRailHtml(device, right ? 2 : 1, right);
+
+      if (device === 'laptop') {
+        const clock = clockHtml({ left: 45.5, top: 50.0, sizeH: 50.0, shortDeg, longDeg });
+        // Cuckoo emerging right from the arched wooden cuckoo door at (40.3%, 20.6%)! (Fixed 0.36x size -> ~9.5% height)
+        const cuckoo = right ? pieceHtml({
+          src: 'cuckoo-singing.png', left: 37.8, top: 15.2, height: 9.8, width: 7.2, z: 11, shadow: false,
+        }) : '';
+        const baker = pieceHtml({
+          src: right ? 'villager-baker-happy.png' : 'villager-baker-standing.png',
+          left: right ? 14.5 : 17.5, top: 62.5, height: 24.5, width: right ? 12.8 : 9.4, z: 10, shadowScale: 1.05,
+        });
+        const tock = pieceHtml({
+          src: right ? 'tock-cheering.png' : 'tock-pointing.png',
+          left: 68.5, top: 67.2, height: 20.0, width: right ? 12.2 : 11.2, z: 10, flip: true, shadowScale: 1.05,
+        });
+        const fx = right ? `
+          <div class="chime-ring" style="left:41.5%;top:20.2%;width:9.5%;aspect-ratio:1;transform:translate(-50%,-50%);"></div>
+          <div class="sparkle" style="left:33.5%;top:13.8%;"></div>
+          <div class="sparkle" style="left:46.8%;top:14.2%;"></div>
+          <div class="sparkle" style="left:60.0%;top:32.0%;"></div>` : '';
+        return wrapScene('laptop', { tint, inner: smoke + gears + clock + cuckoo + baker + tock + fx });
+      }
+
+      // Upright phone: big clock 74% width shifted slightly lower to top:47.5% so tower cuckoo door (y=29.8%) stays 100% visible above it!
+      const clock = clockHtml({ left: 50.0, top: 47.5, sizeW: 74.0, shortDeg, longDeg });
+      const cuckoo = right ? pieceHtml({
+        src: 'cuckoo-singing.png', left: 41.8, top: 23.0, height: 7.4, width: 16.5, z: 11, shadow: false,
+      }) : '';
+      const baker = pieceHtml({
+        src: right ? 'villager-baker-happy.png' : 'villager-baker-standing.png',
+        left: right ? 12.5 : 17.5, top: 69.8, height: 20.5, width: right ? 30.0 : 22.0, z: 10, shadowScale: 1.0,
+      });
+      const tock = pieceHtml({
+        src: right ? 'tock-cheering.png' : 'tock-pointing.png',
+        left: 58.0, top: 73.5, height: 16.8, width: right ? 28.0 : 25.0, z: 10, flip: true, shadowScale: 1.0,
+      });
+      const fx = right ? `
+        <div class="chime-ring" style="left:50.0%;top:28.5%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);"></div>
+        <div class="sparkle" style="left:33.0%;top:21.0%;"></div>
+        <div class="sparkle" style="left:63.5%;top:22.0%;"></div>` : '';
+      return wrapScene('phone', { tint, inner: smoke + gears + clock + cuckoo + baker + tock + fx });
+    },
+  },
+];
+
+/* ==================== RENDER STEP CARDS ==================== */
+const stepState = { step1: 'start', step3: 'start', step4: 'start' };
+
+function escAttr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function renderStepCard(step) {
+  const st = stepState[step.id];
+  return `
+    <section class="card" id="card-${step.id}">
+      <div class="card-head">
+        <div class="card-titles">
+          <h2 data-he="${escAttr(step.title.he)}" data-en="${escAttr(step.title.en)}">${step.title[lang]}</h2>
+          <span class="badge" data-he="${escAttr(step.badge.he)}" data-en="${escAttr(step.badge.en)}">${step.badge[lang]}</span>
+        </div>
+        <div class="switch" role="group" data-step="${step.id}">
+          <button type="button" data-state="start" class="${st === 'start' ? 'active' : ''}" data-he="תחילת סיבוב" data-en="Start of round">${lang === 'he' ? 'תחילת סיבוב' : 'Start of round'}</button>
+          <button type="button" data-state="right" class="${st === 'right' ? 'active' : ''}" data-he="תשובה נכונה" data-en="Right answer">${lang === 'he' ? 'תשובה נכונה' : 'Right answer'}</button>
+        </div>
+      </div>
+      <div class="devices-grid">
+        <div class="dev-col">
+          <div class="dev-label">
+            <span data-he="מחשב (1280×800)" data-en="Laptop (1280×800)">${lang === 'he' ? 'מחשב (1280×800)' : 'Laptop (1280×800)'}</span>
+            <span class="dev-sub">bg.jpg</span>
+          </div>
+          ${step.render('laptop', st)}
+        </div>
+        <div class="dev-col phone">
+          <div class="dev-label">
+            <span data-he="טלפון זקוף (390×844)" data-en="Phone upright (390×844)">${lang === 'he' ? 'טלפון זקוף (390×844)' : 'Phone upright (390×844)'}</span>
+            <span class="dev-sub">bg-phone.jpg</span>
+          </div>
+          ${step.render('phone', st)}
+        </div>
+      </div>
+      <div class="hears-row">
+        <div class="hears">
+          <strong data-he="מה הילד שומע:" data-en="What the child hears:">${lang === 'he' ? 'מה הילד שומע:' : 'What the child hears:'}</strong>
+          <span data-he="${escAttr(step.hears[st].he)}" data-en="${escAttr(step.hears[st].en)}">${step.hears[st][lang]}</span>
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderAllSteps() {
+  const host = document.getElementById('screens');
+  host.innerHTML = STEPS.map(renderStepCard).join('');
+  host.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sid = btn.parentElement.dataset.step;
+      stepState[sid] = btn.dataset.state;
+      renderAllSteps();
+    });
+  });
+}
+
+/* ==================== RENDER COMPLETED ART GALLERY (24 FILES) ==================== */
+const GALLERY = [
+  {
+    title: { he: 'רקעים ועטיפה (5 קבצים)', en: 'Backgrounds & Cover (5 files)' },
+    items: [
+      { file: 'bg.jpg', cls: 'bg', cap: 'bg.jpg · 2560×1440 · 535 KB' },
+      { file: 'bg-night.jpg', cls: 'bg', cap: 'bg-night.jpg · 2560×1440 · 532 KB' },
+      { file: 'bg-phone.jpg', cls: 'bg-phone', cap: 'bg-phone.jpg · 1440×2560 · 498 KB' },
+      { file: 'bg-phone-night.jpg', cls: 'bg-phone', cap: 'bg-phone-night.jpg · 1440×2560 · 509 KB' },
+      { file: 'cover.jpg', cls: 'cover', cap: 'cover.jpg · 800×800 · 134 KB' },
+    ],
+  },
+  {
+    title: { he: 'מנגנון השעון והקוקייה (6 קבצים)', en: 'Clock Mechanism & Cuckoo (6 files)' },
+    items: [
+      { file: 'clock-face.png', cap: 'clock-face.png · 736×736 · 135 KB' },
+      { file: 'hand-short.png', cap: 'hand-short.png · 130×420 · 65 KB' },
+      { file: 'hand-long.png', cap: 'hand-long.png · 129×534 · 68 KB' },
+      { file: 'gear.png', cap: 'gear.png · 289×290 · 106 KB' },
+      { file: 'cuckoo-out.png', cap: 'cuckoo-out.png · 232×266 · 70 KB' },
+      { file: 'cuckoo-singing.png', cap: 'cuckoo-singing.png · 293×265 · 93 KB' },
+    ],
+  },
+  {
+    title: { he: 'טוק הינשוף השען — 5 תנוחות', en: 'Tock the Owl Clockmaker — 5 Poses' },
+    items: [
+      { file: 'tock-waiting.png', cap: 'tock-waiting.png · 213×319 · 98 KB' },
+      { file: 'tock-pointing.png', cap: 'tock-pointing.png · 273×319 · 106 KB' },
+      { file: 'tock-hmm.png', cap: 'tock-hmm.png · 207×330 · 95 KB' },
+      { file: 'tock-cheering.png', cap: 'tock-cheering.png · 310×321 · 113 KB' },
+      { file: 'tock-hooting.png', cap: 'tock-hooting.png · 276×320 · 102 KB' },
+    ],
+  },
+  {
+    title: { he: 'כפריים — סט 1 (4 קבצים)', en: 'Villagers — Set 1 (4 files)' },
+    items: [
+      { file: 'villager-baker-standing.png', cap: 'villager-baker-standing.png · 207×379 · 86 KB' },
+      { file: 'villager-baker-happy.png', cap: 'villager-baker-happy.png · 310×379 · 107 KB' },
+      { file: 'villager-school-standing.png', cap: 'villager-school-standing.png · 168×352 · 82 KB' },
+      { file: 'villager-school-happy.png', cap: 'villager-school-happy.png · 260×348 · 99 KB' },
+    ],
+  },
+  {
+    title: { he: 'שלב 1 — 4 חלונות זמני היום', en: 'Step 1 — 4 Time-of-Day Windows' },
+    items: [
+      { file: 'window-morning.png', cap: 'window-morning.png · 419×420 · 54 KB' },
+      { file: 'window-noon.png', cap: 'window-noon.png · 419×420 · 55 KB' },
+      { file: 'window-evening.png', cap: 'window-evening.png · 419×420 · 53 KB' },
+      { file: 'window-night.png', cap: 'window-night.png · 420×419 · 47 KB' },
+    ],
+  },
+];
+
+function renderGallery() {
+  const host = document.getElementById('gallery-groups');
+  host.innerHTML = GALLERY.map((grp) => `
+    <div class="gal-group">
+      <h3 data-he="${grp.title.he}" data-en="${grp.title.en}">${grp.title[lang]}</h3>
+      <div class="gallery">
+        ${grp.items.map((it) => `
+          <figure class="g-item ${it.cls || ''}">
+            <div class="g-img"><img src="${A}${it.file}" alt="${it.file}"></div>
+            <figcaption class="g-cap"><bdi>${it.cap}</bdi></figcaption>
+          </figure>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+/* ==================== LANGUAGE & INIT ==================== */
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
   document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
   document.querySelectorAll('[data-he]').forEach((el) => {
     const val = el.getAttribute(lang === 'he' ? 'data-he' : 'data-en');
-    if (el.tagName === 'P' || el.tagName === 'FIGCAPTION') el.innerHTML = val;
+    if (el.tagName === 'P') el.innerHTML = val;
     else el.textContent = val;
   });
-  updateTintNote();
-}
-
-function updateTintNote() {
-  const noteEl = document.getElementById('tint-note');
-  if (noteEl) noteEl.innerHTML = NOTES[currentTime][lang];
-}
-
-function setTime(t) {
-  if (!NOTES[t]) return;
-  currentTime = t;
-  const tint = document.getElementById('sky-tint');
-  if (tint) tint.dataset.time = t;
-  document.querySelectorAll('#time-switch button').forEach((b) => {
-    b.classList.toggle('active', b.dataset.time === t);
-    b.setAttribute('aria-pressed', b.dataset.time === t ? 'true' : 'false');
-  });
-  updateTintNote();
-  const live = document.getElementById('live-status');
-  if (live) live.textContent = t;
+  const sb = document.getElementById('live-sound-btn');
+  if (sb) {
+    sb.textContent = liveSoundOn
+      ? (lang === 'he' ? '🔊 צליל פועל' : '🔊 Sound On')
+      : (lang === 'he' ? '🔇 שקט' : '🔇 Muted');
+  }
+  updateLiveScenes(false);
 }
 
 document.getElementById('lang-btn').addEventListener('click', () => {
   lang = lang === 'he' ? 'en' : 'he';
+  renderAllSteps();
+  renderGallery();
   applyLang();
 });
 
-document.querySelectorAll('#time-switch button').forEach((btn) => {
-  btn.addEventListener('click', () => setTime(btn.dataset.time));
+// Mount live clock scenes
+document.getElementById('live-laptop-host').innerHTML = buildLiveClockScene('laptop');
+document.getElementById('live-phone-host').innerHTML = buildLiveClockScene('phone');
+wireLiveClock(document.getElementById('live-clock-laptop'));
+wireLiveClock(document.getElementById('live-clock-phone'));
+
+document.querySelectorAll('#live-presets .preset-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    liveMinutes = Number(btn.dataset.mins);
+    playWarmBell();
+    updateLiveScenes(true);
+    setTimeout(() => updateLiveScenes(false), 1100);
+  });
 });
 
-if (params.get('solo') === '1') {
-  document.body.classList.add('solo');
-  const solo = document.getElementById('solo');
-  solo.innerHTML = `<div class="scene"><div class="world" style="left:-5.55%;top:0%;width:111.11%;height:100%;"><img src="../../assets/worlds/clock-tower/bg.jpg" alt=""></div><div class="sky-tint" data-time="${currentTime}"></div></div>`;
-}
+document.getElementById('live-sound-btn').addEventListener('click', (e) => {
+  liveSoundOn = !liveSoundOn;
+  e.currentTarget.classList.toggle('is-on', liveSoundOn);
+  applyLang();
+});
 
+renderAllSteps();
+renderGallery();
 applyLang();
-setTime(currentTime);
+
+// Solo viewport mode for exact Playwright inspection: ?solo=step1-start&device=phone (or laptop) or ?solo=live&mins=1230&device=laptop
+const soloParam = params.get('solo');
+if (soloParam) {
+  document.body.classList.add('solo');
+  const dev = params.get('device') === 'phone' ? 'phone' : 'laptop';
+  const soloHost = document.getElementById('solo');
+  if (soloParam === 'live') {
+    if (params.has('mins')) liveMinutes = Number(params.get('mins'));
+    soloHost.innerHTML = buildLiveClockScene(dev);
+    wireLiveClock(soloHost.querySelector('.big-clock'));
+    updateLiveScenes(false);
+  } else {
+    const [sid, st] = soloParam.split('-');
+    const step = STEPS.find((s) => s.id === sid);
+    if (step) soloHost.innerHTML = step.render(dev, st === 'right' ? 'right' : 'start');
+  }
+}
 </script>
 </body>
 </html>
