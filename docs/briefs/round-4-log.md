@@ -136,3 +136,15 @@ Round 4 open items: Treehouse acorn jar + new dancing pose (job 76c, after
 Gemini's image limit resets ~22 Dec 22:30 IL); Clock Tower activity cards for
 step 2 can be added later as an extra; voices are Mac placeholders until
 Almon approves paid voices.
+
+## 2026-12-21 — Almon: Treehouse step 1 feels empty
+"When they hide, we really cannot see them at all - they are not really
+there. so it seems weird to me." (screenshot of a step 1 round)
+Claude: keep the listening, but every hiding place must clearly hold
+someone. Gemini job 76f (6d4ce1d): Pip, Mouse and Owl all hide; wrong tap
+pops out the friend who is there ("That's Mouse! Pip is hiding UNDER the
+table"); right tap: everyone cheers. Claude's check: works, but the signs only
+flashed every few seconds, so stills still looked empty → job 76g (2f1c171):
+identical peeking eyes in the dark at every hiding place, breathing blanket
+bump, lid ajar, shadow under the table, always on. Checked on phone + laptop,
+he + en, 0 errors. LIVE 3cf3439; card fbc3c1b0 Done + Deployed.
