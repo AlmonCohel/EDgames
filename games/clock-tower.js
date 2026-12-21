@@ -975,7 +975,7 @@
     .ct-hour-hit.is-hint {
       background: radial-gradient(circle, rgba(255, 232, 128, 0.82) 0%, rgba(255, 206, 84, 0.45) 56%, transparent 76%);
       box-shadow: 0 0 18px rgba(255, 224, 110, 0.9);
-      animation: ct-hint-pulse 1.1s ease-in-out infinite alternate;
+      animation: ct-hint-glow 1.1s ease-in-out infinite alternate;
     }
 
     /* Step 1 & Step 2 round window medallion buttons */
@@ -1006,7 +1006,7 @@
     }
     .ct-win-btn:active { transform: translate(-50%, -50%) scale(0.95); }
     .ct-win-btn.is-selected {
-      transform: translate(-50%, -56%) scale(1.09);
+      transform: translate(-50%, -50%) scale(1.07);
       z-index: 16;
     }
     .ct-win-btn.is-selected img,
@@ -1014,8 +1014,9 @@
       filter: brightness(1.07) drop-shadow(0 0 14px rgba(255, 224, 118, 0.96)) drop-shadow(3px 6px 8px rgba(38, 22, 10, 0.48));
     }
     .ct-win-btn.is-hint img {
-      filter: brightness(1.06) drop-shadow(0 0 16px rgba(255, 228, 124, 0.96));
-      animation: ct-hint-scale 1.05s ease-in-out infinite alternate;
+      transform-origin: center center;
+      filter: brightness(1.06) drop-shadow(0 0 16px rgba(255, 228, 124, 0.96)) drop-shadow(3px 6px 8px rgba(38, 22, 10, 0.44));
+      animation: ct-hint-img-pulse 1.05s ease-in-out infinite alternate;
     }
     .ct-win-btn.is-wrong { animation: ct-win-wobble 0.45s ease; }
     .ct-win-btn.is-hop-back { animation: ct-hop-back 0.42s cubic-bezier(0.22, 1.18, 0.36, 1); }
@@ -1063,7 +1064,17 @@
     .ct-slot-btn.is-hint {
       border-color: #ffe88c;
       box-shadow: 0 0 18px rgba(255, 224, 118, 0.92);
-      animation: ct-hint-pulse 1.05s ease-in-out infinite alternate;
+      animation: ct-hint-glow 1.05s ease-in-out infinite alternate;
+    }
+    .ct-slot-btn.is-hint::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 234, 138, 0.85);
+      box-shadow: 0 0 18px rgba(255, 224, 118, 0.85);
+      pointer-events: none;
+      animation: ct-hint-img-pulse 1.05s ease-in-out infinite alternate;
     }
     .ct-slot-btn.is-filled {
       border-color: rgba(255, 224, 128, 0.9);
@@ -1144,7 +1155,17 @@
     .ct-num-sign.is-hint {
       border-color: #ffd86b;
       box-shadow: 0 0 22px rgba(255, 224, 118, 0.95), 0 6px 16px rgba(34, 18, 6, 0.45);
-      animation: ct-hint-scale 1.05s ease-in-out infinite alternate;
+      animation: ct-hint-glow 1.05s ease-in-out infinite alternate;
+    }
+    .ct-num-sign.is-hint::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 28px;
+      border: 3px solid rgba(255, 234, 138, 0.88);
+      box-shadow: 0 0 18px rgba(255, 224, 118, 0.85);
+      pointer-events: none;
+      animation: ct-hint-img-pulse 1.05s ease-in-out infinite alternate;
     }
     .ct-num-sign.is-wrong { animation: ct-win-wobble 0.45s ease; }
 
@@ -1174,7 +1195,16 @@
     .ct-clock-choice.is-hint .cf-img {
       filter: brightness(1.06) drop-shadow(0 0 18px rgba(255, 224, 118, 0.96)) drop-shadow(4px 6px 10px rgba(36, 18, 6, 0.5));
     }
-    .ct-clock-choice.is-hint { animation: ct-hint-scale 1.05s ease-in-out infinite alternate; }
+    .ct-clock-choice.is-hint::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 234, 138, 0.88);
+      box-shadow: 0 0 20px rgba(255, 224, 118, 0.88);
+      pointer-events: none;
+      animation: ct-hint-img-pulse 1.05s ease-in-out infinite alternate;
+    }
     .ct-clock-choice.is-wrong { animation: ct-win-wobble 0.45s ease; }
 
     /* Code effects only: bakery chimney smoke, chime ripples, golden sparkles */
@@ -1352,8 +1382,8 @@
       75%      { transform: translate(-50%, -50%) rotate(7deg); }
     }
     @keyframes ct-hop-back {
-      0%   { transform: translate(-50%, -68%) scale(1.1); }
-      65%  { transform: translate(-50%, -47%) scale(0.96); }
+      0%   { transform: translate(-50%, -55%) scale(1.05); }
+      60%  { transform: translate(-50%, -49%) scale(0.98); }
       100% { transform: translate(-50%, -50%) scale(1); }
     }
     @keyframes ct-pop-in {
@@ -1378,13 +1408,13 @@
       30%  { transform: scale(1.18) rotate(24deg); opacity: 1; }
       100% { transform: scale(0.55) rotate(62deg) translateY(-14px); opacity: 0; }
     }
-    @keyframes ct-hint-pulse {
-      from { opacity: 0.76; }
-      to   { opacity: 1; }
+    @keyframes ct-hint-glow {
+      from { opacity: 0.78; box-shadow: 0 0 12px rgba(255, 224, 110, 0.72); }
+      to   { opacity: 1;    box-shadow: 0 0 24px rgba(255, 232, 132, 0.98); }
     }
-    @keyframes ct-hint-scale {
-      from { transform: translate(-50%, -50%) scale(0.98); }
-      to   { transform: translate(-50%, -50%) scale(1.06); }
+    @keyframes ct-hint-img-pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.06); }
     }
 
     @media (max-height: 440px) and (orientation: landscape) {
@@ -1399,8 +1429,10 @@
       .ct-end-overlay .kit-end p { margin-bottom: 12px; font-size: 0.9rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .ct-cuckoo.is-sing, .ct-hour-hit.is-hint, .ct-win-btn.is-hint,
-      .ct-slot-btn.is-hint, .ct-num-sign.is-hint, .ct-clock-choice.is-hint,
+      .ct-cuckoo.is-sing, .ct-hour-hit.is-hint, .ct-win-btn.is-hint img,
+      .ct-slot-btn.is-hint, .ct-slot-btn.is-hint::after,
+      .ct-num-sign.is-hint, .ct-num-sign.is-hint::after,
+      .ct-clock-choice.is-hint::after,
       .ct-say-btn.nudge { animation: none; }
     }
   `;
@@ -1783,11 +1815,11 @@
           /* Tock perched neatly on the oak tree branch above the ribbon (no flat ground shadow on leaves) */
           out.push(charPieceHtml({
             src: tockPose,
-            left: 69,
-            top: 32.0,
-            height: 11.4,
+            left: 71,
+            top: 32.5,
+            height: 11.5,
             width: 20,
-            z: 11,
+            z: 12,
             flip: true,
             shadow: false,
             anim: tockAnim,
@@ -1905,11 +1937,11 @@
         /* Clear of the Step 2 ribbon & tray on the right cobbles (visible on 4:3 tablet too!) */
         out.push(charPieceHtml({
           src: tockPose,
-          left: 77.2,
-          top: 56.5,
-          height: 18.8,
-          width: 10.2,
-          z: 11,
+          left: 74.5,
+          top: 53.5,
+          height: 20.5,
+          width: 11.2,
+          z: 12,
           flip: true,
           anim: tockAnim,
         }));
@@ -2044,10 +2076,10 @@
         parts.push(renderCharactersHtml(round.task.villager, 'step1'));
         const positions = isPortrait
           ? [
-              { cx: 30, cy: 67.5, size: 'width:90px;height:90px;' },
-              { cx: 70, cy: 67.5, size: 'width:90px;height:90px;' },
-              { cx: 30, cy: 81.5, size: 'width:90px;height:90px;' },
-              { cx: 70, cy: 81.5, size: 'width:90px;height:90px;' },
+              { cx: 30, cy: 71.5, size: 'width:86px;height:86px;' },
+              { cx: 70, cy: 71.5, size: 'width:86px;height:86px;' },
+              { cx: 30, cy: 85.0, size: 'width:86px;height:86px;' },
+              { cx: 70, cy: 85.0, size: 'width:86px;height:86px;' },
             ]
           : [
               { cx: 24.5, cy: 84.5, size: 'height:19.5%;aspect-ratio:1/1;' },
@@ -2100,39 +2132,40 @@
               parts.push(`<div class="ct-ribbon-arrow" style="left:36.2%;top:55.5%;">${arrowChar}</div>`);
               parts.push(`<div class="ct-ribbon-arrow" style="left:63.8%;top:55.5%;">${arrowChar}</div>`);
             } else {
-              /* 4 slots in clean 2x2 grid (82x82px, >= 19% from left/right edges, >= 10.2% from bottom!) */
+              /* 4 slots in clean 2x2 grid below tower clock & Tock (72x72px, >= 20% from edges!) */
               const row1 = isRtl ? [70, 30] : [30, 70];
               const row2 = isRtl ? [70, 30] : [30, 70];
               slotCoords = [
-                { cx: row1[0], cy: 44.5, size: 'width:82px;height:82px;' },
-                { cx: row1[1], cy: 44.5, size: 'width:82px;height:82px;' },
-                { cx: row2[0], cy: 56.8, size: 'width:82px;height:82px;' },
-                { cx: row2[1], cy: 56.8, size: 'width:82px;height:82px;' },
+                { cx: row1[0], cy: 52.0, size: 'width:72px;height:72px;' },
+                { cx: row1[1], cy: 52.0, size: 'width:72px;height:72px;' },
+                { cx: row2[0], cy: 62.5, size: 'width:72px;height:72px;' },
+                { cx: row2[1], cy: 62.5, size: 'width:72px;height:72px;' },
               ];
               trayCoords = [
-                { cx: 30, cy: 70.2, size: 'width:82px;height:82px;' },
-                { cx: 70, cy: 70.2, size: 'width:82px;height:82px;' },
-                { cx: 30, cy: 82.2, size: 'width:82px;height:82px;' },
-                { cx: 70, cy: 82.2, size: 'width:82px;height:82px;' },
+                { cx: 30, cy: 75.0, size: 'width:72px;height:72px;' },
+                { cx: 70, cy: 75.0, size: 'width:72px;height:72px;' },
+                { cx: 30, cy: 86.2, size: 'width:72px;height:72px;' },
+                { cx: 70, cy: 86.2, size: 'width:72px;height:72px;' },
               ];
-              parts.push('<div class="ct-ribbon-bar" style="left:13%;width:74%;top:38.0%;height:25.2%;border-radius:28px;"></div>');
-              parts.push(`<div class="ct-ribbon-arrow" style="left:50%;top:44.5%;">${arrowChar}</div>`);
-              parts.push(`<div class="ct-ribbon-arrow" style="left:50%;top:56.8%;">${arrowChar}</div>`);
+              parts.push('<div class="ct-ribbon-bar" style="left:13%;width:74%;top:46.2%;height:22.0%;border-radius:28px;"></div>');
+              parts.push(`<div class="ct-ribbon-arrow" style="left:50%;top:52.0%;">${arrowChar}</div>`);
+              parts.push(`<div class="ct-ribbon-arrow" style="left:50%;top:62.5%;">${arrowChar}</div>`);
             }
           } else {
-            /* Landscape: single horizontal ribbon under tower clock + tray below (clear of Tock on right!) */
-            const xsBase = count === 3 ? [27, 46, 65] : [22.5, 38.5, 54.5, 70.5];
+            /* Landscape: single horizontal ribbon lower over the cobbles, keeping tower & Tock clear! */
+            const xsBase = count === 3 ? [24.0, 42.0, 60.0] : [19.5, 34.5, 49.5, 64.5];
             const xs = isRtl ? [...xsBase].reverse() : xsBase;
-            const sz = count === 3 ? 'height:18.5%;aspect-ratio:1/1;' : 'height:17.0%;aspect-ratio:1/1;';
-            slotCoords = xs.map((cx) => ({ cx, cy: 56.5, size: sz }));
-            trayCoords = xsBase.map((cx) => ({ cx, cy: 83.5, size: sz }));
+            const sz = count === 3 ? 'height:16.5%;aspect-ratio:1/1;' : 'height:15.5%;aspect-ratio:1/1;';
+            const rowCy = count === 3 ? 63.0 : 63.5;
+            slotCoords = xs.map((cx) => ({ cx, cy: rowCy, size: sz }));
+            trayCoords = xsBase.map((cx) => ({ cx, cy: 85.5, size: sz }));
             ribbonStyle = count === 3
-              ? 'left:19%;width:54%;top:44.8%;height:23.4%;'
-              : 'left:15.5%;width:61.5%;top:45.6%;height:21.8%;';
+              ? 'left:16.5%;width:51.0%;top:53.0%;height:20.0%;'
+              : 'left:13.5%;width:57.0%;top:53.8%;height:19.4%;';
             parts.push(`<div class="ct-ribbon-bar" style="${ribbonStyle}"></div>`);
             for (let i = 0; i < xsBase.length - 1; i += 1) {
               const mid = (xsBase[i] + xsBase[i + 1]) / 2;
-              parts.push(`<div class="ct-ribbon-arrow" style="left:${mid}%;top:56.5%;">${arrowChar}</div>`);
+              parts.push(`<div class="ct-ribbon-arrow" style="left:${mid}%;top:${rowCy}%;">${arrowChar}</div>`);
             }
           }
 
@@ -2189,16 +2222,17 @@
         /* Reading order: for "after", anchor comes first -> ? slot; for "before", ? slot comes first -> anchor! */
         const slotFirst = q.relation === 'before';
         const leftIsSlot = isRtl ? !slotFirst : slotFirst;
-        const leftX = isPortrait ? 31 : 38;
-        const rightX = isPortrait ? 69 : 62;
-        const rowY = isPortrait ? 55.5 : 56.5;
-        const anchorSize = isPortrait ? 'width:92px;height:92px;' : 'height:19.5%;aspect-ratio:1/1;';
+        const leftX = isPortrait ? 31 : 33;
+        const rightX = isPortrait ? 69 : 55;
+        const arrowX = isPortrait ? 50 : 44;
+        const rowY = isPortrait ? 55.5 : 63.0;
+        const anchorSize = isPortrait ? 'width:90px;height:90px;' : 'height:16.8%;aspect-ratio:1/1;';
         const slotX = leftIsSlot ? leftX : rightX;
         const anchorX = leftIsSlot ? rightX : leftX;
         const filledAns = placedSlots[0];
 
-        parts.push(`<div class="ct-ribbon-bar" style="${isPortrait ? 'left:12%;width:76%;top:48.5%;height:14%;' : 'left:28%;width:44%;top:44%;height:25%;'}"></div>`);
-        parts.push(`<div class="ct-ribbon-arrow" style="left:50%;top:${rowY}%;">${arrowChar}</div>`);
+        parts.push(`<div class="ct-ribbon-bar" style="${isPortrait ? 'left:12%;width:76%;top:48.5%;height:14%;' : 'left:24.5%;width:39.0%;top:52.8%;height:20.4%;'}"></div>`);
+        parts.push(`<div class="ct-ribbon-arrow" style="left:${arrowX}%;top:${rowY}%;">${arrowChar}</div>`);
         parts.push(`
           <div class="ct-anchor-wrap" style="left:${anchorX}%;top:${rowY}%;${anchorSize}">
             <img src="${POD_META[q.anchor].art}" alt="" draggable="false">
@@ -2218,9 +2252,9 @@
               { cx: 77.5, cy: 78.5, size: 'width:86px;height:86px;' },
             ]
           : [
-              { cx: 31, cy: 84, size: 'height:19.0%;aspect-ratio:1/1;' },
-              { cx: 50, cy: 84, size: 'height:19.0%;aspect-ratio:1/1;' },
-              { cx: 69, cy: 84, size: 'height:19.0%;aspect-ratio:1/1;' },
+              { cx: 26, cy: 85.5, size: 'height:16.8%;aspect-ratio:1/1;' },
+              { cx: 44, cy: 85.5, size: 'height:16.8%;aspect-ratio:1/1;' },
+              { cx: 62, cy: 85.5, size: 'height:16.8%;aspect-ratio:1/1;' },
             ];
         round.choices.forEach((pod, idx) => {
           const cc = choiceCoords[idx];
@@ -2557,7 +2591,11 @@
             /* Dropped outside a slot -> return gently */
             hopBackWinId = pod;
             renderScene();
-            tm.later(() => { hopBackWinId = null; }, 440);
+            tm.later(() => {
+              hopBackWinId = null;
+              const el = playLayer.querySelector('.ct-win-btn.is-hop-back');
+              if (el) el.classList.remove('is-hop-back');
+            }, 440);
             scheduleIdleReplay();
           }
         };
