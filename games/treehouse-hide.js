@@ -5,14 +5,17 @@
      1. Where's Pip? (in, on, under): room dims for "1, 2, 3!" while Pip covers
         his eyes and Mouse and Little Owl scamper to hide; every hiding place
         holds a friend (2-place rounds: Pip + one friend; 3-place rounds: Pip +
-        Mouse + Owl) and shows neutral signs of life one after another (bumped
-        blanket wiggle, closed toybox lid lift + dust puff, moving shadow &
-        rustle under table/chair, rocking basket) with a quiet chirp, never
-        during speech, and nothing giving away who is where. Wrong try pops out
-        Mouse or Little Owl giggling, says who it is and repeats the place word,
-        and leaves them sitting beside that place (no longer a choice); 2nd wrong
-        try adds a soft glow on Pip's spot. Right try pops Pip out, remaining
-        hiding friends pop out cheering, then the acorn rolls onto the shelf.
+        Mouse + Owl) and always shows permanent neutral presence — identical
+        blinking shiny eyes peeking out of a dark shadow/gap (under the slightly
+        open toybox lid, just over the basket rim, at the top edge of the softly
+        breathing blanket bump, in the dark shadow under the table/chair) — plus
+        extra wiggle + quiet chirp every 2–4 s, never during speech, and nothing
+        giving away who is where. Wrong try pops out Mouse or Little Owl
+        giggling, clears that place's eyes and signs, says who it is and repeats
+        the place word, and leaves them sitting beside that place (no longer a
+        choice); 2nd wrong try adds a soft glow on Pip's spot. Right try pops
+        Pip out where his eyes were, remaining hiding friends pop out cheering,
+        then the acorn rolls onto the shelf.
      2. Tidy up! (put it in, on, under): drag OR tap-to-pick / tap-to-place a toy
         from the rug into big, forgiving drop zones on the furniture. Wrong zone
         holds the toy briefly, Pip giggles and explains, then it hops back.
@@ -865,18 +868,93 @@
     .th-scamper-left { animation: th-scamper-left 1.05s ease-in-out infinite alternate; transform-origin: 50% 94%; }
     .th-scamper-right { animation: th-scamper-right 1.05s ease-in-out infinite alternate; transform-origin: 50% 94%; }
 
-    /* Step 1 neutral signs of life (same sign on every occupied place — never leaks who is inside) */
-    .th-bed-blanket-hiding { transform-origin: 50% 88%; }
-    .th-bed-blanket-hiding.is-signing { animation: th-sign-bed 0.86s ease-in-out; }
+    /* Step 1 permanent presence & neutral signs of life (identical across all friends) */
+    .th-peek-eyes {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(9px, calc(var(--th-h, 720px) * 0.0152), 14px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .th-peek-eye {
+      position: relative;
+      display: block;
+      width: clamp(9px, calc(var(--th-h, 720px) * 0.0148), 13.5px);
+      height: clamp(11px, calc(var(--th-h, 720px) * 0.0182), 16.5px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 46% 54%, #522810 0%, #2a1104 54%, #140601 100%);
+      border: 1.5px solid rgba(255, 244, 218, 0.90);
+      box-sizing: border-box;
+      box-shadow: 0 1px 4px rgba(10, 4, 1, 0.90);
+      transform-origin: 50% 52%;
+      animation: th-eye-blink var(--blink-dur, 4.2s) ease-in-out var(--blink-delay, 0s) infinite;
+    }
+    .th-peek-eye::before {
+      content: '';
+      position: absolute;
+      top: 14%;
+      left: 15%;
+      width: 42%;
+      height: 42%;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 2px rgba(255, 255, 255, 0.95);
+    }
+    .th-peek-eye::after {
+      content: '';
+      position: absolute;
+      bottom: 17%;
+      right: 17%;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(255, 240, 206, 0.80);
+    }
 
-    .th-toybox-lid--closed {
-      transform-origin: 50% 94%;
-      transform: perspective(520px) rotateX(-114deg);
+    .th-bed-hiding-group {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: th-bed-breathe 2.8s ease-in-out infinite alternate;
     }
-    .th-toybox-lid--closed::after {
-      opacity: 0;
+    .th-bed-hiding-group.is-signing {
+      animation: th-sign-bed 0.86s ease-in-out;
     }
-    .th-toybox-lid--closed.is-signing {
+    .th-bed-peek-shadow {
+      position: absolute;
+      pointer-events: none;
+      width: clamp(52px, calc(var(--th-h, 720px) * 0.088), 72px);
+      height: clamp(26px, calc(var(--th-h, 720px) * 0.044), 38px);
+      transform: translate(-50%, -50%);
+      border-radius: 50% 50% 40% 40% / 76% 76% 24% 24%;
+      background: radial-gradient(ellipse 72% 72% at 50% 56%,
+        rgba(15, 6, 2, 0.94) 0%,
+        rgba(24, 11, 3, 0.78) 46%,
+        rgba(32, 15, 4, 0.26) 74%,
+        transparent 100%);
+      filter: blur(2.6px);
+    }
+
+    .th-toybox-gap {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 20% 20% 8% 8%;
+      background: radial-gradient(ellipse 92% 94% at 50% 56%,
+        rgba(14, 6, 2, 0.97) 0%,
+        rgba(22, 10, 3, 0.92) 66%,
+        rgba(28, 13, 4, 0.52) 100%);
+      filter: blur(1.2px);
+    }
+    .th-toybox-lid--ajar {
+      transform-origin: 50% 96%;
+      transform: perspective(520px) rotateX(-74deg) rotateZ(-2.6deg);
+    }
+    .th-toybox-lid--ajar::after {
+      opacity: 0.14;
+    }
+    .th-toybox-lid--ajar.is-signing {
       animation: th-sign-lid-lift 0.88s cubic-bezier(0.32, 0.08, 0.28, 1);
     }
     .th-lid-rim-shadow {
@@ -884,10 +962,10 @@
       pointer-events: none;
       border-radius: 50%;
       background: radial-gradient(ellipse closest-side,
-        rgba(22, 10, 3, 0.72) 0%,
-        rgba(28, 13, 4, 0.38) 60%,
+        rgba(16, 7, 2, 0.84) 0%,
+        rgba(24, 11, 3, 0.48) 60%,
         transparent 100%);
-      filter: blur(1.4px);
+      filter: blur(1.6px);
     }
 
     .th-rock-group {
@@ -901,24 +979,31 @@
     .th-basket-hider {
       position: absolute;
       pointer-events: none;
-      border-radius: 50% 50% 38% 38% / 70% 70% 30% 30%;
-      background: radial-gradient(ellipse 68% 72% at 50% 62%,
-        rgba(38, 20, 7, 0.84) 0%,
-        rgba(56, 31, 12, 0.56) 56%,
+      border-radius: 50% 50% 38% 38% / 72% 72% 28% 28%;
+      background: radial-gradient(ellipse 76% 80% at 50% 60%,
+        rgba(15, 6, 2, 0.96) 0%,
+        rgba(24, 11, 3, 0.88) 58%,
+        rgba(34, 16, 5, 0.34) 84%,
         transparent 100%);
-      filter: blur(1.8px);
+      filter: blur(1.6px);
+      transform-origin: 50% 84%;
+      animation: th-under-breathe 3.0s ease-in-out infinite alternate;
     }
 
     .th-under-hider {
       position: absolute;
       pointer-events: none;
-      border-radius: 50% 50% 42% 42% / 68% 68% 32% 32%;
-      background:
-        radial-gradient(ellipse 62% 58% at 50% 56%, rgba(26, 12, 4, 0.90) 0%, rgba(42, 20, 7, 0.72) 52%, transparent 100%),
-        radial-gradient(ellipse 88% 40% at 50% 90%, rgba(20, 9, 3, 0.84) 0%, transparent 100%);
-      filter: blur(2.0px);
       transform-origin: 50% 92%;
       animation: th-under-breathe 3.2s ease-in-out infinite alternate;
+    }
+    .th-under-hider-blob {
+      position: absolute;
+      inset: 0;
+      border-radius: 50% 50% 44% 44% / 64% 64% 36% 36%;
+      background:
+        radial-gradient(ellipse 68% 64% at 50% 48%, rgba(16, 7, 2, 0.90) 0%, rgba(22, 10, 3, 0.72) 40%, rgba(30, 14, 4, 0.28) 68%, transparent 100%),
+        radial-gradient(ellipse 84% 38% at 50% 88%, rgba(18, 8, 2, 0.64) 0%, transparent 100%);
+      filter: blur(5.5px);
     }
     .th-under-hider.is-signing {
       animation: th-sign-under-shift 0.86s ease-in-out;
@@ -1213,17 +1298,25 @@
       45%  { transform: translate(14%, -8%) rotate(6deg); }
       100% { transform: translate(24%, -3%) rotate(9deg); }
     }
+    @keyframes th-eye-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95.5%         { transform: scaleY(0.08); }
+    }
+    @keyframes th-bed-breathe {
+      0%   { transform: scale(1, 0.992); }
+      100% { transform: scale(1.016, 1.036); }
+    }
     @keyframes th-sign-bed {
       0%, 100% { transform: scale(1, 1) rotate(0deg); }
-      22%      { transform: scale(1.035, 0.94) rotate(-2.0deg); }
-      50%      { transform: scale(0.97, 1.055) rotate(2.2deg); }
-      76%      { transform: scale(1.02, 0.975) rotate(-1.1deg); }
+      22%      { transform: scale(1.035, 0.94) rotate(-1.8deg); }
+      50%      { transform: scale(0.97, 1.055) rotate(2.0deg); }
+      76%      { transform: scale(1.02, 0.975) rotate(-1.0deg); }
     }
     @keyframes th-sign-lid-lift {
-      0%, 100% { transform: perspective(520px) rotateX(-114deg) rotateZ(0deg); }
-      28%      { transform: perspective(520px) rotateX(-82deg) rotateZ(-2.2deg); }
-      56%      { transform: perspective(520px) rotateX(-89deg) rotateZ(1.6deg); }
-      82%      { transform: perspective(520px) rotateX(-116deg) rotateZ(0deg); }
+      0%, 100% { transform: perspective(520px) rotateX(-74deg) rotateZ(-2.6deg); }
+      28%      { transform: perspective(520px) rotateX(-52deg) rotateZ(-4.2deg); }
+      56%      { transform: perspective(520px) rotateX(-60deg) rotateZ(-1.0deg); }
+      82%      { transform: perspective(520px) rotateX(-76deg) rotateZ(-2.6deg); }
     }
     @keyframes th-sign-basket {
       0%, 100% { transform: rotate(0deg); }
@@ -1269,7 +1362,8 @@
     @media (prefers-reduced-motion: reduce) {
       .th-dance, .th-tail-wig, .th-lantern-glow, .th-hint-halo, .th-say-btn.nudge,
       .th-intro-count, .th-scamper-left, .th-scamper-right, .th-under-hider,
-      .th-bed-blanket-hiding.is-signing, .th-toybox-lid--closed.is-signing,
+      .th-peek-eye, .th-bed-hiding-group, .th-basket-hider,
+      .th-bed-hiding-group.is-signing, .th-toybox-lid--ajar.is-signing,
       .th-rock-group.is-signing, .th-under-furn.is-signing { animation: none; }
     }
   `;
@@ -1420,6 +1514,19 @@
       const h = b.height * hMul;
       const r = { left: b.left + b.width * cx - w / 2, top: b.top + b.height * cy - h / 2, width: w, height: h };
       return `<span class="th-shadow ${cast ? 'th-shadow--cast' : 'th-shadow--contact'}" style="z-index:${z};${boxCss(r, `--shadow-ink:${ink};`)}"></span>`;
+    }
+
+    const BLINK_RHYTHMS = [
+      { dur: '3.8s', delay: '-0.5s' },
+      { dur: '4.5s', delay: '-2.0s' },
+      { dur: '5.3s', delay: '-3.4s' },
+    ];
+
+    function peekingEyesHtml(cx, cy, z, blinkIdx = 0, extraCls = '', extraAttrs = '') {
+      const r = BLINK_RHYTHMS[blinkIdx % BLINK_RHYTHMS.length];
+      return `<span class="th-peek-eyes${extraCls ? ' ' + extraCls : ''}"${extraAttrs ? ' ' + extraAttrs : ''} style="z-index:${z};left:${cx.toFixed(3)}%;top:${cy.toFixed(3)}%;--blink-dur:${r.dur};--blink-delay:${r.delay};" aria-hidden="true">`
+        + '<span class="th-peek-eye"></span><span class="th-peek-eye"></span>'
+        + '</span>';
     }
 
     function hintHaloHtml(b, z) {
@@ -1694,6 +1801,7 @@
       worldEl.style.top = `${wt.toFixed(1)}px`;
       worldEl.style.width = `${ww.toFixed(1)}px`;
       worldEl.style.height = `${wh.toFixed(1)}px`;
+      worldEl.style.setProperty('--th-h', `${wh.toFixed(1)}px`);
 
       renderShelfAcorns();
       renderLanterns();
@@ -1787,7 +1895,7 @@
       const wLid = bBack.width * (IMG_DIM[ART.toyboxLid][0] / IMG_DIM[ART.toyboxBack][0]);
       const bLid = {
         left: bBack.left + (bBack.width - wLid) / 2,
-        top: bBack.top - hLid * (opts.closedLid ? 0.845 : 0.855),
+        top: bBack.top - hLid * (opts.ajarLid ? 0.885 : 0.855),
         width: wLid,
         height: hLid,
       };
@@ -1795,22 +1903,32 @@
       if (opts.hint) parts.push(hintHaloHtml(bBack, zBase - 2));
       parts.push(shadowHtml(bBack, zBase - 1, 0.56, 0.985, 1.18, 0.24, true));
       parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.975, 0.98, 0.14, false));
-      if (!opts.closedLid) {
+      if (!opts.ajarLid) {
         parts.push(pieceHtml(ART.toyboxLid, bLid, zBase));
       }
-      parts.push(pieceHtml(ART.toyboxBack, bBack, zBase + 1, '', opts.closedLid ? 'clip-path:inset(5% 0 0 0);' : ''));
+      parts.push(pieceHtml(ART.toyboxBack, bBack, zBase + 1));
+      if (opts.ajarLid) {
+        const gapBox = {
+          left: bBack.left + bBack.width * 0.08,
+          top: bBack.top + bBack.height * 0.04,
+          width: bBack.width * 0.84,
+          height: bBack.height * 0.28,
+        };
+        parts.push(`<span class="th-toybox-gap" style="z-index:${zBase + 2};${boxCss(gapBox)}"></span>`);
+        parts.push(peekingEyesHtml(wx, bBack.top + bBack.height * 0.165, zBase + 2, opts.blinkIdx || 0));
+      }
       if (opts.insideFn) parts.push(opts.insideFn(bBack, bFront, zBase + 2));
       parts.push(pieceHtml(ART.toyboxFront, bFront, zBase + 3));
-      if (opts.closedLid) {
+      if (opts.ajarLid) {
         const rimBox = {
-          left: bBack.left + bBack.width * 0.04,
-          top: bBack.top + bBack.height * 0.24,
-          width: bBack.width * 0.92,
-          height: bBack.height * 0.16,
+          left: bBack.left + bBack.width * 0.06,
+          top: bBack.top + bBack.height * 0.02,
+          width: bBack.width * 0.88,
+          height: bBack.height * 0.11,
         };
         parts.push(`<span class="th-lid-rim-shadow" style="z-index:${zBase + 4};${boxCss(rimBox)}"></span>`);
         const signAttr = opts.signId ? `data-sign-id="${opts.signId}"` : '';
-        parts.push(pieceHtml(ART.toyboxLid, bLid, zBase + 4, 'th-toybox-lid--closed', '', signAttr));
+        parts.push(pieceHtml(ART.toyboxLid, bLid, zBase + 4, 'th-toybox-lid--ajar', '', signAttr));
       }
       if (opts.onTopFn) parts.push(opts.onTopFn(bBack, zBase + 4));
       return { html: parts.join(''), b: bBack };
@@ -1827,17 +1945,18 @@
       parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.965, 0.84, 0.13, false));
       if (opts.hidingInside) {
         const hBox = {
-          left: bBack.left + bBack.width * 0.18,
-          top: bBack.top + bBack.height * 0.19,
-          width: bBack.width * 0.64,
-          height: bBack.height * 0.34,
+          left: bBack.left + bBack.width * 0.16,
+          top: bBack.top + bBack.height * 0.16,
+          width: bBack.width * 0.68,
+          height: bBack.height * 0.30,
         };
         const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
         parts.push(
           `<div class="th-rock-group"${signAttr} style="z-index:${zBase};transform-origin:${wx.toFixed(2)}% ${wy.toFixed(2)}%;">`
           + pieceHtml(ART.basketBack, bBack, 0)
           + `<span class="th-basket-hider" style="z-index:1;${boxCss(hBox)}"></span>`
-          + pieceHtml(ART.basketFront, bFront, 2)
+          + peekingEyesHtml(wx, bBack.top + bBack.height * 0.285, 2, opts.blinkIdx || 0)
+          + pieceHtml(ART.basketFront, bFront, 3)
           + '</div>'
         );
       } else {
@@ -1869,9 +1988,22 @@
       if (opts.underFn) parts.push(opts.underFn(bBase, zBase));
       parts.push(pieceHtml(ART.bedBase, bBase, zBase + 1));
       if (opts.underBlanketFn) parts.push(opts.underBlanketFn(bBase, bBlanket, zBase + 2));
-      const signCls = opts.signId ? 'th-bed-blanket-hiding' : '';
-      const signAttr = opts.signId ? `data-sign-id="${opts.signId}"` : '';
-      parts.push(pieceHtml(blanketFile, bBlanket, zBase + 3, signCls, '', signAttr));
+      if (opts.hidingUnderBlanket) {
+        const bx = bBlanket.left + bBlanket.width * 0.50;
+        const by = bBlanket.top + bBlanket.height * 0.88;
+        const eyeX = bBlanket.left + bBlanket.width * 0.50;
+        const eyeY = bBlanket.top - bBlanket.height * 0.025;
+        const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
+        parts.push(
+          `<div class="th-bed-hiding-group"${signAttr} style="z-index:${zBase + 3};transform-origin:${bx.toFixed(2)}% ${by.toFixed(2)}%;">`
+          + `<span class="th-bed-peek-shadow" style="z-index:0;left:${eyeX.toFixed(3)}%;top:${(eyeY + bBlanket.height * 0.03).toFixed(3)}%;"></span>`
+          + peekingEyesHtml(eyeX, eyeY, 1, opts.blinkIdx || 0)
+          + pieceHtml(blanketFile, bBlanket, 2)
+          + '</div>'
+        );
+      } else {
+        parts.push(pieceHtml(blanketFile, bBlanket, zBase + 3));
+      }
       if (opts.onTopFn) parts.push(opts.onTopFn(bBase, bBlanket, zBase + 4));
       return { html: parts.join(''), b: bBase, bBlanket };
     }
@@ -1886,13 +2018,18 @@
       parts.push(shadowHtml(bTbl, zBase - 1, 0.86, 0.975, 0.16, 0.09, false));
       if (opts.hidingUnder) {
         const uhBox = {
-          left: bTbl.left + bTbl.width * 0.20,
-          top: bTbl.top + bTbl.height * 0.42,
-          width: bTbl.width * 0.60,
-          height: bTbl.height * 0.54,
+          left: bTbl.left + bTbl.width * 0.18,
+          top: bTbl.top + bTbl.height * 0.37,
+          width: bTbl.width * 0.64,
+          height: bTbl.height * 0.59,
         };
         const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
-        parts.push(`<span class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}"></span>`);
+        parts.push(
+          `<div class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}">`
+          + '<span class="th-under-hider-blob" aria-hidden="true"></span>'
+          + peekingEyesHtml(50, 44, 2, opts.blinkIdx || 0)
+          + '</div>'
+        );
       }
       if (opts.underFn) parts.push(opts.underFn(bTbl, zBase));
       const furnCls = opts.signId ? 'th-under-furn' : '';
@@ -1917,7 +2054,12 @@
           height: bCh.height * 0.38,
         };
         const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
-        parts.push(`<span class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}"></span>`);
+        parts.push(
+          `<div class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}">`
+          + '<span class="th-under-hider-blob" aria-hidden="true"></span>'
+          + peekingEyesHtml(50, 40, 2, opts.blinkIdx || 0)
+          + '</div>'
+        );
       }
       if (opts.underFn) parts.push(opts.underFn(bCh, zBase));
       const furnCls = opts.signId ? 'th-under-furn' : '';
@@ -2450,7 +2592,7 @@
           return isPortrait ? (friendId === 'mouse' ? 12.2 : 13.0) : (friendId === 'mouse' ? 14.8 : 15.6);
         };
 
-        round.places.forEach((pl) => {
+        round.places.forEach((pl, placeIdx) => {
           const pos = step1SlotPos(pl.slot, count, pl.furniture);
           const isHint = hintKey === pl.id && !pl.found;
           const isHidingHere = !pl.found && !pipIntroCovering;
@@ -2467,7 +2609,8 @@
           if (pl.furniture === 'toybox') {
             res = renderToybox(pos.wx, pos.wy, pos.z, {
               hint: isHint,
-              closedLid: isHidingHere,
+              ajarLid: isHidingHere,
+              blinkIdx: placeIdx,
               signId,
               insideFn: (bBack, bFront, zIn) => {
                 if (isPoppingInPlace) {
@@ -2483,6 +2626,7 @@
             res = renderBasket(pos.wx, pos.wy, pos.z, {
               hint: isHint,
               hidingInside: isHidingHere,
+              blinkIdx: placeIdx,
               signId,
               insideFn: (bBack, bFront, zIn) => {
                 if (isPoppingInPlace) {
@@ -2498,12 +2642,14 @@
             res = renderBed(pos.wx, pos.wy, pos.z, {
               hint: isHint,
               bumped: isHidingHere,
+              hidingUnderBlanket: isHidingHere,
+              blinkIdx: placeIdx,
               signId,
               onTopFn: (bBase, bBlanket, zTop) => {
                 if (isPoppingInPlace) {
                   const art = friendPopArt(pl.friend);
                   const h = friendPopHeight(pl.friend, 'bed');
-                  const pb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.36, h, art);
+                  const pb = boxWorld(bBlanket.left + bBlanket.width * 0.50, pos.wy - bBase.height * 0.36, h, art);
                   return shadowHtml(pb, zTop, 0.50, 0.96, 0.85, 0.16, false)
                     + pieceHtml(art, pb, zTop + 1, popAnim);
                 }
@@ -2511,11 +2657,12 @@
               },
             });
           } else {
-            /* Table (UNDER): soft dark moving shadow when hiding; Pip peeks between legs,
+            /* Table (UNDER): soft dark breathing shadow + peeking eyes when hiding; Pip peeks between legs,
                Mouse / Owl pop cheerfully right out from underneath. */
             res = renderTable(pos.wx, pos.wy, pos.z, {
               hint: isHint,
               hidingUnder: isHidingHere,
+              blinkIdx: placeIdx,
               signId,
               underFn: (bTbl, zUnder) => {
                 if (isPoppingInPlace && pl.friend === 'pip') {
@@ -3635,6 +3782,7 @@
         selectedToyId,
         hintKey,
         activeSignPlaceId,
+        peekingEyesCount: roomLayer.querySelectorAll('.th-peek-eyes').length,
         endVisible: !endOverlay.hidden,
         task: currentTaskText,
         answer: getDebugAnswer(),
