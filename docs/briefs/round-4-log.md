@@ -73,3 +73,15 @@ new pictures):**
    in step 1 → ~1.4× bigger, spread over the floor, no overlapping places;
 3. Hebrew place lines had a comma pause inside the phrase ("מתחת, לשולחן") →
    removed and re-recorded.
+
+## 2026-12-21 14:10 IL — Treehouse game LIVE
+Gemini's fixes (job 76e, d3f825f) checked with the scripted playthrough again
+(he + en, phone + laptop, 0 errors): "behind" now only the plant pot with the
+animal really tucked behind, phone pieces ~1.4× bigger and spread, Hebrew
+place lines without the comma pause. Claude added one small fix (f4de4ce):
+"in front of" stands to one side so the piece stays visible (Pip hid the whole
+pot on phones). Media OK, smoke 189/189, shoot-game all sizes looked at.
+Merged to main 3a5a90a → https://marbleplay.kids/game.html?id=treehouse-hide
+(live page checked at 1280 + 390, 0 errors). Card 8d408c26 Done + Deployed.
+Still to come: acorn jar + new dancing pose (job 76c, waiting on Gemini's
+image limit). Voices are Mac placeholders until Almon approves paid voices.
