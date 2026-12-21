@@ -2,10 +2,20 @@
    Full-screen painted sunlit treehouse spatial-language game for ages 3–6.
 
    - 4 steps × 4 randomized rounds, no saved progress:
-     1. Where's Pip? (in, on, under): room dims for "1, 2, 3!" while Pip hides;
-        rounds 1–2 show 2 neutral hiding places, rounds 3–4 show 3; nothing gives
-        the answer away before the tap. Wrong try reveals what's really there and
-        wiggles Pip's tail at the real hiding spot; 2nd wrong try adds a soft glow.
+     1. Where's Pip? (in, on, under): room dims for "1, 2, 3!" while Pip covers
+        his eyes and Mouse and Little Owl scamper to hide; every hiding place
+        holds a friend (2-place rounds: Pip + one friend; 3-place rounds: Pip +
+        Mouse + Owl) and always shows permanent neutral presence — identical
+        blinking shiny eyes peeking out of a dark shadow/gap (under the slightly
+        open toybox lid, just over the basket rim, at the top edge of the softly
+        breathing blanket bump, in the dark shadow under the table/chair) — plus
+        extra wiggle + quiet chirp every 2–4 s, never during speech, and nothing
+        giving away who is where. Wrong try pops out Mouse or Little Owl
+        giggling, clears that place's eyes and signs, says who it is and repeats
+        the place word, and leaves them sitting beside that place (no longer a
+        choice); 2nd wrong try adds a soft glow on Pip's spot. Right try pops
+        Pip out where his eyes were, remaining hiding friends pop out cheering,
+        then the acorn rolls onto the shelf.
      2. Tidy up! (put it in, on, under): drag OR tap-to-pick / tap-to-place a toy
         from the rug into big, forgiving drop zones on the furniture. Wrong zone
         holds the toy briefly, Pip giggles and explains, then it hops back.
@@ -190,6 +200,7 @@
       standing: ART.mouseStanding,
       peeking: ART.mousePeeking,
       happy: ART.mouseHappy,
+      foundVoice: 'th-found-mouse',
       rightVoice: 'th-s3-right-mouse',
       wrongVoice: 'th-s3-wrong-mouse',
       he: 'העכבר',
@@ -204,6 +215,7 @@
       standing: ART.owlStanding,
       peeking: ART.owlPeeking,
       happy: ART.owlHappy,
+      foundVoice: 'th-found-owl',
       rightVoice: 'th-s3-right-owl',
       wrongVoice: 'th-s3-wrong-owl',
       he: 'הינשוף הקטן',
@@ -214,12 +226,6 @@
       peekHP: 9.2,
     },
   };
-
-  const SURPRISES = [
-    { id: 'sock', art: ART.toySock,     voice: 'th-just-sock' },
-    { id: 'book', art: ART.toyBook,     voice: 'th-just-book' },
-    { id: 'cup',  art: ART.toyAcornCup, voice: 'th-just-cup'  },
-  ];
 
   const LOC_TEXT = {
     he: {
@@ -323,6 +329,14 @@
     });
   }
 
+  function sfxQuietChirp() {
+    if (!window.EDSound || EDSound.quiet()) return;
+    EDSound.wake();
+    const f = 560 + Math.random() * 140;
+    EDSound.note([f, f * 1.18], { seconds: 0.065, wave: 'sine', gain: 0.042 });
+    EDSound.note([f * 1.12, f * 1.28], { seconds: 0.06, wave: 'sine', gain: 0.036, delay: 0.075 });
+  }
+
   function sfxTing() {
     if (!window.EDSound || EDSound.quiet()) return;
     EDSound.wake();
@@ -379,11 +393,12 @@
   }
 
   function buildStep1Rounds() {
-    /* Rounds 1–2: 2 neutral hiding places (2 distinct preps from in/on/under).
-       Rounds 3–4: 3 neutral hiding places (in, on, under).
+    /* Rounds 1–2: 2 hiding places (Pip + Mouse or Owl, alternating shuffled).
+       Rounds 3–4: 3 hiding places (Pip + Mouse + Little Owl).
        Right answer never in same slot or same place word twice in a row. */
     const inFurns = EDKit.shuffle(['toybox', 'basket']);
     const r12Preps = EDKit.shuffle(['in', 'on', 'under']);
+    const r12Friends = EDKit.shuffle(['mouse', 'owl']);
     const targetPreps = [r12Preps[0], r12Preps[1]];
     /* Rounds 3 & 4: pick remaining prep first, then a different prep for round 4. */
     const r3Prep = r12Preps[2];
@@ -396,9 +411,9 @@
     return targetPreps.map((ansPrep, idx) => {
       const inFurn = idx % 2 === 0 ? inFurns[0] : inFurns[1];
       const allThree = [
-        { furniture: inFurn, prep: 'in', surprise: SURPRISES[0] },
-        { furniture: 'bed',  prep: 'on', surprise: SURPRISES[1] },
-        { furniture: 'table', prep: 'under', surprise: SURPRISES[2] },
+        { furniture: inFurn, prep: 'in' },
+        { furniture: 'bed',  prep: 'on' },
+        { furniture: 'table', prep: 'under' },
       ];
       let chosen;
       if (idx < 2) {
@@ -409,14 +424,23 @@
         chosen = EDKit.shuffle(allThree);
       }
 
+      const otherFriends = idx < 2 ? [r12Friends[idx]] : EDKit.shuffle(['mouse', 'owl']);
+      let fi = 0;
+
       const ansFurn = chosen.find((x) => x.prep === ansPrep).furniture;
       const assignedSlots = swapSlots(chosen, prevSlotByFurn, prevAnsSlot, ansFurn);
-      const places = chosen.map((item, i) => ({
-        ...item,
-        slot: assignedSlots[i],
-        id: `${item.prep}:${item.furniture}`,
-        isAnswer: item.prep === ansPrep,
-      }));
+      const places = chosen.map((item, i) => {
+        const isAnswer = item.prep === ansPrep;
+        return {
+          ...item,
+          slot: assignedSlots[i],
+          id: `${item.prep}:${item.furniture}`,
+          isAnswer,
+          friend: isAnswer ? 'pip' : otherFriends[fi++],
+          found: false,
+          cheeringFromPlace: false,
+        };
+      });
       const ans = places.find((p) => p.isAnswer);
       prevAnsSlot = ans.slot;
       prevSlotByFurn = {};
@@ -703,13 +727,18 @@
     .th-dim-veil {
       position: absolute;
       inset: 0;
-      z-index: 27;
+      z-index: 26;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 48%, rgba(36, 20, 7, 0.50), rgba(22, 11, 4, 0.72));
+      background: radial-gradient(circle at 50% 48%, rgba(36, 20, 7, 0.46), rgba(22, 11, 4, 0.70));
       opacity: 0;
       transition: opacity 0.28s ease;
       display: grid;
-      place-items: center;
+      align-items: start;
+      justify-items: center;
+      padding-top: 20%;
+    }
+    .th-stage.is-portrait .th-dim-veil {
+      padding-top: 34%;
     }
     .th-dim-veil.is-dim {
       opacity: 1;
@@ -735,6 +764,7 @@
     .th-layer--room { z-index: 10; }
     .th-layer--hits { z-index: 22; pointer-events: none; }
     .th-layer--toys { z-index: 25; pointer-events: none; }
+    .th-layer--intro { z-index: 27; }
     .th-layer--fx { z-index: 28; }
 
     .th-lantern-glow {
@@ -832,6 +862,166 @@
     .th-acorn-roll {
       transition: left 0.72s cubic-bezier(0.22, 0.88, 0.32, 1), top 0.72s cubic-bezier(0.22, 0.88, 0.32, 1), transform 0.72s ease;
     }
+
+    /* Step 1 "1, 2, 3!" intro animations (all three friends hiding) */
+    .th-intro-count { animation: th-intro-bob 0.52s ease-in-out infinite alternate; transform-origin: 50% 95%; }
+    .th-scamper-left { animation: th-scamper-left 1.05s ease-in-out infinite alternate; transform-origin: 50% 94%; }
+    .th-scamper-right { animation: th-scamper-right 1.05s ease-in-out infinite alternate; transform-origin: 50% 94%; }
+
+    /* Step 1 permanent presence & neutral signs of life (identical across all friends) */
+    .th-peek-eyes {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(9px, calc(var(--th-h, 720px) * 0.0152), 14px);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .th-peek-eye {
+      position: relative;
+      display: block;
+      width: clamp(9px, calc(var(--th-h, 720px) * 0.0148), 13.5px);
+      height: clamp(11px, calc(var(--th-h, 720px) * 0.0182), 16.5px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 46% 54%, #522810 0%, #2a1104 54%, #140601 100%);
+      border: 1.5px solid rgba(255, 244, 218, 0.90);
+      box-sizing: border-box;
+      box-shadow: 0 1px 4px rgba(10, 4, 1, 0.90);
+      transform-origin: 50% 52%;
+      animation: th-eye-blink var(--blink-dur, 4.2s) ease-in-out var(--blink-delay, 0s) infinite;
+    }
+    .th-peek-eye::before {
+      content: '';
+      position: absolute;
+      top: 14%;
+      left: 15%;
+      width: 42%;
+      height: 42%;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 2px rgba(255, 255, 255, 0.95);
+    }
+    .th-peek-eye::after {
+      content: '';
+      position: absolute;
+      bottom: 17%;
+      right: 17%;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: rgba(255, 240, 206, 0.80);
+    }
+
+    .th-bed-hiding-group {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      animation: th-bed-breathe 2.8s ease-in-out infinite alternate;
+    }
+    .th-bed-hiding-group.is-signing {
+      animation: th-sign-bed 0.86s ease-in-out;
+    }
+    .th-bed-peek-shadow {
+      position: absolute;
+      pointer-events: none;
+      width: clamp(52px, calc(var(--th-h, 720px) * 0.088), 72px);
+      height: clamp(26px, calc(var(--th-h, 720px) * 0.044), 38px);
+      transform: translate(-50%, -50%);
+      border-radius: 50% 50% 40% 40% / 76% 76% 24% 24%;
+      background: radial-gradient(ellipse 72% 72% at 50% 56%,
+        rgba(15, 6, 2, 0.94) 0%,
+        rgba(24, 11, 3, 0.78) 46%,
+        rgba(32, 15, 4, 0.26) 74%,
+        transparent 100%);
+      filter: blur(2.6px);
+    }
+
+    .th-toybox-gap {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 20% 20% 8% 8%;
+      background: radial-gradient(ellipse 92% 94% at 50% 56%,
+        rgba(14, 6, 2, 0.97) 0%,
+        rgba(22, 10, 3, 0.92) 66%,
+        rgba(28, 13, 4, 0.52) 100%);
+      filter: blur(1.2px);
+    }
+    .th-toybox-lid--ajar {
+      transform-origin: 50% 96%;
+      transform: perspective(520px) rotateX(-74deg) rotateZ(-2.6deg);
+    }
+    .th-toybox-lid--ajar::after {
+      opacity: 0.14;
+    }
+    .th-toybox-lid--ajar.is-signing {
+      animation: th-sign-lid-lift 0.88s cubic-bezier(0.32, 0.08, 0.28, 1);
+    }
+    .th-lid-rim-shadow {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(ellipse closest-side,
+        rgba(16, 7, 2, 0.84) 0%,
+        rgba(24, 11, 3, 0.48) 60%,
+        transparent 100%);
+      filter: blur(1.6px);
+    }
+
+    .th-rock-group {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .th-rock-group.is-signing {
+      animation: th-sign-basket 0.88s ease-in-out;
+    }
+    .th-basket-hider {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 50% 50% 38% 38% / 72% 72% 28% 28%;
+      background: radial-gradient(ellipse 76% 80% at 50% 60%,
+        rgba(15, 6, 2, 0.96) 0%,
+        rgba(24, 11, 3, 0.88) 58%,
+        rgba(34, 16, 5, 0.34) 84%,
+        transparent 100%);
+      filter: blur(1.6px);
+      transform-origin: 50% 84%;
+      animation: th-under-breathe 3.0s ease-in-out infinite alternate;
+    }
+
+    .th-under-hider {
+      position: absolute;
+      pointer-events: none;
+      transform-origin: 50% 92%;
+      animation: th-under-breathe 3.2s ease-in-out infinite alternate;
+    }
+    .th-under-hider-blob {
+      position: absolute;
+      inset: 0;
+      border-radius: 50% 50% 44% 44% / 64% 64% 36% 36%;
+      background:
+        radial-gradient(ellipse 68% 64% at 50% 48%, rgba(16, 7, 2, 0.90) 0%, rgba(22, 10, 3, 0.72) 40%, rgba(30, 14, 4, 0.28) 68%, transparent 100%),
+        radial-gradient(ellipse 84% 38% at 50% 88%, rgba(18, 8, 2, 0.64) 0%, transparent 100%);
+      filter: blur(5.5px);
+    }
+    .th-under-hider.is-signing {
+      animation: th-sign-under-shift 0.86s ease-in-out;
+    }
+    .th-under-furn { transform-origin: 50% 92%; }
+    .th-under-furn.is-signing { animation: th-sign-under-rustle 0.72s ease-in-out; }
+
+    .th-dust-puff {
+      position: absolute;
+      width: 1.9cqw;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 242, 210, 0.82) 0%, rgba(235, 208, 160, 0.44) 55%, transparent 100%);
+      filter: blur(1px);
+      animation: th-dust-rise 0.85s ease-out forwards;
+    }
+    .th-stage.is-portrait .th-dust-puff { width: 4.2cqw; }
 
     /* Soft warm golden hint halo (only appears on 2nd wrong try — NEVER at start of round) */
     .th-hint-halo {
@@ -1094,6 +1284,68 @@
       30%  { transform: scale(1.15) rotate(24deg); opacity: 1; }
       100% { transform: scale(0.6) rotate(60deg) translateY(-12px); opacity: 0; }
     }
+    @keyframes th-intro-bob {
+      0%   { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-4%) scale(1.03, 0.98); }
+    }
+    @keyframes th-scamper-left {
+      0%   { transform: translate(0, 0) rotate(2deg); }
+      45%  { transform: translate(-14%, -7%) rotate(-6deg); }
+      100% { transform: translate(-24%, -2%) rotate(-9deg); }
+    }
+    @keyframes th-scamper-right {
+      0%   { transform: translate(0, 0) rotate(-2deg); }
+      45%  { transform: translate(14%, -8%) rotate(6deg); }
+      100% { transform: translate(24%, -3%) rotate(9deg); }
+    }
+    @keyframes th-eye-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95.5%         { transform: scaleY(0.08); }
+    }
+    @keyframes th-bed-breathe {
+      0%   { transform: scale(1, 0.992); }
+      100% { transform: scale(1.016, 1.036); }
+    }
+    @keyframes th-sign-bed {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      22%      { transform: scale(1.035, 0.94) rotate(-1.8deg); }
+      50%      { transform: scale(0.97, 1.055) rotate(2.0deg); }
+      76%      { transform: scale(1.02, 0.975) rotate(-1.0deg); }
+    }
+    @keyframes th-sign-lid-lift {
+      0%, 100% { transform: perspective(520px) rotateX(-74deg) rotateZ(-2.6deg); }
+      28%      { transform: perspective(520px) rotateX(-52deg) rotateZ(-4.2deg); }
+      56%      { transform: perspective(520px) rotateX(-60deg) rotateZ(-1.0deg); }
+      82%      { transform: perspective(520px) rotateX(-76deg) rotateZ(-2.6deg); }
+    }
+    @keyframes th-sign-basket {
+      0%, 100% { transform: rotate(0deg); }
+      20%      { transform: rotate(-4.8deg); }
+      46%      { transform: rotate(4.2deg); }
+      70%      { transform: rotate(-2.4deg); }
+      88%      { transform: rotate(1.2deg); }
+    }
+    @keyframes th-under-breathe {
+      0%   { transform: scale(0.97, 0.98) translateX(-1%); }
+      100% { transform: scale(1.04, 1.03) translateX(1.5%); }
+    }
+    @keyframes th-sign-under-shift {
+      0%, 100% { transform: translateX(0) scale(1, 1); }
+      26%      { transform: translateX(-11%) scale(1.07, 0.92); }
+      56%      { transform: translateX(12%) scale(0.95, 1.08); }
+      80%      { transform: translateX(-4%) scale(1.03, 0.97); }
+    }
+    @keyframes th-sign-under-rustle {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      28%      { transform: rotate(-1.3deg) translateY(-1px); }
+      58%      { transform: rotate(1.3deg) translateY(0); }
+      82%      { transform: rotate(-0.6deg) translateY(0); }
+    }
+    @keyframes th-dust-rise {
+      0%   { transform: translate(0, 0) scale(0.45); opacity: 0; }
+      22%  { opacity: 0.85; }
+      100% { transform: translate(var(--dx, 10px), var(--dy, -16px)) scale(1.25); opacity: 0; }
+    }
 
     @media (max-height: 440px) and (orientation: landscape) {
       .th-hit-btn { min-width: 44px; min-height: 44px; }
@@ -1108,7 +1360,11 @@
       .th-end-overlay .kit-end p { margin-bottom: 12px; font-size: 0.9rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .th-dance, .th-tail-wig, .th-lantern-glow, .th-hint-halo, .th-say-btn.nudge { animation: none; }
+      .th-dance, .th-tail-wig, .th-lantern-glow, .th-hint-halo, .th-say-btn.nudge,
+      .th-intro-count, .th-scamper-left, .th-scamper-right, .th-under-hider,
+      .th-peek-eye, .th-bed-hiding-group, .th-basket-hider,
+      .th-bed-hiding-group.is-signing, .th-toybox-lid--ajar.is-signing,
+      .th-rock-group.is-signing, .th-under-furn.is-signing { animation: none; }
     }
   `;
 
@@ -1126,7 +1382,8 @@
 
     if (window.EDVoice) {
       EDVoice.warm([
-        'th-count-123', 'th-s1-hide', 'th-where-pip', 'th-s3-who', 'th-party-done',
+        'th-count-123', 'th-s1-hide', 'th-where-pip', 'th-found-mouse', 'th-found-owl',
+        'th-s3-who', 'th-party-done',
       ], lang);
     }
 
@@ -1145,10 +1402,11 @@
           <div class="th-layer th-layer--room" id="th-room"></div>
           <div class="th-layer th-layer--hits" id="th-hits"></div>
           <div class="th-layer th-layer--toys" id="th-toys"></div>
-          <div class="th-layer th-layer--fx" id="th-fx"></div>
           <div class="th-dim-veil" id="th-dim" aria-hidden="true">
             <span class="th-dim-count" id="th-dim-count"></span>
           </div>
+          <div class="th-layer th-layer--intro" id="th-intro"></div>
+          <div class="th-layer th-layer--fx" id="th-fx"></div>
         </div>
 
         <div class="th-hud-top" dir="${dir}">
@@ -1178,6 +1436,7 @@
     const roomLayer = root.querySelector('#th-room');
     const hitsLayer = root.querySelector('#th-hits');
     const toysLayer = root.querySelector('#th-toys');
+    const introLayer = root.querySelector('#th-intro');
     const fxLayer = root.querySelector('#th-fx');
     const dimVeil = root.querySelector('#th-dim');
     const dimCountEl = root.querySelector('#th-dim-count');
@@ -1208,10 +1467,15 @@
     let busy = false;
     let wrongCount = 0;
     let hintKey = null;         // zoneId or animal id glowing softly after 2nd wrong try
-    let tailSpot = null;        // { furniture, prep } where Pip's tail wiggles on wrong try
-    let revealedWrong = null;   // Step 1 wrong tap: { furniture, prep, surprise }
+    let tailSpot = null;        // { furniture, prep } where Pip's tail wiggles on wrong try (steps 2-4)
+    let poppingPlaceId = null;  // Step 1: placeId currently mid pop-out animation (wrong tap)
     let foundPip = false;       // Step 1 right answer
-    let pipIntroCovering = false; // Step 1 "1, 2, 3!" Pip covering eyes before hiding
+    let pipIntroCovering = false; // Step 1 "1, 2, 3!" friends covering eyes & scampering to hide
+    let signTimer = null;       // Step 1 sequential signs-of-life timer
+    let signCycle = [];         // Shuffled placeIds for Step 1 signs of life
+    let signCycleIdx = 0;
+    let activeSignPlaceId = null;
+    let step1FurnBoxes = {};    // placeId -> furniture bounding box for dust/rustle FX
     let pipPose = ART.pipWaving; // Step 2 & 4 side Pip pose
     let pipAnim = '';
     let selectedToyId = null;   // Step 2 & 4 tap-to-pick selection
@@ -1241,8 +1505,8 @@
       return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;height:${b.height.toFixed(3)}%;${extra}`;
     }
 
-    function pieceHtml(artUrl, b, z, extraCls = '', extraStyle = '') {
-      return `<span class="th-piece${extraCls ? ' ' + extraCls : ''}" style="z-index:${z};--art:url('${artUrl}');${boxCss(b, extraStyle)}"><img src="${artUrl}" alt="" draggable="false"></span>`;
+    function pieceHtml(artUrl, b, z, extraCls = '', extraStyle = '', extraAttrs = '') {
+      return `<span class="th-piece${extraCls ? ' ' + extraCls : ''}"${extraAttrs ? ' ' + extraAttrs : ''} style="z-index:${z};--art:url('${artUrl}');${boxCss(b, extraStyle)}"><img src="${artUrl}" alt="" draggable="false"></span>`;
     }
 
     function shadowHtml(b, z, cx, cy, wMul, hMul, cast = false, ink = '34 17 5') {
@@ -1250,6 +1514,19 @@
       const h = b.height * hMul;
       const r = { left: b.left + b.width * cx - w / 2, top: b.top + b.height * cy - h / 2, width: w, height: h };
       return `<span class="th-shadow ${cast ? 'th-shadow--cast' : 'th-shadow--contact'}" style="z-index:${z};${boxCss(r, `--shadow-ink:${ink};`)}"></span>`;
+    }
+
+    const BLINK_RHYTHMS = [
+      { dur: '3.8s', delay: '-0.5s' },
+      { dur: '4.5s', delay: '-2.0s' },
+      { dur: '5.3s', delay: '-3.4s' },
+    ];
+
+    function peekingEyesHtml(cx, cy, z, blinkIdx = 0, extraCls = '', extraAttrs = '') {
+      const r = BLINK_RHYTHMS[blinkIdx % BLINK_RHYTHMS.length];
+      return `<span class="th-peek-eyes${extraCls ? ' ' + extraCls : ''}"${extraAttrs ? ' ' + extraAttrs : ''} style="z-index:${z};left:${cx.toFixed(3)}%;top:${cy.toFixed(3)}%;--blink-dur:${r.dur};--blink-delay:${r.delay};" aria-hidden="true">`
+        + '<span class="th-peek-eye"></span><span class="th-peek-eye"></span>'
+        + '</span>';
     }
 
     function hintHaloHtml(b, z) {
@@ -1267,6 +1544,103 @@
         fxLayer.appendChild(el);
         tm.later(() => el.remove(), 880);
       });
+    }
+
+    function spawnDustPuffs(pts) {
+      pts.forEach(([x, y, dx, dy]) => {
+        const el = document.createElement('span');
+        el.className = 'th-dust-puff';
+        el.style.cssText = `left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--dx:${dx}px;--dy:${dy}px;`;
+        fxLayer.appendChild(el);
+        tm.later(() => el.remove(), 900);
+      });
+    }
+
+    function clearSignTimer(clearVisual = true) {
+      if (signTimer) {
+        clearTimeout(signTimer);
+        signTimer = null;
+      }
+      if (clearVisual) {
+        activeSignPlaceId = null;
+        roomLayer.querySelectorAll('.is-signing').forEach((el) => el.classList.remove('is-signing'));
+      }
+    }
+
+    function triggerSignForPlace(pl, gen) {
+      if (gen !== roundGen || phase !== 'answer' || busy || !round || round.step !== 1 || pl.found) return;
+      const nodes = roomLayer.querySelectorAll(`[data-sign-id="${pl.id}"]`);
+      if (!nodes.length) return;
+
+      activeSignPlaceId = pl.id;
+      nodes.forEach((el) => {
+        el.classList.remove('is-signing');
+        void el.offsetWidth;
+        el.classList.add('is-signing');
+      });
+
+      const b = step1FurnBoxes[pl.id];
+      if (b) {
+        if (pl.furniture === 'toybox') {
+          const rimY = b.top + b.height * 0.24;
+          spawnDustPuffs([
+            [b.left + b.width * 0.24, rimY, -12, -16],
+            [b.left + b.width * 0.50, rimY - 0.5, 2, -20],
+            [b.left + b.width * 0.74, rimY, 13, -15],
+          ]);
+        } else if (pl.furniture === 'table' || pl.furniture === 'chair') {
+          const lowY = b.top + b.height * 0.84;
+          spawnDustPuffs([
+            [b.left + b.width * 0.30, lowY, -14, -8],
+            [b.left + b.width * 0.68, lowY, 14, -9],
+          ]);
+        } else if (pl.furniture === 'basket') {
+          const rimY = b.top + b.height * 0.22;
+          spawnDustPuffs([
+            [b.left + b.width * 0.22, rimY, -10, -14],
+            [b.left + b.width * 0.78, rimY, 10, -14],
+          ]);
+        }
+      }
+
+      if (!speakingNow) sfxQuietChirp();
+
+      tm.later(() => {
+        if (gen !== roundGen) return;
+        nodes.forEach((el) => el.classList.remove('is-signing'));
+        if (activeSignPlaceId === pl.id) activeSignPlaceId = null;
+      }, 940);
+    }
+
+    function scheduleNextSign(delayMs) {
+      clearSignTimer(false);
+      if (!round || round.step !== 1 || phase !== 'answer') return;
+      const gen = roundGen;
+      const wait = delayMs != null ? delayMs : (2200 + Math.round(Math.random() * 1400));
+      signTimer = setTimeout(() => {
+        signTimer = null;
+        if (gen !== roundGen || phase !== 'answer' || !round || round.step !== 1) return;
+        if (busy || speakingNow) {
+          /* Never play signs/chirps during speech or tap handling — retry shortly. */
+          scheduleNextSign(550);
+          return;
+        }
+        const hiding = round.places.filter((p) => !p.found);
+        if (!hiding.length) return;
+        let nextPl = null;
+        for (let tries = 0; tries < signCycle.length; tries += 1) {
+          const candId = signCycle[signCycleIdx % signCycle.length];
+          signCycleIdx += 1;
+          const match = hiding.find((p) => p.id === candId);
+          if (match) {
+            nextPl = match;
+            break;
+          }
+        }
+        if (!nextPl) nextPl = hiding[0];
+        triggerSignForPlace(nextPl, gen);
+        scheduleNextSign(2200 + Math.round(Math.random() * 1400));
+      }, wait);
     }
 
     /* ---- Speech & Idle Timer (speech NEVER overlaps) ---- */
@@ -1427,6 +1801,7 @@
       worldEl.style.top = `${wt.toFixed(1)}px`;
       worldEl.style.width = `${ww.toFixed(1)}px`;
       worldEl.style.height = `${wh.toFixed(1)}px`;
+      worldEl.style.setProperty('--th-h', `${wh.toFixed(1)}px`);
 
       renderShelfAcorns();
       renderLanterns();
@@ -1520,7 +1895,7 @@
       const wLid = bBack.width * (IMG_DIM[ART.toyboxLid][0] / IMG_DIM[ART.toyboxBack][0]);
       const bLid = {
         left: bBack.left + (bBack.width - wLid) / 2,
-        top: bBack.top - hLid * 0.855,
+        top: bBack.top - hLid * (opts.ajarLid ? 0.885 : 0.855),
         width: wLid,
         height: hLid,
       };
@@ -1528,10 +1903,33 @@
       if (opts.hint) parts.push(hintHaloHtml(bBack, zBase - 2));
       parts.push(shadowHtml(bBack, zBase - 1, 0.56, 0.985, 1.18, 0.24, true));
       parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.975, 0.98, 0.14, false));
-      parts.push(pieceHtml(ART.toyboxLid, bLid, zBase));
+      if (!opts.ajarLid) {
+        parts.push(pieceHtml(ART.toyboxLid, bLid, zBase));
+      }
       parts.push(pieceHtml(ART.toyboxBack, bBack, zBase + 1));
+      if (opts.ajarLid) {
+        const gapBox = {
+          left: bBack.left + bBack.width * 0.08,
+          top: bBack.top + bBack.height * 0.04,
+          width: bBack.width * 0.84,
+          height: bBack.height * 0.28,
+        };
+        parts.push(`<span class="th-toybox-gap" style="z-index:${zBase + 2};${boxCss(gapBox)}"></span>`);
+        parts.push(peekingEyesHtml(wx, bBack.top + bBack.height * 0.165, zBase + 2, opts.blinkIdx || 0));
+      }
       if (opts.insideFn) parts.push(opts.insideFn(bBack, bFront, zBase + 2));
       parts.push(pieceHtml(ART.toyboxFront, bFront, zBase + 3));
+      if (opts.ajarLid) {
+        const rimBox = {
+          left: bBack.left + bBack.width * 0.06,
+          top: bBack.top + bBack.height * 0.02,
+          width: bBack.width * 0.88,
+          height: bBack.height * 0.11,
+        };
+        parts.push(`<span class="th-lid-rim-shadow" style="z-index:${zBase + 4};${boxCss(rimBox)}"></span>`);
+        const signAttr = opts.signId ? `data-sign-id="${opts.signId}"` : '';
+        parts.push(pieceHtml(ART.toyboxLid, bLid, zBase + 4, 'th-toybox-lid--ajar', '', signAttr));
+      }
       if (opts.onTopFn) parts.push(opts.onTopFn(bBack, zBase + 4));
       return { html: parts.join(''), b: bBack };
     }
@@ -1545,9 +1943,27 @@
       if (opts.hint) parts.push(hintHaloHtml(bBack, zBase - 2));
       parts.push(shadowHtml(bBack, zBase - 1, 0.57, 0.97, 1.15, 0.24, true));
       parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.965, 0.84, 0.13, false));
-      parts.push(pieceHtml(ART.basketBack, bBack, zBase));
-      if (opts.insideFn) parts.push(opts.insideFn(bBack, bFront, zBase + 1));
-      parts.push(pieceHtml(ART.basketFront, bFront, zBase + 2));
+      if (opts.hidingInside) {
+        const hBox = {
+          left: bBack.left + bBack.width * 0.16,
+          top: bBack.top + bBack.height * 0.16,
+          width: bBack.width * 0.68,
+          height: bBack.height * 0.30,
+        };
+        const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
+        parts.push(
+          `<div class="th-rock-group"${signAttr} style="z-index:${zBase};transform-origin:${wx.toFixed(2)}% ${wy.toFixed(2)}%;">`
+          + pieceHtml(ART.basketBack, bBack, 0)
+          + `<span class="th-basket-hider" style="z-index:1;${boxCss(hBox)}"></span>`
+          + peekingEyesHtml(wx, bBack.top + bBack.height * 0.285, 2, opts.blinkIdx || 0)
+          + pieceHtml(ART.basketFront, bFront, 3)
+          + '</div>'
+        );
+      } else {
+        parts.push(pieceHtml(ART.basketBack, bBack, zBase));
+        if (opts.insideFn) parts.push(opts.insideFn(bBack, bFront, zBase + 1));
+        parts.push(pieceHtml(ART.basketFront, bFront, zBase + 2));
+      }
       if (opts.onTopFn) parts.push(opts.onTopFn(bBack, zBase + 3));
       return { html: parts.join(''), b: bBack };
     }
@@ -1572,7 +1988,22 @@
       if (opts.underFn) parts.push(opts.underFn(bBase, zBase));
       parts.push(pieceHtml(ART.bedBase, bBase, zBase + 1));
       if (opts.underBlanketFn) parts.push(opts.underBlanketFn(bBase, bBlanket, zBase + 2));
-      parts.push(pieceHtml(blanketFile, bBlanket, zBase + 3));
+      if (opts.hidingUnderBlanket) {
+        const bx = bBlanket.left + bBlanket.width * 0.50;
+        const by = bBlanket.top + bBlanket.height * 0.88;
+        const eyeX = bBlanket.left + bBlanket.width * 0.50;
+        const eyeY = bBlanket.top - bBlanket.height * 0.025;
+        const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
+        parts.push(
+          `<div class="th-bed-hiding-group"${signAttr} style="z-index:${zBase + 3};transform-origin:${bx.toFixed(2)}% ${by.toFixed(2)}%;">`
+          + `<span class="th-bed-peek-shadow" style="z-index:0;left:${eyeX.toFixed(3)}%;top:${(eyeY + bBlanket.height * 0.03).toFixed(3)}%;"></span>`
+          + peekingEyesHtml(eyeX, eyeY, 1, opts.blinkIdx || 0)
+          + pieceHtml(blanketFile, bBlanket, 2)
+          + '</div>'
+        );
+      } else {
+        parts.push(pieceHtml(blanketFile, bBlanket, zBase + 3));
+      }
       if (opts.onTopFn) parts.push(opts.onTopFn(bBase, bBlanket, zBase + 4));
       return { html: parts.join(''), b: bBase, bBlanket };
     }
@@ -1585,8 +2016,25 @@
       parts.push(shadowHtml(bTbl, zBase - 1, 0.55, 0.955, 1.08, 0.28, true));
       parts.push(shadowHtml(bTbl, zBase - 1, 0.14, 0.975, 0.16, 0.09, false));
       parts.push(shadowHtml(bTbl, zBase - 1, 0.86, 0.975, 0.16, 0.09, false));
+      if (opts.hidingUnder) {
+        const uhBox = {
+          left: bTbl.left + bTbl.width * 0.18,
+          top: bTbl.top + bTbl.height * 0.37,
+          width: bTbl.width * 0.64,
+          height: bTbl.height * 0.59,
+        };
+        const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
+        parts.push(
+          `<div class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}">`
+          + '<span class="th-under-hider-blob" aria-hidden="true"></span>'
+          + peekingEyesHtml(50, 44, 2, opts.blinkIdx || 0)
+          + '</div>'
+        );
+      }
       if (opts.underFn) parts.push(opts.underFn(bTbl, zBase));
-      parts.push(pieceHtml(ART.table, bTbl, zBase + 2));
+      const furnCls = opts.signId ? 'th-under-furn' : '';
+      const furnAttr = opts.signId ? `data-sign-id="${opts.signId}"` : '';
+      parts.push(pieceHtml(ART.table, bTbl, zBase + 2, furnCls, '', furnAttr));
       if (opts.onTopFn) parts.push(opts.onTopFn(bTbl, zBase + 3));
       return { html: parts.join(''), b: bTbl };
     }
@@ -1598,8 +2046,25 @@
       if (opts.hint) parts.push(hintHaloHtml(bCh, zBase - 2));
       parts.push(shadowHtml(bCh, zBase - 1, 0.55, 0.975, 1.06, 0.22, true));
       parts.push(shadowHtml(bCh, zBase - 1, 0.48, 0.970, 0.82, 0.12, false));
+      if (opts.hidingUnder) {
+        const uhBox = {
+          left: bCh.left + bCh.width * 0.20,
+          top: bCh.top + bCh.height * 0.60,
+          width: bCh.width * 0.60,
+          height: bCh.height * 0.38,
+        };
+        const signAttr = opts.signId ? ` data-sign-id="${opts.signId}"` : '';
+        parts.push(
+          `<div class="th-under-hider"${signAttr} style="z-index:${zBase + 1};${boxCss(uhBox)}">`
+          + '<span class="th-under-hider-blob" aria-hidden="true"></span>'
+          + peekingEyesHtml(50, 40, 2, opts.blinkIdx || 0)
+          + '</div>'
+        );
+      }
       if (opts.underFn) parts.push(opts.underFn(bCh, zBase));
-      parts.push(pieceHtml(ART.chair, bCh, zBase + 2));
+      const furnCls = opts.signId ? 'th-under-furn' : '';
+      const furnAttr = opts.signId ? `data-sign-id="${opts.signId}"` : '';
+      parts.push(pieceHtml(ART.chair, bCh, zBase + 2, furnCls, '', furnAttr));
       if (opts.onTopFn) parts.push(opts.onTopFn(bCh, zBase + 3));
       if (opts.inFrontFn) parts.push(opts.inFrontFn(bCh, zBase + 4));
       return { html: parts.join(''), b: bCh };
@@ -2065,8 +2530,10 @@
       roomLayer.innerHTML = '';
       hitsLayer.innerHTML = '';
       toysLayer.innerHTML = '';
+      introLayer.innerHTML = '';
       activeZonesCache = [];
       activeToysCache = [];
+      step1FurnBoxes = {};
       if (!round) return;
 
       /* ---- 4-ACORN LANTERN PARTY FINALE ---- */
@@ -2094,37 +2561,63 @@
         const out = [];
         const count = round.places.length;
 
-        /* Render Pip covering his eyes during the brief "1, 2, 3!" intro before hiding */
+        /* During "1, 2, 3!" show all three friends (Pip covering eyes, Mouse & Owl scampering off)
+           in the bright foreground introLayer above the softly dimmed room. */
         if (pipIntroCovering) {
-          const pWx = 50.0;
-          const pWy = isPortrait ? 90.0 : 92.5;
-          const pH = isPortrait ? 18.2 : 22.0;
-          out.push(renderSingle(ART.pipEyesCovered, pWx, pWy, pH, 24).html);
+          const introOut = [];
+          if (isPortrait) {
+            introOut.push(renderSingle(ART.mouseHappy,     25.0, 75.5, 13.8, 1, { cls: 'th-scamper-left' }).html);
+            introOut.push(renderSingle(ART.owlHappy,       75.0, 75.5, 14.5, 1, { cls: 'th-scamper-right' }).html);
+            introOut.push(renderSingle(ART.pipEyesCovered, 50.0, 80.0, 18.2, 2, { cls: 'th-intro-count' }).html);
+          } else {
+            introOut.push(renderSingle(ART.mouseHappy,     31.0, 88.5, 16.5, 1, { cls: 'th-scamper-left' }).html);
+            introOut.push(renderSingle(ART.owlHappy,       69.0, 88.5, 17.8, 1, { cls: 'th-scamper-right' }).html);
+            introOut.push(renderSingle(ART.pipEyesCovered, 50.0, 91.5, 22.0, 2, { cls: 'th-intro-count' }).html);
+          }
+          introLayer.innerHTML = introOut.join('');
         }
 
-        round.places.forEach((pl) => {
+        const friendPopArt = (friendId, underTable = false) => {
+          if (friendId === 'pip') return underTable ? ART.pipPeeking : ART.pipPopping;
+          return friendId === 'mouse' ? ART.mouseHappy : ART.owlHappy;
+        };
+        const friendPopHeight = (friendId, placeType) => {
+          if (friendId === 'pip') {
+            if (placeType === 'bed') return isPortrait ? 16.0 : 19.6;
+            if (placeType === 'table') return isPortrait ? 9.2 : 11.4;
+            return isPortrait ? 15.0 : 18.2;
+          }
+          if (placeType === 'table') return isPortrait ? 10.6 : 13.2;
+          if (placeType === 'bed') return isPortrait ? (friendId === 'mouse' ? 12.6 : 13.4) : (friendId === 'mouse' ? 15.2 : 16.0);
+          return isPortrait ? (friendId === 'mouse' ? 12.2 : 13.0) : (friendId === 'mouse' ? 14.8 : 15.6);
+        };
+
+        round.places.forEach((pl, placeIdx) => {
           const pos = step1SlotPos(pl.slot, count, pl.furniture);
-          const isHint = hintKey === pl.id;
-          const isTailHere = Boolean(tailSpot && tailSpot.furniture === pl.furniture && tailSpot.prep === pl.prep);
-          const isWrongHere = Boolean(revealedWrong && revealedWrong.furniture === pl.furniture);
-          const isPipFoundHere = foundPip && pl.isAnswer;
+          const isHint = hintKey === pl.id && !pl.found;
+          const isHidingHere = !pl.found && !pipIntroCovering;
+          const isPoppingInPlace = Boolean(
+            (foundPip && pl.isAnswer)
+            || poppingPlaceId === pl.id
+            || pl.cheeringFromPlace
+          );
+          const isSeatedBeside = Boolean(pl.found && !pl.isAnswer && !isPoppingInPlace);
+          const signId = isHidingHere ? pl.id : null;
+          const popAnim = pl.cheeringFromPlace ? 'th-pop th-hop' : 'th-pop';
 
           let res;
           if (pl.furniture === 'toybox') {
             res = renderToybox(pos.wx, pos.wy, pos.z, {
               hint: isHint,
+              ajarLid: isHidingHere,
+              blinkIdx: placeIdx,
+              signId,
               insideFn: (bBack, bFront, zIn) => {
-                if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.24, isPortrait ? 15.2 : 18.2, ART.pipPopping);
-                  return pieceHtml(ART.pipPopping, pb, zIn, 'th-pop');
-                }
-                if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.42, isPortrait ? 8.6 : 10.2, revealedWrong.surprise.art);
-                  return pieceHtml(revealedWrong.surprise.art, sb, zIn, 'th-pop', 'transform:rotate(-10deg);');
-                }
-                if (isTailHere) {
-                  const tb = boxWorld(pos.wx + bBack.width * 0.24, pos.wy - bBack.height * 0.48, isPortrait ? 7.8 : 9.4, ART.pipTail);
-                  return pieceHtml(ART.pipTail, tb, zIn, 'th-tail-wig', '--tail-rot:16deg;');
+                if (isPoppingInPlace) {
+                  const art = friendPopArt(pl.friend);
+                  const h = friendPopHeight(pl.friend, 'toybox');
+                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.24, h, art);
+                  return pieceHtml(art, pb, zIn, popAnim);
                 }
                 return '';
               },
@@ -2132,18 +2625,15 @@
           } else if (pl.furniture === 'basket') {
             res = renderBasket(pos.wx, pos.wy, pos.z, {
               hint: isHint,
+              hidingInside: isHidingHere,
+              blinkIdx: placeIdx,
+              signId,
               insideFn: (bBack, bFront, zIn) => {
-                if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.22, isPortrait ? 15.0 : 18.0, ART.pipPopping);
-                  return pieceHtml(ART.pipPopping, pb, zIn, 'th-pop');
-                }
-                if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.36, isPortrait ? 8.6 : 10.2, revealedWrong.surprise.art);
-                  return pieceHtml(revealedWrong.surprise.art, sb, zIn, 'th-pop', 'transform:rotate(-8deg);');
-                }
-                if (isTailHere) {
-                  const tb = boxWorld(pos.wx + bBack.width * 0.22, pos.wy - bBack.height * 0.44, isPortrait ? 7.8 : 9.4, ART.pipTail);
-                  return pieceHtml(ART.pipTail, tb, zIn, 'th-tail-wig', '--tail-rot:16deg;');
+                if (isPoppingInPlace) {
+                  const art = friendPopArt(pl.friend);
+                  const h = friendPopHeight(pl.friend, 'basket');
+                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.22, h, art);
+                  return pieceHtml(art, pb, zIn, popAnim);
                 }
                 return '';
               },
@@ -2151,52 +2641,86 @@
           } else if (pl.furniture === 'bed') {
             res = renderBed(pos.wx, pos.wy, pos.z, {
               hint: isHint,
-              /* Blanket stays completely FLAT before the tap! Bumped ONLY on wrong-try tail hint. */
-              bumped: isTailHere && !isPipFoundHere,
-              underBlanketFn: (bBase, bBlanket, zUnder) => {
-                if (!isTailHere || isPipFoundHere) return '';
-                const tl = boxWorld(pos.wx + bBase.width * 0.42, pos.wy - bBase.height * 0.38, isPortrait ? 8.8 : 10.2, ART.pipTail);
-                return pieceHtml(ART.pipTail, tl, zUnder, 'th-tail-wig', '--tail-rot:26deg;');
-              },
+              bumped: isHidingHere,
+              hidingUnderBlanket: isHidingHere,
+              blinkIdx: placeIdx,
+              signId,
               onTopFn: (bBase, bBlanket, zTop) => {
-                if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.36, isPortrait ? 16.0 : 19.6, ART.pipPopping);
+                if (isPoppingInPlace) {
+                  const art = friendPopArt(pl.friend);
+                  const h = friendPopHeight(pl.friend, 'bed');
+                  const pb = boxWorld(bBlanket.left + bBlanket.width * 0.50, pos.wy - bBase.height * 0.36, h, art);
                   return shadowHtml(pb, zTop, 0.50, 0.96, 0.85, 0.16, false)
-                    + pieceHtml(ART.pipPopping, pb, zTop + 1, 'th-pop');
-                }
-                if (isWrongHere) {
-                  const sb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.37, isPortrait ? 8.4 : 10.0, revealedWrong.surprise.art);
-                  return shadowHtml(sb, zTop, 0.50, 0.96, 0.85, 0.16, false)
-                    + pieceHtml(revealedWrong.surprise.art, sb, zTop + 1, 'th-pop');
+                    + pieceHtml(art, pb, zTop + 1, popAnim);
                 }
                 return '';
               },
             });
           } else {
-            /* Table (UNDER): Pip sits squarely centered BETWEEN the legs, behind table.png! */
+            /* Table (UNDER): soft dark breathing shadow + peeking eyes when hiding; Pip peeks between legs,
+               Mouse / Owl pop cheerfully right out from underneath. */
             res = renderTable(pos.wx, pos.wy, pos.z, {
               hint: isHint,
+              hidingUnder: isHidingHere,
+              blinkIdx: placeIdx,
+              signId,
               underFn: (bTbl, zUnder) => {
-                if (isPipFoundHere) {
+                if (isPoppingInPlace && pl.friend === 'pip') {
                   const pb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.8 : 1.1), isPortrait ? 9.2 : 11.4, ART.pipPeeking);
                   return shadowHtml(pb, zUnder, 0.50, 0.96, 1.05, 0.22, false)
                     + pieceHtml(ART.pipPeeking, pb, zUnder + 1, 'th-piece--under th-pop');
                 }
-                if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.7 : 0.9), isPortrait ? 7.8 : 9.4, revealedWrong.surprise.art);
-                  return shadowHtml(sb, zUnder, 0.50, 0.96, 0.90, 0.18, false)
-                    + pieceHtml(revealedWrong.surprise.art, sb, zUnder + 1, 'th-piece--under th-pop');
-                }
-                if (isTailHere) {
-                  const tb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.6 : 0.8), isPortrait ? 7.6 : 9.4, ART.pipTail);
-                  return pieceHtml(ART.pipTail, tb, zUnder + 1, 'th-piece--under th-tail-wig', '--tail-rot:14deg;');
+                return '';
+              },
+              onTopFn: (bTbl, zTop) => {
+                if (isPoppingInPlace && pl.friend !== 'pip') {
+                  const art = friendPopArt(pl.friend, true);
+                  const h = friendPopHeight(pl.friend, 'table');
+                  const pb = boxWorld(pos.wx, pos.wy + (isPortrait ? 0.6 : 1.0), h, art);
+                  return shadowHtml(pb, zTop, 0.50, 0.96, 0.92, 0.18, false)
+                    + pieceHtml(art, pb, zTop + 1, popAnim);
                 }
                 return '';
               },
             });
           }
 
+          step1FurnBoxes[pl.id] = res.b;
           out.push(res.html);
+
+          /* Found friend (wrong tap) stays out, sitting happily next to its place! */
+          if (isSeatedBeside) {
+            const art = friendPopArt(pl.friend);
+            const h = isPortrait
+              ? (pl.friend === 'mouse' ? 11.2 : 11.8)
+              : (pl.friend === 'mouse' ? 14.0 : 14.8);
+            const [nw, nh] = IMG_DIM[art] || [280, 320];
+            const fw = h * (nw / nh) / worldAr();
+            let fx;
+            let fy;
+            if (isPortrait) {
+              fx = pos.wx >= 50
+                ? clampWorldCenterX(res.b.left - fw * 0.44, fw, 11.5)
+                : clampWorldCenterX(res.b.left + res.b.width + fw * 0.44, fw, 11.5);
+              fy = pos.wy + 0.6;
+            } else if (count === 2) {
+              fx = pl.slot === 0
+                ? clampWorldCenterX(res.b.left - fw * 0.36, fw, 10.5)
+                : clampWorldCenterX(res.b.left + res.b.width + fw * 0.36, fw, 10.5);
+              fy = pos.wy + 1.8;
+            } else if (pl.slot === 1) {
+              fx = 50.0;
+              fy = pos.wy + 6.5;
+            } else {
+              fx = pl.slot === 0
+                ? clampWorldCenterX(res.b.left - fw * 0.26, fw, 10.5)
+                : clampWorldCenterX(res.b.left + res.b.width + fw * 0.26, fw, 10.5);
+              fy = pos.wy + 2.2;
+            }
+            const cheerCls = foundPip ? 'th-hop' : '';
+            out.push(renderSingle(art, fx, fy, h, pos.z + 4, { cls: cheerCls }).html);
+          }
+
           const hitBox = ensureMinTapBox({
             left: res.b.left - (isPortrait ? 0.8 : 1.5),
             top: res.b.top - (isPortrait ? 0.2 : 2.0),
@@ -2207,15 +2731,19 @@
             id: pl.id,
             furniture: pl.furniture,
             prep: pl.prep,
+            friend: pl.friend,
+            found: Boolean(pl.found),
             isAnswer: pl.isAnswer,
             box: hitBox,
           });
         });
 
         roomLayer.innerHTML = out.join('');
-        hitsLayer.innerHTML = activeZonesCache.map((z) =>
-          `<button type="button" class="th-hit-btn" data-place-id="${z.id}" style="${boxCss(z.box)}" aria-label="${locT[z.id] || z.id}"></button>`
-        ).join('');
+        hitsLayer.innerHTML = activeZonesCache.map((z) => {
+          const dis = z.found ? ' disabled aria-disabled="true"' : '';
+          const ptr = z.found ? 'pointer-events:none;' : '';
+          return `<button type="button" class="th-hit-btn" data-place-id="${z.id}"${dis} style="${boxCss(z.box, ptr)}" aria-label="${locT[z.id] || z.id}"></button>`;
+        }).join('');
         hitsLayer.querySelectorAll('[data-place-id]').forEach((btn) => {
           btn.addEventListener('click', () => handleStep1Tap(btn.dataset.placeId));
         });
@@ -2622,23 +3150,23 @@
     /* ---- Interaction Handlers ---- */
     async function handleStep1Tap(placeId) {
       if (busy || phase !== 'answer' || round.step !== 1) return;
+      const pl = round.places.find((p) => p.id === placeId);
+      if (!pl || pl.found) return;
+
       const gen = roundGen;
+      clearSignTimer();
       clearIdleTimer();
       stopAllAudio();
       busy = true;
 
-      const pl = round.places.find((p) => p.id === placeId);
-      if (!pl) { busy = false; return; }
-
       if (pl.isAnswer) {
         phase = 'done';
+        pl.found = true;
         foundPip = true;
-        revealedWrong = null;
+        poppingPlaceId = null;
         tailSpot = null;
         hintKey = null;
-        acorns = Math.min(4, acorns + 1);
         renderScene();
-        renderShelfAcorns(acorns - 1);
         sfxPopOut();
 
         const z = activeZonesCache.find((x) => x.id === placeId);
@@ -2649,9 +3177,37 @@
             [z.box.left + z.box.width * 0.5, z.box.top - 2, 1.1],
           ]);
         }
-        tm.later(() => { if (gen === roundGen) sfxTing(); }, 520);
 
-        await sleep(360);
+        /* Friends still hiding pop out too and cheer! */
+        const stillHiding = round.places.filter((p) => !p.found);
+        await sleep(260);
+        if (gen !== roundGen) return;
+        if (stillHiding.length) {
+          stillHiding.forEach((p) => {
+            p.found = true;
+            p.cheeringFromPlace = true;
+          });
+          renderScene();
+          sfxGiggle();
+          stillHiding.forEach((p) => {
+            const zp = activeZonesCache.find((x) => x.id === p.id);
+            if (zp) {
+              spawnSparkles([
+                [zp.box.left + zp.box.width * 0.3, zp.box.top + 2, 0.95],
+                [zp.box.left + zp.box.width * 0.7, zp.box.top + 3, 0.90],
+              ]);
+            }
+          });
+        }
+
+        /* Then the acorn rolls onto the shelf! */
+        await sleep(340);
+        if (gen !== roundGen) return;
+        acorns = Math.min(4, acorns + 1);
+        renderShelfAcorns(acorns - 1);
+        sfxTing();
+
+        await sleep(260);
         if (gen !== roundGen) return;
         await speak(['th-s1-right', LOC_VOICE[pl.id]], gen);
         if (gen !== roundGen) return;
@@ -2661,23 +3217,40 @@
         return;
       }
 
-      /* Wrong try: reveal surprise item at tapped place, wiggle Pip's tail at real spot, repeat place word */
+      /* Wrong try: the friend really hiding here (Mouse or Little Owl) pops out giggling,
+         voice says who it is and repeats the place word, then the friend stays out next
+         to its place so that place is no longer a choice. 2nd wrong try (3-place rounds):
+         Pip's spot glows softly. */
       wrongCount += 1;
-      revealedWrong = { furniture: pl.furniture, prep: pl.prep, surprise: pl.surprise };
-      tailSpot = { furniture: round.answer.furniture, prep: round.answer.prep };
+      pl.found = true;
+      poppingPlaceId = pl.id;
       if (wrongCount >= 2) hintKey = round.answer.id;
       renderScene();
-      sfxGentleHmm();
-      tm.later(() => { if (gen === roundGen) sfxGiggle(); }, 220);
+      sfxGiggle();
 
-      speak(['th-not', LOC_VOICE[pl.id], pl.surprise.voice, 'th-listen', LOC_VOICE[round.answer.id]], gen)
-        .then((heard) => { if (gen === roundGen && phase === 'answer' && heard) scheduleIdleReplay(); });
-      await sleep(900);
+      const zWrong = activeZonesCache.find((x) => x.id === pl.id);
+      if (zWrong) {
+        spawnSparkles([
+          [zWrong.box.left + zWrong.box.width * 0.3, zWrong.box.top + 2, 0.85],
+          [zWrong.box.left + zWrong.box.width * 0.7, zWrong.box.top + 3, 0.82],
+        ]);
+      }
+
+      const foundVoice = ANIMALS[pl.friend] ? ANIMALS[pl.friend].foundVoice : 'th-found-mouse';
+      speak([foundVoice, 'th-s1-hide', LOC_VOICE[round.answer.id]], gen)
+        .then((heard) => {
+          if (gen === roundGen && phase === 'answer') {
+            if (heard) scheduleIdleReplay();
+            scheduleNextSign(1600);
+          }
+        });
+      await sleep(720);
       if (gen !== roundGen) return;
 
-      revealedWrong = null;
+      poppingPlaceId = null;
       renderScene();
       busy = false;
+      if (!speakingNow) scheduleNextSign(1800);
     }
 
     function handleToyTap(toyId) {
@@ -2948,6 +3521,7 @@
 
     /* ---- Round Lifecycle & 4-Acorn Lantern Party ---- */
     async function startRound(idx) {
+      clearSignTimer();
       clearIdleTimer();
       tm.clear();
       stopAllAudio();
@@ -2961,7 +3535,7 @@
       wrongCount = 0;
       hintKey = null;
       tailSpot = null;
-      revealedWrong = null;
+      poppingPlaceId = null;
       foundPip = false;
       pipIntroCovering = false;
       pipPose = ART.pipWaving;
@@ -2976,12 +3550,19 @@
       dotsPill.innerHTML = EDKit.dots(rounds.length, idx);
 
       if (round.step === 1) {
+        round.places.forEach((p) => {
+          p.found = false;
+          p.cheeringFromPlace = false;
+        });
+        signCycle = EDKit.shuffle(round.places.map((p) => p.id));
+        signCycleIdx = 0;
+
         const loc = locT[round.answer.id];
         currentTaskText = t.askStep1(loc);
         askTextEl.textContent = currentTaskText;
         currentAskKeys = ['th-s1-hide', LOC_VOICE[round.answer.id], 'th-where-pip'];
 
-        /* Quick "1, 2, 3!" room dim while Pip hides (finishes cleanly in ~1.1s so room is bright & neutral!) */
+        /* Quick "1, 2, 3!" room dim while Pip covers eyes & friends scamper to hide */
         pipIntroCovering = true;
         dimCountEl.textContent = t.count123;
         renderScene();
@@ -2999,7 +3580,10 @@
         busy = false;
 
         const heard = await speak(currentAskKeys, gen);
-        if (gen === roundGen && phase === 'answer' && heard) scheduleIdleReplay();
+        if (gen === roundGen && phase === 'answer') {
+          if (heard) scheduleIdleReplay();
+          scheduleNextSign(900);
+        }
         return;
       }
 
@@ -3114,7 +3698,7 @@
           : round.step === 3
             ? `[data-animal="${z.animal}"]`
             : `[data-zone-id="${z.id}"]`;
-        return {
+        const item = {
           id: z.id,
           furniture: z.furniture,
           prep: z.prep,
@@ -3123,6 +3707,11 @@
           selector,
           rect: rectInfo(selector),
         };
+        if (round.step === 1) {
+          item.friend = z.friend || null;
+          item.found = Boolean(z.found);
+        }
+        return item;
       });
     }
 
@@ -3192,6 +3781,8 @@
         lanternsLit,
         selectedToyId,
         hintKey,
+        activeSignPlaceId,
+        peekingEyesCount: roomLayer.querySelectorAll('.th-peek-eyes').length,
         endVisible: !endOverlay.hidden,
         task: currentTaskText,
         answer: getDebugAnswer(),
@@ -3241,6 +3832,7 @@
 
     cleanupFn = () => {
       roundGen += 1;
+      clearSignTimer();
       clearIdleTimer();
       tm.clear();
       stopAllAudio();
