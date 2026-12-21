@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחבואים בבית העץ — מסירה 1: אמנות ומסכי הדגמה | Hide-and-Seek Treehouse — Hand-over 1</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #1a120b;
+    --panel: #271b11;
+    --panel-deep: #1e140c;
+    --border: rgba(245, 200, 114, 0.28);
+    --gold: #f6c96c;
+    --amber: #e2953a;
+    --leaf: #8cc97b;
+    --text: #fbf6ec;
+    --muted: #cec2ae;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  bdi { unicode-bidi: isolate; }
+
+  .bar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(26, 18, 11, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    background: linear-gradient(135deg, #f6c96c, #d9872a);
+    color: #1c1104;
+    font: 700 12px/1 system-ui, sans-serif;
+    padding: 5px 11px; border-radius: 99px;
+  }
+  .bar h1 { margin: 0; font: 700 clamp(1rem, 1.4vw + 0.6rem, 1.26rem)/1.2 system-ui, sans-serif; }
+  .lang-btn {
+    background: rgba(246, 201, 108, 0.14);
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font: 700 13px system-ui, sans-serif;
+    padding: 6px 15px; border-radius: 99px; cursor: pointer;
+    min-height: 40px; min-width: 78px;
+  }
+  .lang-btn:hover { background: rgba(246, 201, 108, 0.25); }
+
+  .wrap { max-width: 1340px; margin: 0 auto; padding: 18px 14px 56px; display: flex; flex-direction: column; gap: 24px; }
+  .intro {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px 18px; color: var(--muted); font-size: 0.94rem;
+  }
+  .intro strong { color: var(--gold); }
+  .intro p { margin: 0 0 6px; }
+  .intro p:last-child { margin: 0; }
+
+  .card {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 22px;
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .card-titles { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font: 700 clamp(1.06rem, 1.5vw + 0.6rem, 1.35rem)/1.2 system-ui, sans-serif; color: #fff; }
+  .badge {
+    font-size: 12px; font-weight: 700; color: var(--gold);
+    background: rgba(246, 201, 108, 0.12); border: 1px solid rgba(246, 201, 108, 0.34);
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .switch {
+    display: inline-flex; background: rgba(16, 10, 5, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 99px; padding: 3px; gap: 4px;
+  }
+  .switch button {
+    border: 0; background: transparent; color: var(--muted);
+    font: 700 12.5px system-ui, sans-serif; padding: 7px 14px; border-radius: 99px; cursor: pointer;
+    min-height: 36px;
+  }
+  .switch button.active { background: linear-gradient(135deg, #f6c96c, #d9872a); color: #1c1104; }
+
+  .devices-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+  @media (max-width: 1060px) {
+    .devices-grid { grid-template-columns: 1fr; justify-items: center; }
+    .dev-col.phone { width: min(390px, 100%); }
+  }
+  .dev-col { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+  .dev-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+  .dev-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); }
+  .hears {
+    background: rgba(246, 201, 108, 0.08); border: 1px solid rgba(246, 201, 108, 0.24);
+    border-radius: 12px; padding: 10px 14px; font-size: 0.95rem;
+  }
+  .hears strong { color: var(--gold); margin-inline-end: 6px; }
+
+  /* ==================== LAYERED TREEHOUSE SCENE ==================== */
+  .scene {
+    position: relative; width: 100%; overflow: hidden;
+    border-radius: 16px; border: 2px solid rgba(246, 201, 108, 0.34);
+    background: #3d2612;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56);
+    user-select: none;
+    direction: ltr;               /* World coordinates are always LTR */
+    container-type: inline-size;  /* 1cqw = 1% of scene width */
+  }
+  .scene--laptop { aspect-ratio: 1280 / 800; }
+  .scene--phone  { aspect-ratio: 390 / 844; }
+  .scene > * { position: absolute; }
+
+  .world { z-index: 1; }
+  .world img { display: block; width: 100%; height: 100%; }
+
+  /* Code effects only: warm late-afternoon window sunbeam wash, lantern celebration glow, sparkles, shadows. */
+  .sun-wash {
+    z-index: 2; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 64% 58% at 34% 28%, rgba(255, 224, 152, 0.14) 0%, rgba(255, 198, 108, 0.05) 48%, transparent 74%);
+    mix-blend-mode: screen;
+  }
+  .lantern-glow {
+    z-index: 3; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle,
+      rgba(255, 245, 196, 0.88) 0%,
+      rgba(255, 204, 96, 0.56) 36%,
+      rgba(255, 162, 52, 0.18) 66%,
+      transparent 100%);
+    mix-blend-mode: screen;
+  }
+
+  .shadow {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink, 34 17 5) / 0.82) 0%,
+      rgb(var(--shadow-ink, 34 17 5) / 0.48) 54%,
+      transparent 100%);
+    filter: blur(1.4px);
+  }
+  .shadow--contact {
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink, 28 13 4) / 0.90) 0%,
+      rgb(var(--shadow-ink, 28 13 4) / 0.58) 56%,
+      transparent 100%);
+    filter: blur(0.9px);
+  }
+  .shadow--cast {
+    background: radial-gradient(ellipse closest-side,
+      rgb(var(--shadow-ink, 42 20 6) / 0.42) 0%,
+      rgb(var(--shadow-ink, 42 20 6) / 0.18) 60%,
+      transparent 100%);
+    filter: blur(3.4px);
+  }
+
+  /* Clay & wood cut-out with warm late-afternoon upper-left rim + lower-right warm amber bounce */
+  .piece { position: absolute; display: block; pointer-events: none; }
+  .piece img {
+    display: block; width: 100%; height: 100%;
+    filter: saturate(var(--sat, 0.97)) contrast(var(--contrast, 0.97)) sepia(var(--warm, 0.06)) brightness(var(--exposure, 0.97));
+  }
+  .piece::before, .piece::after {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    mask-image: var(--art);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+  /* Warm honey-brown shadow depth on lower-right side (away from upper-left window sun) */
+  .piece::before {
+    background: linear-gradient(135deg, transparent 40%, var(--bounce, #4a260c) 100%);
+    opacity: var(--face-shade, 0.11);
+  }
+  /* Warm golden sunlit rim along upper-left contour */
+  .piece::after {
+    background: linear-gradient(135deg, #ffeab2, rgb(255 212 126 / 0.24) 55%, transparent 76%);
+    mask-image: var(--art), var(--art);
+    mask-position: 0 0, clamp(0.8px, 0.16cqw, 1.8px) clamp(0.8px, 0.16cqw, 1.8px);
+    mask-composite: subtract;
+    opacity: var(--rim, 0.24);
+  }
+  /* Subtle shade when tucked under a table or deep inside a box */
+  .piece--under { --exposure: 0.87; --face-shade: 0.18; --rim: 0.10; }
+  .piece--shelf { --exposure: 0.94; --face-shade: 0.14; --rim: 0.22; }
+
+  .sparkle {
+    z-index: 40; width: 2.3cqw; aspect-ratio: 1; pointer-events: none;
+    background: radial-gradient(circle, #fffde6 0%, #fbca45 48%, transparent 74%);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  }
+  .scene--phone .sparkle { width: 5.0cqw; }
+
+  .hint-halo {
+    z-index: 5; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse closest-side, rgba(255, 224, 124, 0.44) 0%, rgba(255, 200, 90, 0.16) 55%, transparent 100%);
+    mix-blend-mode: screen;
+  }
+
+  /* Solo mode: one scene at true device size, for Playwright screenshots */
+  body.solo { background: #000; }
+  body.solo .bar, body.solo .wrap { display: none; }
+  body.solo #solo { display: block; }
+  #solo { display: none; position: fixed; inset: 0; }
+  #solo .scene { width: 100dvw; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+
+  /* Cover preview card */
+  .cover-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .cover-card {
+    width: 214px; height: 214px; border-radius: 22px; overflow: hidden;
+    border: 2px solid rgba(246, 201, 108, 0.48);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    flex: 0 0 auto;
+  }
+  .cover-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-mini-wrap { display: flex; flex-direction: column; gap: 8px; max-width: 540px; }
+  .cover-mini-row { display: flex; align-items: center; gap: 12px; }
+  .cover-mini {
+    width: 52px; height: 52px; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid rgba(246, 201, 108, 0.48);
+    flex: 0 0 auto;
+  }
+  .cover-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover-note { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  /* Gallery */
+  .gal-group { display: flex; flex-direction: column; gap: 10px; }
+  .gal-group h3 { margin: 8px 0 0; font-size: 0.96rem; color: var(--gold); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .g-item { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+  .g-img {
+    height: 140px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(90deg, #173036 50%, #dfd4bf 50%);
+    display: flex; align-items: center; justify-content: center; padding: 8px;
+  }
+  .g-img img { max-width: 100%; max-height: 100%; display: block; }
+  .g-item.bg { grid-column: 1 / -1; }
+  .g-item.bg .g-img { height: auto; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg .g-img img { width: 100%; max-height: none; }
+  .g-item.bg-phone .g-img { height: 240px; background: none; padding: 0; overflow: hidden; }
+  .g-item.bg-phone .g-img img { height: 100%; width: auto; max-height: none; }
+  .g-item.cover .g-img { background: none; padding: 0; overflow: hidden; }
+  .g-item.cover .g-img img { width: 100%; height: 100%; object-fit: cover; }
+  .g-cap { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-brand">
+    <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art &amp; mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
+    <h1 data-he="מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-37 חלקי אמנות" data-en="Hide-and-Seek Treehouse — 4 steps, gentle hint, lantern party, cover &amp; 37 art pieces">מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-37 חלקי אמנות</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p data-he="<strong>חדר בית העץ באור אחר הצהריים חם:</strong> רקע רחב נקי למחשב (2560×1440) ורקע זקוף ייעודי לטלפון (1440×2560), פיפ הסנאי ב-8 תנוחות (כולל הצצה וזנב בנפרד), עכבר וינשוף קטן (3 תנוחות כל אחד), רהיטים בשכבות להכנסה והסתרה אמיתית (ארגז צעצועים, מיטה עם שמיכה חלקה ובליטה, סל קלוע), שולחן, כיסא, עציץ, מנורה, 2 כריות, 5 צעצועים ובלוט מבריק. הקוד מוסיף רק צללי מגע והטלה, קרן שמש, זוהר עששיות ונצנוצים."
+       data-en="<strong>Cozy late-afternoon sunlit treehouse room:</strong> clean landscape background for laptop (2560×1440) and dedicated portrait phone background (1440×2560), Pip the red squirrel in 8 poses (including peeking &amp; isolated tail tip), Little Mouse and Little Owl (3 poses each), layered furniture for genuine inside/behind depth (toy box, bed with flat &amp; bumped quilt, woven basket), table, chair, potted plant, lamp, 2 distinct cushions, 5 toys, and a shiny acorn. Code adds only contact &amp; cast shadows, sunbeam wash, lantern glow, and sparkles."></p>
+  </section>
+
+  <div id="screens"></div>
+
+  <section class="card" id="cover">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="העטיפה בגודל כרטיס" data-en="The cover at card size">העטיפה בגודל כרטיס</h2>
+      <span class="badge" data-he="800×800 · ללא טקסט" data-en="800×800 · no text">800×800 · ללא טקסט</span>
+    </div></div>
+    <div class="cover-row">
+      <div class="cover-card"><img src="../../assets/worlds/treehouse-hide/cover.jpg" alt="" data-essential></div>
+      <div class="cover-mini-wrap">
+        <div class="cover-mini-row">
+          <div class="cover-mini"><img src="../../assets/worlds/treehouse-hide/cover.jpg" alt="" data-essential></div>
+          <span class="badge" data-he="תצוגת אייקון קטן (52px)" data-en="Small header icon (52px)">תצוגת אייקון קטן (52px)</span>
+        </div>
+        <p class="cover-note" data-he="עטיפה מורכבת מאמנות המשחק עצמה: פיפ מציץ מארגז הצעצועים הפתוח בחדר בית העץ שטוף השמש, עם הכדור והבלוט על השטיח."
+           data-en="Composed directly from the game's real art: Pip peeking out of the open wooden toy box in the sunlit treehouse room, with the play ball and shiny acorn on the braided rug."></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="gallery">
+    <div class="card-head"><div class="card-titles">
+      <h2 data-he="כל 37 חלקי האמנות" data-en="All 37 art pieces">כל 37 חלקי האמנות</h2>
+      <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
+    </div></div>
+    <div id="gallery-have"></div>
+  </section>
+</main>
+
+<div id="solo"></div>
+
+<script>
+const ART = '../../assets/worlds/treehouse-hide/';
+
+/* Natural pixel sizes for all 34 transparent PNG cut-outs. */
+const IMG = {
+  'acorn.png': [203, 277],
+  'basket-back.png': [440, 407],
+  'basket-front.png': [440, 296],
+  'bed-base.png': [620, 394],
+  'bed-blanket.png': [416, 186],
+  'bed-blanket-bump.png': [416, 195],
+  'chair.png': [302, 420],
+  'cushion-1.png': [420, 267],
+  'cushion-2.png': [360, 261],
+  'lamp.png': [233, 460],
+  'mouse-happy.png': [278, 341],
+  'mouse-peeking.png': [312, 187],
+  'mouse-standing.png': [240, 337],
+  'owl-happy.png': [349, 320],
+  'owl-peeking.png': [257, 171],
+  'owl-standing.png': [223, 323],
+  'pip-dancing.png': [373, 439],
+  'pip-eyes-covered.png': [299, 418],
+  'pip-giggling.png': [309, 424],
+  'pip-hmm.png': [292, 425],
+  'pip-peeking.png': [272, 269],
+  'pip-popping.png': [373, 439],
+  'pip-tail.png': [215, 281],
+  'pip-waving.png': [367, 428],
+  'plant-pot.png': [381, 440],
+  'table.png': [520, 335],
+  'toy-acorn-cup.png': [314, 298],
+  'toy-ball.png': [265, 266],
+  'toy-book.png': [305, 288],
+  'toy-sock.png': [292, 305],
+  'toy-teddy.png': [248, 316],
+  'toybox-back.png': [560, 320],
+  'toybox-front.png': [560, 237],
+  'toybox-lid.png': [523, 242],
+};
+
+/* Camera projections matching full-bleed cover on laptop (1280x800) and upright phone (390x844):
+   - Laptop bg.jpg (2560x1440, 16:9) in 1280x800 (16:10): width 111.11%, left -5.555%, visible painting x = 5..95%.
+   - Phone bg-phone.jpg (1440x2560, 9:16) in 390x844 (0.462): width 121.73%, left -10.865%, visible painting x = 8.9..91.1%. */
+const DEV = {
+  laptop: {
+    w: 1280, h: 800,
+    bg: 'bg.jpg',
+    cam: { left: -5.555, top: 0, W: 111.11, H: 100 },
+    shelf: { y: 33.4, xs: [63.5, 69.2, 74.9, 80.6], acornH: 5.4 },
+    lanterns: [
+      [17.6, 16.5], [29.4, 22.3], [42.5, 25.0],
+      [56.6, 25.2], [69.7, 21.5], [81.8, 15.2],
+    ],
+    lanternGlowW: 11.5,
+  },
+  phone: {
+    w: 390, h: 844,
+    bg: 'bg-phone.jpg',
+    cam: { left: -10.865, top: 0, W: 121.73, H: 100 },
+    shelf: { y: 29.5, xs: [62.5, 69.0, 75.5, 82.0], acornH: 3.4 },
+    lanterns: [
+      [22.0, 11.2], [35.5, 13.4], [50.0, 14.3],
+      [64.3, 13.5], [78.0, 11.1],
+    ],
+    lanternGlowW: 21.0,
+  },
+};
+
+/* ---------- geometry helpers (% of scene) ---------- */
+function ratio(dev) { return dev.w / dev.h; }
+function toScreen(dev, wx, wy) {
+  const c = dev.cam;
+  return { x: c.left + wx * c.W / 100, y: c.top + wy * c.H / 100 };
+}
+function boxWorld(dev, wx, wy, hWorld, file) {
+  const [nw, nh] = IMG[file];
+  const hPct = hWorld * dev.cam.H / 100;
+  const wPct = hPct * (nw / nh) / ratio(dev);
+  const pt = toScreen(dev, wx, wy);
+  return { left: pt.x - wPct / 2, top: pt.y - hPct, width: wPct, height: hPct };
+}
+function boxCss(b, extra = '') {
+  return `left:${b.left.toFixed(3)}%;top:${b.top.toFixed(3)}%;width:${b.width.toFixed(3)}%;height:${b.height.toFixed(3)}%;${extra}`;
+}
+function pieceHtml(file, b, z, extraCls = '', extraStyle = '') {
+  return `<span class="piece${extraCls ? ' ' + extraCls : ''}" style="z-index:${z};--art:url('${ART}${file}');${boxCss(b, extraStyle)}"><img src="${ART}${file}" alt="" data-essential></span>`;
+}
+function shadowHtml(b, z, cx, cy, wMul, hMul, cast = false, ink = '34 17 5') {
+  const w = b.width * wMul, h = b.height * hMul;
+  const r = { left: b.left + b.width * cx - w / 2, top: b.top + b.height * cy - h / 2, width: w, height: h };
+  return `<span class="shadow ${cast ? 'shadow--cast' : 'shadow--contact'}" style="z-index:${z};${boxCss(r, `--shadow-ink:${ink};`)}"></span>`;
+}
+function sparklesHtml(pts) {
+  return pts.map(([x, y, s]) =>
+    `<span class="sparkle" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:scale(${s || 1})"></span>`
+  ).join('');
+}
+
+/* ---------- composite layered furniture helpers ---------- */
+function renderToybox(dev, wx, wy, hBack, zBase, insideFn, lidOpen = true) {
+  const parts = [];
+  const bBack = boxWorld(dev, wx, wy, hBack, 'toybox-back.png');
+  const hFront = hBack * (IMG['toybox-front.png'][1] / IMG['toybox-back.png'][1]);
+  const bFront = boxWorld(dev, wx, wy, hFront, 'toybox-front.png');
+  const hLid = hBack * (IMG['toybox-lid.png'][1] / IMG['toybox-back.png'][1]);
+  const wLid = bBack.width * (IMG['toybox-lid.png'][0] / IMG['toybox-back.png'][0]);
+  const bLid = {
+    left: bBack.left + (bBack.width - wLid) / 2,
+    top: bBack.top - hLid * 0.855,
+    width: wLid,
+    height: hLid,
+  };
+  parts.push(shadowHtml(bBack, zBase - 1, 0.56, 0.985, 1.18, 0.24, true));
+  parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.975, 0.98, 0.14, false));
+  if (lidOpen) parts.push(pieceHtml('toybox-lid.png', bLid, zBase));
+  parts.push(pieceHtml('toybox-back.png', bBack, zBase + 1));
+  if (insideFn) parts.push(insideFn(bBack, bFront, zBase + 2));
+  parts.push(pieceHtml('toybox-front.png', bFront, zBase + 3));
+  return { html: parts.join(''), bBack, bFront };
+}
+
+function renderBed(dev, wx, wy, hBase, zBase, opts = {}) {
+  const parts = [];
+  const bBase = boxWorld(dev, wx, wy, hBase, 'bed-base.png');
+  /* Quilt sits flush over mattress x 28%..93.5%, bottom at 71.8% of bed-base height */
+  const blanketFile = opts.bumped ? 'bed-blanket-bump.png' : 'bed-blanket.png';
+  const bBlanketW = bBase.width * (416 / 620);
+  const bBlanketH = bBase.height * (IMG[blanketFile][1] / 394);
+  const bBlanket = {
+    left: bBase.left + bBase.width * 0.278,
+    top: bBase.top + bBase.height * 0.720 - bBlanketH,
+    width: bBlanketW,
+    height: bBlanketH,
+  };
+  /* Four grounded leg shadows + soft under-bed cast shadow */
+  parts.push(shadowHtml(bBase, zBase - 1, 0.55, 0.96, 1.06, 0.24, true));
+  parts.push(shadowHtml(bBase, zBase - 1, 0.08, 0.985, 0.16, 0.09, false));
+  parts.push(shadowHtml(bBase, zBase - 1, 0.93, 0.985, 0.16, 0.09, false));
+  if (opts.underFn) parts.push(opts.underFn(bBase, zBase));
+  parts.push(pieceHtml('bed-base.png', bBase, zBase + 1));
+  if (opts.underBlanketFn) parts.push(opts.underBlanketFn(bBase, bBlanket, zBase + 2));
+  parts.push(pieceHtml(blanketFile, bBlanket, zBase + 3));
+  if (opts.onTopFn) parts.push(opts.onTopFn(bBase, bBlanket, zBase + 4));
+  return { html: parts.join(''), bBase, bBlanket };
+}
+
+function renderBasket(dev, wx, wy, hBack, zBase, insideFn) {
+  const parts = [];
+  const bBack = boxWorld(dev, wx, wy, hBack, 'basket-back.png');
+  const hFront = hBack * (IMG['basket-front.png'][1] / IMG['basket-back.png'][1]);
+  const bFront = boxWorld(dev, wx, wy, hFront, 'basket-front.png');
+  parts.push(shadowHtml(bBack, zBase - 1, 0.57, 0.97, 1.15, 0.24, true));
+  parts.push(shadowHtml(bBack, zBase - 1, 0.50, 0.965, 0.84, 0.13, false));
+  parts.push(pieceHtml('basket-back.png', bBack, zBase));
+  if (insideFn) parts.push(insideFn(bBack, bFront, zBase + 1));
+  parts.push(pieceHtml('basket-front.png', bFront, zBase + 2));
+  return { html: parts.join(''), bBack, bFront };
+}
+
+function renderTable(dev, wx, wy, hTbl, zBase, opts = {}) {
+  const parts = [];
+  const bTbl = boxWorld(dev, wx, wy, hTbl, 'table.png');
+  parts.push(shadowHtml(bTbl, zBase - 1, 0.55, 0.955, 1.08, 0.28, true));
+  parts.push(shadowHtml(bTbl, zBase - 1, 0.14, 0.975, 0.16, 0.09, false));
+  parts.push(shadowHtml(bTbl, zBase - 1, 0.86, 0.975, 0.16, 0.09, false));
+  if (opts.underFn) parts.push(opts.underFn(bTbl, zBase));
+  parts.push(pieceHtml('table.png', bTbl, zBase + 2));
+  if (opts.onTopFn) parts.push(opts.onTopFn(bTbl, zBase + 3));
+  return { html: parts.join(''), bTbl };
+}
+
+function renderSingle(dev, file, wx, wy, hWorld, z, opts = {}) {
+  const b = boxWorld(dev, wx, wy, hWorld, file);
+  const parts = [];
+  if (!opts.noShadow) {
+    parts.push(shadowHtml(b, z - 1, opts.castCx || 0.56, opts.castCy || 0.985, opts.castW || 1.15, opts.castH || 0.20, true));
+    parts.push(shadowHtml(b, z - 1, opts.conCx || 0.50, opts.conCy || 0.980, opts.conW || 0.84, opts.conH || 0.11, false));
+  }
+  const extraStyle = opts.transform ? `transform:${opts.transform};` : '';
+  parts.push(pieceHtml(file, b, z, opts.cls || '', extraStyle));
+  return { html: parts.join(''), b };
+}
+
+function renderShelfAcorns(dev, count) {
+  if (!count) return '';
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const ax = dev.shelf.xs[i];
+    const ay = dev.shelf.y;
+    const ab = boxWorld(dev, ax, ay, dev.shelf.acornH, 'acorn.png');
+    parts.push(shadowHtml(ab, 3, 0.56, 0.97, 1.15, 0.22, false, '30 14 4'));
+    parts.push(pieceHtml('acorn.png', ab, 4, 'piece--shelf', i % 2 ? 'transform:rotate(7deg);' : 'transform:rotate(-5deg);'));
+  }
+  return parts.join('');
+}
+
+function renderLanternsGlow(dev) {
+  return dev.lanterns.map(([lx, ly]) => {
+    const pt = toScreen(dev, lx, ly);
+    const w = dev.lanternGlowW;
+    const h = w * ratio(dev);
+    return `<span class="lantern-glow" style="left:${(pt.x - w / 2).toFixed(2)}%;top:${(pt.y - h / 2).toFixed(2)}%;width:${w.toFixed(2)}%;height:${h.toFixed(2)}%"></span>`;
+  }).join('');
+}
+
+/* ==================== 5 MOCK-UP CARDS ==================== */
+const SCREENS = [
+  {
+    id: 'step1',
+    titleHe: 'שלב 1 — איפה פיפ? (בתוך, על, מתחת ל־)',
+    titleEn: 'Step 1 — Where\'s Pip? (in, on, under)',
+    badgeHe: 'גילאי 3+ · שום דבר לא מסגיר את התשובה', badgeEn: 'Ages 3+ · nothing gives the answer away',
+    btnAHe: 'תחילת הסיבוב', btnAEn: 'Round start',
+    btnBHe: 'תשובה נכונה!', btnBEn: 'Right answer!',
+    hearsAHe: '״פיפ מתחבא <strong>מתחת</strong> לשולחן! איפה פיפ?״',
+    hearsBHe: '״כן! פיפ היה <strong>מתחת</strong> לשולחן!״ (בלוט עולה למדף)',
+    hearsAEn: '"Pip is hiding <strong>UNDER</strong> the table! Where is Pip?"',
+    hearsBEn: '"Yes! Pip was <strong>UNDER</strong> the table!" (an acorn lands on the shelf)',
+    render(devKey, isRight) {
+      const dev = DEV[devKey], P = devKey === 'phone';
+      const out = [];
+      if (isRight) out.push(renderShelfAcorns(dev, 1));
+
+      if (!P) {
+        /* Laptop: Toy box left, Bed center-back, Table right — all neutral at start! */
+        out.push(renderToybox(dev, 23.5, 87.5, 16.5, 14).html);
+        out.push(renderBed(dev, 50.0, 81.5, 25.0, 10, { bumped: false }).html);
+        out.push(renderTable(dev, 76.5, 88.5, 19.8, 16, {
+          underFn: (bTbl, z) => {
+            if (!isRight) return '';
+            /* Pip peeking joyfully right out from UNDER the wooden tabletop with whole face & eyes visible! */
+            const pb = boxWorld(dev, 76.5, 87.4, 11.4, 'pip-peeking.png');
+            return shadowHtml(pb, z, 0.50, 0.96, 1.05, 0.22, false)
+              + pieceHtml('pip-peeking.png', pb, z + 1, 'piece--under')
+              + sparklesHtml([[bTbl.left - 0.8, pb.top + 1.5, 1.0], [bTbl.left + bTbl.width - 0.8, pb.top + 1.2, 0.9], [bTbl.left + bTbl.width * 0.48, bTbl.top - 3.0, 1.05]]);
+          },
+        }).html);
+      } else {
+        /* Phone upright (bg-phone.jpg): Bed upper-center on floor, Toy box lower-left, Table lower-right — all >= 64px & >= 10% margin */
+        out.push(renderBed(dev, 50.0, 65.5, 14.8, 10, { bumped: false }).html);
+        out.push(renderToybox(dev, 33.8, 84.5, 9.4, 14).html);
+        out.push(renderTable(dev, 67.2, 85.0, 10.6, 16, {
+          underFn: (bTbl, z) => {
+            if (!isRight) return '';
+            const pb = boxWorld(dev, 67.2, 84.4, 6.4, 'pip-peeking.png');
+            return shadowHtml(pb, z, 0.50, 0.96, 1.05, 0.22, false)
+              + pieceHtml('pip-peeking.png', pb, z + 1, 'piece--under')
+              + sparklesHtml([[bTbl.left - 1.5, pb.top + 0.5, 0.95], [bTbl.left + bTbl.width - 1.5, pb.top + 0.5, 0.9], [bTbl.left + bTbl.width * 0.48, bTbl.top - 2.4, 1.0]]);
+          },
+        }).html);
+      }
+      return out.join('');
+    },
+  },
+  {
+    id: 'step2',
+    titleHe: 'שלב 2 — מסדרים! (שימו בתוך, על, מתחת)',
+    titleEn: 'Step 2 — Tidy up! (put it in, on, under)',
+    badgeHe: 'גילאי 3+ · גרירה או הקשה-הקשה', badgeEn: 'Ages 3+ · drag or tap-to-place',
+    btnAHe: 'תחילת הסיבוב', btnAEn: 'Round start',
+    btnBHe: 'תשובה נכונה!', btnBEn: 'Right answer!',
+    hearsAHe: '״שימו את הכדור <strong>בתוך</strong> הסל!״',
+    hearsBHe: '״יופי! הכדור <strong>בתוך</strong> הסל!״',
+    hearsAEn: '"Put the ball <strong>IN</strong> the basket!"',
+    hearsBEn: '"Hooray! The ball is <strong>IN</strong> the basket!"',
+    render(devKey, isRight) {
+      const dev = DEV[devKey], P = devKey === 'phone';
+      const out = [];
+      out.push(renderShelfAcorns(dev, isRight ? 2 : 1));
+
+      if (!P) {
+        /* Laptop: Pip waving/giggling left, Bed center-back, Basket mid-right, Chair far-right, Ball on rug (start) -> IN basket (right) */
+        out.push(renderSingle(dev, isRight ? 'pip-giggling.png' : 'pip-waving.png', 20.0, 86.5, 22.0, 14).html);
+        out.push(renderBed(dev, 44.5, 79.5, 23.5, 10).html);
+        out.push(renderBasket(dev, 65.5, 86.5, 18.2, 15, (bBack, bFront, zIn) => {
+          if (!isRight) return '';
+          const ball = boxWorld(dev, 65.5, 80.8, 10.6, 'toy-ball.png');
+          return pieceHtml('toy-ball.png', ball, zIn)
+            + sparklesHtml([[ball.left - 1.8, ball.top - 1.5, 1.0], [ball.left + ball.width + 0.5, ball.top - 1.0, 0.9]]);
+        }).html);
+        out.push(renderSingle(dev, 'chair.png', 82.0, 84.5, 23.0, 12).html);
+        if (!isRight) {
+          out.push(renderSingle(dev, 'toy-ball.png', 48.0, 92.8, 10.5, 20, { conW: 0.72, castW: 1.05 }).html);
+        }
+      } else {
+        /* Phone: Bed upper-left, Chair upper-right, Pip mid-left, Basket mid-right, Ball on front rug -> IN basket */
+        out.push(renderBed(dev, 39.5, 64.5, 14.0, 10).html);
+        out.push(renderSingle(dev, 'chair.png', 72.5, 65.5, 13.4, 11).html);
+        out.push(renderSingle(dev, isRight ? 'pip-giggling.png' : 'pip-waving.png', 28.5, 81.0, 13.4, 15).html);
+        out.push(renderBasket(dev, 66.5, 81.0, 11.0, 15, (bBack, bFront, zIn) => {
+          if (!isRight) return '';
+          const ball = boxWorld(dev, 66.5, 77.6, 6.5, 'toy-ball.png');
+          return pieceHtml('toy-ball.png', ball, zIn)
+            + sparklesHtml([[ball.left - 3.5, ball.top - 1.5, 0.95], [ball.left + ball.width + 1.0, ball.top - 1.2, 0.9]]);
+        }).html);
+        if (!isRight) {
+          out.push(renderSingle(dev, 'toy-ball.png', 50.0, 88.2, 6.6, 22, { conW: 0.72, castW: 1.05 }).html);
+        }
+      }
+      return out.join('');
+    },
+  },
+  {
+    id: 'step3',
+    titleHe: 'שלב 3 — מי איפה? (מאחורי, לפני, ליד, בין)',
+    titleEn: 'Step 3 — Who is where? (behind, in front of, next to, between)',
+    badgeHe: 'גילאי 4+ · פיפ, העכבר והינשוף הקטן', badgeEn: 'Ages 4+ · Pip, Mouse & Little Owl',
+    btnAHe: 'תחילת הסיבוב', btnAEn: 'Round start',
+    btnBHe: 'תשובה נכונה!', btnBEn: 'Right answer!',
+    hearsAHe: '״מי נמצא <strong>בין</strong> הכריות?״',
+    hearsBHe: '״נכון! הינשוף הקטן נמצא <strong>בין</strong> הכריות!״',
+    hearsAEn: '"Who is <strong>BETWEEN</strong> the cushions?"',
+    hearsBEn: '"Yes! Little Owl is <strong>BETWEEN</strong> the cushions!"',
+    render(devKey, isRight) {
+      const dev = DEV[devKey], P = devKey === 'phone';
+      const out = [];
+      out.push(renderShelfAcorns(dev, isRight ? 3 : 2));
+
+      if (!P) {
+        /* Laptop:
+           1. Pip BEHIND plant pot (left): pip-peeking peeks clearly over the upper-right of the leaves
+           2. Owl BETWEEN cushion-1 & cushion-2 (center on braided rug)
+           3. Mouse IN FRONT OF lamp (right): mouse fully visible overlapping lamp base */
+        const pipBehind = boxWorld(dev, 26.8, 73.2, 14.2, 'pip-peeking.png');
+        out.push(pieceHtml('pip-peeking.png', pipBehind, 11, '', 'transform:rotate(8deg);'));
+        out.push(renderSingle(dev, 'plant-pot.png', 23.5, 86.5, 24.5, 13).html);
+
+        out.push(renderSingle(dev, 'cushion-1.png', 40.5, 88.8, 12.6, 14, { conCy: 0.78, conW: 0.90, conH: 0.28, castCy: 0.82, castW: 1.08, castH: 0.34 }).html);
+        const owlRes = renderSingle(dev, isRight ? 'owl-happy.png' : 'owl-standing.png', 51.0, 87.5, 18.2, 16);
+        out.push(owlRes.html);
+        out.push(renderSingle(dev, 'cushion-2.png', 61.5, 88.2, 12.0, 14, { conCy: 0.86, conW: 0.92, conH: 0.22, castCy: 0.89, castW: 1.10, castH: 0.28 }).html);
+        if (isRight) {
+          out.push(sparklesHtml([[owlRes.b.left - 1.5, owlRes.b.top, 1.0], [owlRes.b.left + owlRes.b.width + 0.5, owlRes.b.top - 1, 0.95], [owlRes.b.left + owlRes.b.width * 0.5, owlRes.b.top - 3.5, 1.1]]));
+        }
+
+        out.push(renderSingle(dev, 'lamp.png', 79.0, 83.5, 28.0, 12).html);
+        out.push(renderSingle(dev, 'mouse-standing.png', 77.8, 88.5, 16.0, 18).html);
+      } else {
+        /* Phone upright:
+           Row 1 (upper floor): Pip BEHIND plant pot (left) & Mouse IN FRONT OF lamp (right)
+           Row 2 (front rug): Owl BETWEEN cushion-1 and cushion-2 */
+        const pipBehind = boxWorld(dev, 34.8, 61.8, 8.8, 'pip-peeking.png');
+        out.push(pieceHtml('pip-peeking.png', pipBehind, 11, '', 'transform:rotate(8deg);'));
+        out.push(renderSingle(dev, 'plant-pot.png', 29.5, 70.0, 15.2, 13).html);
+
+        out.push(renderSingle(dev, 'lamp.png', 70.5, 68.5, 17.2, 12).html);
+        out.push(renderSingle(dev, 'mouse-standing.png', 68.5, 72.0, 10.0, 16).html);
+
+        out.push(renderSingle(dev, 'cushion-1.png', 29.5, 86.5, 8.2, 18, { conCy: 0.78, conW: 0.90, conH: 0.28, castCy: 0.82, castW: 1.08, castH: 0.34 }).html);
+        const owlRes = renderSingle(dev, isRight ? 'owl-happy.png' : 'owl-standing.png', 50.0, 86.0, 11.4, 20);
+        out.push(owlRes.html);
+        out.push(renderSingle(dev, 'cushion-2.png', 70.5, 86.0, 8.0, 18, { conCy: 0.86, conW: 0.92, conH: 0.22, castCy: 0.89, castW: 1.10, castH: 0.28 }).html);
+        if (isRight) {
+          out.push(sparklesHtml([[owlRes.b.left - 3.0, owlRes.b.top, 1.0], [owlRes.b.left + owlRes.b.width + 1.0, owlRes.b.top - 1, 0.95]]));
+        }
+      }
+      return out.join('');
+    },
+  },
+  {
+    id: 'step4',
+    titleHe: 'שלב 4 — שתי משימות (שתי הוראות ברצף)',
+    titleEn: 'Step 4 — Two jobs (two-part instruction)',
+    badgeHe: 'גילאי 5+ · בכל סדר שנוח לילד', badgeEn: 'Ages 5+ · in either order',
+    btnAHe: 'תחילת הסיבוב', btnAEn: 'Round start',
+    btnBHe: 'שתי המשימות הושלמו!', btnBEn: 'Both jobs done!',
+    hearsAHe: '״שימו את הדובי <strong>על</strong> המיטה, ואת הכדור <strong>מתחת</strong> לשולחן!״',
+    hearsBHe: '״כל הכבוד! הדובי <strong>על</strong> המיטה והכדור <strong>מתחת</strong> לשולחן!״',
+    hearsAEn: '"Put the teddy <strong>ON</strong> the bed, and the ball <strong>UNDER</strong> the table!"',
+    hearsBEn: '"Amazing! The teddy is <strong>ON</strong> the bed and the ball is <strong>UNDER</strong> the table!"',
+    render(devKey, isRight) {
+      const dev = DEV[devKey], P = devKey === 'phone';
+      const out = [];
+      out.push(renderShelfAcorns(dev, isRight ? 4 : 3));
+      if (isRight) out.push(renderLanternsGlow(dev));
+
+      if (!P) {
+        out.push(renderSingle(dev, isRight ? 'pip-dancing.png' : 'pip-waving.png', 18.5, 86.5, 22.0, 14).html);
+        out.push(renderBed(dev, 47.0, 81.5, 24.5, 10, {
+          onTopFn: (bBase, bBlanket, zTop) => {
+            if (!isRight) return '';
+            const td = boxWorld(dev, 49.5, 72.2, 12.2, 'toy-teddy.png');
+            return shadowHtml(td, zTop, 0.52, 0.96, 0.90, 0.16, false)
+              + pieceHtml('toy-teddy.png', td, zTop + 1)
+              + sparklesHtml([[td.left - 1.2, td.top - 1, 0.95], [td.left + td.width + 0.5, td.top, 0.9]]);
+          },
+        }).html);
+        out.push(renderTable(dev, 77.5, 87.5, 19.6, 15, {
+          underFn: (bTbl, z) => {
+            if (!isRight) return '';
+            const bl = boxWorld(dev, 77.5, 86.8, 9.6, 'toy-ball.png');
+            return shadowHtml(bl, z, 0.52, 0.97, 0.85, 0.16, false)
+              + pieceHtml('toy-ball.png', bl, z + 1, 'piece--under')
+              + sparklesHtml([[bl.left - 1.2, bl.top - 1, 0.9]]);
+          },
+        }).html);
+        if (!isRight) {
+          out.push(renderSingle(dev, 'toy-teddy.png', 42.5, 93.2, 12.2, 22).html);
+          out.push(renderSingle(dev, 'toy-ball.png', 56.5, 93.5, 10.2, 22).html);
+        }
+      } else {
+        out.push(renderBed(dev, 48.0, 65.0, 14.6, 10, {
+          onTopFn: (bBase, bBlanket, zTop) => {
+            if (!isRight) return '';
+            const td = boxWorld(dev, 52.0, 59.5, 7.4, 'toy-teddy.png');
+            return shadowHtml(td, zTop, 0.52, 0.96, 0.90, 0.16, false)
+              + pieceHtml('toy-teddy.png', td, zTop + 1)
+              + sparklesHtml([[td.left - 2.5, td.top - 1, 0.95]]);
+          },
+        }).html);
+        out.push(renderSingle(dev, isRight ? 'pip-dancing.png' : 'pip-waving.png', 29.0, 81.5, 13.4, 15).html);
+        out.push(renderTable(dev, 66.8, 82.0, 10.6, 15, {
+          underFn: (bTbl, z) => {
+            if (!isRight) return '';
+            const bl = boxWorld(dev, 66.8, 81.5, 5.8, 'toy-ball.png');
+            return shadowHtml(bl, z, 0.52, 0.97, 0.85, 0.16, false)
+              + pieceHtml('toy-ball.png', bl, z + 1, 'piece--under')
+              + sparklesHtml([[bl.left - 2.5, bl.top - 1, 0.9]]);
+          },
+        }).html);
+        if (!isRight) {
+          out.push(renderSingle(dev, 'toy-teddy.png', 42.0, 88.8, 7.4, 22).html);
+          out.push(renderSingle(dev, 'toy-ball.png', 59.5, 88.8, 6.2, 22).html);
+        }
+      }
+      return out.join('');
+    },
+  },
+  {
+    id: 'extra',
+    titleHe: 'רמז עדין (גרב + זנבון) ומסיבת 4 בלוטים',
+    titleEn: 'Gentle wrong-try hint (sock + tail wiggle) & 4-acorn lantern party',
+    badgeHe: 'ללא צופר וללא איקס אדום', badgeEn: 'No buzzer, no red X',
+    btnAHe: 'רמז עדין בטעות', btnAEn: 'Gentle hint',
+    btnBHe: 'מסיבת עששיות (4 בלוטים)', btnBEn: 'Lantern party (4 acorns)',
+    hearsAHe: '״לא בארגז — יש שם רק גרב! הקשיבו שוב: <strong>על</strong> המיטה…״ (בליטה קטנה וזנבון)',
+    hearsBHe: '״ארבעה בלוטים! העששיות נדלקות וכולם רוקדים!״',
+    hearsAEn: '"Not in the toy box — just a striped sock! Listen again: <strong>ON</strong> the bed…" (little bump &amp; wiggling tail)',
+    hearsBEn: '"Four acorns! The lanterns light up and everyone dances!"',
+    render(devKey, isParty) {
+      const dev = DEV[devKey], P = devKey === 'phone';
+      const out = [];
+      if (!isParty) {
+        /* Wrong-try showcase (Step 1): child tapped the toy box -> striped sock pops up inside;
+           Pip stays hidden under the bumped blanket on the bed with ONLY his fluffy tail tip wiggling out from under the quilt! (No duplicate Pip.) */
+        out.push(renderShelfAcorns(dev, 1));
+        if (!P) {
+          out.push(renderToybox(dev, 24.5, 87.5, 16.5, 14, (bBack, bFront, zIn) => {
+            const sk = boxWorld(dev, 24.5, 80.5, 10.2, 'toy-sock.png');
+            return pieceHtml('toy-sock.png', sk, zIn, '', 'transform:rotate(-10deg);');
+          }).html);
+          out.push(renderBed(dev, 64.0, 83.5, 25.0, 12, {
+            bumped: true,
+            underBlanketFn: (bBase, bBlanket, zUnder) => {
+              const tl = boxWorld(dev, 74.5, 74.0, 10.2, 'pip-tail.png');
+              return pieceHtml('pip-tail.png', tl, zUnder, '', 'transform:rotate(26deg);');
+            },
+          }).html);
+        } else {
+          out.push(renderBed(dev, 50.0, 65.5, 14.8, 10, {
+            bumped: true,
+            underBlanketFn: (bBase, bBlanket, zUnder) => {
+              const tl = boxWorld(dev, 65.5, 59.8, 6.6, 'pip-tail.png');
+              return pieceHtml('pip-tail.png', tl, zUnder, '', 'transform:rotate(26deg);');
+            },
+          }).html);
+          out.push(renderToybox(dev, 33.8, 84.5, 9.4, 14, (bBack, bFront, zIn) => {
+            const sk = boxWorld(dev, 33.8, 80.5, 6.0, 'toy-sock.png');
+            return pieceHtml('toy-sock.png', sk, zIn, '', 'transform:rotate(-10deg);');
+          }).html);
+          out.push(renderTable(dev, 67.2, 85.0, 10.6, 14).html);
+        }
+      } else {
+        /* 4-acorn Lantern Party: all 4 acorns on shelf, all lanterns glowing warmly, Pip + Mouse + Owl dancing with book & acorn cup! */
+        out.push(renderShelfAcorns(dev, 4));
+        out.push(renderLanternsGlow(dev));
+        if (!P) {
+          out.push(renderSingle(dev, 'mouse-happy.png', 31.5, 87.0, 17.5, 16).html);
+          const pd = renderSingle(dev, 'pip-dancing.png', 50.0, 89.5, 23.5, 18);
+          out.push(pd.html);
+          out.push(renderSingle(dev, 'owl-happy.png', 68.5, 87.0, 19.0, 16).html);
+          out.push(renderSingle(dev, 'toy-acorn-cup.png', 20.5, 90.0, 10.2, 20).html);
+          out.push(renderSingle(dev, 'toy-book.png', 79.0, 90.5, 10.0, 20).html);
+          out.push(sparklesHtml([[38, 64, 1.0], [50, 58, 1.15], [62, 64, 1.0], [26, 70, 0.85], [74, 69, 0.85]]));
+        } else {
+          out.push(renderSingle(dev, 'mouse-happy.png', 29.5, 76.5, 11.2, 16).html);
+          out.push(renderSingle(dev, 'owl-happy.png', 69.5, 76.5, 11.4, 16).html);
+          out.push(renderSingle(dev, 'pip-dancing.png', 50.0, 82.5, 14.8, 18).html);
+          out.push(renderSingle(dev, 'toy-acorn-cup.png', 32.0, 88.8, 6.2, 20).html);
+          out.push(renderSingle(dev, 'toy-book.png', 68.0, 88.8, 6.0, 20).html);
+          out.push(sparklesHtml([[28, 60, 0.95], [50, 62, 1.1], [72, 60, 0.95], [40, 52, 0.85], [60, 52, 0.85]]));
+        }
+      }
+      return out.join('');
+    },
+  },
+];
+
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'he';
+const stateOf = {};
+
+function renderScene(sc, devKey, isRight) {
+  const dev = DEV[devKey], c = dev.cam;
+  return `<div class="scene scene--${devKey}">
+    <div class="world" style="left:${c.left}%;top:${c.top}%;width:${c.W}%;height:${c.H}%"><img src="${ART}${dev.bg}" alt="" data-essential></div>
+    <div class="sun-wash"></div>
+    ${sc.render(devKey, isRight)}
+  </div>`;
+}
+
+function renderAllScreens() {
+  const host = document.getElementById('screens');
+  host.innerHTML = '';
+  SCREENS.forEach((sc) => {
+    const isRight = stateOf[sc.id] === 'right';
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.id = `card-${sc.id}`;
+    const title = lang === 'he' ? sc.titleHe : sc.titleEn;
+    const badge = lang === 'he' ? sc.badgeHe : sc.badgeEn;
+    const btnA = lang === 'he' ? sc.btnAHe : sc.btnAEn;
+    const btnB = lang === 'he' ? sc.btnBHe : sc.btnBEn;
+    const hearsLbl = lang === 'he' ? 'הילד שומע:' : 'Child hears:';
+    const hearsTxt = lang === 'he'
+      ? (isRight ? sc.hearsBHe : sc.hearsAHe)
+      : (isRight ? sc.hearsBEn : sc.hearsAEn);
+    const lapLbl = lang === 'he' ? 'מחשב (1280×800)' : 'Laptop (1280×800)';
+    const phLbl  = lang === 'he' ? 'טלפון זקוף (390×844 · bg-phone.jpg)' : 'Phone upright (390×844 · bg-phone.jpg)';
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-titles"><h2>${title}</h2><span class="badge">${badge}</span></div>
+        <div class="switch" role="group">
+          <button type="button" class="${!isRight ? 'active' : ''}" data-sc="${sc.id}" data-st="start">${btnA}</button>
+          <button type="button" class="${isRight ? 'active' : ''}" data-sc="${sc.id}" data-st="right">${btnB}</button>
+        </div>
+      </div>
+      <div class="devices-grid">
+        <div class="dev-col laptop">
+          <div class="dev-label"><span>${lapLbl}</span><span class="dev-sub">16:10</span></div>
+          ${renderScene(sc, 'laptop', isRight)}
+        </div>
+        <div class="dev-col phone">
+          <div class="dev-label"><span>${phLbl}</span><span class="dev-sub">9:19.5</span></div>
+          ${renderScene(sc, 'phone', isRight)}
+        </div>
+      </div>
+      <div class="hears"><strong>${hearsLbl}</strong><span>${hearsTxt}</span></div>`;
+    host.appendChild(card);
+  });
+
+  host.querySelectorAll('.switch button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stateOf[btn.dataset.sc] = btn.dataset.st;
+      renderAllScreens();
+    });
+  });
+}
+
+/* ==================== GALLERY OF ALL 37 ART FILES ==================== */
+const GALLERY = [
+  {
+    he: 'רקעים ועטיפה (3)', en: 'Backgrounds & Cover (3)',
+    items: [
+      { f: 'bg.jpg', cls: 'bg', he: 'רקע חדר בית העץ למחשב (2560×1440)', en: 'Landscape treehouse room (2560×1440)' },
+      { f: 'bg-phone.jpg', cls: 'bg-phone', he: 'רקע זקוף לטלפון (1440×2560)', en: 'Portrait phone room (1440×2560)' },
+      { f: 'cover.jpg', cls: 'cover', he: 'עטיפה (800×800)', en: 'Cover (800×800)' },
+    ],
+  },
+  {
+    he: 'פיפ הסנאי — 8 תנוחות וחלקים', en: 'Pip the Red Squirrel — 8 poses & pieces',
+    items: [
+      { f: 'pip-waving.png', he: 'פיפ מנופף', en: 'Pip waving' },
+      { f: 'pip-eyes-covered.png', he: 'פיפ מכסה עיניים', en: 'Pip eyes covered' },
+      { f: 'pip-peeking.png', he: 'פיפ מציץ (ראש וכפות)', en: 'Pip peeking (head & paws)' },
+      { f: 'pip-popping.png', he: 'פיפ קופץ החוצה', en: 'Pip popping out' },
+      { f: 'pip-giggling.png', he: 'פיפ מצחקק', en: 'Pip giggling' },
+      { f: 'pip-hmm.png', he: 'פיפ ״הממ״ (רמז עדין)', en: 'Pip "hmm" (gentle hint)' },
+      { f: 'pip-dancing.png', he: 'פיפ רוקד', en: 'Pip dancing' },
+      { f: 'pip-tail.png', he: 'זנבון פיפ בלבד', en: 'Pip tail tip alone' },
+    ],
+  },
+  {
+    he: 'החברים — עכבר וינשוף קטן (6)', en: 'Friends — Little Mouse & Little Owl (6)',
+    items: [
+      { f: 'mouse-standing.png', he: 'עכבר עומד', en: 'Mouse standing' },
+      { f: 'mouse-peeking.png', he: 'עכבר מציץ', en: 'Mouse peeking' },
+      { f: 'mouse-happy.png', he: 'עכבר שמח', en: 'Mouse happy' },
+      { f: 'owl-standing.png', he: 'ינשוף עומד', en: 'Owl standing' },
+      { f: 'owl-peeking.png', he: 'ינשוף מציץ', en: 'Owl peeking' },
+      { f: 'owl-happy.png', he: 'ינשוף שמח', en: 'Owl happy' },
+    ],
+  },
+  {
+    he: 'רהיטים בשכבות ובודדים (14)', en: 'Layered & Single Furniture (14)',
+    items: [
+      { f: 'toybox-lid.png', he: 'ארגז צעצועים — מכסה', en: 'Toy box — open lid' },
+      { f: 'toybox-back.png', he: 'ארגז צעצועים — גב ופנים', en: 'Toy box — back & interior' },
+      { f: 'toybox-front.png', he: 'ארגז צעצועים — חזית', en: 'Toy box — front panel' },
+      { f: 'bed-base.png', he: 'מיטה — מסגרת ומזרן', en: 'Bed — frame & mattress' },
+      { f: 'bed-blanket.png', he: 'מיטה — שמיכה חלקה', en: 'Bed — flat blanket' },
+      { f: 'bed-blanket-bump.png', he: 'מיטה — שמיכה עם בליטה', en: 'Bed — bumped blanket' },
+      { f: 'basket-back.png', he: 'סל קלוע — גב ופנים', en: 'Basket — back & handles' },
+      { f: 'basket-front.png', he: 'סל קלוע — דופן קדמית', en: 'Basket — front wall' },
+      { f: 'table.png', he: 'שולחן עץ קטן', en: 'Little wooden table' },
+      { f: 'chair.png', he: 'כיסא עץ', en: 'Wooden chair' },
+      { f: 'plant-pot.png', he: 'עציץ עלים', en: 'Potted plant' },
+      { f: 'lamp.png', he: 'מנורה', en: 'Cozy lamp' },
+      { f: 'cushion-1.png', he: 'כרית רצפה 1 (טרקוטה)', en: 'Floor cushion 1 (terracotta)' },
+      { f: 'cushion-2.png', he: 'כרית רצפה 2 (מרווה)', en: 'Floor cushion 2 (sage)' },
+    ],
+  },
+  {
+    he: 'צעצועים ובלוט (6)', en: 'Toys & Acorn (6)',
+    items: [
+      { f: 'toy-ball.png', he: 'כדור', en: 'Play ball' },
+      { f: 'toy-teddy.png', he: 'דובי', en: 'Teddy bear' },
+      { f: 'toy-book.png', he: 'ספר תמונות', en: 'Picture book' },
+      { f: 'toy-sock.png', he: 'גרב פסים', en: 'Striped sock' },
+      { f: 'toy-acorn-cup.png', he: 'כוס בלוטים', en: 'Cup of acorns' },
+      { f: 'acorn.png', he: 'בלוט מבריק', en: 'Shiny acorn' },
+    ],
+  },
+];
+
+function renderGallery() {
+  const host = document.getElementById('gallery-have');
+  host.innerHTML = GALLERY.map((grp) => `
+    <div class="gal-group">
+      <h3>${lang === 'he' ? grp.he : grp.en}</h3>
+      <div class="gallery">
+        ${grp.items.map((it) => `
+          <figure class="g-item ${it.cls || ''}">
+            <div class="g-img"><img src="${ART}${it.f}" alt="" loading="lazy"></div>
+            <figcaption class="g-cap">${lang === 'he' ? it.he : it.en}</figcaption>
+          </figure>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    el.innerHTML = lang === 'he' ? el.dataset.he : el.dataset.en;
+  });
+  renderAllScreens();
+  renderGallery();
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+});
+
+/* Solo viewport mode for exact 1280x800 and 390x844 screenshots: ?solo=step1&dev=laptop&state=start */
+const qs = new URLSearchParams(location.search);
+if (qs.has('solo')) {
+  const sc = SCREENS.find((s) => s.id === qs.get('solo')) || SCREENS[0];
+  const devKey = qs.get('dev') === 'phone' ? 'phone' : 'laptop';
+  const isRight = qs.get('state') === 'right';
+  document.body.classList.add('solo');
+  document.getElementById('solo').innerHTML = renderScene(sc, devKey, isRight);
+} else {
+  applyLang();
+}
+</script>
+</body>
+</html>
