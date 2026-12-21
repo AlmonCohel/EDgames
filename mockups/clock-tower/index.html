@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>מגדל השעון — מסירה 1 (חלקית): רקע ראשי | The Clock Tower Village — Hand-over 1 (Partial)</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #1d1610;
+    --panel: #2a2017;
+    --panel-deep: #18120d;
+    --border: rgba(242, 198, 114, 0.30);
+    --gold: #f4c973;
+    --terracotta: #d97a4a;
+    --text: #fbf6ec;
+    --muted: #cfc2af;
+  }
+  * { box-sizing: border-box; }
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  bdi { unicode-bidi: isolate; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  img { max-inline-size: 100%; block-size: auto; }
+  code { overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; color: #f7dba0; }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    padding-top: max(10px, env(safe-area-inset-top, 0px));
+    background: rgba(29, 22, 16, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+  .pill {
+    background: linear-gradient(135deg, #f4c973, #d18632);
+    color: #1c1206;
+    font: 700 0.78rem/1 system-ui, sans-serif;
+    padding: 6px 12px;
+    border-radius: 99px;
+  }
+  .bar h1 {
+    margin: 0;
+    font: 700 clamp(1rem, 0.85rem + 1.1vw, 1.28rem)/1.25 system-ui, sans-serif;
+  }
+  .lang-btn {
+    background: rgba(244, 201, 115, 0.14);
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font: 700 0.86rem system-ui, sans-serif;
+    padding: 6px 16px;
+    border-radius: 99px;
+    cursor: pointer;
+    min-block-size: 44px;
+    min-inline-size: 82px;
+  }
+  .lang-btn:hover { background: rgba(244, 201, 115, 0.24); }
+
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 14px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .intro {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px 18px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .intro strong { color: var(--gold); }
+  .intro p { margin: 0 0 6px; }
+  .intro p:last-child { margin: 0; }
+
+  .card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-titles {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+  .card-head h2 {
+    margin: 0;
+    font: 700 clamp(1.06rem, 0.9rem + 1vw, 1.35rem)/1.25 system-ui, sans-serif;
+    color: #fff;
+  }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(244, 201, 115, 0.12);
+    border: 1px solid rgba(244, 201, 115, 0.34);
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  .switch {
+    display: inline-flex;
+    background: rgba(18, 13, 9, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 4px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .switch button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 700 0.8rem system-ui, sans-serif;
+    padding: 8px 11px;
+    border-radius: 20px;
+    cursor: pointer;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .switch button.active {
+    background: linear-gradient(135deg, #f4c973, #d18632);
+    color: #1c1206;
+  }
+
+  /* ==================== LAYERED VILLAGE SCENE ==================== */
+  .scene {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 2px solid rgba(244, 201, 115, 0.36);
+    background: #3d2c1e;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+    -webkit-user-select: none;
+    user-select: none;
+    direction: ltr;
+    container-type: inline-size;
+  }
+  .scene--laptop { aspect-ratio: 1280 / 800; }
+  .scene > * { position: absolute; }
+
+  .world { z-index: 1; }
+  .world img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  /* Code effect only: soft sky / time-of-day atmospheric tint across morning, noon, and sunset. */
+  .sky-tint {
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    transition: background 0.45s ease, opacity 0.45s ease;
+  }
+  .sky-tint[data-time="morning"] {
+    background: linear-gradient(180deg, rgba(255, 166, 178, 0.30) 0%, rgba(255, 204, 152, 0.16) 46%, rgba(255, 224, 178, 0.05) 100%);
+  }
+  .sky-tint[data-time="noon"] {
+    background: radial-gradient(ellipse 68% 58% at 14% 6%, rgba(255, 245, 202, 0.14) 0%, transparent 72%);
+  }
+  .sky-tint[data-time="evening"] {
+    background: linear-gradient(180deg, rgba(235, 118, 56, 0.36) 0%, rgba(244, 156, 74, 0.24) 48%, rgba(92, 48, 32, 0.22) 100%);
+  }
+
+  .caption-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(244, 201, 115, 0.08);
+    border: 1px solid rgba(244, 201, 115, 0.24);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 0.94rem;
+  }
+  .caption-row strong { color: var(--gold); margin-inline-end: 6px; }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .g-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+  }
+  .g-img {
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    background: var(--panel-deep);
+  }
+  .g-img img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .g-cap {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Solo mode for exact 1280x800 Playwright inspection */
+  body.solo { background: #000; }
+  body.solo .bar, body.solo .wrap { display: none; }
+  body.solo #solo { display: block; }
+  #solo { display: none; position: fixed; inset: 0; }
+  #solo .scene { width: 100dvw; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-brand">
+    <span class="pill" data-he="מסירה 1 — חלק ראשון" data-en="Hand-over 1 — Part 1">מסירה 1 — חלק ראשון</span>
+    <h1 data-he="מגדל השעון — רקע הכפר באור יום" data-en="The Clock Tower Village — Daylight Village Stage">מגדל השעון — רקע הכפר באור יום</h1>
+  </div>
+  <button type="button" class="lang-btn" id="lang-btn">English</button>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <p data-he="<strong>סטטוס אמנות (21.12.2026):</strong> הרקע הראשי באור יום (<code>bg.jpg</code>, 2560×1440, 535KB) הושלם בסגנון החימר והעץ המפוסל של Marble Play: מאפייה עם ארובה משמאל, מגדל שעון עם מסגרת עגולה ריקה לחלוטין ודלת קוקייה סגורה במרכז, עץ אלון, בית ספר עם פעמון ובית עם תריסים מימין, וכיכר אבנים פתוחה ורחבה בחזית — ללא דמויות, ללא ספרות וללא מחוגים."
+       data-en="<strong>Art status (2026-12-21):</strong> The master daylight background (<code>bg.jpg</code>, 2560×1440, 535 KB) is complete in the Marble Play sculpted clay-and-wood diorama style: bakery with chimney on the left, clock tower with a completely empty round recess and closed cuckoo door in the center, oak tree, schoolhouse with brass bell and shuttered cottage on the right, and a wide open cobblestone square in front — zero characters, zero numbers, and zero hands painted in."></p>
+    <p data-he="שאר חלקי האמנות (רקע טלפון זקוף, רקעי לילה, פני השעון, מחוגים, טוק הינשוף, הכפריים, חלונות הזמנים, כרטיסי סדר היום, הקוקייה, גלגל השיניים והעטיפה) ממתינים לאיפוס מכסת יצירת התמונות. מסכי 4 השלבים והשעון החי יתווספו מיד כשהחיתוכים האמיתיים ייווצרו — ללא קופסאות מילוי וללא צורות מצוירות בקוד."
+       data-en="The remaining art pieces (portrait phone background, night backgrounds, clock face, hands, Tock the owl, villagers, time-of-day windows, sequence cards, cuckoo, gear, and cover) are queued for the next pass after image quota resets. The 4 step mock screens and live clock will appear as soon as the real cut-outs are generated — with zero placeholder boxes and zero code-drawn object substitutes."></p>
+  </section>
+
+  <!-- Daylight Village Stage Preview (Laptop 1280x800 crop + Code Sky-Tint Effect) -->
+  <section class="card" id="stage-preview">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="במת הכפר — תצוגת מחשב (1280×800)" data-en="Village Stage — Laptop View (1280×800)">במת הכפר — תצוגת מחשב (1280×800)</h2>
+        <span class="badge" data-he="רקע אמנות מלא + הדגמת אפקט גוון שמיים בקוד" data-en="Full painted stage + code sky-tint preview">רקע אמנות מלא + הדגמת אפקט גוון שמיים בקוד</span>
+      </div>
+      <div class="switch" role="group" aria-label="Time of day tint preview" id="time-switch">
+        <button type="button" data-time="morning" data-he="בוקר (גוון ורוד)" data-en="Morning (rose tint)">בוקר (גוון ורוד)</button>
+        <button type="button" data-time="noon" class="active" data-he="צהריים (אור יום)" data-en="Noon (daylight)">צהריים (אור יום)</button>
+        <button type="button" data-time="evening" data-he="ערב (גוון שקיעה)" data-en="Evening (sunset tint)">ערב (גוון שקיעה)</button>
+      </div>
+    </div>
+
+    <div class="scene scene--laptop" id="laptop-scene">
+      <div class="world" style="left:-5.55%;top:0%;width:111.11%;height:100%;">
+        <img src="../../assets/worlds/clock-tower/bg.jpg" alt="The Clock Tower Village sunlit clay-and-wood diorama square">
+      </div>
+      <div class="sky-tint" id="sky-tint" data-time="noon"></div>
+    </div>
+
+    <div class="caption-row">
+      <div id="tint-note"></div>
+    </div>
+    <div class="visually-hidden" aria-live="polite" id="live-status"></div>
+  </section>
+
+  <!-- Art Piece Gallery (real completed assets only) -->
+  <section class="card" id="gallery">
+    <div class="card-head">
+      <div class="card-titles">
+        <h2 data-he="חלקי האמנות שהושלמו (1 קובץ)" data-en="Completed art pieces (1 file)">חלקי האמנות שהושלמו (1 קובץ)</h2>
+        <span class="badge" data-he="bg.jpg · 2560×1440 · 535KB (< 800KB)" data-en="bg.jpg · 2560×1440 · 535 KB (< 800 KB)">bg.jpg · 2560×1440 · 535KB (&lt; 800KB)</span>
+      </div>
+    </div>
+    <div class="gallery">
+      <figure class="g-item">
+        <div class="g-img">
+          <img src="../../assets/worlds/clock-tower/bg.jpg" alt="Master daylight village background bg.jpg">
+        </div>
+        <figcaption class="g-cap"
+          data-he="רקע הכפר באור יום מלא (<bdi>bg.jpg</bdi>, 2560×1440, 535KB): מסגרת שעון עגולה ריקה, דלת קוקייה סגורה, מאפייה, עץ אלון, בית ספר עם פעמון ובית תריסים מעל כיכר אבנים נקייה."
+          data-en="Master daylight village stage (<bdi>bg.jpg</bdi>, 2560×1440, 535 KB): empty round clock recess, closed cuckoo door, bakery, oak tree, schoolhouse with bell, and shuttered cottage above a clear cobblestone square."></figcaption>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<div id="solo"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+let lang = params.get('lang') === 'en' ? 'en' : 'he';
+let currentTime = params.get('time') || 'noon';
+
+const NOTES = {
+  morning: {
+    he: '<strong>אפקט בוקר:</strong> גוון ורוד-אפרסק רך מעל הכפר לקראת פתיחת המאפייה.',
+    en: '<strong>Morning tint:</strong> soft rose-peach sunrise wash across the village as the bakery wakes up.',
+  },
+  noon: {
+    he: '<strong>אור יום מלא (צהריים):</strong> תאורת הרקע המקורית מלמעלה-שמאל — השמש גבוהה מעל כיכר הכפר.',
+    en: '<strong>Full daylight (noon):</strong> native upper-left sunlight from bg.jpg — sun high above the village square.',
+  },
+  evening: {
+    he: '<strong>אפקט ערב:</strong> גוון שקיעה כתום-ענברי חם לפני המעבר לרקע הלילה המואר.',
+    en: '<strong>Evening tint:</strong> warm amber sunset wash before cross-fading to the painted night background.',
+  },
+};
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  document.getElementById('lang-btn').textContent = lang === 'he' ? 'English' : 'עברית';
+  document.querySelectorAll('[data-he]').forEach((el) => {
+    const val = el.getAttribute(lang === 'he' ? 'data-he' : 'data-en');
+    if (el.tagName === 'P' || el.tagName === 'FIGCAPTION') el.innerHTML = val;
+    else el.textContent = val;
+  });
+  updateTintNote();
+}
+
+function updateTintNote() {
+  const noteEl = document.getElementById('tint-note');
+  if (noteEl) noteEl.innerHTML = NOTES[currentTime][lang];
+}
+
+function setTime(t) {
+  if (!NOTES[t]) return;
+  currentTime = t;
+  const tint = document.getElementById('sky-tint');
+  if (tint) tint.dataset.time = t;
+  document.querySelectorAll('#time-switch button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.time === t);
+    b.setAttribute('aria-pressed', b.dataset.time === t ? 'true' : 'false');
+  });
+  updateTintNote();
+  const live = document.getElementById('live-status');
+  if (live) live.textContent = t;
+}
+
+document.getElementById('lang-btn').addEventListener('click', () => {
+  lang = lang === 'he' ? 'en' : 'he';
+  applyLang();
+});
+
+document.querySelectorAll('#time-switch button').forEach((btn) => {
+  btn.addEventListener('click', () => setTime(btn.dataset.time));
+});
+
+if (params.get('solo') === '1') {
+  document.body.classList.add('solo');
+  const solo = document.getElementById('solo');
+  solo.innerHTML = `<div class="scene"><div class="world" style="left:-5.55%;top:0%;width:111.11%;height:100%;"><img src="../../assets/worlds/clock-tower/bg.jpg" alt=""></div><div class="sky-tint" data-time="${currentTime}"></div></div>`;
+}
+
+applyLang();
+setTime(currentTime);
+</script>
+</body>
+</html>
