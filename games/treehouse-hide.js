@@ -164,10 +164,10 @@
   };
 
   const TOYS = {
-    ball:  { id: 'ball',  art: ART.toyBall,     putVoice: 'th-put-ball',  rightVoice: 'th-right-ball',  wantsVoice: 'th-pip-wants-ball',  he: 'הכדור',       en: 'ball',      hL: 10.4, hP: 9.0 },
-    teddy: { id: 'teddy', art: ART.toyTeddy,    putVoice: 'th-put-teddy', rightVoice: 'th-right-teddy', wantsVoice: 'th-pip-wants-teddy', he: 'הדובי',       en: 'teddy',     hL: 12.0, hP: 9.4 },
-    book:  { id: 'book',  art: ART.toyBook,     putVoice: 'th-put-book',  rightVoice: 'th-right-book',  wantsVoice: 'th-pip-wants-book',  he: 'הספר',        en: 'book',      hL: 10.2, hP: 9.0 },
-    cup:   { id: 'cup',   art: ART.toyAcornCup, putVoice: 'th-put-cup',   rightVoice: 'th-right-cup',   wantsVoice: 'th-pip-wants-cup',   he: 'כוס הבלוטים', en: 'acorn cup', hL: 10.4, hP: 9.0 },
+    ball:  { id: 'ball',  art: ART.toyBall,     putVoice: 'th-put-ball',  rightVoice: 'th-right-ball',  wantsVoice: 'th-pip-wants-ball',  he: 'הכדור',       en: 'ball',      hL: 10.4, hP: 12.4 },
+    teddy: { id: 'teddy', art: ART.toyTeddy,    putVoice: 'th-put-teddy', rightVoice: 'th-right-teddy', wantsVoice: 'th-pip-wants-teddy', he: 'הדובי',       en: 'teddy',     hL: 12.0, hP: 13.0 },
+    book:  { id: 'book',  art: ART.toyBook,     putVoice: 'th-put-book',  rightVoice: 'th-right-book',  wantsVoice: 'th-pip-wants-book',  he: 'הספר',        en: 'book',      hL: 10.2, hP: 12.2 },
+    cup:   { id: 'cup',   art: ART.toyAcornCup, putVoice: 'th-put-cup',   rightVoice: 'th-right-cup',   wantsVoice: 'th-pip-wants-cup',   he: 'כוס הבלוטים', en: 'acorn cup', hL: 10.4, hP: 12.4 },
   };
 
   const ANIMALS = {
@@ -181,9 +181,9 @@
       he: 'פיפ',
       en: 'Pip',
       hL: 21.5,
-      hP: 13.0,
+      hP: 16.4,
       peekHL: 14.0,
-      peekHP: 8.6,
+      peekHP: 11.2,
     },
     mouse: {
       id: 'mouse',
@@ -195,9 +195,9 @@
       he: 'העכבר',
       en: 'Mouse',
       hL: 16.0,
-      hP: 10.0,
+      hP: 13.6,
       peekHL: 10.4,
-      peekHP: 6.4,
+      peekHP: 8.8,
     },
     owl: {
       id: 'owl',
@@ -209,9 +209,9 @@
       he: 'הינשוף הקטן',
       en: 'Little Owl',
       hL: 18.2,
-      hP: 11.4,
+      hP: 15.0,
       peekHL: 10.8,
-      peekHP: 6.6,
+      peekHP: 9.2,
     },
   };
 
@@ -489,32 +489,32 @@
   function buildStep3Rounds() {
     /* 4 rounds, asking for each of the 4 place words (behind, in-front, next-to, between)
        once in random order. Each round places Pip, Mouse, Owl at 3 distinct place words.
-       Target friend is never in the same slot or same animal twice in a row. */
+       'behind' ALWAYS uses the solid plant pot (never thin chair or lamp); 'between' uses
+       cushions. Target friend is never in the same slot or same animal twice in a row. */
     const allPreps = EDKit.shuffle(['behind', 'in-front', 'next-to', 'between']);
     let prevAnsSlot = -1;
     let prevAnsAnimal = '';
     let prevPropSlots = {};
 
-    const singleProps = ['plant', 'lamp', 'chair'];
-
-    return allPreps.map((ansPrep, idx) => {
-      /* Pick 3 distinct prepositions including ansPrep */
+    return allPreps.map((ansPrep) => {
       const others = EDKit.shuffle(['behind', 'in-front', 'next-to', 'between'].filter((p) => p !== ansPrep)).slice(0, 2);
       const preps = EDKit.shuffle([ansPrep, ...others]);
 
       /* Assign 3 animals so answer animal !== prevAnsAnimal */
-      let animals = EDKit.shuffle(['pip', 'mouse', 'owl']);
+      const animals = EDKit.shuffle(['pip', 'mouse', 'owl']);
       const ansPrepIdx = preps.indexOf(ansPrep);
       if (animals[ansPrepIdx] === prevAnsAnimal) {
         const swapWith = (ansPrepIdx + 1) % 3;
         [animals[ansPrepIdx], animals[swapWith]] = [animals[swapWith], animals[ansPrepIdx]];
       }
 
-      /* Assign props: 'between' always uses 'cushions', others get distinct single props */
-      const propsOrder = EDKit.shuffle(singleProps);
+      /* 'behind' ALWAYS gets solid 'plant'; 'between' ALWAYS gets 'cushions'.
+         Remaining preps ('in-front', 'next-to') get distinct remaining props. */
+      const hasBehind = preps.includes('behind');
+      const otherProps = EDKit.shuffle(hasBehind ? ['lamp', 'chair'] : ['plant', 'lamp', 'chair']);
       let pi = 0;
       const stations = preps.map((prep, i) => {
-        const prop = prep === 'between' ? 'cushions' : propsOrder[pi++];
+        const prop = prep === 'between' ? 'cushions' : (prep === 'behind' ? 'plant' : otherProps[pi++]);
         return {
           animal: animals[i],
           prep,
@@ -524,17 +524,16 @@
         };
       });
 
-      /* Assign slots (0 = left / upper-left, 1 = center / front-rug, 2 = right / upper-right).
-         Keep 'cushions' (between) on slot 1 (wide center / front rug) when present so it
-         always fits cleanly on portrait phone, while swapping slots 0 & 2 and ensuring
-         answer slot !== prevAnsSlot! */
-      const cushionIdx = stations.findIndex((s) => s.furniture === 'cushions');
+      /* Keep the widest station ('between' if present, else 'next-to') on slot 1 (wide center /
+         front rug), while swapping slots 0 & 2 so answer slot !== prevAnsSlot. */
+      const wideIdx = stations.findIndex((s) => s.prep === 'between');
+      const centerIdx = wideIdx >= 0 ? wideIdx : stations.findIndex((s) => s.prep === 'next-to');
       let slotAssign;
-      if (cushionIdx >= 0) {
-        const otherIdxs = [0, 1, 2].filter((i) => i !== cushionIdx);
+      if (centerIdx >= 0) {
+        const otherIdxs = [0, 1, 2].filter((i) => i !== centerIdx);
         const candidates = [
-          { [cushionIdx]: 1, [otherIdxs[0]]: 0, [otherIdxs[1]]: 2 },
-          { [cushionIdx]: 1, [otherIdxs[0]]: 2, [otherIdxs[1]]: 0 },
+          { [centerIdx]: 1, [otherIdxs[0]]: 0, [otherIdxs[1]]: 2 },
+          { [centerIdx]: 1, [otherIdxs[0]]: 2, [otherIdxs[1]]: 0 },
         ];
         const ansIdx = stations.findIndex((s) => s.isAnswer);
         const valid = candidates.filter((c) => c[ansIdx] !== prevAnsSlot);
@@ -562,7 +561,8 @@
 
   function buildStep4Rounds() {
     /* 4 rounds covering ALL 7 place words (in, on, under, behind, in-front, next-to, between).
-       Two toys on the rug; two furniture stations swap slots between rounds. */
+       Two toys on the rug; two furniture stations swap sides between rounds.
+       'behind' is ONLY on solid 'plant' (never chair or lamp). */
     const templates = EDKit.shuffle([
       {
         id: 'on-under',
@@ -600,8 +600,8 @@
       {
         id: 'infront-nextto',
         stations: [
-          { furniture: 'lamp',  zones: ['in-front', 'behind', 'next-to'] },
-          { furniture: 'chair', zones: ['next-to', 'on', 'behind'] },
+          { furniture: 'lamp',  zones: ['in-front', 'next-to'] },
+          { furniture: 'chair', zones: ['next-to', 'on', 'under'] },
         ],
         jobs: [
           { furniture: 'lamp',  prep: 'in-front' },
@@ -613,10 +613,8 @@
     let flipOrder = Math.random() < 0.5;
     return templates.map((tpl) => {
       const pickedToys = EDKit.shuffle(['teddy', 'ball', 'book', 'cup']).slice(0, 2);
-      /* Swap left/right (or upper/lower-right on phone) between consecutive rounds. */
       flipOrder = !flipOrder;
       const slots = flipOrder ? [0, 1] : [1, 0];
-      /* Always keep cushions on upper wide slot (slot 0) on phone if present, or swap cleanly. */
       const stations = tpl.stations.map((st, i) => ({
         ...st,
         slot: st.furniture === 'cushions' ? 0 : (tpl.stations.some((x) => x.furniture === 'cushions') ? 1 : slots[i]),
@@ -634,6 +632,7 @@
       return {
         step: 4,
         templateId: tpl.id,
+        flipSide: flipOrder,
         stations,
         jobs,
         rugOrder: EDKit.shuffle([0, 1]),
@@ -818,6 +817,7 @@
       opacity: var(--rim, 0.24);
     }
     .th-piece--under { --exposure: 0.87; --face-shade: 0.18; --rim: 0.10; }
+    .th-piece--behind { --exposure: 0.91; --face-shade: 0.16; --rim: 0.14; }
     .th-piece--shelf { --exposure: 0.94; --face-shade: 0.14; --rim: 0.22; }
     .th-piece--lit img {
       filter: saturate(1.06) contrast(0.98) sepia(0.04) brightness(1.06) drop-shadow(0 0 12px rgba(255, 224, 128, 0.85));
@@ -918,9 +918,17 @@
     .th-toy-btn .th-piece img {
       object-fit: contain;
     }
+    .th-stage.is-portrait .th-hit-btn {
+      min-width: 80px;
+      min-height: 80px;
+    }
     .th-stage.is-portrait .th-toy-btn {
-      min-width: 64px;
-      min-height: 64px;
+      min-width: 80px;
+      min-height: 80px;
+    }
+    .th-stage.is-portrait .th-toy-btn::after {
+      width: max(100%, 80px);
+      height: max(100%, 80px);
     }
     .th-toy-btn.is-selected {
       transform: translateY(-9px) scale(1.10);
@@ -1427,18 +1435,68 @@
 
     /* ---- Composite Layered Furniture Renderers (matching approved mock-up!) ---- */
     const FURN_H = {
-      toybox:   { L: 16.2, P: 9.6  },
-      basket:   { L: 17.6, P: 10.8 },
-      bed:      { L: 22.8, P: 13.4 },
-      table:    { L: 19.4, P: 10.6 },
-      chair:    { L: 22.0, P: 12.8 },
-      plant:    { L: 23.6, P: 14.6 },
-      lamp:     { L: 27.0, P: 16.4 },
-      cushions: { L: 12.2, P: 8.0  },
+      toybox:   { L: 16.2, P: 13.2 },
+      basket:   { L: 17.6, P: 14.8 },
+      bed:      { L: 22.8, P: 17.2 },
+      table:    { L: 19.4, P: 14.6 },
+      chair:    { L: 22.0, P: 17.4 },
+      plant:    { L: 23.6, P: 18.6 },
+      lamp:     { L: 27.0, P: 22.0 },
+      cushions: { L: 12.2, P: 10.4 },
+    };
+
+    const FURN_ART = {
+      toybox: ART.toyboxBack,
+      basket: ART.basketBack,
+      bed: ART.bedBase,
+      table: ART.table,
+      chair: ART.chair,
+      plant: ART.plantPot,
+      lamp: ART.lamp,
+      cushions: ART.cushion1,
     };
 
     function furnH(type) {
       return isPortrait ? FURN_H[type].P : FURN_H[type].L;
+    }
+
+    function furnW(type) {
+      const h = furnH(type);
+      const art = FURN_ART[type];
+      const [nw, nh] = IMG_DIM[art] || [300, 300];
+      return h * (nw / nh) / worldAr();
+    }
+
+    /* Keep horizontal box centers >= 10% away from visible screen edges (world [11.6..88.4] on 390x844). */
+    function clampWorldCenterX(wx, wPct, minMargin = null) {
+      const margin = minMargin != null ? minMargin : (isPortrait ? 11.8 : 10.2);
+      const minX = margin + wPct / 2;
+      const maxX = 100 - margin - wPct / 2;
+      if (minX > maxX) return 50;
+      return Math.max(minX, Math.min(maxX, wx));
+    }
+
+    /* Guarantee every portrait phone hit box is >= 80px x 80px centered on target and inside margins. */
+    function ensureMinTapBox(box) {
+      if (!isPortrait) return box;
+      const ww = parseFloat(worldEl.style.width) || (stageH * PORTRAIT_AR);
+      const wh = parseFloat(worldEl.style.height) || stageH;
+      const minW = (80 / Math.max(240, ww)) * 100;
+      const minH = (80 / Math.max(240, wh)) * 100;
+      let { left, top, width, height } = box;
+      if (width < minW) {
+        const cx = left + width / 2;
+        width = minW;
+        left = cx - width / 2;
+      }
+      if (height < minH) {
+        const cy = top + height / 2;
+        height = minH;
+        top = cy - height / 2;
+      }
+      if (left < 11.5) left = 11.5;
+      if (left + width > 88.5) left = Math.max(11.5, 88.5 - width);
+      return { left, top, width, height };
     }
 
     function renderSingle(file, wx, wy, hW, z, opts = {}) {
@@ -1540,7 +1598,6 @@
       if (opts.hint) parts.push(hintHaloHtml(bCh, zBase - 2));
       parts.push(shadowHtml(bCh, zBase - 1, 0.55, 0.975, 1.06, 0.22, true));
       parts.push(shadowHtml(bCh, zBase - 1, 0.48, 0.970, 0.82, 0.12, false));
-      if (opts.behindFn) parts.push(opts.behindFn(bCh, zBase));
       if (opts.underFn) parts.push(opts.underFn(bCh, zBase));
       parts.push(pieceHtml(ART.chair, bCh, zBase + 2));
       if (opts.onTopFn) parts.push(opts.onTopFn(bCh, zBase + 3));
@@ -1566,7 +1623,6 @@
       const bLm = boxWorld(wx, wy, hLm, ART.lamp);
       const parts = [];
       if (opts.hint) parts.push(hintHaloHtml(bLm, zBase - 2));
-      if (opts.behindFn) parts.push(opts.behindFn(bLm, zBase));
       parts.push(shadowHtml(bLm, zBase + 1, 0.55, 0.985, 1.15, 0.18, true));
       parts.push(shadowHtml(bLm, zBase + 1, 0.50, 0.980, 0.86, 0.11, false));
       parts.push(pieceHtml(ART.lamp, bLm, zBase + 2));
@@ -1577,14 +1633,14 @@
     function renderCushions(wx, wy, zBase, opts = {}) {
       const hC1 = furnH('cushions');
       const hC2 = hC1 * 0.96;
-      const spread = isPortrait ? 20.5 : 10.6;
+      const spread = isPortrait ? 22.8 : 10.2;
       const b1 = boxWorld(wx - spread, wy + 0.6, hC1, ART.cushion1);
       const b2 = boxWorld(wx + spread, wy, hC2, ART.cushion2);
       const union = {
         left: b1.left,
-        top: Math.min(b1.top, b2.top) - (isPortrait ? 4.5 : 6.0),
+        top: Math.min(b1.top, b2.top) - (isPortrait ? 3.0 : 5.5),
         width: (b2.left + b2.width) - b1.left,
-        height: (Math.max(b1.top + b1.height, b2.top + b2.height)) - (Math.min(b1.top, b2.top) - (isPortrait ? 4.5 : 6.0)),
+        height: (Math.max(b1.top + b1.height, b2.top + b2.height)) - (Math.min(b1.top, b2.top) - (isPortrait ? 3.0 : 5.5)),
       };
       const parts = [];
       if (opts.hint) parts.push(hintHaloHtml(union, zBase - 2));
@@ -1595,15 +1651,17 @@
       parts.push(shadowHtml(b2, zBase - 1, 0.50, 0.86, 0.92, 0.22, false));
       parts.push(pieceHtml(ART.cushion2, b2, zBase));
       if (opts.betweenFn) parts.push(opts.betweenFn(wx, wy - 0.8, union, zBase + 2));
-      if (opts.inFrontFn) parts.push(opts.inFrontFn(wx, wy + (isPortrait ? 3.5 : 4.2), union, zBase + 4));
+      if (opts.inFrontFn) parts.push(opts.inFrontFn(wx, wy + (isPortrait ? 3.2 : 3.8), union, zBase + 4));
       return { html: parts.join(''), b: union, b1, b2 };
     }
 
     /* ---- Helper: render a placed toy cleanly inside/on/under/behind/in-front/next-to/between ---- */
-    function renderPlacedToyAt(toyId, furn, prep, wx, wy, bFurn, z, extraCls = '') {
+    function renderPlacedToyAt(toyId, furn, prep, wx, wy, bFurn, z, extraCls = '', nextSide = null) {
       const toy = TOYS[toyId];
       const baseH = isPortrait ? (toy.hP * 0.78) : toy.hL;
-      const h = baseH * (prep === 'under' ? 0.86 : 0.94);
+      const h = baseH * (prep === 'under' ? 0.84 : (prep === 'behind' ? 1.02 : 0.94));
+      const [tw, th] = IMG_DIM[toy.art] || [260, 260];
+      const toyW = h * (tw / th) / worldAr();
       let tx = wx;
       let ty = wy;
       let cls = extraCls;
@@ -1630,20 +1688,25 @@
         ty = furn === 'table' ? wy - bFurn.height * 0.04 : wy - bFurn.height * 0.02;
         cls = `${cls} th-piece--under`.trim();
       } else if (prep === 'behind') {
-        tx = wx + bFurn.width * (isPortrait ? 0.28 : 0.24);
-        ty = wy - bFurn.height * 0.42;
+        /* Drawn at lower z-order behind solid plant pot so the terracotta pot covers ~half the toy! */
+        const side = wx > 55 ? -1 : 1;
+        tx = wx + side * bFurn.width * (isPortrait ? 0.35 : 0.30);
+        ty = wy - bFurn.height * 0.05;
+        cls = `${cls} th-piece--behind`.trim();
         needsShadow = false;
       } else if (prep === 'in-front') {
-        tx = wx - bFurn.width * 0.06;
-        ty = wy + (isPortrait ? 2.6 : 3.2);
+        /* Clearly overlapping the lower front of the piece */
+        tx = wx;
+        ty = wy + (isPortrait ? 2.8 : 3.4);
       } else if (prep === 'between') {
         tx = wx;
         ty = wy - 0.5;
       } else if (prep === 'next-to') {
-        const dirSide = wx > 52 ? -1 : 1;
-        const gap = bFurn.width * 0.62 + (isPortrait ? 5.5 : 3.6);
-        tx = wx + dirSide * gap;
-        ty = wy + 0.5;
+        /* Exact same floor depth with a clear horizontal gap */
+        const dirSide = nextSide != null ? nextSide : (wx > 52 ? -1 : 1);
+        const gap = isPortrait ? 3.5 : 2.2;
+        tx = wx + dirSide * (bFurn.width / 2 + toyW / 2 + gap);
+        ty = wy;
       }
 
       const tb = boxWorld(tx, ty, h, toy.art);
@@ -1656,19 +1719,22 @@
     }
 
     /* ---- Slot Coordinates (tested across 1280×800, 1024×768, 1460×640, 390×844) ---- */
-    function step1SlotPos(slot, count) {
+    function step1SlotPos(slot, count, furn) {
       const n = narrowLandscape();
       if (isPortrait) {
+        const w = furnW(furn);
         if (count === 2) {
           return slot === 0
-            ? { wx: 34.5, wy: 78.0, z: 14 }
-            : { wx: 66.5, wy: 78.5, z: 16 };
+            ? { wx: clampWorldCenterX(34.0, w), wy: 67.5, z: 12 }
+            : { wx: clampWorldCenterX(66.0, w), wy: 90.5, z: 16 };
         }
-        return [
-          { wx: 33.8, wy: 84.5, z: 14 },
-          { wx: 50.0, wy: 65.5, z: 10 },
-          { wx: 67.2, wy: 85.0, z: 16 },
-        ][slot];
+        /* 3 staggered tiers across the full floor so bed/table/toybox never overlap */
+        const tiers = [
+          { wx: clampWorldCenterX(66.0, w), wy: 56.8, z: 10 },
+          { wx: clampWorldCenterX(34.0, w), wy: 74.6, z: 14 },
+          { wx: clampWorldCenterX(66.0, w), wy: 92.4, z: 18 },
+        ];
+        return tiers[slot];
       }
       if (count === 2) {
         return slot === 0
@@ -1682,176 +1748,313 @@
       ][slot];
     }
 
-    function step2SlotPos(slot, furn) {
+    function step2LayoutPhone(furniture) {
+      /* On portrait phone, bed (48% wide) gets Row 2 (alternating left/right with Pip),
+         while the other two pieces share Row 1 side-by-side (swapping left/right by slot). */
+      const bedItem = furniture.find((f) => f.furniture === 'bed');
+      const others = furniture.filter((f) => f.furniture !== 'bed').sort((a, b) => a.slot - b.slot);
+      const bedRight = bedItem.slot !== 0;
+      const map = {};
+      const w0 = furnW(others[0].furniture);
+      const w1 = furnW(others[1].furniture);
+      map[others[0].furniture] = { wx: clampWorldCenterX(26.0, w0), wy: 53.6, z: 10 };
+      map[others[1].furniture] = { wx: clampWorldCenterX(74.0, w1), wy: 53.6, z: 11 };
+      const wBed = furnW('bed');
+      map.bed = { wx: clampWorldCenterX(bedRight ? 64.0 : 36.0, wBed), wy: 77.8, z: 15 };
+      return {
+        posByFurn: map,
+        pipWx: bedRight ? 24.0 : 76.0,
+        pipWy: 75.5,
+        toyWx: bedRight ? 26.0 : 74.0,
+        toyWy: 92.8,
+      };
+    }
+
+    function step2SlotPosLandscape(slot, furn) {
       const n = narrowLandscape();
-      if (isPortrait) {
-        /* Matches approved mock-up Step 2 phone: 2 upper-row slots + 1 mid-right slot (Pip sits mid-left!).
-           Pull wider 'bed' slightly inward so it always stays >= 10% from screen edges. */
-        const base = [
-          { wx: 33.0, wy: 62.5, z: 10 },
-          { wx: 69.5, wy: 67.2, z: 11 },
-          { wx: 66.0, wy: 81.2, z: 15 },
-        ][slot];
-        if (furn === 'bed' && slot > 0) return { ...base, wx: 62.5 };
-        if (furn === 'bed' && slot === 0) return { ...base, wx: 39.5 };
-        return base;
-      }
-      /* Matches approved mock-up Step 2 laptop: Pip far-left, 3 furniture pieces spaced clearly across floor */
       const base = [
-        { wx: n ? 40.5 : 39.5, wy: 79.6, z: 10 },
-        { wx: n ? 60.5 : 62.0, wy: 86.2, z: 15 },
-        { wx: n ? 78.5 : 81.8, wy: 83.2, z: 12 },
+        { wx: n ? 39.0 : 38.0, wy: 76.0, z: 10 },
+        { wx: n ? 59.0 : 59.5, wy: 79.0, z: 15 },
+        { wx: n ? 80.5 : 83.0, wy: 77.0, z: 12 },
       ][slot];
-      if (furn === 'bed' && slot === 1) return { ...base, wx: n ? 59.5 : 60.5 };
-      if (furn === 'bed' && slot === 2) return { ...base, wx: n ? 76.0 : 79.0 };
+      if (furn === 'bed' && slot === 1) return { ...base, wx: n ? 58.0 : 58.5 };
+      if (furn === 'bed' && slot === 2) return { ...base, wx: n ? 78.5 : 81.0 };
       return base;
     }
 
-    function step3SlotPos(slot) {
+    function step3Layout(stations) {
       const n = narrowLandscape();
+      const posByAnimal = {};
       if (isPortrait) {
-        /* Row 1: left (0) & right (2); Row 2 front rug: center (1, roomy for between!) */
-        return [
-          { wx: 29.5, wy: 69.8, z: 12 },
-          { wx: 50.0, wy: 86.2, z: 18 },
-          { wx: 70.5, wy: 69.2, z: 12 },
-        ][slot];
+        const hasBetween = stations.some((s) => s.prep === 'between');
+        const hasNextTo = stations.some((s) => s.prep === 'next-to');
+        if (hasBetween && hasNextTo) {
+          /* Two wide stations (between + next-to) + 1 compact station -> 3 clean vertical tiers */
+          const compact = stations.find((s) => s.prep !== 'between' && s.prep !== 'next-to');
+          const nextSt = stations.find((s) => s.prep === 'next-to');
+          const betSt = stations.find((s) => s.prep === 'between');
+          const compactLeft = compact.slot === 0;
+          const cw = furnW(compact.furniture);
+          posByAnimal[compact.animal] = {
+            wx: clampWorldCenterX(compactLeft ? 30.0 : 70.0, cw),
+            wy: 53.4,
+            z: 10,
+          };
+          /* Put the next-to prop on the opposite side from the top compact piece so tall lamp clears it */
+          posByAnimal[nextSt.animal] = {
+            wx: 50.0,
+            wy: 74.2,
+            z: 14,
+            nextSide: compactLeft ? -1 : 1,
+          };
+          posByAnimal[betSt.animal] = { wx: 50.0, wy: 93.4, z: 18 };
+        } else {
+          /* Two compact stations (upper row side-by-side) + 1 wide station (lower floor centered) */
+          const wide = stations.find((s) => s.prep === 'between' || s.prep === 'next-to');
+          const compacts = stations.filter((s) => s !== wide).sort((a, b) => a.slot - b.slot);
+          posByAnimal[compacts[0].animal] = {
+            wx: clampWorldCenterX(29.0, furnW(compacts[0].furniture)),
+            wy: 65.5,
+            z: 12,
+          };
+          posByAnimal[compacts[1].animal] = {
+            wx: clampWorldCenterX(71.0, furnW(compacts[1].furniture)),
+            wy: 65.5,
+            z: 12,
+          };
+          posByAnimal[wide.animal] = {
+            wx: 50.0,
+            wy: 91.5,
+            z: 18,
+            nextSide: compacts[0].slot === 0 ? 1 : -1,
+          };
+        }
+        return posByAnimal;
       }
-      return [
-        { wx: n ? 27.0 : 23.5, wy: 86.5, z: 13 },
-        { wx: 51.0,            wy: 88.2, z: 16 },
-        { wx: n ? 74.5 : 78.5, wy: 85.5, z: 13 },
-      ][slot];
+
+      /* Landscape: 3 spaced stations across floor, keeping >= 10% margins even with next-to pairs */
+      const slots = [
+        { wx: n ? 25.5 : 22.0, wy: 86.5, z: 13 },
+        { wx: 51.5,            wy: 88.2, z: 16 },
+        { wx: n ? 76.0 : 80.0, wy: 85.5, z: 13 },
+      ];
+      stations.forEach((st) => {
+        posByAnimal[st.animal] = { ...slots[st.slot] };
+      });
+      return posByAnimal;
     }
 
-    function step4SlotPos(slot) {
+    function step4Layout(rd) {
       const n = narrowLandscape();
+      const map = {};
       if (isPortrait) {
-        /* Matches approved mock-up Step 4 phone: Station 0 upper-center, Station 1 mid-right (Pip sits mid-left!) */
-        return [
-          { wx: 50.0, wy: 64.8, z: 10 },
-          { wx: 67.5, wy: 81.5, z: 15 },
-        ][slot];
+        const flip = Boolean(rd.flipSide);
+        if (rd.templateId === 'on-under') {
+          const s0 = rd.stations[0];
+          const s1 = rd.stations[1];
+          const s0Left = !flip;
+          map[s0.furniture] = { wx: clampWorldCenterX(s0Left ? 36.0 : 64.0, furnW(s0.furniture)), wy: 51.8, z: 10 };
+          map[s1.furniture] = { wx: clampWorldCenterX(s0Left ? 64.0 : 36.0, furnW(s1.furniture)), wy: 76.2, z: 14 };
+        } else if (rd.templateId === 'in-between') {
+          const boxLeft = !flip;
+          map.cushions = { wx: 50.0, wy: 53.5, z: 10 };
+          map.toybox = {
+            wx: clampWorldCenterX(boxLeft ? 33.5 : 66.5, furnW('toybox')),
+            wy: 78.2,
+            z: 14,
+            nextSide: boxLeft ? 1 : -1,
+          };
+        } else if (rd.templateId === 'behind-in') {
+          const plantLeft = !flip;
+          map.plant = {
+            wx: clampWorldCenterX(plantLeft ? 30.0 : 70.0, furnW('plant')),
+            wy: 59.2,
+            z: 10,
+            nextSide: plantLeft ? 1 : -1,
+          };
+          map.basket = {
+            wx: clampWorldCenterX(plantLeft ? 71.0 : 29.0, furnW('basket')),
+            wy: 78.2,
+            z: 14,
+            nextSide: plantLeft ? -1 : 1,
+          };
+        } else {
+          /* infront-nextto: lamp + chair */
+          const lampLeft = !flip;
+          map.lamp = {
+            wx: clampWorldCenterX(lampLeft ? 29.0 : 71.0, furnW('lamp')),
+            wy: 55.2,
+            z: 10,
+            nextSide: lampLeft ? 1 : -1,
+          };
+          map.chair = {
+            wx: clampWorldCenterX(lampLeft ? 72.0 : 28.0, furnW('chair')),
+            wy: 76.6,
+            z: 14,
+            nextSide: lampLeft ? -1 : 1,
+          };
+        }
+        return {
+          posByFurn: map,
+          pipWx: 22.0,
+          pipWy: 93.0,
+          pipH: 13.8,
+          toySlots: [{ wx: 48.0, wy: 93.5 }, { wx: 75.5, wy: 93.5 }],
+        };
       }
-      /* Matches approved mock-up Step 4 laptop: Pip left, Station 0 center, Station 1 right */
-      return [
-        { wx: n ? 47.0 : 46.5, wy: 81.2, z: 10 },
-        { wx: n ? 73.5 : 77.0, wy: 87.2, z: 15 },
-      ][slot];
+
+      /* Landscape: Pip far-left, Station 0 center (next-to goes LEFT), Station 1 right (next-to goes RIGHT) */
+      rd.stations.forEach((st) => {
+        const isLeft = st.slot === 0;
+        const wx = isLeft ? (n ? 46.5 : 46.0) : (n ? 74.5 : 75.5);
+        const wy = isLeft ? 74.0 : 77.0;
+        map[st.furniture] = {
+          wx,
+          wy,
+          z: isLeft ? 10 : 15,
+          nextSide: isLeft ? -1 : 1,
+        };
+      });
+      return {
+        posByFurn: map,
+        pipWx: n ? 17.0 : 15.5,
+        pipWy: 86.5,
+        pipH: 21.6,
+        toySlots: [{ wx: 38.0, wy: 95.8 }, { wx: 54.0, wy: 95.8 }],
+      };
     }
 
-    /* ---- Build Drop Zones for Step 2 & Step 4 ---- */
-    function zonesForFurniture(furn, wx, wy, b, allowedPreps) {
+    /* ---- Build Drop Zones for Step 2 & Step 4 (strictly non-overlapping, >= 80px on phone) ---- */
+    function zonesForFurniture(furn, wx, wy, b, allowedPreps, nextSide = null) {
       const zones = [];
-      const padX = isPortrait ? 3.2 : 1.6;
-      const padY = isPortrait ? 2.2 : 1.8;
+      const padX = isPortrait ? 1.2 : 1.0;
+      const minZoneH = isPortrait ? 11.4 : 8.0; /* 11.4% of ~716px = 82px >= 80px */
+      const gapY = isPortrait ? 0.2 : 0.2;
 
       if (allowedPreps.includes('in')) {
-        zones.push({
-          id: `in:${furn}`,
-          furniture: furn,
-          prep: 'in',
-          box: {
-            left: b.left - padX,
-            top: b.top - padY * 1.4,
-            width: b.width + padX * 2,
-            height: b.height + padY * 2.2,
-          },
-        });
+        const box = {
+          left: b.left - padX,
+          top: b.top - (isPortrait ? 0.2 : 1.6),
+          width: b.width + padX * 2,
+          height: b.height + (isPortrait ? 0.4 : 2.6),
+        };
+        zones.push({ id: `in:${furn}`, furniture: furn, prep: 'in', box: ensureMinTapBox(box) });
       }
       if (allowedPreps.includes('on') && allowedPreps.includes('under')) {
-        /* Clean non-overlapping vertical split: top half + above = ON, bottom half (legs) = UNDER */
-        const splitY = furn === 'bed' ? b.top + b.height * 0.62 : b.top + b.height * 0.48;
+        /* Non-overlapping vertical split: ON above/top, UNDER bottom/legs, both >= 80px on phone */
+        const midY = furn === 'bed' ? b.top + b.height * 0.60 : b.top + b.height * 0.50;
+        const onH = Math.max(minZoneH, midY - (b.top - (isPortrait ? 0.8 : 4.0)));
+        const underH = Math.max(minZoneH, (b.top + b.height + (isPortrait ? 1.0 : 2.6)) - midY);
+        const onTop = midY - gapY / 2 - onH;
+        const underTop = midY + gapY / 2;
         zones.push({
           id: `on:${furn}`,
           furniture: furn,
           prep: 'on',
-          box: {
-            left: b.left - padX,
-            top: b.top - (isPortrait ? 4.2 : 5.5),
-            width: b.width + padX * 2,
-            height: (splitY - (b.top - (isPortrait ? 4.2 : 5.5))),
-          },
+          box: ensureMinTapBox({ left: b.left - padX, top: onTop, width: b.width + padX * 2, height: onH }),
         });
         zones.push({
           id: `under:${furn}`,
           furniture: furn,
           prep: 'under',
-          box: {
-            left: b.left - padX,
-            top: splitY,
-            width: b.width + padX * 2,
-            height: (b.top + b.height + (isPortrait ? 3.2 : 3.4)) - splitY,
-          },
+          box: ensureMinTapBox({ left: b.left - padX, top: underTop, width: b.width + padX * 2, height: underH }),
         });
       } else if (allowedPreps.includes('on') && !allowedPreps.includes('in')) {
         zones.push({
           id: `on:${furn}`,
           furniture: furn,
           prep: 'on',
-          box: {
+          box: ensureMinTapBox({
             left: b.left - padX,
-            top: b.top - (isPortrait ? 3.2 : 4.0),
+            top: b.top - (isPortrait ? 2.4 : 3.8),
             width: b.width + padX * 2,
-            height: b.height * 0.72 + (isPortrait ? 3.2 : 4.0),
-          },
+            height: Math.max(minZoneH, b.height * 0.72 + (isPortrait ? 2.4 : 3.8)),
+          }),
         });
       }
       if (allowedPreps.includes('between')) {
+        const betH = isPortrait ? 11.5 : (b.height * 0.68);
+        const betTop = isPortrait ? (wy - 13.0) : (b.top - 3.0);
         zones.push({
           id: `between:${furn}`,
           furniture: furn,
           prep: 'between',
-          box: {
-            left: wx - (isPortrait ? 13 : 7.5),
-            top: b.top - (isPortrait ? 2.5 : 3.5),
-            width: isPortrait ? 26 : 15,
-            height: b.height + (isPortrait ? 3.0 : 4.0),
-          },
+          box: ensureMinTapBox({
+            left: wx - (isPortrait ? 14 : 7.5),
+            top: betTop,
+            width: isPortrait ? 28 : 15,
+            height: betH,
+          }),
         });
       }
       if (allowedPreps.includes('behind')) {
-        const topH = b.height * 0.56;
+        const splitY = b.top + b.height * 0.50;
+        const behH = Math.max(minZoneH, splitY - (b.top - (isPortrait ? 2.2 : 3.6)));
         zones.push({
           id: `behind:${furn}`,
           furniture: furn,
           prep: 'behind',
-          box: {
+          box: ensureMinTapBox({
             left: b.left - padX,
-            top: b.top - (isPortrait ? 3.4 : 4.2),
+            top: splitY - gapY / 2 - behH,
             width: b.width + padX * 2,
-            height: topH + (isPortrait ? 3.4 : 4.2),
-          },
+            height: behH,
+          }),
         });
       }
       if (allowedPreps.includes('in-front')) {
-        const y0 = furn === 'cushions' ? b.top + b.height * 0.72 : b.top + b.height * 0.56;
+        let y0, hFront;
+        if (furn === 'cushions') {
+          y0 = isPortrait ? (wy - 1.3) : (b.top + b.height * 0.68);
+          hFront = isPortrait ? 11.5 : Math.max(minZoneH, (b.top + b.height + 4.5) - y0);
+        } else if (allowedPreps.includes('behind')) {
+          const splitY = b.top + b.height * 0.50;
+          y0 = splitY + gapY / 2;
+          hFront = Math.max(minZoneH, (b.top + b.height + (isPortrait ? 2.2 : 4.2)) - y0);
+        } else {
+          y0 = b.top + b.height * 0.48;
+          hFront = Math.max(minZoneH, (b.top + b.height + (isPortrait ? 1.4 : 4.2)) - y0);
+        }
         zones.push({
           id: `in-front:${furn}`,
           furniture: furn,
           prep: 'in-front',
-          box: {
+          box: ensureMinTapBox({
             left: b.left - padX,
             top: y0,
             width: b.width + padX * 2,
-            height: (b.top + b.height + (isPortrait ? 4.4 : 5.2)) - y0,
-          },
+            height: hFront,
+          }),
         });
       }
       if (allowedPreps.includes('next-to')) {
-        const dirSide = wx > 52 ? -1 : 1;
-        const zw = isPortrait ? 22 : 13;
-        const zLeft = dirSide > 0 ? (b.left + b.width + 0.4) : (b.left - zw - 0.4);
+        const dirSide = nextSide != null ? nextSide : (wx > 52 ? -1 : 1);
+        const gapX = isPortrait ? 3.5 : 1.6;
+        let zLeft, zw;
+        if (isPortrait) {
+          if (dirSide > 0) {
+            zLeft = b.left + b.width + padX + gapX;
+            zw = Math.max(21.0, 88.2 - zLeft);
+          } else {
+            const zRight = b.left - padX - gapX;
+            zLeft = 11.8;
+            zw = Math.max(21.0, zRight - zLeft);
+          }
+        } else {
+          zw = 12.2;
+          zLeft = dirSide > 0 ? (b.left + b.width + padX + gapX) : (b.left - padX - gapX - zw);
+        }
+        const zH = Math.max(minZoneH, b.height * 0.72);
         zones.push({
           id: `next-to:${furn}`,
           furniture: furn,
           prep: 'next-to',
-          box: {
+          box: ensureMinTapBox({
             left: zLeft,
-            top: b.top + b.height * 0.16,
+            top: wy - zH,
             width: zw,
-            height: b.height * 0.88,
-          },
+            height: zH,
+          }),
         });
       }
       return zones;
@@ -1876,11 +2079,11 @@
           out.push(renderSingle(ART.toyAcornCup, 20.5, 90.0, 10.2, 20).html);
           out.push(renderSingle(ART.toyBook,     79.0, 90.5, 10.0, 20).html);
         } else {
-          out.push(renderSingle(ART.mouseHappy, 29.5, 76.5, 11.2, 16, { cls: 'th-dance' }).html);
-          out.push(renderSingle(ART.owlHappy,   69.5, 76.5, 11.4, 16, { cls: 'th-dance' }).html);
-          out.push(renderSingle(ART.pipDancing, 50.0, 82.5, 14.8, 18, { cls: 'th-dance' }).html);
-          out.push(renderSingle(ART.toyAcornCup, 32.0, 88.8, 6.2, 20).html);
-          out.push(renderSingle(ART.toyBook,     68.0, 88.8, 6.0, 20).html);
+          out.push(renderSingle(ART.mouseHappy, 27.0, 74.5, 14.5, 16, { cls: 'th-dance' }).html);
+          out.push(renderSingle(ART.owlHappy,   73.0, 74.5, 15.2, 16, { cls: 'th-dance' }).html);
+          out.push(renderSingle(ART.pipDancing, 50.0, 84.5, 19.2, 18, { cls: 'th-dance' }).html);
+          out.push(renderSingle(ART.toyAcornCup, 28.0, 92.5, 8.6, 20).html);
+          out.push(renderSingle(ART.toyBook,     72.0, 92.5, 8.4, 20).html);
         }
         roomLayer.innerHTML = out.join('');
         return;
@@ -1894,13 +2097,13 @@
         /* Render Pip covering his eyes during the brief "1, 2, 3!" intro before hiding */
         if (pipIntroCovering) {
           const pWx = 50.0;
-          const pWy = isPortrait ? 89.0 : 92.5;
-          const pH = isPortrait ? 13.8 : 22.0;
+          const pWy = isPortrait ? 90.0 : 92.5;
+          const pH = isPortrait ? 18.2 : 22.0;
           out.push(renderSingle(ART.pipEyesCovered, pWx, pWy, pH, 24).html);
         }
 
         round.places.forEach((pl) => {
-          const pos = step1SlotPos(pl.slot, count);
+          const pos = step1SlotPos(pl.slot, count, pl.furniture);
           const isHint = hintKey === pl.id;
           const isTailHere = Boolean(tailSpot && tailSpot.furniture === pl.furniture && tailSpot.prep === pl.prep);
           const isWrongHere = Boolean(revealedWrong && revealedWrong.furniture === pl.furniture);
@@ -1912,15 +2115,15 @@
               hint: isHint,
               insideFn: (bBack, bFront, zIn) => {
                 if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.24, isPortrait ? 11.2 : 18.2, ART.pipPopping);
+                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.24, isPortrait ? 15.2 : 18.2, ART.pipPopping);
                   return pieceHtml(ART.pipPopping, pb, zIn, 'th-pop');
                 }
                 if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.42, isPortrait ? 6.2 : 10.2, revealedWrong.surprise.art);
+                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.42, isPortrait ? 8.6 : 10.2, revealedWrong.surprise.art);
                   return pieceHtml(revealedWrong.surprise.art, sb, zIn, 'th-pop', 'transform:rotate(-10deg);');
                 }
                 if (isTailHere) {
-                  const tb = boxWorld(pos.wx + bBack.width * 0.24, pos.wy - bBack.height * 0.48, isPortrait ? 5.8 : 9.4, ART.pipTail);
+                  const tb = boxWorld(pos.wx + bBack.width * 0.24, pos.wy - bBack.height * 0.48, isPortrait ? 7.8 : 9.4, ART.pipTail);
                   return pieceHtml(ART.pipTail, tb, zIn, 'th-tail-wig', '--tail-rot:16deg;');
                 }
                 return '';
@@ -1931,15 +2134,15 @@
               hint: isHint,
               insideFn: (bBack, bFront, zIn) => {
                 if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.22, isPortrait ? 11.0 : 18.0, ART.pipPopping);
+                  const pb = boxWorld(pos.wx, pos.wy - bBack.height * 0.22, isPortrait ? 15.0 : 18.0, ART.pipPopping);
                   return pieceHtml(ART.pipPopping, pb, zIn, 'th-pop');
                 }
                 if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.36, isPortrait ? 6.2 : 10.2, revealedWrong.surprise.art);
+                  const sb = boxWorld(pos.wx, pos.wy - bBack.height * 0.36, isPortrait ? 8.6 : 10.2, revealedWrong.surprise.art);
                   return pieceHtml(revealedWrong.surprise.art, sb, zIn, 'th-pop', 'transform:rotate(-8deg);');
                 }
                 if (isTailHere) {
-                  const tb = boxWorld(pos.wx + bBack.width * 0.22, pos.wy - bBack.height * 0.44, isPortrait ? 5.8 : 9.4, ART.pipTail);
+                  const tb = boxWorld(pos.wx + bBack.width * 0.22, pos.wy - bBack.height * 0.44, isPortrait ? 7.8 : 9.4, ART.pipTail);
                   return pieceHtml(ART.pipTail, tb, zIn, 'th-tail-wig', '--tail-rot:16deg;');
                 }
                 return '';
@@ -1952,17 +2155,17 @@
               bumped: isTailHere && !isPipFoundHere,
               underBlanketFn: (bBase, bBlanket, zUnder) => {
                 if (!isTailHere || isPipFoundHere) return '';
-                const tl = boxWorld(pos.wx + bBase.width * 0.42, pos.wy - bBase.height * 0.38, isPortrait ? 6.6 : 10.2, ART.pipTail);
+                const tl = boxWorld(pos.wx + bBase.width * 0.42, pos.wy - bBase.height * 0.38, isPortrait ? 8.8 : 10.2, ART.pipTail);
                 return pieceHtml(ART.pipTail, tl, zUnder, 'th-tail-wig', '--tail-rot:26deg;');
               },
               onTopFn: (bBase, bBlanket, zTop) => {
                 if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.36, isPortrait ? 12.2 : 19.6, ART.pipPopping);
+                  const pb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.36, isPortrait ? 16.0 : 19.6, ART.pipPopping);
                   return shadowHtml(pb, zTop, 0.50, 0.96, 0.85, 0.16, false)
                     + pieceHtml(ART.pipPopping, pb, zTop + 1, 'th-pop');
                 }
                 if (isWrongHere) {
-                  const sb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.37, isPortrait ? 6.2 : 10.0, revealedWrong.surprise.art);
+                  const sb = boxWorld(pos.wx + bBase.width * 0.08, pos.wy - bBase.height * 0.37, isPortrait ? 8.4 : 10.0, revealedWrong.surprise.art);
                   return shadowHtml(sb, zTop, 0.50, 0.96, 0.85, 0.16, false)
                     + pieceHtml(revealedWrong.surprise.art, sb, zTop + 1, 'th-pop');
                 }
@@ -1975,17 +2178,17 @@
               hint: isHint,
               underFn: (bTbl, zUnder) => {
                 if (isPipFoundHere) {
-                  const pb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.6 : 1.1), isPortrait ? 6.6 : 11.4, ART.pipPeeking);
+                  const pb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.8 : 1.1), isPortrait ? 9.2 : 11.4, ART.pipPeeking);
                   return shadowHtml(pb, zUnder, 0.50, 0.96, 1.05, 0.22, false)
                     + pieceHtml(ART.pipPeeking, pb, zUnder + 1, 'th-piece--under th-pop');
                 }
                 if (isWrongHere) {
-                  const sb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.6 : 0.9), isPortrait ? 5.6 : 9.4, revealedWrong.surprise.art);
+                  const sb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.7 : 0.9), isPortrait ? 7.8 : 9.4, revealedWrong.surprise.art);
                   return shadowHtml(sb, zUnder, 0.50, 0.96, 0.90, 0.18, false)
                     + pieceHtml(revealedWrong.surprise.art, sb, zUnder + 1, 'th-piece--under th-pop');
                 }
                 if (isTailHere) {
-                  const tb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.5 : 0.8), isPortrait ? 5.6 : 9.4, ART.pipTail);
+                  const tb = boxWorld(pos.wx, pos.wy - (isPortrait ? 0.6 : 0.8), isPortrait ? 7.6 : 9.4, ART.pipTail);
                   return pieceHtml(ART.pipTail, tb, zUnder + 1, 'th-piece--under th-tail-wig', '--tail-rot:14deg;');
                 }
                 return '';
@@ -1994,12 +2197,12 @@
           }
 
           out.push(res.html);
-          const hitBox = {
-            left: res.b.left - (isPortrait ? 2.5 : 1.5),
-            top: res.b.top - (isPortrait ? 2.0 : 2.0),
-            width: res.b.width + (isPortrait ? 5.0 : 3.0),
-            height: res.b.height + (isPortrait ? 4.0 : 3.5),
-          };
+          const hitBox = ensureMinTapBox({
+            left: res.b.left - (isPortrait ? 0.8 : 1.5),
+            top: res.b.top - (isPortrait ? 0.2 : 2.0),
+            width: res.b.width + (isPortrait ? 1.6 : 3.0),
+            height: res.b.height + (isPortrait ? 0.4 : 3.5),
+          });
           activeZonesCache.push({
             id: pl.id,
             furniture: pl.furniture,
@@ -2022,10 +2225,10 @@
       /* ---- STEP 2: TIDY UP! (in, on, under — drag OR tap-to-pick/tap-to-place) ---- */
       if (round.step === 2) {
         const out = [];
-        /* Pip cheering/waving on the left (matching mock-up Step 2) */
-        const pWx = isPortrait ? 25.0 : (narrowLandscape() ? 20.5 : 18.2);
-        const pWy = isPortrait ? 80.5 : 86.5;
-        const pH = isPortrait ? 13.0 : 21.6;
+        const pLayout = isPortrait ? step2LayoutPhone(round.furniture) : null;
+        const pWx = isPortrait ? pLayout.pipWx : (narrowLandscape() ? 20.5 : 18.2);
+        const pWy = isPortrait ? pLayout.pipWy : 86.5;
+        const pH = isPortrait ? 15.0 : 21.6;
         out.push(renderSingle(pipPose, pWx, pWy, pH, 14, { cls: pipAnim }).html);
 
         const toyOnFurn = (furn, prep) => {
@@ -2034,7 +2237,7 @@
         };
 
         round.furniture.forEach((f) => {
-          const pos = step2SlotPos(f.slot, f.furniture);
+          const pos = isPortrait ? pLayout.posByFurn[f.furniture] : step2SlotPosLandscape(f.slot, f.furniture);
           const isHintFurn = hintKey && hintKey.endsWith(`:${f.furniture}`);
           const tailHere = tailSpot && tailSpot.furniture === f.furniture ? tailSpot.prep : null;
 
@@ -2043,8 +2246,8 @@
             const tid = toyOnFurn(f.furniture, prep);
             if (tid) html += renderPlacedToyAt(tid, f.furniture, prep, pos.wx, pos.wy, bFurn, z, 'th-pop').html;
             if (tailHere === prep) {
-              const ty = prep === 'under' ? pos.wy - 0.6 : prep === 'in' ? pos.wy - bFurn.height * 0.45 : pos.wy - bFurn.height * 0.45;
-              const tb = boxWorld(pos.wx + bFurn.width * 0.16, ty, isPortrait ? 5.6 : 9.0, ART.pipTail);
+              const ty = prep === 'under' ? pos.wy - 0.6 : pos.wy - bFurn.height * 0.45;
+              const tb = boxWorld(pos.wx + bFurn.width * 0.16, ty, isPortrait ? 7.6 : 9.0, ART.pipTail);
               html += pieceHtml(ART.pipTail, tb, z + 2, 'th-tail-wig', '--tail-rot:16deg;');
             }
             return html;
@@ -2096,31 +2299,28 @@
 
         roomLayer.innerHTML = out.join('');
         renderDropZoneButtons();
-        renderRugToys([round.toyId]);
+        renderRugToys([round.toyId], isPortrait ? [{ wx: pLayout.toyWx, wy: pLayout.toyWy }] : null);
         return;
       }
 
       /* ---- STEP 3: WHO IS WHERE? (behind, in front of, next to, between) ---- */
       if (round.step === 3) {
         const out = [];
+        const layout = step3Layout(round.stations);
         /* Render upper/back stations first so foreground overlaps naturally */
-        const ordered = [...round.stations].sort((a, b) => {
-          const pa = step3SlotPos(a.slot);
-          const pb = step3SlotPos(b.slot);
-          return pa.z - pb.z;
-        });
+        const ordered = [...round.stations].sort((a, b) => layout[a.animal].z - layout[b.animal].z);
 
         ordered.forEach((st) => {
-          const pos = step3SlotPos(st.slot);
+          const pos = layout[st.animal];
           const an = ANIMALS[st.animal];
           const isFound = foundAnimal === st.animal;
           const isWrong = wrongAnimal === st.animal;
           const isHint = hintKey === st.animal;
           const isTail = tailSpot && tailSpot.animal === st.animal;
           const hStand = isPortrait ? an.hP : an.hL;
-          const hPeek = isPortrait ? an.peekHP : an.peekHL;
 
           let animalBox = null;
+          let propBox = null;
           const animalPiece = (wx, wy, h, file, z, extraCls = '', extraStyle = '', noShadow = false) => {
             const b = boxWorld(wx, wy, h, file);
             animalBox = b;
@@ -2133,20 +2333,21 @@
             const cls = `${extraCls}${isFound ? ' th-piece--lit th-hop' : ''}${isWrong ? ' th-wobble' : ''}`.trim();
             html += pieceHtml(file, b, z, cls, extraStyle);
             if (isTail && !isFound) {
-              const tb = boxWorld(wx + b.width * 0.42, wy - b.height * 0.28, isPortrait ? 5.4 : 8.6, ART.pipTail);
+              const tb = boxWorld(wx + b.width * 0.42, wy - b.height * 0.28, isPortrait ? 7.4 : 8.6, ART.pipTail);
               html += pieceHtml(ART.pipTail, tb, z + 1, 'th-tail-wig', '--tail-rot:20deg;');
             }
             return html;
           };
 
           if (st.furniture === 'cushions') {
-            /* BETWEEN two distinct cushions (matching mock-up Step 3!) */
+            /* BETWEEN two distinct cushions */
             const res = renderCushions(pos.wx, pos.wy, pos.z, {
               betweenFn: (cx, cy, u, zBetween) => {
                 const file = isFound ? an.happy : an.standing;
                 return animalPiece(cx, cy, hStand, file, zBetween);
               },
             });
+            propBox = res.b;
             out.push(res.html);
           } else {
             const renderProp = st.furniture === 'plant' ? renderPlant
@@ -2154,50 +2355,75 @@
               : renderChair;
 
             if (st.prep === 'behind') {
-              /* BEHIND: ONLY the peeking piece peeks over/beside the prop!
-                 On the right edge of upright phones, peek to the inner (left) side to keep >=10% edge margin. */
-              const peekLeft = isPortrait && pos.wx > 55;
+              /* BEHIND solid plant pot: animal stands behind pot (lower z-order) so solid pot &
+                 leaves cover its body and feet while face/ears peek out cleanly beside/above. */
+              const side = pos.wx > 55 ? -1 : 1;
+              const hMap = { pip: 0.90, mouse: 0.82, owl: 0.88 };
+              const dxMap = { pip: 0.17, mouse: 0.19, owl: 0.18 };
               const res = renderProp(pos.wx, pos.wy, pos.z, {
                 behindFn: (bProp, zBehind) => {
-                  const file = isFound ? an.happy : an.peeking;
-                  const dxMul = st.furniture === 'lamp' ? 0.36 : 0.24;
-                  const px = pos.wx + (peekLeft ? -1 : 1) * bProp.width * dxMul;
-                  const py = st.furniture === 'lamp'
-                    ? pos.wy - bProp.height * 0.44
-                    : pos.wy - bProp.height * 0.54;
-                  const tr = isFound ? '' : (peekLeft ? 'transform:scaleX(-1) rotate(8deg);' : 'transform:rotate(8deg);');
-                  return animalPiece(px, py, isFound ? hStand : hPeek, file, isFound ? pos.z + 5 : zBehind, '', tr, !isFound);
+                  const file = isFound ? an.happy : an.standing;
+                  const hBehind = isFound ? hStand : (bProp.height * hMap[st.animal]);
+                  const px = pos.wx + side * bProp.width * (isFound ? 0.22 : dxMap[st.animal]);
+                  const py = pos.wy - bProp.height * (isFound ? 0.04 : 0.14);
+                  const tr = (!isFound && side < 0) ? 'transform:scaleX(-1);' : '';
+                  return animalPiece(
+                    px, py, hBehind, file,
+                    isFound ? pos.z + 5 : zBehind,
+                    isFound ? '' : 'th-piece--behind',
+                    tr,
+                    !isFound
+                  );
                 },
               });
+              propBox = res.b;
               out.push(res.html);
             } else if (st.prep === 'in-front') {
-              /* IN FRONT OF: full animal overlapping the front base of the prop */
+              /* IN FRONT OF: full animal overlapping the lower front of the piece */
               const res = renderProp(pos.wx, pos.wy, pos.z, {
                 inFrontFn: (bProp, zFront) => {
                   const file = isFound ? an.happy : an.standing;
-                  return animalPiece(pos.wx - bProp.width * 0.08, pos.wy + (isPortrait ? 3.2 : 4.2), hStand, file, zFront);
+                  return animalPiece(pos.wx, pos.wy + (isPortrait ? 3.0 : 4.0), hStand, file, zFront);
                 },
               });
+              propBox = res.b;
               out.push(res.html);
             } else {
-              /* NEXT TO: animal stands beside the prop with a CLEAR horizontal gap! */
-              const side = pos.wx > 50 ? -1 : 1;
-              const propShift = -side * (isPortrait ? 5.5 : 3.2);
-              const res = renderProp(pos.wx + propShift, pos.wy, pos.z);
-              out.push(res.html);
-              const gap = res.b.width * 0.58 + (isPortrait ? 9.5 : 5.2);
+              /* NEXT TO: prop + clear horizontal gap + animal at the exact same floor depth! */
               const file = isFound ? an.happy : an.standing;
-              out.push(animalPiece(pos.wx + propShift + side * gap, pos.wy + 0.6, hStand, file, pos.z + 3));
+              const [aw, ah] = IMG_DIM[file] || [260, 320];
+              const anW = hStand * (aw / ah) / worldAr();
+              const propW = furnW(st.furniture);
+              const clearGap = isPortrait ? 4.8 : 2.8;
+              const pairW = propW + clearGap + anW;
+              const side = pos.nextSide != null ? pos.nextSide : (pos.wx > 55 ? -1 : 1);
+              const pairCx = clampWorldCenterX(pos.wx, pairW);
+              const propWx = pairCx - side * (pairW / 2 - propW / 2);
+              const anWx = pairCx + side * (pairW / 2 - anW / 2);
+              const res = renderProp(propWx, pos.wy, pos.z);
+              propBox = res.b;
+              out.push(res.html);
+              out.push(animalPiece(anWx, pos.wy, hStand, file, pos.z + 3));
             }
           }
 
           if (animalBox) {
-            const hitBox = {
-              left: animalBox.left - (isPortrait ? 4.5 : 2.2),
-              top: animalBox.top - (isPortrait ? 3.0 : 2.2),
-              width: animalBox.width + (isPortrait ? 9.0 : 4.4),
-              height: animalBox.height + (isPortrait ? 5.5 : 4.0),
-            };
+            let hitBox;
+            if (st.prep === 'behind' && propBox) {
+              /* Cover both the peeking friend and the solid plant pot they hide behind */
+              const left = Math.min(animalBox.left, propBox.left);
+              const top = Math.min(animalBox.top, propBox.top);
+              const right = Math.max(animalBox.left + animalBox.width, propBox.left + propBox.width);
+              const bottom = Math.max(animalBox.top + animalBox.height, propBox.top + propBox.height);
+              hitBox = ensureMinTapBox({ left, top, width: right - left, height: bottom - top });
+            } else {
+              hitBox = ensureMinTapBox({
+                left: animalBox.left - (isPortrait ? 1.5 : 1.8),
+                top: animalBox.top - (isPortrait ? 0.6 : 1.8),
+                width: animalBox.width + (isPortrait ? 3.0 : 3.6),
+                height: animalBox.height + (isPortrait ? 1.2 : 3.2),
+              });
+            }
             activeZonesCache.push({
               id: st.animal,
               animal: st.animal,
@@ -2222,11 +2448,8 @@
       /* ---- STEP 4: TWO JOBS (any order, all 7 place words) ---- */
       if (round.step === 4) {
         const out = [];
-        /* Pip on the side (matching mock-up Step 4) */
-        const pWx = isPortrait ? 26.5 : (narrowLandscape() ? 20.5 : 18.5);
-        const pWy = isPortrait ? 81.2 : 86.5;
-        const pH = isPortrait ? 13.0 : 21.8;
-        out.push(renderSingle(pipPose, pWx, pWy, pH, 14, { cls: pipAnim }).html);
+        const s4 = step4Layout(round);
+        out.push(renderSingle(pipPose, s4.pipWx, s4.pipWy, s4.pipH, 14, { cls: pipAnim }).html);
 
         const toysAt = (furn, prep) =>
           Object.entries(placedToys)
@@ -2234,18 +2457,18 @@
             .map(([tid]) => tid);
 
         round.stations.forEach((st) => {
-          const pos = step4SlotPos(st.slot);
+          const pos = s4.posByFurn[st.furniture];
           const isHintFurn = hintKey && hintKey.endsWith(`:${st.furniture}`);
           const tailHere = tailSpot && tailSpot.furniture === st.furniture ? tailSpot.prep : null;
 
           const renderPlacedOrTail = (prep, bFurn, z) => {
             let html = '';
             toysAt(st.furniture, prep).forEach((tid) => {
-              html += renderPlacedToyAt(tid, st.furniture, prep, pos.wx, pos.wy, bFurn, z, 'th-pop').html;
+              html += renderPlacedToyAt(tid, st.furniture, prep, pos.wx, pos.wy, bFurn, z, 'th-pop', pos.nextSide).html;
             });
             if (tailHere === prep) {
               const ty = prep === 'under' ? pos.wy - 0.6 : pos.wy - bFurn.height * 0.45;
-              const tb = boxWorld(pos.wx + bFurn.width * 0.14, ty, isPortrait ? 5.4 : 8.8, ART.pipTail);
+              const tb = boxWorld(pos.wx + bFurn.width * 0.14, ty, isPortrait ? 7.4 : 8.8, ART.pipTail);
               html += pieceHtml(ART.pipTail, tb, z + 2, 'th-tail-wig', '--tail-rot:16deg;');
             }
             return html;
@@ -2289,13 +2512,12 @@
           } else if (st.furniture === 'lamp') {
             res = renderLamp(pos.wx, pos.wy, pos.z, {
               hint: isHintFurn,
-              behindFn: (bL, zBeh) => renderPlacedOrTail('behind', bL, zBeh),
               inFrontFn: (bL, zFr) => renderPlacedOrTail('in-front', bL, zFr),
             });
           } else {
             res = renderChair(pos.wx, pos.wy, pos.z, {
               hint: isHintFurn,
-              behindFn: (bC, zBeh) => renderPlacedOrTail('behind', bC, zBeh),
+              underFn: (bC, zUnder) => renderPlacedOrTail('under', bC, zUnder),
               onTopFn: (bC, zTop) => renderPlacedOrTail('on', bC, zTop),
               inFrontFn: (bC, zFr) => renderPlacedOrTail('in-front', bC, zFr),
             });
@@ -2307,7 +2529,7 @@
             out.push(renderPlacedOrTail('next-to', res.b, pos.z + 3));
           }
 
-          const sZones = zonesForFurniture(st.furniture, pos.wx, pos.wy, res.b, st.zones);
+          const sZones = zonesForFurniture(st.furniture, pos.wx, pos.wy, res.b, st.zones, pos.nextSide);
           sZones.forEach((z) => {
             z.isAnswer = round.jobs.some((j) => j.zoneId === z.id && !j.done);
             if (hintKey === z.id) {
@@ -2320,7 +2542,7 @@
         roomLayer.innerHTML = out.join('');
         renderDropZoneButtons();
         const rugToyIds = round.rugOrder.map((i) => round.jobs[i].toyId);
-        renderRugToys(rugToyIds);
+        renderRugToys(rugToyIds, s4.toySlots);
       }
     }
 
@@ -2333,10 +2555,10 @@
       });
     }
 
-    function renderRugToys(toyIds) {
-      const slots = toyIds.length === 1
-        ? (isPortrait ? [{ wx: 50.0, wy: 89.8 }] : [{ wx: 48.0, wy: 93.4 }])
-        : (isPortrait ? [{ wx: 40.0, wy: 90.2 }, { wx: 60.0, wy: 90.2 }] : [{ wx: 42.0, wy: 93.6 }, { wx: 57.5, wy: 93.6 }]);
+    function renderRugToys(toyIds, customSlots = null) {
+      const slots = customSlots || (toyIds.length === 1
+        ? (isPortrait ? [{ wx: 50.0, wy: 92.8 }] : [{ wx: 48.0, wy: 95.8 }])
+        : (isPortrait ? [{ wx: 48.0, wy: 93.5 }, { wx: 75.5, wy: 93.5 }] : [{ wx: 38.0, wy: 95.8 }, { wx: 54.0, wy: 95.8 }]));
 
       let html = '';
       toyIds.forEach((tid, idx) => {
@@ -2345,13 +2567,14 @@
         const pos = slots[idx];
         const h = isPortrait ? toy.hP : toy.hL;
         const b = boxWorld(pos.wx, pos.wy, h, toy.art);
-        activeToysCache.push({ id: tid, box: b });
+        const tapBox = ensureMinTapBox(b);
+        activeToysCache.push({ id: tid, box: tapBox });
 
         const isSel = selectedToyId === tid;
         const isHop = hopBackToyId === tid;
         html += shadowHtml(b, 24, 0.52, 0.97, 0.88, 0.16, false);
         html += `
-          <button type="button" class="th-toy-btn${isSel ? ' is-selected' : ''}${isHop ? ' is-hop-back' : ''}" data-toy-id="${tid}" style="z-index:25;${boxCss(b)}" aria-label="${lang === 'he' ? toy.he : toy.en}">
+          <button type="button" class="th-toy-btn${isSel ? ' is-selected' : ''}${isHop ? ' is-hop-back' : ''}" data-toy-id="${tid}" style="z-index:25;${boxCss(tapBox)}" aria-label="${lang === 'he' ? toy.he : toy.en}">
             <span class="th-piece" style="--art:url('${toy.art}');"><img src="${toy.art}" alt="" draggable="false"></span>
           </button>`;
       });
