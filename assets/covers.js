@@ -808,6 +808,10 @@ const EDCovers = (() => {
     /* The Night Orchestra: cover composed from the game's dusk pond diorama art. */
     'night-orchestra': () => `
       <image href="assets/worlds/night-orchestra/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
+
+    /* Hide-and-Seek Treehouse: cover composed from the game's sunlit treehouse art. */
+    'treehouse-hide': () => `
+      <image href="assets/worlds/treehouse-hide/cover.jpg" width="200" height="200" preserveAspectRatio="xMidYMid slice"/>`,
   };
 
   const has = (id) => Boolean(ART[id]);
