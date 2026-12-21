@@ -124,3 +124,15 @@ explains): kept, as the brief asks. **Fixes (job 78b, no new pictures):**
 hints glow in place (the step 1 hint window jumped over Tock's face), the
 step 2 ribbon must not hide Tock on the laptop, and Hebrew "צהריים בא" →
 "צהריים באים" in three lines.
+
+## 2026-12-21 16:30 IL — Clock Tower game LIVE
+Gemini's fixes (job 78b, 28871a7) checked with the scripted playthrough again
+(he + en, phone + laptop, all 4 steps, 0 errors): hints glow in place, Tock
+visible in step 2 at every size, Hebrew "צהריים באים". Media OK, smoke
+192/192, shoot-game all sizes looked at. Merged to main 1823a9b →
+https://marbleplay.kids/game.html?id=clock-tower (live page checked at 1280 +
+390, 0 errors). Card 6b3be299 Done + Deployed.
+Round 4 open items: Treehouse acorn jar + new dancing pose (job 76c, after
+Gemini's image limit resets ~22 Dec 22:30 IL); Clock Tower activity cards for
+step 2 can be added later as an extra; voices are Mac placeholders until
+Almon approves paid voices.
