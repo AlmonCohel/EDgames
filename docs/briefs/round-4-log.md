@@ -85,3 +85,42 @@ Merged to main 3a5a90a → https://marbleplay.kids/game.html?id=treehouse-hide
 (live page checked at 1280 + 390, 0 errors). Card 8d408c26 Done + Deployed.
 Still to come: acorn jar + new dancing pose (job 76c, waiting on Gemini's
 image limit). Voices are Mac placeholders until Almon approves paid voices.
+
+## 2026-12-21 14:15 IL — Gemini: Clock Tower art (job 77b, 93b662d)
+23 more pieces: portrait bg-phone, pixel-aligned night versions of both
+backgrounds, clock face (1–12, no hands), short + long hand, gear, cuckoo ×2,
+Tock ×5, baker + school child (standing / happy), 4 sky windows, cover, and
+the mock-up page with a draggable live clock (the day moves as the hands
+turn). Stopped on a longer image limit (~32 h): missing the step 2 picture
+cards, the picnic and pyjamas villagers, the number sign and slot frame.
+
+## 2026-12-21 14:25 IL — Claude review of Clock Tower hand-over 1
+Shots at 1280×800 + 390×844, start + right-answer, he + en. **Passes:** one
+clay style with the bg, real night versions, clock reads clearly (74% of the
+phone width), half past shows the short hand between the numbers, cuckoo +
+gears in the right-answer moments, cover reads at 52 px. Merged to main
+24ff53d → https://marbleplay.kids/mockups/clock-tower/ .
+**Decision (Claude), so the game doesn't wait ~32 h:** step 2 "order of the
+day" uses the 4 sky windows (put the day in order; what comes before /
+after), and step 1 tasks are said by Tock about the village, with the baker
+and school child only where the task is theirs. The activity cards can be
+added later as an extra. Game build = job 78 (no new pictures). The
+Treehouse acorn jar + dancing pose (76c) moved to after the reset
+(22 Dec ~22:30 IL).
+
+## 2026-12-21 15:00 IL — Gemini: Clock Tower game (job 78, 8219682)
+games/clock-tower.js (4 steps × 4 rounds; step 2 on the sky windows as
+decided), catalog + cover, 107 he/en voice lines, `_ctDebug` hook. Gemini:
+media, smoke 192/192, shoot-game and its own playthrough pass.
+
+## 2026-12-21 15:40 IL — Claude review of the Clock Tower game
+Scripted playthrough of all 4 steps to the end, he + en, 1280×800 and 390×844
+(tapping hour numbers, dragging the long hand round the face, ordering the
+windows by drag / tap-tap), with wrong tries and hints: rounds, chimes, gears,
+cuckoo and end screens right, 0 errors. Story times make sense (bakery 7,
+school 8, lunch 12/1, home 5/6, bed 9). Geared hands behave like a real clock
+(from 5:30, tapping 2 then turning the long hand to 12 gives 3:00 and Tock
+explains): kept, as the brief asks. **Fixes (job 78b, no new pictures):**
+hints glow in place (the step 1 hint window jumped over Tock's face), the
+step 2 ribbon must not hide Tock on the laptop, and Hebrew "צהריים בא" →
+"צהריים באים" in three lines.
