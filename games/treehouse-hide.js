@@ -1696,7 +1696,7 @@
         needsShadow = false;
       } else if (prep === 'in-front') {
         /* Clearly overlapping the lower front of the piece */
-        tx = wx;
+        tx = wx + (wx > 55 ? -1 : 1) * bFurn.width * 0.25;
         ty = wy + (isPortrait ? 2.8 : 3.4);
       } else if (prep === 'between') {
         tx = wx;
@@ -2383,7 +2383,9 @@
               const res = renderProp(pos.wx, pos.wy, pos.z, {
                 inFrontFn: (bProp, zFront) => {
                   const file = isFound ? an.happy : an.standing;
-                  return animalPiece(pos.wx, pos.wy + (isPortrait ? 3.0 : 4.0), hStand, file, zFront);
+                  /* Offset to one side so the piece stays visible behind the animal (Claude review: Pip hid the whole pot on phones) */
+                  const ifSide = pos.wx > 55 ? -1 : 1;
+                  return animalPiece(pos.wx + ifSide * bProp.width * 0.32, pos.wy + (isPortrait ? 3.6 : 4.0), hStand, file, zFront);
                 },
               });
               propBox = res.b;
