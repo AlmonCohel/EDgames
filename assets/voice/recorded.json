@@ -1526,5 +1526,9 @@
  "en/ct-long-on-12": "Turn the long hand to twelve!",
  "en/ct-half-hint": "Put the short hand halfway past and the long hand on six!",
  "en/ct-s3-read-wrong": "Hmm! Look closely at the short hand! That is not",
- "en/ct-cuckoo-done": "Four gears in the tower! Out comes the cuckoo bird to sing!"
+ "en/ct-cuckoo-done": "Four gears in the tower! Out comes the cuckoo bird to sing!",
+ "he/th-found-mouse": "זֶה הָעַכְבָּר!",
+ "he/th-found-owl": "זֶה הַיַּנְשׁוּף הַקָּטָן!",
+ "en/th-found-mouse": "That's Mouse!",
+ "en/th-found-owl": "That's Little Owl!"
 }
