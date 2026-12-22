@@ -151,3 +151,6 @@ he + en, 0 errors. LIVE 3cf3439; card fbc3c1b0 Done + Deployed.
 
 ## 2026-12-21: Step 1, one tap opened every hiding place
 Almon: "when I press on one pair of eyes, all of the rest also appear." Cause: finding Pip ran a "the other friends pop out too and cheer" moment. Removed: now only the tapped place opens and the others keep peeking. Checked by filming right and wrong taps at 390 and 1280 px; smoke 192/192. Live c373c9e, card 3b9a3a87 Done + Deployed.
+
+## 2026-12-22: Game wall stopped halfway down the panel
+Almon (screenshot): on the computer the games list was cut in the middle of the panel. Cause: the list had a fixed 430px height. Now it fills the panel down to the bottom, level with the big game card, and scrolls inside. Measured at 1600x1100, 1280x700 and 1000x600 (list bottom = card bottom); phones and tablets unchanged. Live 0b56c66, checked on marbleplay.kids; card ed783151 Done + Deployed.
