@@ -38,6 +38,8 @@
     bg: 'assets/worlds/treehouse-hide/bg.jpg',
     bgPhone: 'assets/worlds/treehouse-hide/bg-phone.jpg',
     acorn: 'assets/worlds/treehouse-hide/acorn.png',
+    acornJarBack: 'assets/worlds/treehouse-hide/acorn-jar-back.png',
+    acornJarFront: 'assets/worlds/treehouse-hide/acorn-jar-front.png',
     basketBack: 'assets/worlds/treehouse-hide/basket-back.png',
     basketFront: 'assets/worlds/treehouse-hide/basket-front.png',
     bedBase: 'assets/worlds/treehouse-hide/bed-base.png',
@@ -73,9 +75,11 @@
     toyboxLid: 'assets/worlds/treehouse-hide/toybox-lid.png',
   };
 
-  /* Natural pixel dimensions for all 34 cut-outs (exact aspect ratios from mock-up). */
+  /* Natural pixel dimensions for all 36 cut-outs (exact aspect ratios from mock-up). */
   const IMG_DIM = {
     [ART.acorn]: [203, 277],
+    [ART.acornJarBack]: [338, 420],
+    [ART.acornJarFront]: [338, 420],
     [ART.basketBack]: [440, 407],
     [ART.basketFront]: [440, 296],
     [ART.bedBase]: [620, 394],
@@ -91,7 +95,7 @@
     [ART.owlHappy]: [349, 320],
     [ART.owlPeeking]: [257, 171],
     [ART.owlStanding]: [223, 323],
-    [ART.pipDancing]: [373, 439],
+    [ART.pipDancing]: [385, 439],
     [ART.pipEyesCovered]: [299, 418],
     [ART.pipGiggling]: [309, 424],
     [ART.pipHmm]: [292, 425],
@@ -111,11 +115,17 @@
     [ART.toyboxLid]: [523, 242],
   };
 
-  /* World coordinates for shelf acorns and ceiling lanterns (matching mock-up). */
+  /* World coordinates for shelf acorn jar and ceiling lanterns (matching mock-up). */
   const SHELF = {
-    laptop: { y: 33.4, xs: [63.5, 69.2, 74.9, 80.6], acornH: 5.4 },
-    phone:  { y: 29.5, xs: [62.5, 69.0, 75.5, 82.0], acornH: 3.4 },
+    laptop: { x: 76.8, y: 33.8, jarH: 14.2 },
+    phone:  { x: 72.0, y: 29.8, jarH: 10.6 },
   };
+  const JAR_ACORN_SLOTS = [
+    { fx: 0.34, fy: 0.90, fh: 0.37, deg: -16 },
+    { fx: 0.66, fy: 0.90, fh: 0.37, deg:  18 },
+    { fx: 0.49, fy: 0.74, fh: 0.36, deg:  -6 },
+    { fx: 0.62, fy: 0.61, fh: 0.35, deg:  20 },
+  ];
 
   const LANTERNS = {
     laptop: {
@@ -287,7 +297,7 @@
       hearAgain: 'לשמוע שוב',
       infoLabel: 'הוראות להורים',
       tip: 'מקשיבים למילת היחס (בתוך, על, מתחת, מאחורי, לפני, ליד, בין): לוחצים על מקום המחבוא, גוררים או מקישים על הצעצוע והמקום, או לוחצים על החבר הנכון. ארבעה בלוטים מדליקים את העששיות!',
-      done: 'ארבעה בלוטים על המדף! העששיות נדלקו ופיפ והחברים רוקדים במסיבה!',
+      done: 'ארבעה בלוטים בצנצנת! העששיות נדלקו ופיפ והחברים רוקדים במסיבה!',
       askStep1: (loc) => `פיפ מתחבא ${loc}! איפה פיפ?`,
       askStep2: (toy, loc) => `שימו את ${toy} ${loc}!`,
       askStep3: (loc) => `מי נמצא ${loc}?`,
@@ -298,7 +308,7 @@
       hearAgain: 'Hear again',
       infoLabel: 'Parent note',
       tip: 'Listen closely to the place word (in, on, under, behind, in front of, next to, between): tap the hiding spot, drag or tap-to-place the toy, or tap the right friend. Four acorns light the lanterns!',
-      done: 'Four acorns on the shelf! The lanterns lit up and Pip and friends are dancing!',
+      done: 'Four acorns in the jar! The lanterns lit up and Pip and friends are dancing!',
       askStep1: (loc) => `Pip is hiding ${loc}! Where is Pip?`,
       askStep2: (toy, loc) => `Put the ${toy} ${loc}!`,
       askStep3: (loc) => `Who is ${loc}?`,
@@ -849,6 +859,8 @@
     .th-piece--under { --exposure: 0.87; --face-shade: 0.18; --rim: 0.10; }
     .th-piece--behind { --exposure: 0.91; --face-shade: 0.16; --rim: 0.14; }
     .th-piece--shelf { --exposure: 0.94; --face-shade: 0.14; --rim: 0.22; }
+    .th-piece--glass img { filter: none; }
+    .th-piece--glass::before, .th-piece--glass::after { display: none; }
     .th-piece--lit img {
       filter: saturate(1.06) contrast(0.98) sepia(0.04) brightness(1.06) drop-shadow(0 0 12px rgba(255, 224, 128, 0.85));
     }
@@ -860,7 +872,7 @@
     .th-wobble { animation: th-wobble 0.48s ease; transform-origin: 50% 90%; }
     .th-tail-wig { animation: th-tail-wig 0.42s ease-in-out infinite alternate; transform-origin: 50% 88%; }
     .th-acorn-roll {
-      transition: left 0.72s cubic-bezier(0.22, 0.88, 0.32, 1), top 0.72s cubic-bezier(0.22, 0.88, 0.32, 1), transform 0.72s ease;
+      transition: left 0.52s cubic-bezier(0.22, 0.88, 0.32, 1), top 0.62s cubic-bezier(0.24, 1.22, 0.36, 1), transform 0.62s ease;
     }
 
     /* Step 1 "1, 2, 3!" intro animations (all three friends hiding) */
@@ -1707,24 +1719,44 @@
       return currentAskKeys;
     }
 
-    /* ---- Shelf Acorns & Ceiling Lantern Glow ---- */
+    /* ---- Shelf Acorn Jar & Ceiling Lantern Glow ---- */
     function renderShelfAcorns(animateNewIdx = -1) {
       const sh = SHELF[devKey()];
+      const bJar = boxWorld(sh.x, sh.y, sh.jarH, ART.acornJarBack);
+      const [anw, anh] = IMG_DIM[ART.acorn];
+      const ar = worldAr();
       shelfLayer.innerHTML = '';
-      for (let i = 0; i < acorns; i += 1) {
-        const ax = sh.xs[i];
-        const ay = sh.y;
-        const ab = boxWorld(ax, ay, sh.acornH, ART.acorn);
-        const rot = i % 2 ? 'rotate(7deg)' : 'rotate(-5deg)';
-        shelfLayer.insertAdjacentHTML('beforeend',
-          shadowHtml(ab, 3, 0.56, 0.97, 1.15, 0.22, false, '30 14 4')
-        );
+
+      /* Grounded shelf shadow + glass jar back layer */
+      shelfLayer.insertAdjacentHTML('beforeend',
+        shadowHtml(bJar, 2, 0.56, 0.985, 1.16, 0.16, true, '30 14 4')
+        + shadowHtml(bJar, 2, 0.50, 0.980, 0.88, 0.10, false, '24 10 2')
+        + pieceHtml(ART.acornJarBack, bJar, 3, 'th-piece--glass')
+      );
+
+      /* Earned acorns resting/dropping INSIDE the jar (between back z=3 and front z=5) */
+      const n = Math.max(0, Math.min(JAR_ACORN_SLOTS.length, acorns));
+      for (let i = 0; i < n; i += 1) {
+        const slot = JAR_ACORN_SLOTS[i];
+        const ah = bJar.height * slot.fh;
+        const aw = ah * (anw / anh) / ar;
+        const ab = {
+          left: bJar.left + bJar.width * slot.fx - aw / 2,
+          top: bJar.top + bJar.height * slot.fy - ah,
+          width: aw,
+          height: ah,
+        };
+        const rot = `rotate(${slot.deg}deg)`;
         if (i === animateNewIdx) {
-          const startX = sh.xs[0] - (isPortrait ? 18 : 14);
-          const sb = boxWorld(startX, ay - 0.5, sh.acornH, ART.acorn);
+          const sb = {
+            left: bJar.left + bJar.width * 0.50 - aw / 2,
+            top: bJar.top - ah * 0.95,
+            width: aw,
+            height: ah,
+          };
           const el = document.createElement('span');
           el.className = 'th-piece th-piece--shelf th-acorn-roll';
-          el.style.cssText = `z-index:4;--art:url('${ART.acorn}');${boxCss(sb, 'transform:rotate(-220deg);')}`;
+          el.style.cssText = `z-index:4;--art:url('${ART.acorn}');${boxCss(sb, 'transform:rotate(-48deg);')}`;
           el.innerHTML = `<img src="${ART.acorn}" alt="" draggable="false">`;
           shelfLayer.appendChild(el);
           void el.offsetWidth;
@@ -1737,6 +1769,11 @@
           );
         }
       }
+
+      /* Clear glass jar front layer + braided twine bow (in front of acorns) */
+      shelfLayer.insertAdjacentHTML('beforeend',
+        pieceHtml(ART.acornJarFront, bJar, 5, 'th-piece--glass')
+      );
     }
 
     function renderLanterns() {

@@ -183,6 +183,8 @@
   /* Subtle shade when tucked under a table or deep inside a box */
   .piece--under { --exposure: 0.87; --face-shade: 0.18; --rim: 0.10; }
   .piece--shelf { --exposure: 0.94; --face-shade: 0.14; --rim: 0.22; }
+  .piece--glass img { filter: none; }
+  .piece--glass::before, .piece--glass::after { display: none; }
 
   .sparkle {
     z-index: 40; width: 2.3cqw; aspect-ratio: 1; pointer-events: none;
@@ -248,15 +250,15 @@
 <header class="bar">
   <div class="bar-brand">
     <span class="pill" data-he="מסירה 1 — אמנות ומסכי הדגמה" data-en="Hand-over 1 — Art &amp; mock screens">מסירה 1 — אמנות ומסכי הדגמה</span>
-    <h1 data-he="מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-37 חלקי אמנות" data-en="Hide-and-Seek Treehouse — 4 steps, gentle hint, lantern party, cover &amp; 37 art pieces">מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-37 חלקי אמנות</h1>
+    <h1 data-he="מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-39 חלקי אמנות" data-en="Hide-and-Seek Treehouse — 4 steps, gentle hint, lantern party, cover &amp; 39 art pieces">מחבואים בבית העץ — 4 שלבים, רמז עדין, מסיבת עששיות, עטיפה ו-39 חלקי אמנות</h1>
   </div>
   <button type="button" class="lang-btn" id="lang-btn">English</button>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <p data-he="<strong>חדר בית העץ באור אחר הצהריים חם:</strong> רקע רחב נקי למחשב (2560×1440) ורקע זקוף ייעודי לטלפון (1440×2560), פיפ הסנאי ב-8 תנוחות (כולל הצצה וזנב בנפרד), עכבר וינשוף קטן (3 תנוחות כל אחד), רהיטים בשכבות להכנסה והסתרה אמיתית (ארגז צעצועים, מיטה עם שמיכה חלקה ובליטה, סל קלוע), שולחן, כיסא, עציץ, מנורה, 2 כריות, 5 צעצועים ובלוט מבריק. הקוד מוסיף רק צללי מגע והטלה, קרן שמש, זוהר עששיות ונצנוצים."
-       data-en="<strong>Cozy late-afternoon sunlit treehouse room:</strong> clean landscape background for laptop (2560×1440) and dedicated portrait phone background (1440×2560), Pip the red squirrel in 8 poses (including peeking &amp; isolated tail tip), Little Mouse and Little Owl (3 poses each), layered furniture for genuine inside/behind depth (toy box, bed with flat &amp; bumped quilt, woven basket), table, chair, potted plant, lamp, 2 distinct cushions, 5 toys, and a shiny acorn. Code adds only contact &amp; cast shadows, sunbeam wash, lantern glow, and sparkles."></p>
+    <p data-he="<strong>חדר בית העץ באור אחר הצהריים חם:</strong> רקע רחב נקי למחשב (2560×1440) ורקע זקוף ייעודי לטלפון (1440×2560), פיפ הסנאי ב-8 תנוחות (כולל הצצה, ריקוד וזנב בנפרד), עכבר וינשוף קטן (3 תנוחות כל אחד), רהיטים בשכבות להכנסה והסתרה אמיתית (ארגז צעצועים, מיטה עם שמיכה חלקה ובליטה, סל קלוע), שולחן, כיסא, עציץ, מנורה, 2 כריות, 5 צעצועים, בלוט מבריק וצנצנת בלוטים מזכוכית בשתי שכבות על המדף. הקוד מוסיף רק צללי מגע והטלה, קרן שמש, זוהר עששיות ונצנוצים."
+       data-en="<strong>Cozy late-afternoon sunlit treehouse room:</strong> clean landscape background for laptop (2560×1440) and dedicated portrait phone background (1440×2560), Pip the red squirrel in 8 poses (including peeking, twirl-dancing &amp; isolated tail tip), Little Mouse and Little Owl (3 poses each), layered furniture for genuine inside/behind depth (toy box, bed with flat &amp; bumped quilt, woven basket), table, chair, potted plant, lamp, 2 distinct cushions, 5 toys, a shiny acorn, and a two-layer clear glass acorn jar on the shelf. Code adds only contact &amp; cast shadows, sunbeam wash, lantern glow, and sparkles."></p>
   </section>
 
   <div id="screens"></div>
@@ -281,7 +283,7 @@
 
   <section class="card" id="gallery">
     <div class="card-head"><div class="card-titles">
-      <h2 data-he="כל 37 חלקי האמנות" data-en="All 37 art pieces">כל 37 חלקי האמנות</h2>
+      <h2 data-he="כל 39 חלקי האמנות" data-en="All 39 art pieces">כל 39 חלקי האמנות</h2>
       <span class="badge" data-he="רקע כהה + בהיר לבדיקת שוליים" data-en="Dark + light backing to check edges">רקע כהה + בהיר לבדיקת שוליים</span>
     </div></div>
     <div id="gallery-have"></div>
@@ -293,9 +295,11 @@
 <script>
 const ART = '../../assets/worlds/treehouse-hide/';
 
-/* Natural pixel sizes for all 34 transparent PNG cut-outs. */
+/* Natural pixel sizes for all 36 transparent PNG cut-outs. */
 const IMG = {
   'acorn.png': [203, 277],
+  'acorn-jar-back.png': [338, 420],
+  'acorn-jar-front.png': [338, 420],
   'basket-back.png': [440, 407],
   'basket-front.png': [440, 296],
   'bed-base.png': [620, 394],
@@ -311,7 +315,7 @@ const IMG = {
   'owl-happy.png': [349, 320],
   'owl-peeking.png': [257, 171],
   'owl-standing.png': [223, 323],
-  'pip-dancing.png': [373, 439],
+  'pip-dancing.png': [385, 439],
   'pip-eyes-covered.png': [299, 418],
   'pip-giggling.png': [309, 424],
   'pip-hmm.png': [292, 425],
@@ -339,7 +343,7 @@ const DEV = {
     w: 1280, h: 800,
     bg: 'bg.jpg',
     cam: { left: -5.555, top: 0, W: 111.11, H: 100 },
-    shelf: { y: 33.4, xs: [63.5, 69.2, 74.9, 80.6], acornH: 5.4 },
+    shelf: { x: 76.8, y: 33.8, jarH: 14.2 },
     lanterns: [
       [17.6, 16.5], [29.4, 22.3], [42.5, 25.0],
       [56.6, 25.2], [69.7, 21.5], [81.8, 15.2],
@@ -350,7 +354,7 @@ const DEV = {
     w: 390, h: 844,
     bg: 'bg-phone.jpg',
     cam: { left: -10.865, top: 0, W: 121.73, H: 100 },
-    shelf: { y: 29.5, xs: [62.5, 69.0, 75.5, 82.0], acornH: 3.4 },
+    shelf: { x: 72.0, y: 29.8, jarH: 10.6 },
     lanterns: [
       [22.0, 11.2], [35.5, 13.4], [50.0, 14.3],
       [64.3, 13.5], [78.0, 11.1],
@@ -474,16 +478,35 @@ function renderSingle(dev, file, wx, wy, hWorld, z, opts = {}) {
   return { html: parts.join(''), b };
 }
 
+const JAR_ACORN_SLOTS = [
+  { fx: 0.34, fy: 0.90, fh: 0.37, deg: -16 },
+  { fx: 0.66, fy: 0.90, fh: 0.37, deg:  18 },
+  { fx: 0.49, fy: 0.74, fh: 0.36, deg:  -6 },
+  { fx: 0.62, fy: 0.61, fh: 0.35, deg:  20 },
+];
+
 function renderShelfAcorns(dev, count) {
-  if (!count) return '';
   const parts = [];
-  for (let i = 0; i < count; i++) {
-    const ax = dev.shelf.xs[i];
-    const ay = dev.shelf.y;
-    const ab = boxWorld(dev, ax, ay, dev.shelf.acornH, 'acorn.png');
-    parts.push(shadowHtml(ab, 3, 0.56, 0.97, 1.15, 0.22, false, '30 14 4'));
-    parts.push(pieceHtml('acorn.png', ab, 4, 'piece--shelf', i % 2 ? 'transform:rotate(7deg);' : 'transform:rotate(-5deg);'));
+  const sh = dev.shelf;
+  const bJar = boxWorld(dev, sh.x, sh.y, sh.jarH, 'acorn-jar-back.png');
+  parts.push(shadowHtml(bJar, 2, 0.56, 0.985, 1.16, 0.16, true, '30 14 4'));
+  parts.push(shadowHtml(bJar, 2, 0.50, 0.980, 0.88, 0.10, false, '24 10 2'));
+  parts.push(pieceHtml('acorn-jar-back.png', bJar, 3, 'piece--glass'));
+  const [anw, anh] = IMG['acorn.png'];
+  const n = Math.max(0, Math.min(JAR_ACORN_SLOTS.length, count || 0));
+  for (let i = 0; i < n; i++) {
+    const slot = JAR_ACORN_SLOTS[i];
+    const ah = bJar.height * slot.fh;
+    const aw = ah * (anw / anh) / ratio(dev);
+    const ab = {
+      left: bJar.left + bJar.width * slot.fx - aw / 2,
+      top: bJar.top + bJar.height * slot.fy - ah,
+      width: aw,
+      height: ah,
+    };
+    parts.push(pieceHtml('acorn.png', ab, 4, 'piece--shelf', `transform:rotate(${slot.deg}deg);`));
   }
+  parts.push(pieceHtml('acorn-jar-front.png', bJar, 5, 'piece--glass'));
   return parts.join('');
 }
 
@@ -506,13 +529,13 @@ const SCREENS = [
     btnAHe: 'תחילת הסיבוב', btnAEn: 'Round start',
     btnBHe: 'תשובה נכונה!', btnBEn: 'Right answer!',
     hearsAHe: '״פיפ מתחבא <strong>מתחת</strong> לשולחן! איפה פיפ?״',
-    hearsBHe: '״כן! פיפ היה <strong>מתחת</strong> לשולחן!״ (בלוט עולה למדף)',
+    hearsBHe: '״כן! פיפ היה <strong>מתחת</strong> לשולחן!״ (בלוט נופל לצנצנת על המדף)',
     hearsAEn: '"Pip is hiding <strong>UNDER</strong> the table! Where is Pip?"',
-    hearsBEn: '"Yes! Pip was <strong>UNDER</strong> the table!" (an acorn lands on the shelf)',
+    hearsBEn: '"Yes! Pip was <strong>UNDER</strong> the table!" (an acorn drops into the jar on the shelf)',
     render(devKey, isRight) {
       const dev = DEV[devKey], P = devKey === 'phone';
       const out = [];
-      if (isRight) out.push(renderShelfAcorns(dev, 1));
+      out.push(renderShelfAcorns(dev, isRight ? 1 : 0));
 
       if (!P) {
         /* Laptop: Toy box left, Bed center-back, Table right — all neutral at start! */
@@ -850,7 +873,7 @@ function renderAllScreens() {
   });
 }
 
-/* ==================== GALLERY OF ALL 37 ART FILES ==================== */
+/* ==================== GALLERY OF ALL 39 ART FILES ==================== */
 const GALLERY = [
   {
     he: 'רקעים ועטיפה (3)', en: 'Backgrounds & Cover (3)',
@@ -904,7 +927,7 @@ const GALLERY = [
     ],
   },
   {
-    he: 'צעצועים ובלוט (6)', en: 'Toys & Acorn (6)',
+    he: 'צעצועים, בלוט וצנצנת (8)', en: 'Toys, Acorn & Acorn Jar (8)',
     items: [
       { f: 'toy-ball.png', he: 'כדור', en: 'Play ball' },
       { f: 'toy-teddy.png', he: 'דובי', en: 'Teddy bear' },
@@ -912,6 +935,8 @@ const GALLERY = [
       { f: 'toy-sock.png', he: 'גרב פסים', en: 'Striped sock' },
       { f: 'toy-acorn-cup.png', he: 'כוס בלוטים', en: 'Cup of acorns' },
       { f: 'acorn.png', he: 'בלוט מבריק', en: 'Shiny acorn' },
+      { f: 'acorn-jar-back.png', he: 'צנצנת בלוטים — גב ופנים', en: 'Acorn jar — back & interior' },
+      { f: 'acorn-jar-front.png', he: 'צנצנת בלוטים — חזית זכוכית', en: 'Acorn jar — glass front' },
     ],
   },
 ];

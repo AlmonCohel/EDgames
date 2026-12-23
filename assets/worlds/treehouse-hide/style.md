@@ -2,8 +2,7 @@
 
 **Game:** Hide-and-Seek Treehouse / מחבואים בבית העץ (`treehouse-hide`)
 **Reference images:** `assets/worlds/treehouse-hide/bg.jpg` (landscape 2560×1440) and matching portrait `assets/worlds/treehouse-hide/bg-phone.jpg` (1440×2560, same sunlit treehouse room composed for upright phones).
-**Status (2026-12-21):** Hand-over 1 art set — **37 files complete** (`bg.jpg`, `bg-phone.jpg`, `cover.jpg`, 8 Pip poses including isolated tail tip, 3 Mouse poses, 3 Little Owl poses, 14 furniture & layered cut-outs, 5 toys, and 1 single shiny acorn).
-**Missing (1 piece — image generation HTTP 429 quota reached on final call):** empty clear glass **Acorn Jar** (`acorn-jar-back.png` + `acorn-jar-front.png`). Never replaced with code shapes or placeholder boxes; hidden on the mock-up page until generated after quota reset (earned sculpted `acorn.png` pieces sit directly on the wooden wall shelf in right-answer celebration views).
+**Status (2026-12-23):** Hand-over 1 art set — **39 files complete** (`bg.jpg`, `bg-phone.jpg`, `cover.jpg`, 8 distinct Pip poses including redrawn one-foot twirl `pip-dancing.png` and isolated tail tip, 3 Mouse poses, 3 Little Owl poses, 14 furniture & layered cut-outs, 5 toys, 1 single shiny acorn, and the 2-layer clear glass Acorn Jar `acorn-jar-back.png` + `acorn-jar-front.png`).
 
 ## One Style Prompt
 
@@ -29,7 +28,7 @@
 
 ## Asset Inventory (`assets/worlds/treehouse-hide/`)
 
-All 34 cut-outs are transparent PNGs ≥ 2× display size and under 150 KB; both backgrounds are under 800 KB; `cover.jpg` is 800×800 and under 150 KB.
+All 36 cut-outs are transparent PNGs ≥ 2× display size and under 150 KB; both backgrounds are under 800 KB; `cover.jpg` is 800×800 and under 150 KB.
 
 ### Backgrounds & Cover (3 files)
 - **`bg.jpg`** — 2560×1440 JPEG (726 KB). Empty sunlit treehouse interior for laptop/tablet/wide. Zero furniture, animals, jars, or toys painted in.
@@ -44,7 +43,7 @@ Rust-orange-red matte polymer-clay squirrel with warm butter-cream chest/belly, 
 - `pip-popping.png` (373×439, 33 KB) — joyful arms-up surprise jump.
 - `pip-giggling.png` (309×424, 142 KB) — paws by cheeks, crinkled laughing eyes.
 - `pip-hmm.png` (292×425, 139 KB) — gentle tilted head, paw on chin, encouraging smile (wrong-try feedback).
-- `pip-dancing.png` (373×439, 33 KB) — joyful celebratory dance pose (4-acorn lantern party).
+- `pip-dancing.png` (385×439, 33 KB) — joyful celebratory one-foot twirl dance pose (balanced on one foot, other leg kicked out, one paw raised high, one paw out for balance, tail swishing wide to the side; clearly distinct from `pip-popping.png`).
 - `pip-tail.png` (215×281, 60 KB) — isolated fluffy curled squirrel tail tip alone (for "he's here" hint wiggle).
 
 ### Friends — Mouse & Little Owl — 6 Pieces (171–349 px, 65–124 KB)
@@ -59,11 +58,9 @@ All seen at the same ~16° straight-on floor angle so pieces stand together on t
 - **Woven Basket (2 aligned layers):** `basket-back.png` (440×407, 56 KB — handles, back rim & dark hollow), `basket-front.png` (440×296, 39 KB — curved front braided wall; align by center-x & bottom).
 - **Single furniture & cushions (6):** `table.png` (520×335, 133 KB — wide clear space under legs), `chair.png` (302×420, 136 KB), `plant-pot.png` (381×440, 35 KB), `lamp.png` (233×460, 90 KB), `cushion-1.png` (420×267, 99 KB — terracotta square tasseled), `cushion-2.png` (360×261, 114 KB — sage-teal round buttoned).
 
-### Toys & Acorn — 6 Pieces (203–316 px, 68–122 KB)
+### Toys, Acorn & Glass Acorn Jar — 8 Pieces (203–420 px, 33–122 KB)
 - `toy-ball.png` (265×266, 81 KB), `toy-teddy.png` (248×316, 110 KB), `toy-book.png` (305×288, 108 KB), `toy-sock.png` (292×305, 122 KB), `toy-acorn-cup.png` (314×298, 111 KB), `acorn.png` (203×277, 68 KB).
-
-### Missing Asset (Paused by Image Quota)
-- **Empty Glass Acorn Jar** (`acorn-jar-back.png` + `acorn-jar-front.png`) — queued for generation after image quota reset; not replaced by code shapes or placeholder boxes.
+- **Empty Glass Acorn Jar (2 aligned layers, 338×420):** `acorn-jar-back.png` (338×420, 33 KB — open back rim, inner twine, translucent glass interior cavity & thick glass base) + `acorn-jar-front.png` (338×420, 59 KB — front rim, braided hemp twine tie & bow, curved upper-left sunlit glass speculars & clear front glass wall). Layer `[acorn-jar-back] → [earned acorn.png pieces] → [acorn-jar-front]` on the wooden wall shelf so acorns drop and rest unmistakably inside the jar.
 
 ## Code Effects Only
 
