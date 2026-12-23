@@ -87,3 +87,7 @@ game never shows its first screen.
 - **Bilingual (`he` RTL default, `en` LTR toggle):** Every UI string in `play.html` / `game.html` / `index.html` / `account.html` must have entries in both `UI.he` and `UI.en` in `assets/i18n.js`.
 - **Persistent Game Layer (`assets/player.js`):** Opening a game from `play.html` runs it in an iframe overlay (`#play=<id>`) so pressing Back hides the frame without losing the child's progress in the round.
 - **Accounts & Plans (`worker/`, `assets/auth.js`, `assets/tiers.js`):** Plan names and prices were finalized by Almon on 2026-11-08: ניצנים / Sprouts (Free, ₪0), סקרנים / Explorers (Basic, ₪19/mo or ₪149/yr; $4.99/mo or $39/yr), and אלופים / Champions (Pro, ₪29/mo or ₪229/yr; $7.99/mo or $59/yr). No early access launch perk. Payment provider is not wired yet; do not connect a real payment gateway without Almon's explicit instruction.
+
+### Offline accounts tests
+
+Run `node --test worker/test/*.test.mjs` with Node supporting `node:sqlite` and Wrangler 4 available. Local Wrangler can serialize simultaneous requests. The retry tests use in-memory SQLite to pause one request while another finishes. The API suite creates and removes `worker/.dev.vars`, so use a clean worktree without that file.

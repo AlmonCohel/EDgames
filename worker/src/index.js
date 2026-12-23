@@ -81,7 +81,8 @@ function checkPassword(password) {
 }
 
 function checkEmail(raw) {
-  const email = String(raw || '').trim().toLowerCase();
+  if (typeof raw !== 'string') throw new Refused('bad_email');
+  const email = raw.trim().toLowerCase();
   if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Refused('bad_email');
   return email;
 }
@@ -123,15 +124,16 @@ function logEvent(env, userId, type, detail) {
    will move; nothing else in the app needs to know a provider exists. */
 
 function effectivePlan(user) {
-  if (user.plan_expires_at && user.plan_expires_at < now()) return 'free';
+  if (user.plan_expires_at && Date.parse(user.plan_expires_at) <= Date.now()) return 'free';
   return user.plan;
 }
 
 function publicUser(user) {
+  const plan = effectivePlan(user);
   return {
     email: user.email,
-    plan: effectivePlan(user),
-    chatty: CHATTY_PLANS.includes(effectivePlan(user)),
+    plan,
+    chatty: CHATTY_PLANS.includes(plan),
     planStatus: user.plan_status,
     planSince: user.plan_since,
     lang: user.lang,
@@ -249,7 +251,7 @@ async function signup(env, request, body) {
 
 async function login(env, request, body) {
   const email = String(body.email || '').trim().toLowerCase();
-  const password = String(body.password || '').slice(0, PASSWORD_MAX);
+  const password = String(body.password || '');
   const ipKey = `login-ip|${clientIp(request)}`;
   const emailKey = `login-email|${email}`;
   /* Only failures count, so a family signing in all day is never locked out. */
@@ -279,7 +281,9 @@ async function logout(env, request) {
 async function forgot(env, request, body) {
   let email;
   try { email = checkEmail(body.email); } catch { return {}; }
-  await limit(env, `forgot-ip|${clientIp(request)}`, HOUR, 10);
+  const ipKey = `forgot-ip|${clientIp(request)}`;
+  if (await hits(env, ipKey, HOUR) >= 10) return {};
+  await hit(env, ipKey);
   if (await hits(env, `forgot-email|${email}`, HOUR) >= 3) return {};
   await hit(env, `forgot-email|${email}`);
 
@@ -302,12 +306,18 @@ async function reset(env, request, body) {
   const hash = await sha256(String(body.token || ''));
   const entry = await env.DB.prepare('SELECT * FROM reset_tokens WHERE token_hash = ? AND expires_at > ?').bind(hash, now()).first();
   if (!entry) throw new Refused('bad_token');
-  /* Every device is signed out: if the password was stolen, so may a session have been. */
-  await env.DB.batch([
-    env.DB.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(body.password), entry.user_id),
-    env.DB.prepare('DELETE FROM reset_tokens WHERE user_id = ?').bind(entry.user_id),
-    env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(entry.user_id),
+  // Recheck inside the atomic batch after hashing. A retry or newer link
+  // may have invalidated this token while the password was being derived.
+  const passwordHash = await hashPassword(body.password);
+  const at = now();
+  const owner = '(SELECT user_id FROM reset_tokens WHERE token_hash = ? AND expires_at > ?)';
+  const [updated] = await env.DB.batch([
+    env.DB.prepare(`UPDATE users SET password_hash = ? WHERE id = ${owner}`).bind(passwordHash, hash, at),
+    env.DB.prepare(`DELETE FROM sessions WHERE user_id = ${owner}`).bind(hash, at),
+    env.DB.prepare(`DELETE FROM handoffs WHERE user_id = ${owner}`).bind(hash, at),
+    env.DB.prepare('DELETE FROM reset_tokens WHERE token_hash = ?').bind(hash),
   ]);
+  if (!updated.meta.changes) throw new Refused('bad_token');
   await logEvent(env, entry.user_id, 'password_reset');
   return {};
 }
@@ -359,11 +369,11 @@ async function chattyHandoff(env, request) {
 async function chattyRedeem(env, request, body) {
   await limit(env, `redeem-ip|${clientIp(request)}`, 15 * MINUTE, 30);
   const hash = await sha256(String(body.code || ''));
-  const entry = await env.DB.prepare('SELECT * FROM handoffs WHERE code_hash = ? AND expires_at > ?').bind(hash, now()).first();
+  const entry = await env.DB.prepare('DELETE FROM handoffs WHERE code_hash = ? AND expires_at > ? RETURNING user_id').bind(hash, now()).first();
   if (!entry) throw new Refused('bad_token');
-  await env.DB.prepare('DELETE FROM handoffs WHERE code_hash = ?').bind(hash).run();
   const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(entry.user_id).first();
   if (!user) throw new Refused('bad_token');
+  if (!CHATTY_PLANS.includes(effectivePlan(user))) throw new Refused('needs_plan', 403);
   await logEvent(env, user.id, 'chatty_open');
   return { token: await openSession(env, user.id), user: publicUser(user) };
 }

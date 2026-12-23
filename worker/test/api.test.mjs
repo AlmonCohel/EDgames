@@ -207,3 +207,56 @@ test('Chatty: only a paid plan gets a hand-off link; the code works once and ope
   assert.equal((await call('POST', '/chatty/redeem', { code: 'nope' })).error, 'bad_token');
   assert.equal((await call('POST', '/chatty/handoff', {})).status, 401);
 });
+
+test('plan expiry uses the instant across UTC offsets', async () => {
+  const s = await signup('offset@example.com', 'pro', '10.0.10.1');
+  // Yesterday's local date can still be in the future in UTC, and vice versa.
+  for (const [shift, offset, expected] of [['-9 hours', '-10:00', 'pro'], ['+9 hours', '+10:00', 'free']]) {
+    const sql = `UPDATE users SET plan_expires_at = strftime('%Y-%m-%dT%H:%M:%S', 'now', '${shift}') || '${offset}'
+      WHERE email = 'offset@example.com'`;
+    execFileSync('npx', ['--yes', 'wrangler@4', 'd1', 'execute', 'edgames', '--local', '--persist-to', persist,
+      '--command', sql], { cwd: workerDir, stdio: 'ignore', env: { ...process.env, CI: '1' } });
+    const { user } = await call('GET', '/me', undefined, s.token);
+    assert.deepEqual([user.plan, user.chatty], [expected, expected === 'pro']);
+  }
+});
+
+test('password reset signs out pending Marble Words links too', async () => {
+  const email = 'pending@example.com';
+  const s = await signup(email, 'pro', '10.0.10.3');
+  const link = await call('POST', '/chatty/handoff', {}, s.token);
+  const code = new URL(link.url).searchParams.get('edg');
+  await call('POST', '/auth/forgot', { email });
+  const token = mail.at(-1).body.match(/token=([0-9a-f]+)/)[1];
+  assert.equal((await call('POST', '/auth/reset', { token, password: 'new password' })).ok, true);
+  assert.equal((await call('POST', '/chatty/redeem', { code })).error, 'bad_token');
+});
+
+test('Marble Words rechecks the plan when opening a link', async () => {
+  const s = await signup('downgrade@example.com', 'basic', '10.0.10.4');
+  const link = await call('POST', '/chatty/handoff', {}, s.token);
+  const code = new URL(link.url).searchParams.get('edg');
+  assert.equal((await call('POST', '/me/plan', { plan: 'free' }, s.token)).user.plan, 'free');
+  assert.equal((await call('POST', '/chatty/redeem', { code })).error, 'needs_plan');
+});
+
+test('forgot keeps the same response when the address limit is reached', async () => {
+  for (let i = 0; i < 11; i++) {
+    const r = await call('POST', '/auth/forgot', { email: 'absent@example.com' }, null, '10.0.10.5');
+    assert.equal(r.status, 200);
+  }
+});
+
+test('sign-up requires one email string', async () => {
+  const result = await signup(['list@example.com'], 'free', '10.0.10.6');
+  assert.equal(result.error, 'bad_email');
+});
+
+test('login compares the entire password at the length limit', async () => {
+  const email = 'length@example.com';
+  const password = 'א'.repeat(200);
+  const s = await call('POST', '/auth/signup', { email, password, plan: 'free', accept: true }, null, '10.0.10.7');
+  assert.equal(s.ok, true);
+  assert.equal((await call('POST', '/auth/login', { email, password })).ok, true);
+  assert.equal((await call('POST', '/auth/login', { email, password: password + 'ב' })).error, 'bad_login');
+});
