@@ -2269,6 +2269,7 @@
     cleanupFn = () => {
       roundGen += 1;
       tm.clear();
+      document.querySelectorAll('.wg-fly-packet').forEach((el) => el.remove());
       if (butterflyTimer) { clearInterval(butterflyTimer); butterflyTimer = null; }
       if (ro) ro.disconnect();
       window.removeEventListener('resize', onResize);

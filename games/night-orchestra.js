@@ -1681,6 +1681,9 @@
         }
       } else if (round.step === 3) {
         busy = true;
+        // The demonstration starts from the beginning, so the child's echo must too.
+        userSeq = [];
+        hintAnimal = wrongCount >= 2 ? round.seq[0] : null;
         if (withSpeech) {
           await speak([currentAskKey], gen);
           if (gen !== roundGen) return;

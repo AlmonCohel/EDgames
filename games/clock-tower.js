@@ -2068,6 +2068,7 @@
     /* ---- Main Scene Renderer (all 4 steps, portrait phone + all landscape sizes) ---- */
     function renderScene() {
       if (!round) return;
+      if (activeDrag) cleanupDragGhost();
       renderTowerLayer();
       const parts = [];
 
@@ -2499,6 +2500,7 @@
 
     /* ---- Interaction: Step 2 Order (Drag AND Tap-to-Pick / Tap-to-Place) ---- */
     function cleanupDragGhost() {
+      if (activeDrag) activeDrag.el.style.opacity = '';
       if (dragGhost) {
         dragGhost.remove();
         dragGhost = null;
@@ -2522,7 +2524,7 @@
       playLayer.querySelectorAll('[data-win-id]').forEach((winEl) => {
         const pod = winEl.dataset.winId;
         winEl.addEventListener('pointerdown', (e) => {
-          if (e.button > 0 || busy || phase !== 'answer' || placedSlots.includes(pod)) return;
+          if (activeDrag || e.button > 0 || busy || phase !== 'answer' || placedSlots.includes(pod)) return;
           e.preventDefault();
           clearIdleTimer();
           winEl.setPointerCapture(e.pointerId);
@@ -2567,7 +2569,6 @@
         const finishPtr = (e, cancelled) => {
           if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
           const wasMoved = activeDrag.moved;
-          activeDrag.el.style.opacity = '';
           cleanupDragGhost();
           if (cancelled) return;
           if (!wasMoved) {
@@ -2709,7 +2710,7 @@
       playLayer.querySelectorAll('[data-win-id]').forEach((winEl) => {
         const pod = winEl.dataset.winId;
         winEl.addEventListener('pointerdown', (e) => {
-          if (e.button > 0 || busy || phase !== 'answer') return;
+          if (activeDrag || e.button > 0 || busy || phase !== 'answer') return;
           e.preventDefault();
           clearIdleTimer();
           winEl.setPointerCapture(e.pointerId);
@@ -2743,7 +2744,6 @@
         const finishPtr = (e, cancelled) => {
           if (!activeDrag || activeDrag.pointerId !== e.pointerId) return;
           const wasMoved = activeDrag.moved;
-          activeDrag.el.style.opacity = '';
           cleanupDragGhost();
           if (cancelled) return;
           if (!wasMoved) {

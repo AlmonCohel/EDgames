@@ -10,6 +10,7 @@ import { checkStarFactory } from './check-star-factory.mjs';
 import { checkSunMirrorValley } from './check-sun-mirror-valley.mjs';
 import { checkStreamCrossing, checkWhisperingWoods } from './check-woodland-games.mjs';
 import { checkSentenceTrain } from './check-word-games.mjs';
+import { checkTreehouseHide, checkClockTower, checkWordGarden, checkNightOrchestra, checkPondInAJar } from './check-gemini-games.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const checks = {
@@ -17,11 +18,16 @@ const checks = {
   'stream-crossing': checkStreamCrossing, 'whispering-woods': checkWhisperingWoods,
   'sentence-train': checkSentenceTrain,
   'sun-mirror-valley': checkSunMirrorValley,
+  'treehouse-hide': checkTreehouseHide, 'clock-tower': checkClockTower,
+  'word-garden': checkWordGarden, 'night-orchestra': checkNightOrchestra, 'pond-in-a-jar': checkPondInAJar,
 };
 const gameCheck = Object.keys(checks).find((id) => process.argv.includes(`--${id}`));
 // 844x390 = a phone held sideways (added 27 Nov 2026): the game is shrunk to
 // fit there, so the game checks also prove taps and drags still land.
 const sizes = [{ width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 844, height: 390 }];
+if (['treehouse-hide', 'clock-tower', 'word-garden', 'night-orchestra', 'pond-in-a-jar'].includes(gameCheck)) {
+  sizes.push({ width: 768, height: 900 });
+}
 const timeout = 8000;
 // "Settled" = no request of this page in flight for 500 ms, counted here rather
 // than with Playwright's networkidle: on a phone-sized touch screen Whispering

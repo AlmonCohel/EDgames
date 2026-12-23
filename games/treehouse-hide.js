@@ -3166,7 +3166,8 @@
       lastPtrY = e.clientY;
     };
     stageEl.addEventListener('pointermove', onStagePtr, { passive: true });
-    stageEl.addEventListener('pointerup', onStagePtr, { passive: true });
+    /* Capture the release before EDKit.drag handles it on the toy itself. */
+    stageEl.addEventListener('pointerup', onStagePtr, { passive: true, capture: true });
 
     function findNearestZone(clientX, clientY) {
       let bestId = null;
@@ -3857,7 +3858,7 @@
       stopAllAudio();
       if (ro) ro.disconnect();
       stageEl.removeEventListener('pointermove', onStagePtr);
-      stageEl.removeEventListener('pointerup', onStagePtr);
+      stageEl.removeEventListener('pointerup', onStagePtr, true);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('keydown', onKeyDown);
       document.querySelectorAll('.kit-confetti').forEach((el) => el.remove());

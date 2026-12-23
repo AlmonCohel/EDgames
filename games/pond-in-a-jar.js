@@ -3135,6 +3135,7 @@
     /* ---- Start Round Dispatcher ---- */
     function startRound(idx) {
       tm.clear();
+      document.querySelectorAll('.pj-fly-ghost').forEach((el) => el.remove());
       clearRoundScene();
       roundIdx = idx;
       round = rounds[idx];
@@ -3304,6 +3305,7 @@
 
     cleanupFn = () => {
       tm.clear();
+      document.querySelectorAll('.pj-fly-ghost').forEach((el) => el.remove());
       stopFlyAnim();
       if (ambientBubbleInterval) clearInterval(ambientBubbleInterval);
       if (ro) ro.disconnect();
