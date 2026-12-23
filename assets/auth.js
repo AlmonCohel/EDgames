@@ -115,12 +115,14 @@ const EDAuth = window.EDAuth = (() => {
   /* Corrects the stored copy. Resolves true when the plan on this device changed.
      Only a clear "this session is over" signs anyone out; no signal never does. */
   async function refresh() {
-    if (!token()) return false;
+    const session = token();
+    if (!session) return false;
     const before = plan();
     try {
-      save(null, (await call('GET', '/me')).user);
+      const out = await call('GET', '/me');
+      if (token() === session) save(null, out.user);
     } catch (err) {
-      if (err.code === 'signed_out') forget();
+      if (err.code === 'signed_out' && token() === session) forget();
     }
     return plan() !== before;
   }

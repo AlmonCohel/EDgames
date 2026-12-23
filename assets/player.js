@@ -76,7 +76,8 @@ const EDPlayer = window.EDPlayer = (() => {
           if (window.EDTheme && frame.contentWindow.EDTheme) {
             frame.contentWindow.EDTheme.set(window.EDTheme.current, false);
           }
-          frame.contentWindow.focus();
+          if (current === id) frame.contentWindow.focus();
+          else frame.contentWindow.EDPause?.pause();
         } catch { /* fine */ }
       });
       layer.append(frame);
@@ -160,7 +161,8 @@ const EDPlayer = window.EDPlayer = (() => {
   function resumeFromHash() {
     const m = location.hash.match(/^#play=(.+)$/);
     if (!m) return;
-    const id = decodeURIComponent(m[1]);
+    let id;
+    try { id = decodeURIComponent(m[1]); } catch { return; }
     if (!gameById(id)) return;
     const params = new URLSearchParams({ id });
     EDLang.stamp(params);

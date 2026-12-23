@@ -196,3 +196,31 @@ test('a click on a game link opens the layer, and a new-tab click is left alone'
   assert.equal(prevented2, false, 'a new-tab click belongs to the browser');
   assert.equal(other.EDPlayer.current, null);
 });
+
+test('a malformed play escape leaves the home screen usable', () => {
+  const { EDPlayer } = site('http://127.0.0.1/play.html#play=%FF');
+  assert.equal(EDPlayer.current, null);
+  assert.equal(EDPlayer.open('game.html?id=color-pop'), true);
+});
+
+test('a game finishing loading after Back pauses until reopened', () => {
+  const { EDPlayer, page } = site();
+  const create = page.document.createElement;
+  let loaded;
+  page.document.createElement = tag => {
+    const el = create(tag);
+    if (tag === 'iframe') el.addEventListener = (type, fn) => { if (type === 'load') loaded = fn; };
+    return el;
+  };
+  EDPlayer.open('game.html?id=color-pop');
+  EDPlayer.close();
+  let paused = false;
+  page.frames()[0].contentWindow = {
+    EDPause: { pause() { paused = true; }, resume() { paused = false; } },
+    focus() {},
+  };
+  loaded();
+  assert.equal(paused, true);
+  EDPlayer.open('game.html?id=color-pop');
+  assert.equal(paused, false);
+});

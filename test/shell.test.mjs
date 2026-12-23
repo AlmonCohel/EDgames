@@ -192,3 +192,17 @@ test('nothing played yet is nothing offered', () => {
   assert.equal(site.EDRecent.read(), null);
   assert.equal(site.EDRecent.game(), null);
 });
+
+for (const response of [{ ok: true, user: { plan: 'pro' } }, { ok: false, error: 'signed_out' }]) {
+  test('late refresh preserves a replacement session on ' + (response.error || 'success'), async () => {
+    const { storage, EDAuth } = shell({ fetch: async () => ({ json: async () => response }) });
+    storage.setItem('edgames-session', 'old');
+    storage.setItem('edgames-user', JSON.stringify({ plan: 'pro' }));
+    const pending = EDAuth.refresh();
+    storage.setItem('edgames-session', 'new');
+    storage.setItem('edgames-user', JSON.stringify({ plan: 'free' }));
+    await pending;
+    assert.equal(EDAuth.plan(), 'free');
+    assert.equal(storage.getItem('edgames-session'), 'new');
+  });
+}
