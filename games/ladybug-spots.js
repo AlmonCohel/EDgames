@@ -239,13 +239,9 @@
           /* In 'count' mode, tapping any spot lights it up and counts aloud. */
           svg.querySelectorAll('.lb-spot').forEach((sp) => {
             sp.addEventListener('click', () => {
-              if (busy) return;
-              if (!sp.classList.contains('lit')) {
-                sp.classList.add('lit');
-                tapCount += 1;
-              } else {
-                tapCount = Math.min(p.total, tapCount + 1);
-              }
+              if (busy || sp.classList.contains('lit')) return;
+              sp.classList.add('lit');
+              tapCount += 1;
               EDSound.note(PENTA[(tapCount - 1) % PENTA.length], { seconds: 0.18, wave: 'triangle', gain: 0.18 });
               EDVoice.say(EDVoiceLines.num(tapCount), lang);
             });
@@ -259,7 +255,7 @@
         eqEl.textContent = `${p.left} + ${p.targetRight} = ${p.total}`;
         EDSound.note([523, 659, 784], { seconds: 0.45, wave: 'triangle', gain: 0.22 });
         EDKit.confetti(28);
-        EDVoice.say([EDVoiceLines.num(p.total)], lang).then(() => EDKit.praise(lang));
+        EDVoice.say([EDVoiceLines.num(p.total)], lang).then(() => { if (stage.isConnected) EDKit.praise(lang); });
         round += 1;
         clock.later(next, 2700);
       }

@@ -124,6 +124,7 @@
     root.append(wrap);
 
     function next() {
+      if (!wrap.isConnected) return;
       if (round >= ROUNDS) return finish();
       const letter = deck[round];
       const colour = COLOURS[round % COLOURS.length];

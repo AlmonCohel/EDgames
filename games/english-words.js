@@ -94,7 +94,7 @@
         busy = true;
         EDKit.yes(b);
         wrap.querySelector('.ew-word').innerHTML = `<b>${word}</b><span dir="rtl" aria-hidden="${lang !== 'he'}">${he}</span><span aria-hidden="true">${pic}</span>`;
-        EDVoice.say([wordKey(word)], lang).then(() => EDKit.praise(lang));
+        EDVoice.say([wordKey(word)], lang).then(() => { if (b.isConnected) EDKit.praise(lang); });
         round += 1;
         clock.later(next, 2600);
       }));
