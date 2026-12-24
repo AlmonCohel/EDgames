@@ -67,6 +67,8 @@
   `;
 
   const clock = EDKit.timers();
+  const drags = [];
+  const cancelDrags = () => drags.splice(0).forEach(cancel => cancel?.());
   const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
   function mount(root, ctx) {
@@ -114,6 +116,7 @@
     }).join('');
 
     function next() {
+      cancelDrags();
       if (round >= ROUNDS) return EDKit.end(wrap, ctx, lang);
       const p = problem();
       let chosen = 0;
@@ -161,10 +164,10 @@
 
       EDKit.voice(wrap, round === 0 ? 'bal-ask' : 'bal-again', lang);
 
-      wrap.querySelectorAll('.kit-opt').forEach((btn) => EDKit.drag(btn, {
+      wrap.querySelectorAll('.kit-opt').forEach((btn) => drags.push(EDKit.drag(btn, {
         onTap: () => choose(btn),
         onDrop: (under) => { if (under && under.closest('.bs-stage')) choose(btn); },
-      }));
+      })));
 
       function choose(btn) {
         if (done) return;
@@ -193,6 +196,7 @@
   }
 
   function unmount() {
+    cancelDrags();
     clock.clear();
     EDVoice.stop();
   }

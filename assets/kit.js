@@ -195,6 +195,7 @@ const EDKit = window.EDKit = (() => {
     el.addEventListener('pointercancel', (e) => { if (st && e.pointerId === st.id) drop(); });
     el.addEventListener('lostpointercapture', (e) => { if (st && e.pointerId === st.id) drop(); });
     el.addEventListener('click', (e) => { if (e.detail === 0 && onTap) onTap(); });
+    return drop; // The owner can cancel before replacing a captured element.
   }
 
   return { style, drag, shuffle, pick, dots, head, voice, nope, yes, praise, confetti, end, timers, text: t };

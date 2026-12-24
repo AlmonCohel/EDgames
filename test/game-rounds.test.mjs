@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { loadGame } from './browser.mjs';
+import { load, loadGame } from './browser.mjs';
 
 // Drive the registered handlers with deterministic choices and no real audio or time.
 function game(id) {
@@ -185,4 +185,58 @@ test('A–M games release window listeners, direct timers and animation frames o
       }
     }
   }
+});
+
+for (const id of ['balance-scale', 'cookie-share']) {
+  test(id + ' removes the floating piece on mid-drag reset', () => {
+    const g = game(id);
+    const ghosts = new Set();
+    g.w.document.body.append = node => ghosts.add(node);
+    // Use the actual pointer handlers. A detached capture target can lose
+    // capture at the document, without receiving pointerup itself.
+    const kit = load(['assets/kit.js'], { stubs: { document: g.w.document } });
+    g.w.EDKit.drag = kit.window.EDKit.drag;
+    const piece = g.element({ n: '3' });
+    piece.cloneNode = () => {
+      const clone = g.element();
+      clone.remove = () => ghosts.delete(clone);
+      return clone;
+    };
+    g.lists[id === 'cookie-share' ? '.cs-cookie' : '.kit-opt'] = [piece];
+    g.mount();
+    piece.pointerdown({ pointerId: 1, clientX: 10, clientY: 10 });
+    piece.pointermove({ pointerId: 1, clientX: 80, clientY: 10 });
+    assert.equal(ghosts.size, 1);
+    g.leave();
+    assert.equal(ghosts.size, 0);
+  });
+}
+
+test('circuit-lab accepts a new drag after losing pointer capture', t => {
+  const g = game('circuit-lab');
+  t.after(() => g.leave());
+  const [wire] = g.lists['#cl-wire-hit'] = [g.element()];
+  g.mount();
+  wire.pointerdown({ pointerId: 1, clientX: 5, clientY: 10 });
+  wire.lostpointercapture?.({ pointerId: 1 });
+  wire.pointerdown({ pointerId: 2, clientX: 5, clientY: 10 });
+  wire.pointermove({ pointerId: 2, clientX: 90, clientY: 100 });
+  assert.ok(wire.classList.contains('is-dragging'));
+});
+
+test('circuit-lab double tap cannot restore cheering after reset', t => {
+  const g = game('circuit-lab');
+  t.after(() => g.leave());
+  const pending = [];
+  g.w.EDKit.timers = () => ({ clear() { pending.length = 0; }, later(fn, ms) { pending.push({fn, ms}); } });
+  const [inventor] = g.lists['#cl-inv-btn'] = [g.element()];
+  inventor.getAttribute = key => inventor[key];
+  const [reset] = g.lists['#cl-reset-btn'] = [g.element()];
+  g.mount();
+  inventor.click();
+  inventor.click();
+  reset.click({ stopPropagation() {} });
+  assert.equal(inventor['data-pose'], 'waiting');
+  pending.sort((a,b) => a.ms - b.ms).forEach(({fn}) => fn());
+  assert.equal(inventor['data-pose'], 'waiting');
 });

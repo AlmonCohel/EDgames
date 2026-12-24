@@ -901,7 +901,9 @@
     let lastFrameAt = 0;
     let pulseClock = 0;
 
+    let poseVersion = 0;
     function setInventorPose(pose) {
+      poseVersion += 1;
       invBtn.setAttribute('data-pose', pose);
     }
 
@@ -1811,6 +1813,7 @@
 
     wireHitBtn.addEventListener('pointerup', (e) => endWireDrag(e, false));
     wireHitBtn.addEventListener('pointercancel', (e) => endWireDrag(e, true));
+    wireHitBtn.addEventListener('lostpointercapture', (e) => endWireDrag(e, true));
     wireHitBtn.addEventListener('keydown', (e) => {
       if (phase !== 'play' || wireConnected) return;
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1883,11 +1886,12 @@
       if (phase === 'end') return;
       sfxInventorGiggle();
       const prev = invBtn.getAttribute('data-pose') || 'waiting';
-      setInventorPose('cheering');
+      if (prev !== 'cheering') setInventorPose('cheering');
       spawnSparks(geom.inv.x, geom.inv.y - geom.inv.h * 0.65, 10, ['#fde047', '#38bdf8', '#fb7185']);
-      if (phase === 'play') {
+      if (phase === 'play' && prev !== 'cheering') {
+        const version = poseVersion;
         tm.later(() => {
-          if (phase === 'play') setInventorPose(prev);
+          if (phase === 'play' && version === poseVersion) setInventorPose(prev);
         }, 850);
       }
     });

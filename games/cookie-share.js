@@ -163,6 +163,8 @@
   `;
 
   const clock = EDKit.timers();
+  const drags = [];
+  const cancelDrags = () => drags.splice(0).forEach(cancel => cancel?.());
 
   function mount(root, ctx) {
     const lang = TEXT[ctx.lang] ? ctx.lang : 'he';
@@ -317,6 +319,7 @@
       }
 
       function render() {
+        cancelDrags();
         const equal = isEqualDone();
         const unevenEmpty = tray === 0 && !equal;
         friendsRow.innerHTML = plates.map((count, idx) => {
@@ -344,14 +347,14 @@
         /* Wire cookies already on plates for tap-or-drag repositioning. */
         friendsRow.querySelectorAll('.cs-cookie').forEach((btn) => {
           const fromIdx = Number(btn.dataset.from);
-          EDKit.drag(btn, {
+          drags.push(EDKit.drag(btn, {
             onTap: () => moveFromPlate(fromIdx),
             onDrop: (under) => {
               const target = under && under.closest('[data-friend]');
               if (target) moveFromPlate(fromIdx, Number(target.dataset.friend));
               else moveFromPlate(fromIdx);
             },
-          });
+          }));
         });
 
         if (phase === 'question') {
@@ -378,13 +381,13 @@
               ${Array.from({ length: tray }, (_, i) => `<button type="button" class="cs-cookie" data-tray="${i}" aria-label="${text.cookie}">${COOKIE_SVG}</button>`).join('')}
             </div>`;
           trayWrap.querySelectorAll('.cs-cookie').forEach((btn) => {
-            EDKit.drag(btn, {
+            drags.push(EDKit.drag(btn, {
               onTap: () => dealTo(smallestPlateIndex()),
               onDrop: (under) => {
                 const target = under && under.closest('[data-friend]');
                 dealTo(target ? Number(target.dataset.friend) : smallestPlateIndex());
               },
-            });
+            }));
           });
         } else {
           trayWrap.innerHTML = '';
@@ -399,6 +402,7 @@
   }
 
   function unmount() {
+    cancelDrags();
     clock.clear();
     EDVoice.stop();
   }
