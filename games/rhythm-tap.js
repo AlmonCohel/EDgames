@@ -170,6 +170,13 @@
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   /* The microphone, while it is on. Module-level so unmount can close it. */
   let ears = null;
+  let session = 0;
+  let stallTimer = null;
+
+  function closeMic() {
+    session += 1;
+    if (ears) { ears.stop(); ears = null; }
+  }
 
   function mount(root, ctx) {
     const lang = TEXT[ctx.lang] ? ctx.lang : 'he';
@@ -220,7 +227,7 @@
        it off) or 'denied' (the browser said no, or there is no microphone). */
     let mic = 'unasked';
     let playingBeat = false;
-    let stallTimer = null;
+    const mine = session;
 
     function paintMic() {
       micBtn.hidden = mic === 'unasked' || mic === 'asking';
@@ -233,10 +240,13 @@
       mic = 'asking';
       hint(text.micAsking);
       try {
-        ears = await EDSound.listen(() => tap(true));
+        const stream = await EDSound.listen(() => tap(true));
+        if (mine !== session) { stream.stop(); return; }
+        ears = stream;
         ears.deaf = true;
         mic = 'on';
       } catch {
+        if (mine !== session) return;
         mic = 'denied';
       }
       paintMic();
@@ -244,7 +254,7 @@
 
     micBtn.addEventListener('click', () => {
       if (mic === 'on') { mic = 'off'; if (ears) { ears.stop(); ears = null; } paintMic(); return; }
-      if (mic === 'off') askMic().then(() => { if (ears) ears.deaf = !listening; });
+      if (mic === 'off') askMic().then(() => { if (mine === session && ears) ears.deaf = !listening; });
     });
 
     const wanted = () => beats[round];
@@ -273,6 +283,7 @@
       if (playingBeat || mic === 'asking' || (listening && taps.length)) return;
       EDSound.wake();
       if (mic === 'unasked') await askMic();
+      if (mine !== session) return;
       playingBeat = true;
       listenBtn.disabled = true;
       if (ears) ears.deaf = true;
@@ -380,6 +391,7 @@
     }
 
     function finish() {
+      closeMic();
       EDSound.hush();
       wrap.innerHTML = `
         <div class="rt-end">
@@ -404,8 +416,9 @@
   function unmount() {
     timers.forEach(clearTimeout);
     timers = [];
+    clearTimeout(stallTimer);
     EDSound.hush();
-    if (ears) { ears.stop(); ears = null; }
+    closeMic();
   }
 
   EDGames.register('rhythm-tap', { sets: SETS, mount, unmount });

@@ -268,7 +268,7 @@
       if (grewTo === 3 && !jar.diary.includes(9)) jar.diary.push(9);
       if (grewTo === 5) jar.hasLilyPad = true;
     }
-    if (!raw || jar.lastDay !== today || grewTo > 0) {
+    if (!raw || jar.lastDay < today) {
       jar.lastDay = today;
       saveJar(jar);
     }

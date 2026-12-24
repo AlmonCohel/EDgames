@@ -165,7 +165,7 @@
           slots.forEach((s, i) => { s.style.setProperty('--i', i); s.classList.remove('in'); s.classList.add('wave'); });
           EDKit.confetti(24);
           wrap.querySelector('.sp-gloss').innerHTML = `<b dir="ltr">${word}</b>${lang === 'he' ? `<span>${he}</span>` : ''}`;
-          EDVoice.say([wordKey(word)], lang).then(() => EDKit.praise(lang));
+          EDVoice.say([wordKey(word)], lang).then(() => { if (slots[0].isConnected) EDKit.praise(lang); });
         }, 250);
         round += 1;
         clock.later(next, 3300);

@@ -256,7 +256,7 @@
     function pressFree(i) {
       EDSound.wake();
       EDSound.hush();
-      EDSound.sample(`assets/sounds/animals/${KEYS[i].en}.mp3`).catch(() => sound(i));
+      EDSound.sample(`assets/sounds/animals/${KEYS[i].en}.mp3`).catch(() => { if (wrap.isConnected) sound(i); });
       light(i);
       if (met.has(i)) return;
 
@@ -272,7 +272,10 @@
 
     /* ---- Copy the tune ---- */
 
+    let playing = false;
     function playTune() {
+      if (playing || tune >= tunes.length) return;
+      playing = true;
       EDSound.wake();
       locked = true;
       at = 0;
@@ -281,6 +284,7 @@
         later(() => { sound(i); light(i, BEAT_MS - 90); }, n * BEAT_MS);
       });
       later(() => {
+        playing = false;
         locked = false;
         hint(text.yourTurn);
       }, tunes[tune].length * BEAT_MS);
@@ -313,7 +317,7 @@
       tune += 1;
       drawProgress(tune, text.step(Math.min(tune + 1, steps), steps));
       if (tune >= tunes.length) return later(() => finish(text.playedAll), 800);
-      later(() => hint(text.listenFirst), 800);
+      later(() => { if (!playing) hint(text.listenFirst); }, 800);
     }
 
     function press(i) {

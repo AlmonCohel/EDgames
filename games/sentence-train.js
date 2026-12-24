@@ -178,6 +178,7 @@
         cards.forEach((c) => c.classList.remove('glow'));
         round += 1;
         EDVoice.say([sentKey(sentence)], lang).then(() => {
+          if (!wrap.isConnected) return;
           wrap.querySelector('.st-line').innerHTML = `<b dir="ltr">${sentence}.</b>${lang === 'he' ? `<span>${he}</span>` : ''}`;
           EDSound.note([440, 440, 660], { seconds: 0.5, wave: 'square', gain: 0.1 });
           EDSound.note(660, { seconds: 0.4, wave: 'square', gain: 0.1, delay: 0.55 });

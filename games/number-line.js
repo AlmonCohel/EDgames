@@ -97,6 +97,7 @@
     <ellipse cx="12" cy="45" rx="9" ry="4" fill="#3aa83a"/><ellipse cx="48" cy="45" rx="9" ry="4" fill="#3aa83a"/></svg>`;
 
   const clock = EDKit.timers();
+  let cameraFrame;
   const between = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const numKey = (n) => ((n >= 0 && n <= 20) || n === 30 || n === 40 ? `num-${n}` : null);
 
@@ -130,7 +131,7 @@
         } else {
           const hops = between(3, 9);
           const from = between(0, 20 - hops);
-          p = { start: from, goal: from + hops, step: 1, dir: 1, answer: hops, max: 20, title: text.gap(from, from + hops), say: ['nl-gap', numKey(from), 'nl-to', numKey(from + hops), 'nl-howmany'] };
+          p = { start: from, goal: from + hops, step: 1, dir: 1, answer: hops, max: Math.max(20, from + hops + 2), title: text.gap(from, from + hops), say: ['nl-gap', numKey(from), 'nl-to', numKey(from + hops), 'nl-howmany'] };
         }
         p.say = p.say.filter(Boolean);
         const key = `${p.title}`;
@@ -193,7 +194,9 @@
       place();
       /* The camera jumps to the start without gliding in from nowhere. */
       track.style.transition = 'none';
-      requestAnimationFrame(() => requestAnimationFrame(() => { track.style.transition = ''; }));
+      cameraFrame = requestAnimationFrame(() => {
+        cameraFrame = requestAnimationFrame(() => { track.style.transition = ''; });
+      });
 
       const arc = (from, to) => {
         const x1 = x(from);
@@ -224,7 +227,7 @@
         pill.innerHTML = `<span dir="ltr">${eq}</span>`;
         EDKit.confetti(26);
         const speak = numKey(p.answer);
-        (speak ? EDVoice.say([speak], lang) : Promise.resolve()).then(() => EDKit.praise(lang));
+        (speak ? EDVoice.say([speak], lang) : Promise.resolve()).then(() => { if (pill.isConnected) EDKit.praise(lang); });
         round += 1;
         clock.later(next, 2700);
       }
@@ -242,7 +245,7 @@
             pill.textContent = text.hops(hops);
             await hopTo(pos + 1, 300);
           }
-          if (pos === p.goal) { EDKit.yes(btn); success(); return; }
+          if (n === p.answer) { EDKit.yes(btn); success(); return; }
           EDKit.nope(btn);
           misses += 1;
           EDVoice.say('try-again', lang);
@@ -302,6 +305,7 @@
   }
 
   function unmount() {
+    cancelAnimationFrame(cameraFrame);
     clock.clear();
     EDVoice.stop();
   }

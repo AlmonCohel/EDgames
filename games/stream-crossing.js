@@ -318,12 +318,12 @@
     EDSound.tone({ freq: 340, end: 460, dur: 0.08, type: 'sine', gain: 0.14 });
   }
 
-  function sfxSplash(stepNum) {
+  function sfxSplash(stepNum, tm) {
     if (!window.EDSound || !EDSound.canPlay()) return;
     EDSound.tone({ freq: 240, end: 110, dur: 0.14, type: 'sine', gain: 0.22 });
     const notes = [440, 523.25, 659.25, 783.99];
     const f = notes[(stepNum - 1) % notes.length];
-    setTimeout(() => {
+    tm.later(() => {
       if (window.EDSound && EDSound.canPlay()) {
         EDSound.tone({ freq: f, end: f * 1.12, dur: 0.18, type: 'triangle', gain: 0.18 });
       }
@@ -343,10 +343,10 @@
     EDSound.tone({ freq: f, end: f * 1.25, dur: 0.13, type: 'sine', gain: 0.17 });
   }
 
-  function sfxCheer() {
+  function sfxCheer(tm) {
     if (!window.EDSound || !EDSound.canPlay()) return;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      setTimeout(() => {
+      tm.later(() => {
         if (window.EDSound && EDSound.canPlay()) {
           EDSound.tone({ freq: f, end: f * 1.05, dur: 0.18, type: 'sine', gain: 0.17 });
         }
@@ -896,7 +896,7 @@
           dotsEl.children[roundIdx].classList.add('done');
           const L = layout();
           spawnSparks(L.burrow.x, L.burrow.y - 30, 26);
-          sfxCheer();
+          sfxCheer(tm);
           /* The next task waits until "Well done! Little Bear made it home!" has been
              said in full (it used to cut in after 1.35 s). At most 6 s, in case
              the sound never reports back. */
@@ -942,7 +942,7 @@
         round.slots[slotIdx].placed = true;
         spawnRipples(targetPos.x, targetPos.y + 8, 3);
         spawnSplash(targetPos.x, targetPos.y, 16);
-        sfxSplash(slotIdx + 1);
+        sfxSplash(slotIdx + 1, tm);
 
         /* Speak count on Count step right when stone lands */
         if (round.idea === 'count' && window.EDVoice && window.EDVoiceLines) {

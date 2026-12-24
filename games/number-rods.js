@@ -243,7 +243,7 @@
         eqEl.textContent = eqText;
         EDSound.note([523, 659, 784], { seconds: 0.45, wave: 'triangle', gain: 0.22 });
         EDKit.confetti(28);
-        EDVoice.say([EDVoiceLines.num(p.goal)], lang).then(() => EDKit.praise(lang));
+        EDVoice.say([EDVoiceLines.num(p.goal)], lang).then(() => { if (eqEl.isConnected) EDKit.praise(lang); });
         round += 1;
         clock.later(next, 2700);
       }

@@ -451,10 +451,10 @@
     EDSound.tone({ freq: 290, end: 360, dur: 0.09, type: 'triangle', gain: 0.11 });
   }
 
-  function sfxCheer() {
+  function sfxCheer(tm) {
     if (!window.EDSound || !EDSound.canPlay()) return;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-      setTimeout(() => {
+      tm.later(() => {
         if (window.EDSound && EDSound.canPlay()) {
           EDSound.tone({ freq: f, end: f * 1.05, dur: 0.16, type: 'sine', gain: 0.16 });
         }
@@ -778,7 +778,7 @@
         const gg = sceneGeom();
         const gp = girlFramePos(gg, girlFrameHeight(gg));
         spawnSparks(gp.x, gp.y - 30, 24);
-        sfxCheer();
+        sfxCheer(tm);
 
         tm.later(() => {
           EDKit.praise(lang);
