@@ -803,7 +803,7 @@
     function trackNode(node, ms) {
       activeNodes.add(node);
       node.onended = () => activeNodes.delete(node);
-      setTimeout(() => activeNodes.delete(node), ms + 120);
+      tm.later(() => activeNodes.delete(node), ms + 120);
     }
 
     function hushInstruments() {

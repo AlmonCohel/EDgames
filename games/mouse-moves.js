@@ -406,6 +406,7 @@
         if (!grab || (e && e.pointerId !== grab.id)) return;
         grab = null;
         apple.classList.remove('grabbing');
+        if (e.type === 'pointercancel') return;
 
         const a = apple.getBoundingClientRect();
         const b = basket.getBoundingClientRect();

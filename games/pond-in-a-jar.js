@@ -2151,7 +2151,7 @@
 
     /* ---- Spoken Voice Helper ---- */
     function speak(keyOrList) {
-      if (typeof keyOrList === 'string') currentVoiceKey = keyOrList;
+      currentVoiceKey = Array.isArray(keyOrList) ? keyOrList.at(-1) : keyOrList;
       sayBtn.classList.remove('nudge');
       if (!window.EDVoice) return Promise.resolve(true);
       return EDVoice.say(keyOrList, lang).then((heard) => {
@@ -2308,6 +2308,15 @@
       return false;
     }
 
+    const flyingItems = new Map();
+    function clearFlights() {
+      flyingItems.forEach((frame, ghost) => {
+        cancelAnimationFrame(frame);
+        ghost.remove();
+      });
+      flyingItems.clear();
+    }
+
     function flyItemToJar(btn, itemId, done) {
       if (itemId === 'allGood') { done(); return; }
       const br = btn.getBoundingClientRect();
@@ -2321,13 +2330,16 @@
       document.body.appendChild(ghost);
       const tx = jr.left + jr.width * 0.5 - br.width * 0.5;
       const ty = itemId === 'curtain' ? jr.top - br.height * 0.45 : jr.top + jr.height * 0.35 - br.height * 0.5;
-      requestAnimationFrame(() => {
+      const frame = requestAnimationFrame(() => {
         ghost.style.left = `${tx}px`;
         ghost.style.top = `${ty}px`;
         ghost.style.transform = 'scale(0.9)';
         ghost.style.opacity = '0.25';
       });
+      flyingItems.set(ghost, frame);
       tm.later(() => {
+        cancelAnimationFrame(frame);
+        flyingItems.delete(ghost);
         ghost.remove();
         done();
       }, 390);
@@ -3135,6 +3147,7 @@
     /* ---- Start Round Dispatcher ---- */
     function startRound(idx) {
       tm.clear();
+      clearFlights();
       clearRoundScene();
       roundIdx = idx;
       round = rounds[idx];
@@ -3194,7 +3207,7 @@
       const open = parentNote.hidden;
       parentNote.hidden = !open;
       infoBtn.setAttribute('aria-expanded', String(open));
-      if (!open) {
+      if (resetArmed) {
         resetArmed = false;
         resetJarBtn.classList.remove('is-confirm');
         resetJarBtn.textContent = t.resetJar;
@@ -3304,6 +3317,7 @@
 
     cleanupFn = () => {
       tm.clear();
+      clearFlights();
       stopFlyAnim();
       if (ambientBubbleInterval) clearInterval(ambientBubbleInterval);
       if (ro) ro.disconnect();

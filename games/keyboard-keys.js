@@ -321,11 +321,11 @@
     /* Space scrolls the page and Backspace can walk the history back, so every
        key the game knows about is swallowed while a round is running. */
     onKeyDown = (e) => {
-      if (finished || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (finished || e.ctrlKey || e.metaKey || e.altKey) return;
       const code = normalize(e.code);
       if (!keyEl(code)) return;
       e.preventDefault();
-      press(code);
+      if (!e.repeat) press(code);
     };
     window.addEventListener('keydown', onKeyDown);
 

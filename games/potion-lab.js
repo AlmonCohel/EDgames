@@ -1483,21 +1483,26 @@
 
         /* Works reliably with touch tap, mouse click, swipe, and keyboard Enter/Space */
         let swipePt = null;
+        let swiped = false;
         btn.addEventListener('pointerdown', (e) => {
           if (phase !== 'play' || busy || e.button > 0) return;
           if (window.EDSound) EDSound.wake();
+          swiped = false;
           swipePt = { id: e.pointerId, x: e.clientX, y: e.clientY };
         });
         btn.addEventListener('pointermove', (e) => {
           if (!swipePt || e.pointerId !== swipePt.id) return;
+          if (!e.buttons) { swipePt = null; return; }
           if (Math.hypot(e.clientX - swipePt.x, e.clientY - swipePt.y) >= 18) {
             swipePt = null;
+            swiped = true;
             if (phase === 'play' && !busy) cutFruit(pieces, btn);
           }
         });
         btn.addEventListener('pointercancel', () => { swipePt = null; });
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
           swipePt = null;
+          if (swiped && e.detail) return;
           if (phase === 'play' && !busy) cutFruit(pieces, btn);
         });
 
