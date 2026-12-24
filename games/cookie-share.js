@@ -290,7 +290,7 @@
         hintEl.textContent = text.each(p.per);
         EDSound.note([523, 659, 784], { seconds: 0.45, wave: 'triangle', gain: 0.22 });
         EDKit.confetti(28);
-        EDVoice.say([EDVoiceLines.num(p.per), 'share-each'], lang).then(() => EDKit.praise(lang));
+        EDVoice.say([EDVoiceLines.num(p.per), 'share-each'], lang).then(() => { if (eqEl.isConnected) EDKit.praise(lang); });
         round += 1;
         clock.later(next, 2800);
       }

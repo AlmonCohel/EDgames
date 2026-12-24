@@ -128,7 +128,7 @@
     }
 
     function tap(item) {
-      if (item.gone) return;
+      if (item.gone || popped >= PER_ROUND) return;
       if (item.ch !== target) {
         item.el.classList.remove('wob'); void item.el.offsetWidth; item.el.classList.add('wob');
         EDVoice.say(EDVoiceLines.letter(item.ch), lang);

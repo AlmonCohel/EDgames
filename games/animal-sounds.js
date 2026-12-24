@@ -253,7 +253,9 @@
         EDSound.hush();
         const drawn = target;
         EDSound.sample(`assets/sounds/animals/${drawn.id}.mp3`)
-          .catch(() => drawn.voice.forEach((n) => EDSound.note(n.pitch, n)));
+          .catch(() => {
+            if (speaker.isConnected && !locked) drawn.voice.forEach((n) => EDSound.note(n.pitch, n));
+          });
       }
 
       says.classList.add('shown');

@@ -1847,6 +1847,8 @@
     function resetCurrentRound() {
       if (phase !== 'play') return;
       dragWire = null;
+      wireHitBtn.classList.remove('is-dragging');
+      targetRingBtn.classList.remove('is-hover');
       wireConnected = round.gapSlot === -1;
       switchStates = round.machines.map(() => round.startClosed);
       cells = round.startCells;
