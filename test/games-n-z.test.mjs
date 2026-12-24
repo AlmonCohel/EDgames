@@ -249,3 +249,39 @@ test('number-line cancels pending camera frames on reset', () => {
   mod.unmount();
   assert.equal(timers.size, 0);
 });
+
+test('rhythm-tap keeps the microphone muted through the latest drum tap', async () => {
+  const { w, mount, get, run, timers } = game('rhythm-tap');
+  const ears = { stop() {} };
+  w.EDSound.listen = async () => ears;
+  mount({ patterns: [[1, 1]], shape: false });
+  await get('[data-listen]').click();
+  run(860 + 420); // The drum is enabled before the playback echo expires.
+  get('.rt-drum').click();
+  run(860 + 650);
+  assert.equal(ears.deaf, true);
+  const first = [...timers].find(([, ms]) => ms === 260)[0];
+  get('.rt-drum').click();
+  if (timers.delete(first)) first();
+  assert.equal(ears.deaf, true);
+  run(260);
+  assert.equal(ears.deaf, false);
+});
+
+test('rhythm-tap retries a missed beat after pending mic permission', async () => {
+  const { w, mount, get, run, timers } = game('rhythm-tap');
+  const permission = Promise.withResolvers();
+  w.EDSound.listen = async () => ({ stop() {} });
+  mount({ patterns: [[1, 2]], shape: true });
+  await get('[data-listen]').click();
+  for (const ms of [...timers.values()]) run(ms);
+  get('[data-mic]').click();
+  w.EDSound.listen = () => permission.promise;
+  get('[data-mic]').click();
+  for (let i = 0; i < 3; i++) get('.rt-drum').click(); // Too fast.
+  run(1100);
+  permission.resolve({ stop() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  for (const ms of [...timers.values()]) run(ms);
+  assert.equal(get('.rt-drum').disabled, false);
+});

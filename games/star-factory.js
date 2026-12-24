@@ -1332,6 +1332,8 @@
     }
 
     function renderBenchDom() {
+      // Replacing a captured block can prevent its pointerup from reaching it.
+      if (dragState) { clearDragVisuals(); dragState = null; }
       benchLayerEl.innerHTML = '';
       benchBlocks.forEach((blk) => {
         const wrap = document.createElement('div');
@@ -1479,7 +1481,7 @@
 
       layoutPlacedBlocks();
       renderBenchDom();
-      checkBridgeAfterPlace(keep);
+      checkBridgeAfterPlace(filledUnits());
       return true;
     }
 
@@ -1754,7 +1756,7 @@
       el.addEventListener('pointerup', (e) => finishPointer(e, false));
       el.addEventListener('pointercancel', (e) => finishPointer(e, true));
       el.addEventListener('keydown', (e) => {
-        if (phase !== 'build') return;
+        if (phase !== 'build' || e.target !== el) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           placeBlockInGap(blk);

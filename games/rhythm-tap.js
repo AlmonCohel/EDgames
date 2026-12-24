@@ -227,6 +227,16 @@
        it off) or 'denied' (the browser said no, or there is no microphone). */
     let mic = 'unasked';
     let playingBeat = false;
+    let echoTimer;
+    function muteEcho(ms) {
+      clearTimeout(echoTimer);
+      if (ears) ears.deaf = true;
+      echoTimer = setTimeout(() => {
+        echoTimer = null;
+        if (ears && listening) ears.deaf = false;
+      }, ms);
+      timers.push(echoTimer);
+    }
     const mine = session;
 
     function paintMic() {
@@ -254,7 +264,7 @@
 
     micBtn.addEventListener('click', () => {
       if (mic === 'on') { mic = 'off'; if (ears) { ears.stop(); ears = null; } paintMic(); return; }
-      if (mic === 'off') askMic().then(() => { if (mine === session && ears) ears.deaf = !listening; });
+      if (mic === 'off') askMic().then(() => { if (mine === session && ears) ears.deaf = !listening || echoTimer != null; });
     });
 
     const wanted = () => beats[round];
@@ -277,10 +287,10 @@
       drum.classList.add('hit');
     }
 
-    async function playBeat() {
+    async function playBeat(replaying = false) {
       /* Never on top of a beat already playing, or of a turn the child has
          already started — that used to wipe their taps without a word. */
-      if (playingBeat || mic === 'asking' || (listening && taps.length)) return;
+      if (playingBeat || (!replaying && mic === 'asking') || (listening && taps.length)) return;
       EDSound.wake();
       if (mic === 'unasked') await askMic();
       if (mine !== session) return;
@@ -312,7 +322,7 @@
       }, at + 420);
       /* The drum's last hit rings on in the room a little longer than it
          plays; the microphone waits it out. */
-      later(() => { if (ears && !playingBeat) ears.deaf = false; }, at + 650);
+      muteEcho(at + 650);
     }
 
     function tap(clapped = false) {
@@ -324,10 +334,7 @@
       } else {
         EDSound.drum();
         /* The microphone would hear that drum and count it a second time. */
-        if (ears) {
-          ears.deaf = true;
-          later(() => { if (ears && listening) ears.deaf = false; }, 260);
-        }
+        muteEcho(260);
       }
       thump();
       drawTaps();
@@ -387,7 +394,7 @@
       void drum.offsetWidth;
       drum.classList.add('nope');
       hint(line);
-      later(playBeat, 1100);
+      later(() => playBeat(true), 1100);
     }
 
     function finish() {
@@ -408,7 +415,7 @@
     }
 
     drum.addEventListener('click', () => tap(false));
-    listenBtn.addEventListener('click', playBeat);
+    listenBtn.addEventListener('click', () => playBeat());
     drawProgress();
     drawTaps();
   }

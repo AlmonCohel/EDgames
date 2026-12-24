@@ -18,6 +18,7 @@ function game(id) {
     el.style.setProperty = () => {};
     el.addEventListener = (event, fn) => { el[event] = fn; };
     el.setAttribute = (key, value) => { el[key] = value; };
+    el.getAttribute = key => el[key] ?? null;
     el.querySelector = selector => lists[selector]?.[0] ?? element();
     el.querySelectorAll = selector => lists[selector] || [];
     el.clientHeight = 500;
@@ -26,6 +27,8 @@ function game(id) {
     el.appendChild = () => {};
     el.replaceChildren = () => {};
     el.children = [];
+    el.getContext = () => ({ setTransform() {}, scale() {} });
+    el.removeEventListener = () => {};
     el.clientWidth = 390;
     el.style.removeProperty = () => {};
     el.setPointerCapture = () => {};
@@ -161,11 +164,13 @@ test('circuit-lab reset releases the plug and socket during a drag', t => {
   assert.deepEqual(state(), [false, false]);
 });
 
-test('A–M games release window listeners, direct timers and animation frames on reset', async () => {
-  const files = readdirSync(new URL('../games/', import.meta.url)).filter(f => /^[a-m].*\.js$/i.test(f));
+test('A–M and Q–Z games release window listeners, direct timers and animation frames on reset', async () => {
+  const files = readdirSync(new URL('../games/', import.meta.url)).filter(f => /^[a-mq-z].*\.js$/i.test(f));
   let seed = 71;
   for (const file of files) {
     const { w, element, module } = game(file.slice(0, -3));
+    w.Image = class {};
+    w.ResizeObserver = class { observe() {} disconnect() {} };
     w.Math = Object.create(Math, { random: { value: () => (seed = seed * 16807 % 2147483647) / 2147483647 } });
     const listeners = new Map(), timers = new Set(), frames = new Set();
     w.addEventListener = (name, fn) => listeners.set(fn, name);
@@ -185,4 +190,50 @@ test('A–M games release window listeners, direct timers and animation frames o
       }
     }
   }
+});
+
+test('star-factory wins when cutting the last block on a partly built bridge', () => {
+  const g = game('star-factory');
+  const [stage] = g.lists['#sf-stage'] = [g.element()];
+  const [cut] = g.lists['#sf-overhang-cut'] = [g.element()];
+  g.mount(2);
+  const blocks = () => g.nodes.filter(n => n.className === 'sf-block-wrap');
+  const click = { stopPropagation() {} };
+  g.nodes.find(n => n.dataset.seamCut === '1').click(click);
+  for (const block of blocks().slice(-2)) {
+    const current = blocks().findLast(n => n.dataset.blockId === block.dataset.blockId);
+    current.keydown({ target: current, key: 'Enter', preventDefault() {} });
+  }
+  cut.click(click);
+  assert.ok(stage.classList.contains('is-solved'));
+  g.leave();
+});
+
+test('star-factory lets Enter activate the focused cut button', () => {
+  const g = game('star-factory');
+  g.mount(2);
+  const block = g.nodes.find(n => n.className === 'sf-block-wrap');
+  const seam = g.nodes.find(n => n.dataset.seamCut === '1');
+  // A nested button's keydown bubbles to the block before its native click.
+  let prevented = false;
+  block.keydown({ target: seam, key: 'Enter', preventDefault() { prevented = true; } });
+  if (!prevented) seam.click({ stopPropagation() {} });
+  assert.ok(g.nodes.some(n => n.dataset.value === '1'));
+  g.leave();
+});
+
+test('star-factory accepts a new drag after a second finger splits a held block', () => {
+  const g = game('star-factory');
+  g.mount(2);
+  const down = pointerId => ({ pointerId, clientX: 10, clientY: 10, target: { closest: () => null } });
+  const block = () => g.nodes.findLast(n => n.className === 'sf-block-wrap');
+  block().pointerdown(down(1));
+  g.nodes.find(n => n.dataset.seamCut === '1').click({ stopPropagation() {} });
+  // Rebuilding the bench removes the captured element before pointerup.
+  const next = block();
+  let captured = false;
+  next.setPointerCapture = () => { captured = true; };
+  next.pointerdown(down(3));
+  assert.ok(captured);
+  g.leave();
 });
