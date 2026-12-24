@@ -1,0 +1,387 @@
+diff --git a/assets/auth.js b/assets/auth.js
+--- a/assets/auth.js
++++ b/assets/auth.js
+@@ -92,7 +92,8 @@
+     if (!res.ok || !res.headers.get('Content-Type')?.startsWith('text/javascript')) {
+       throw new Error('paid game unavailable');
+     }
+-    return res.blob();
++    const source = await res.blob();
++    return session === token() ? source : null;
+   }
+ 
+   async function signup(fields) {
+@@ -109,16 +110,18 @@
+ 
+   /* Signing out always works here, even if the server cannot be told. */
+   async function logout() {
++    const session = token();
+     try { await call('POST', '/auth/logout', {}); } catch { /* the token just expires */ }
+-    forget();
++    if (session === token()) forget();
+   }
+ 
+   const forgot = (email) => call('POST', '/auth/forgot', { email, lang: EDLang.current });
+   const reset = (resetToken, password) => call('POST', '/auth/reset', { token: resetToken, password });
+ 
+   async function setPlan(next) {
++    const session = token();
+     const out = await call('POST', '/me/plan', { plan: next });
+-    save(null, out.user);
++    if (session === token()) save(null, out.user);
+     return out.user;
+   }
+ 
+@@ -131,8 +134,9 @@
+   }
+ 
+   async function deleteAccount(password) {
++    const session = token();
+     await call('DELETE', '/me', { password });
+-    forget();
++    if (session === token()) forget();
+   }
+ 
+   async function familyCall(method, path, body) {
+diff --git a/assets/parents.js b/assets/parents.js
+--- a/assets/parents.js
++++ b/assets/parents.js
+@@ -75,20 +75,20 @@
+       <div class="parents-card"><dt>${t('together')}</dt><dd>${t(idea)}</dd></div>`;
+   }
+ 
+-  function renderWeek(child, weekStartsOn) {
++  function renderWeek(child, weekStartsOn, today) {
+     // The API dates and pass timestamps are UTC. Display Sunday–Saturday;
+     // the API's distinct game list covers Monday through its latest UTC date.
+-    const today = child.minutesPerDay.at(-1).date;
+     const end = new Date(today);
+     const sunday = end.getTime() - end.getUTCDay() * dayMs;
+     const dates = Array.from({ length: 7 }, (_, i) => new Date(sunday + i * dayMs).toISOString().slice(0, 10));
+-    const minutes = new Map(child.minutesPerDay.map(day => [day.date, day.minutes]));
++    const minutes = new Map((child.minutesPerDay ?? []).map(day => [day.date, day.minutes]));
+     const activity = new Map((child.gamesPerDay ?? []).map(({ date, gameIds }) => [date, gameIds]));
+-    const passes = child.finished.filter(({ passedAt }) => {
++    const passes = (child.finished ?? []).filter(({ passedAt }) => {
++      if (typeof passedAt !== 'string') return false;
+       const date = passedAt.slice(0, 10);
+       return date >= dates[0] && date <= today;
+     }).sort((a, b) => b.passedAt.localeCompare(a.passedAt));
+-    const weeklyIds = weekStartsOn >= dates[0] ? child.gamesPlayedThisWeek : [];
++    const weeklyIds = weekStartsOn >= dates[0] ? child.gamesPlayedThisWeek ?? [] : [];
+     const dated = new Set();
+ 
+     byId('week').innerHTML = dates.map(date => {
+@@ -123,10 +123,13 @@
+       return button;
+     });
+ 
++    const today = profiles.map(child => child.minutesPerDay?.at(-1)?.date).filter(Boolean).sort().at(-1)
++      ?? new Date().toISOString().slice(0, 10);
++
+     function select(index) {
+       const child = profiles[index];
+       buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+-      renderWeek(child, weekStartsOn);
++      renderWeek(child, weekStartsOn, today);
+     }
+ 
+     children.replaceChildren(...buttons);
+diff --git a/assets/player.js b/assets/player.js
+--- a/assets/player.js
++++ b/assets/player.js
+@@ -95,7 +95,8 @@
+       if (request !== requestedGame) return;
+     }
+     const game = gameById(id);
+-    if (!EDAuth.canPlay(game)) { openLock(game); return false; }
++    if (!game) return dismiss();
++    if (!EDAuth.canPlay(game)) { dismiss(); openLock(game); return false; }
+     ensureLayer();
+     const profile = EDAuth.activeProfile();
+     let entry = frames.get(id);
+@@ -234,7 +235,8 @@
+   function resumeFromHash() {
+     const m = location.hash.match(/^#play=(.+)$/);
+     if (!m) return;
+-    const id = decodeURIComponent(m[1]);
++    let id;
++    try { id = decodeURIComponent(m[1]); } catch { return; }
+     if (!gameById(id)) return;
+     const params = new URLSearchParams({ id });
+     EDLang.stamp(params);
+diff --git a/assets/progress.js b/assets/progress.js
+--- a/assets/progress.js
++++ b/assets/progress.js
+@@ -69,24 +69,44 @@
+     flushing = true;
+     queuedDuringFlush = false;
+     try {
++      // The API silently skips other families' IDs. Keep those reports for
++      // their owner instead of treating the batch acknowledgement as theirs.
++      const session = localStorage.getItem('edgames-session');
++      const active = EDAuth.activeProfile();
++      let owned;
++      async function checkProfiles(entries) {
++        if (!owned && entries.some(e => e?.profileId && e.profileId !== active)) {
++          owned = new Set((await EDAuth.profiles()).map(p => p.id));
++        }
++      }
++      const eligible = e => !e?.profileId || e.profileId === active || owned?.has(e.profileId);
++      const sameSession = () => session === localStorage.getItem('edgames-session');
+       let legacy = localStorage.getItem(LEGACY_KEY);
+       while (legacy) {
+         const entries = parse(legacy);
+-        const pending = Array.isArray(entries) ? entries : [];
++        const all = Array.isArray(entries) ? entries : [];
++        await checkProfiles(all);
++        const pending = all.filter(eligible);
++        const retained = all.filter(e => !eligible(e));
++        if (all.length && !pending.length) break;
++        if (!sameSession()) return;
+         if (pending.length) {
+           await sendBatch(pending.splice(0, batchSize(pending, (entry) => JSON.stringify(entry).length)));
+         }
++        pending.push(...retained);
+         if (localStorage.getItem(LEGACY_KEY) !== legacy) break;
+         legacy = pending.length ? JSON.stringify(pending) : null;
+         if (legacy) localStorage.setItem(LEGACY_KEY, legacy);
+         else localStorage.removeItem(LEGACY_KEY);
+       }
+-      const pending = Object.keys(localStorage).filter((key) => key.startsWith(PREFIX))
++      const stored = Object.keys(localStorage).filter((key) => key.startsWith(PREFIX))
+         .map((key) => ({ key, value: localStorage.getItem(key) })).filter(({ value }) => value)
+         .map((item) => ({ ...item, entry: parse(item.value) }));
++      await checkProfiles(stored.map(item => item.entry));
++      const pending = stored.filter(item => eligible(item.entry));
+       const playedAt = ({ entry }) => typeof entry?.playedAt === 'string' ? entry.playedAt : '';
+       pending.sort((a, b) => playedAt(a).localeCompare(playedAt(b)));
+-      while (pending.length) {
++      while (pending.length && sameSession()) {
+         const batch = pending.splice(0, batchSize(pending, ({ entry }) => JSON.stringify(entry).length));
+         await sendBatch(batch.map(({ entry }) => entry));
+         for (const { key, value } of batch) {
+@@ -94,7 +114,7 @@
+         }
+       }
+     } catch { queuedDuringFlush = false; /* still queued; the next flush tries again */ }
+-    flushing = false;
++    finally { flushing = false; }
+     if (queuedDuringFlush) void flush();
+   }
+ 
+diff --git a/worker/src/index.js b/worker/src/index.js
+--- a/worker/src/index.js
++++ b/worker/src/index.js
+@@ -538,15 +538,22 @@
+       if (outcome === 'retry' && !minutes) continue;
+     }
+ 
++    // A later time-only report should not hide a delayed pass.
++    const result = column => modern ? `CASE WHEN EXISTS (
++      SELECT 1 FROM family_activity WHERE profile_id = excluded.profile_id
++        AND game_id = excluded.game_id AND outcome = 'pass' AND played_at > excluded.last_played_at
++    ) THEN progress.${column} ELSE COALESCE(excluded.${column}, progress.${column}) END`
++      : `COALESCE(excluded.${column}, progress.${column})`;
++
+     // The preceding insert gates modern updates, so a lost response can be retried.
+     statements.push(env.DB.prepare(`
+       INSERT INTO progress (profile_id, game_id, level, stars, score, minutes_played, words_met, words_mastered, last_played_at, updated_at)
+       SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+       WHERE ${modern ? 'changes() > 0' : owns}
+       ON CONFLICT (profile_id, game_id) DO UPDATE SET
+-        level = COALESCE(excluded.level, progress.level),
+-        stars = COALESCE(excluded.stars, progress.stars),
+-        score = COALESCE(excluded.score, progress.score),
++        level = ${result('level')},
++        stars = ${result('stars')},
++        score = ${result('score')},
+         minutes_played = progress.minutes_played + excluded.minutes_played,
+         words_met = ${mergedWords('words_met')},
+         words_mastered = ${mergedWords('words_mastered')},
+diff --git a/scripts/account-session.test.mjs b/scripts/account-session.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/scripts/account-session.test.mjs
+@@ -0,0 +1,26 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { runInNewContext } from 'node:vm';
++
++for (const action of ['setPlan', 'logout', 'deleteAccount']) {
++  test(`late ${action} cannot replace a new family's session`, async () => {
++    const data = new Map([['edgames-session', 'first']]);
++    const localStorage = {
++      getItem: key => data.get(key), setItem: (key, value) => data.set(key, value),
++      removeItem: key => data.delete(key),
++    };
++    const window = {};
++    const response = Promise.withResolvers();
++    runInNewContext(readFileSync(new URL('../assets/auth.js', import.meta.url), 'utf8'), {
++      window, localStorage, location: { hostname: 'localhost' }, fetch: () => response.promise,
++    });
++    const pending = window.EDAuth[action]('pro');
++    data.set('edgames-session', 'second');
++    data.set('edgames-user', '{"plan":"free"}');
++    response.resolve(Response.json({ ok: true, user: { plan: 'pro' } }));
++    await pending;
++    assert.equal(window.EDAuth.plan(), 'free');
++    assert.equal(data.get('edgames-session'), 'second');
++  });
++}
+diff --git a/scripts/game-layer.test.mjs b/scripts/game-layer.test.mjs
+--- a/scripts/game-layer.test.mjs
++++ b/scripts/game-layer.test.mjs
+@@ -364,3 +364,88 @@
+   assert.notEqual(app.layer().children[0], first, 'the second child gets a fresh round');
+   assert.deepEqual(app.frames(), ['color-pop']);
+ });
++
++test('a malformed play link leaves the home screen usable', () => {
++  assert.equal(startLayer({ hash: '#play=%ZZ' }).player.current, null);
++});
++
++test('Forward to a newly locked game clears the stale play address', async () => {
++  const app = startLayer({ plan: 'pro' });
++  app.player.open('game.html?id=mini-sudoku');
++  app.history.back();
++  await tick();
++  app.setPlan('guest');
++  app.history.forward();
++  await tick();
++  assert.deepEqual(app.locked, ['mini-sudoku']);
++  assert.equal(app.location.hash, '');
++});
++
++test('a child with empty activity can be selected beside a sibling at month end', async () => {
++  const elements = new Map();
++  const element = () => ({
++    href: 'http://localhost/', setAttribute() {},
++    addEventListener(type, fn) { this[type] = fn; },
++    replaceChildren(...buttons) { this.buttons = buttons; },
++  });
++  const getElementById = id => {
++    if (!elements.has(id)) elements.set(id, element());
++    return elements.get(id);
++  };
++  const sibling = { id: 'a', nickname: 'א', minutesPerDay: [{ date: '2026-12-01', minutes: 4 }],
++    gamesPlayedThisWeek: [], finished: [] };
++  const child = { id: 'b', nickname: 'שני', minutesPerDay: [] };
++  const icons = { inject() {} };
++  runInContext(read('parents.js'), createContext({
++    document: { getElementById, createElement: element }, URL,
++    EDLang: { current: 'he', t: key => key, applyStatic() {}, mountToggle() {}, stamp() {} },
++    EDGlyphs: icons, EDCovers: icons, EDScenes: icons, gameById: () => null,
++    EDAuth: { profileAvatars: {}, activeProfile: () => 'a',
++      familyProgress: async () => ({ profiles: [sibling, child], weekStartsOn: '2026-11-30' }) },
++  }));
++  await tick();
++  getElementById('parents-children').buttons[1].click();
++  assert.match(getElementById('parents-week').innerHTML, /2026-11-29/);
++  assert.match(getElementById('parents-total').textContent, /^0/);
++});
++
++test('back to a removed game returns home without reopening the preceding game', async () => {
++  const app = startLayer({ search: '?lang=en' });
++  await app.open('color-pop');
++  app.history.pushState(
++    { edPlay: 'removed-game', href: 'game.html?id=removed-game' },
++    '',
++    '/play.html?lang=en#play=removed-game',
++  );
++  await app.open('letter-hunt');
++  const length = app.history.length;
++
++  app.history.back();
++  await tick();
++  assert.equal(app.player.current, null);
++  assert.equal(app.layer().hidden, true);
++  assert.equal(app.paused('letter-hunt'), true);
++  assert.equal(app.homeScreenReachable(), true);
++  assert.equal(app.location.hash, '');
++  assert.equal(app.location.search, '?lang=en');
++  assert.equal(app.history.state, null);
++  assert.equal(app.history.length, length);
++
++  app.history.forward();
++  await tick();
++  assert.equal(app.player.current, 'letter-hunt');
++});
++
++test('a paid download finishing after logout cannot start a game', async () => {
++  const reply = Promise.withResolvers();
++  const storage = new Map([['edgames-session', 'synthetic-session']]);
++  const window = {};
++  runInContext(read('auth.js'), createContext({
++    window, location: { hostname: 'localhost' }, fetch: () => reply.promise,
++    localStorage: { getItem: key => storage.get(key) },
++  }));
++  const result = window.EDAuth.paidGameSource('mini-sudoku');
++  storage.clear();
++  reply.resolve(new Response('// fixture', { headers: { 'Content-Type': 'text/javascript' } }));
++  assert.equal(await result, null);
++});
+diff --git a/scripts/progress-queue.test.mjs b/scripts/progress-queue.test.mjs
+--- a/scripts/progress-queue.test.mjs
++++ b/scripts/progress-queue.test.mjs
+@@ -33,7 +33,7 @@
+     window, localStorage, navigator, crypto: { randomUUID }, setInterval() {},
+     location: { hostname: '127.0.0.1' },
+     fetch(url, request) {
+-      requests.push({ url, method: request.method, body: request.body, ...JSON.parse(request.body) });
++      requests.push({ url, method: request.method, body: request.body, ...JSON.parse(request.body || "{}") });
+       return reply(requests.length);
+     },
+   });
+@@ -117,3 +117,27 @@
+     [[undefined], [1], [2], [3]]);
+   assert.deepEqual(client.saved(), []);
+ });
++
++for (const legacy of [false, true]) test(`another family cannot drain the ${legacy ? 'legacy' : 'modern'} queue`, async () => {
++  const client = startQueue(() => Response.json({ ok: true, profiles: [] }));
++  if (legacy) client.localStorage.setItem(legacyKey, JSON.stringify([report(2)]));
++  else client.progress.record(profileId, 'color-pop', { score: 2, outcome: 'pass' });
++  client.localStorage.setItem('edgames-session', 'other');
++  client.localStorage.removeItem('edgames-active-profile');
++  await client.flush();
++  assert.equal(client.saved().length, 1);
++  client.localStorage.setItem('edgames-session', 'synthetic-session');
++  client.localStorage.setItem('edgames-active-profile', profileId);
++  await client.flush();
++  assert.equal(client.saved().length, 0);
++});
++
++test('time across UTC New Year splits once even when local dates differ', async () => {
++  const client = startQueue();
++  client.progress.recordTime(profileId, 'color-pop',
++    Date.parse('2026-01-01T01:59:30+02:00'), Date.parse('2026-01-01T02:01:00+02:00'));
++  await client.flush();
++  assert.deepEqual(client.requests[0].entries.map(e => [e.playedAt, e.minutesPlayed]), [
++    ['2025-12-31T23:59:30.000Z', 0.5], ['2026-01-01T00:00:00.000Z', 1],
++  ]);
++});
+diff --git a/worker/test/api.test.mjs b/worker/test/api.test.mjs
+--- a/worker/test/api.test.mjs
++++ b/worker/test/api.test.mjs
+@@ -638,3 +638,19 @@
+   assert.equal((await call('POST', '/chatty/redeem', { code: 'nope' })).error, 'bad_token');
+   assert.equal((await call('POST', '/chatty/handoff', {})).status, 401);
+ });
++
++test('late offline pass adds minutes without rolling back a newer result', async () => {
++  const { token } = await signup('late-pass@example.test', 'free', '10.0.30.8');
++  const { profile } = await call('POST', PROFILES, cub, token);
++  for (const score of [2, 1]) {
++    const entry = {
++      profileId: profile.id, gameId: 'first-letter', outcome: 'pass',
++      eventId: '10000000-0000-4000-8000-00000000000' + score,
++      playedAt: '2026-01-0' + score + 'T00:00:00.000Z',
++      level: score === 2 ? 'four' : 'three', score, stars: score, minutesPlayed: 1,
++    };
++    assert.equal((await call('POST', PROGRESS, { entries: [entry] }, token)).status, 200);
++  }
++  const [row] = (await call('GET', PROGRESS + '?profileId=' + profile.id, undefined, token)).progress;
++  assert.deepEqual([row.level, row.score, row.stars, row.minutesPlayed], ['four', 2, 2, 2]);
++});

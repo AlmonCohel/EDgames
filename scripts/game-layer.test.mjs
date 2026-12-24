@@ -108,18 +108,24 @@ function startLayer({ hash = '', search = '' } = {}) {
     querySelector: (selector) => (selector === '.console-chassis' ? chassis : null),
   };
 
+  const locked = [];
+  const storage = new Map([['edgames-session', 'demo'], ['edgames-user', '{"plan":"pro"}']]);
   const context = createContext({
+    localStorage: { getItem: key => storage.get(key) },
+    openLock: game => locked.push(game.id),
     window, document, location, history,
     URL, URLSearchParams, Date,
     EDLang: { current: 'he', pick: (field) => field?.he ?? '', stamp: (params) => params },
   });
   runInContext(read('catalog.js'), context);
+  runInContext(read('tiers.js'), context);
+  runInContext(read('auth.js'), context);
   runInContext(read('player.js'), context);
 
   const player = window.EDPlayer;
   const layer = () => body.children.find((el) => el.className === 'player') || null;
   return {
-    player, history, location,
+    player, history, location, locked, logout: () => storage.clear(),
     layer,
     homeScreenReachable: () => !chassis.hasAttribute('inert'),
     /* The frames still alive, oldest first, by the game each one holds. */
@@ -259,4 +265,18 @@ test('back to a removed game returns home without reopening the preceding game',
   app.history.forward();
   await tick();
   assert.equal(app.player.current, 'letter-hunt');
+});
+
+test('Forward after logout cannot resume a cached paid game', async () => {
+  const app = startLayer();
+  await app.open('mini-sudoku');
+  assert.equal(app.player.current, 'mini-sudoku');
+  app.history.back();
+  await tick();
+  app.logout();
+  app.history.forward();
+  await tick();
+  assert.equal(app.player.current, null);
+  assert.deepEqual(app.locked, ['mini-sudoku']);
+  assert.equal(app.location.hash, '');
 });

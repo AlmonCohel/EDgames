@@ -91,3 +91,5 @@ game never shows its first screen.
 ### Offline accounts tests
 
 Run `node --test worker/test/*.test.mjs` with Node supporting `node:sqlite` and Wrangler 4 available. Local Wrangler can serialize simultaneous requests. The retry tests use in-memory SQLite to pause one request while another finishes. The API suite creates and removes `worker/.dev.vars`, so use a clean worktree without that file.
+
+The family profile, progress queue and parent report checks belong to `paid-prep`. Keep them separate from main. If Chromium fails to launch during the accounts browser check, verify port 18791 is free before running the API suite. Otherwise the suite can reach a leftover local Worker with different settings.

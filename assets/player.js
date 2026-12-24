@@ -59,12 +59,19 @@ const EDPlayer = window.EDPlayer = (() => {
   }
 
   function show(id, href) {
+    const game = gameById(id);
+    if (!EDAuth.canPlay(game)) {
+      hide();
+      try { history.replaceState(null, '', base()); } catch { /* file:// */ }
+      openLock(game);
+      return;
+    }
     ensureLayer();
     let entry = frames.get(id);
     if (!entry) {
       evict();
       const frame = document.createElement('iframe');
-      frame.title = EDLang.pick(gameById(id).title);
+      frame.title = EDLang.pick(game.title);
       /* Clap the Beat asks for the microphone from inside the frame, and the
          full-screen button needs the frame's leave too. */
       frame.allow = 'microphone; autoplay; fullscreen';
@@ -94,7 +101,6 @@ const EDPlayer = window.EDPlayer = (() => {
     if (c) c.resume();
     /* Keys (the arrow and keyboard games) go to the game, not the page under it. */
     try { entry.frame.contentWindow.focus(); } catch { /* fine */ }
-    const game = gameById(id);
     if (window.EDMusic) EDMusic.want(!(game && game.sound));
   }
 

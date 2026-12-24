@@ -86,16 +86,18 @@ const EDAuth = window.EDAuth = (() => {
 
   /* Signing out always works here, even if the server cannot be told. */
   async function logout() {
+    const session = token();
     try { await call('POST', '/auth/logout', {}); } catch { /* the token just expires */ }
-    forget();
+    if (session === token()) forget();
   }
 
   const forgot = (email) => call('POST', '/auth/forgot', { email, lang: EDLang.current });
   const reset = (resetToken, password) => call('POST', '/auth/reset', { token: resetToken, password });
 
   async function setPlan(next) {
+    const session = token();
     const out = await call('POST', '/me/plan', { plan: next });
-    save(null, out.user);
+    if (session === token()) save(null, out.user);
     return out.user;
   }
 
@@ -108,8 +110,9 @@ const EDAuth = window.EDAuth = (() => {
   }
 
   async function deleteAccount(password) {
+    const session = token();
     await call('DELETE', '/me', { password });
-    forget();
+    if (session === token()) forget();
   }
 
   /* Corrects the stored copy. Resolves true when the plan on this device changed.
