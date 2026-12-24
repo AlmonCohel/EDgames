@@ -267,7 +267,7 @@
   /* Step 4 rhyme pairs: wrong distractors are explicitly non-rhyming. */
   const RHYMES_HE = [
     { family: 'us', anchor: 'horse',   target: 'cup',     wrongs: ['apple', 'train', 'sun', 'banana', 'fish', 'flower', 'carrot', 'cat'] },
-    { family: 'ev', anchor: 'dog',     target: 'milk',    wrongs: ['apple', 'train', 'sun', 'balloon', 'fish', 'horse', 'umbrella', 'cake'] },
+    { family: 'ev', anchor: 'dog',     target: 'sock',    wrongs: ['apple', 'train', 'sun', 'balloon', 'fish', 'horse', 'umbrella', 'cake'] },
     { family: 'ah', anchor: 'flower',  target: 'moon',    wrongs: ['ball', 'train', 'sun', 'banana', 'fish', 'dog', 'horse', 'cup'] },
     { family: 'on', anchor: 'balloon', target: 'clock',   wrongs: ['apple', 'train', 'sun', 'fish', 'dog', 'horse', 'flower', 'cat'] },
     { family: 'on', anchor: 'clock',   target: 'lemon',   wrongs: ['apple', 'train', 'sun', 'fish', 'dog', 'horse', 'flower', 'cat'] },

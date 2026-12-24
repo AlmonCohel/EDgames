@@ -148,6 +148,28 @@ function animalSample(game, id) {
 
 function vocabulary(game) {
   switch (game.id) {
+    case 'birthday-candles':
+      dynamicPrompts(game, range(1, Math.max(...sets(game).map((set) => Number(set.get('max')[0])))).map((n) => `candles-${n}`));
+      break;
+    case 'more-or-less':
+      dynamicPrompts(game, sets(game).map((set) => `${literal(set.get('mode'))}-ask`));
+      break;
+    case 'make-ten':
+      dynamicPrompts(game, sets(game).filter((set) => literal(set.get('mode')) === 'make')
+        .map((set) => `ten-ask-${set.get('whole')[0]}`));
+      break;
+    case 'number-line':
+      dynamicPrompts(game, [2, 3, 4, 5, 10].flatMap((size) =>
+        range(3, size >= 5 ? 4 : 5).map((hops) => `nl-skip-${size}-${hops}`)));
+      break;
+    case 'princess-dress':
+      dynamicPrompts(game, [...fields(declaration(game, 'COLOURS')).keys()].flatMap((color) =>
+        ['dress', 'gem', 'shoes'].map((item) => `${item}-${color}`)));
+      break;
+    case 'pizza-shop':
+      dynamicPrompts(game, strings(declaration(game, 'ORDERABLE')).flatMap((topping) =>
+        range(1, Math.max(...sets(game).map((set) => Number(set.get('max')[0])))).map((n) => `pizza-${topping}-${n}`)));
+      break;
     case 'english-words':
     case 'spell-it':
     case 'sentence-train': {
@@ -163,6 +185,19 @@ function vocabulary(game) {
               entry(game, 'en', card, '', [wordRecording(card)]);
             }
           }
+        }
+      }
+      break;
+    }
+    case 'word-garden': {
+      const art = fields(declaration(game, 'ART'));
+      for (const [id, row] of fields(declaration(game, 'GARDEN_ITEMS'))) {
+        const item = fields(row);
+        const [object, dot, key] = item.get('img') ?? [];
+        if (object !== 'ART' || dot !== '.' || !art.has(key)) throw new Error(`Unknown picture for ${id}`);
+        for (const lang of languages) {
+          entry(game, lang, literal(item.get(lang)), literal(art.get(key)),
+            [voiceFile(lang, literal(item.get('voice')))], `en/${id}`);
         }
       }
       break;
@@ -332,8 +367,8 @@ for (const file of filesIn('games').filter((file) => file.endsWith('.js'))) {
   const id = path.posix.basename(file, '.js');
   games.set(id, { id, entries: new Set(), missing: new Set(), collisions: new Set() });
   const game = games.get(id);
-  game.source = read(file);
   try {
+    game.source = read(file);
     vocabulary(game);
     directFiles(game, game.source.replace(/\/\*[\s\S]*?\*\//g, ''));
     prompts(game, game.source);
@@ -350,28 +385,12 @@ for (const id of ready) {
   }
 }
 
-// Shared letters and numbers, and prompts composed from each game's choices.
+// Shared letters, numbers and praise.
 const letters = [...fields(declaration(lines, 'HE_LETTERS')).values()].map((value) => `letter-${strings(value)[0]}`);
 dynamicPrompts(shared, letters, ['he']);
 dynamicPrompts(shared, [...fields(declaration(lines, 'EN_LETTERS')).keys()].map((ch) => `letter-${ch.toLowerCase()}`), ['en']);
 dynamicPrompts(shared, [...range(0, 20), 30, 40].map((n) => `num-${n}`));
 dynamicPrompts(shared, range(1, 4).map((n) => `praise-${n}`));
-const candles = games.get('birthday-candles');
-dynamicPrompts(candles, range(1, Math.max(...sets(candles).map((set) => Number(set.get('max')[0])))).map((n) => `candles-${n}`));
-const comparisons = games.get('more-or-less');
-dynamicPrompts(comparisons, sets(comparisons).map((set) => `${literal(set.get('mode'))}-ask`));
-const makeTen = games.get('make-ten');
-dynamicPrompts(makeTen, sets(makeTen).filter((set) => literal(set.get('mode')) === 'make')
-  .map((set) => `ten-ask-${set.get('whole')[0]}`));
-dynamicPrompts(games.get('number-line'), [2, 3, 4, 5, 10].flatMap((size) =>
-  range(3, size >= 5 ? 4 : 5).map((hops) => `nl-skip-${size}-${hops}`)));
-const dress = games.get('princess-dress');
-dynamicPrompts(dress, [...fields(declaration(dress, 'COLOURS')).keys()].flatMap((color) =>
-  ['dress', 'gem', 'shoes'].map((item) => `${item}-${color}`)));
-const pizza = games.get('pizza-shop');
-dynamicPrompts(pizza, strings(declaration(pizza, 'ORDERABLE')).flatMap((topping) =>
-  range(1, Math.max(...sets(pizza).map((set) => Number(set.get('max')[0])))).map((n) => `pizza-${topping}-${n}`)));
-
 const runtimeFiles = [
   ...readdirSync(root).filter((file) => file.endsWith('.html')),
   ...filesIn('assets').filter((file) => /\.(?:js|css)$/.test(file) && file !== 'assets/voice-lines.js'),

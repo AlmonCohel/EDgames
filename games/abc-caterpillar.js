@@ -71,7 +71,11 @@
       const decoys = () => {
         const shown = run.filter((_, i) => !gapAt.slice(filled).includes(i));
         const w = ABC.indexOf(want());
-        return EDKit.shuffle(ABC.filter((l, i) => l !== want() && !shown.includes(l) && Math.abs(i - w) <= 4)).slice(0, 2);
+        const available = ABC.filter((l) => l !== want() && !shown.includes(l));
+        const distance = (l) => Math.abs(ABC.indexOf(l) - w);
+        const nearby = available.filter((l) => distance(l) <= 4);
+        if (nearby.length < 2) return available.sort((a, b) => distance(a) - distance(b)).slice(0, 2);
+        return EDKit.shuffle(nearby).slice(0, 2);
       };
 
       wrap.innerHTML = `
